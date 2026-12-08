@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
 import org.firstinspires.ftc.teamcode.Systems.Alliance.Alliance;
 import org.firstinspires.ftc.teamcode.TeleOp.TeleOpBaseOpMode;
+import org.firstinspires.ftc.teamcode.Tuners.Load.MatchLoad;
 import org.firstinspires.ftc.teamcode.Utility.CsvLogger;
 
 import java.io.File;
@@ -42,6 +43,7 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
     private boolean saved = false, stopped = false;
     private double startTime, volts;
     private Telemetry telemetry;
+    private MatchLoad load;
 
     @Override
     public void init() {
@@ -53,6 +55,7 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
         recorder.channel("autotune", "volts", "V", "", () -> engine != null ? engine.getVolts() : Double.NaN);
         recorder.watch("autotune", "stage", () -> engine != null ? engine.getStage() : null);
         record(null, null, null, null);
+        load = MatchLoad.tuning(MatchLoad.Part.TURRET).from(this).build(hardwareMap);
         setUpLynxModule();
     }
 
@@ -60,10 +63,11 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
     public void init_loop() {
 
         telemetry.addLine("TURRET AUTOTUNER");
-        telemetry.addLine("Turret straight ahead at INIT (that's 0). Robot still, hands and wires clear: it swings up to ~90 deg each way.");
+        telemetry.addLine("Turret straight back at INIT (that's 0). Robot still, hands and wires clear: it swings up to ~90 deg each way.");
         telemetry.addLine("Measures friction and speed per volt, tunes the gains with step moves, then runs a match course (ramps, wobble, nudges, holds) to tune out shake. About " + (5 + 5 * ROUNDS) + " minutes.");
         telemetry.addLine("B during the match course keeps what's tuned so far; B before it throws the run away.");
         telemetry.addData("Rounds (dashboard ROUNDS)", ROUNDS);
+        telemetry.addData("Match load from START", load.describe());
         telemetry.update();
     }
 
@@ -78,24 +82,14 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
         folder = new File(new File(AppUtil.ROBOT_DATA_DIR, "TurretAutotune"), stamp);
         logger = new CsvLogger(new File(folder, "samples.csv"), COLUMNS);
         startTime = System.nanoTime() * 1e-9;
-    }
-
-    @Override
-    protected boolean usesBlaze() {
-        return true;
-    }
-
-    //with Blaze the engine runs on each Expansion Hub read, where the turret's encoder is
-    @Override
-    protected void mechanismUpdate() {
-        if (engine != null) stepTurret();
+        load.start();
     }
 
     private void stepTurret() {
 
         turret.readSensors();
         double now = System.nanoTime() * 1e-9 - startTime;
-        if (!stopped) engine.update(now, turret.getPosition() - turret.startPosition);
+        if (!stopped) engine.update(now, turret.getPosition());
         volts = stopped ? 0 : engine.getVolts();
         turret.setVolts(volts, volts);
     }
@@ -103,27 +97,18 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
     @Override
     public void loop() {
 
-        synchronized (lock) {
-            step();
-        }
-    }
-
-    private void step() {
-
         clearCacheOfLynxModule();
         controller1.getInformation();
-        //B after the step moves keeps what's tuned; before that, nothing is used
         if (controller1.bHasJustBeenPressed && engine != null && !engine.keepEarly()) stopped = true;
 
-        if (mechanismsInLoop()) stepTurret();
+        stepTurret();
         double now = System.nanoTime() * 1e-9 - startTime;
 
         left_front.setPower(0);
         right_front.setPower(0);
         left_back.setPower(0);
         right_back.setPower(0);
-        flywheel.setVelocity(0, true);
-        flywheel.update();
+        load.update();
 
         if (!engine.getStage().equals(lastStage)) {
             lastStage = engine.getStage();
@@ -131,17 +116,18 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
         }
         log(now, volts);
         if ((engine.isDone() || engine.isFaulted() || stopped) && !saved) save();
+        if (saved) load.stop();
         show();
     }
 
     @Override
     public void stop() {
 
-        //Blaze's callback writes 0 from here on too
         stopped = true;
         if (engine != null && !saved) save();
         if (logger != null) logger.close();
         turret.setVolts(0, 0);
+        load.stop();
         super.stop();
     }
 
@@ -151,7 +137,7 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
         row[k++] = now;
         row[k++] = stageNumber;
         row[k++] = engine.getTarget();
-        row[k++] = turret.getPosition() - turret.startPosition;
+        row[k++] = turret.getPosition();
         row[k++] = volts;
         row[k++] = turret.getCompensationVolts();
         row[k++] = engine.getController().p;
@@ -167,7 +153,7 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
 
         telemetry.addData("Stage", engine.getStage());
         telemetry.addLine(stopped ? "STOPPED (B): not used" : engine.getStatus());
-        telemetry.addData("Turret (deg)", "%.1f -> %.1f", (turret.getPosition() - turret.startPosition) / ShooterConstants.TURRET_TICKS_PER_DEGREE, engine.getTarget() / ShooterConstants.TURRET_TICKS_PER_DEGREE);
+        telemetry.addData("Turret (deg)", "%.1f -> %.1f", (turret.getPosition()) / ShooterConstants.TURRET_TICKS_PER_DEGREE, engine.getTarget() / ShooterConstants.TURRET_TICKS_PER_DEGREE);
         List<String> history = engine.getHistory();
         for (int k = Math.max(0, history.size() - 8); k < history.size(); k++) telemetry.addLine(history.get(k));
         if (engine.isDone()) {
@@ -176,6 +162,7 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
             for (Map.Entry<String, Double> e : engine.getResults().entrySet()) telemetry.addData(e.getKey(), "%.4g", e.getValue());
         }
         if (engine.isFaulted()) telemetry.addLine("FAULT: " + engine.getStatus());
+        telemetry.addData("Match load", load.describe());
         telemetry.update();
     }
 

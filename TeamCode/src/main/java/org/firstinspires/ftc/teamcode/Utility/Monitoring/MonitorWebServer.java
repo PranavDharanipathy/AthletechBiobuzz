@@ -241,7 +241,6 @@ public final class MonitorWebServer {
         return out;
     }
 
-    //%XX and + in a query string, UTF-8
     static String unescape(String text) throws UnsupportedEncodingException {
 
         java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream(text.length());

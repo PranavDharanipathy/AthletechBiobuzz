@@ -183,7 +183,6 @@ public final class TemporalLog {
         }
     }
 
-    //Blaze's callbacks read and write hardware on its own threads, and every call is recorded
     static synchronized void record(long tNs, int key, int aux, double value) {
 
         ByteBuffer b = current;

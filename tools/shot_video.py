@@ -249,6 +249,11 @@ def observer_balls(run, t, v, raw, target, windows):
     ago = np.array(run.col('flywheel.contact_ago')) if run.has('flywheel.contact_ago') else np.full(n, np.nan)
     speed = np.array(run.col('flywheel.contact_speed')) if run.has('flywheel.contact_speed') else np.array(run.col('flywheel.contact_error')) + target
     probe = np.array(run.col('sht.probe')) if run.has('sht.probe') else np.zeros(n)
+    # newer logs' contact_speed is already what the ball got (the wheel over its contact); older ones logged the wheel just before,
+    # so add half its acceleration over the contact here, the same as the observer does now
+    felt = run.has('flywheel.contact_wheel_speed')
+    observed = np.array(run.col('flywheel.observer')) if run.has('flywheel.observer') else v
+    tau = contact_seconds()
     balls = []
     seen = {}
     for i in range(1, n):
@@ -262,9 +267,21 @@ def observer_balls(run, t, v, raw, target, windows):
         end = int(np.searchsorted(t, at + 0.3))
         low = row + int(np.argmin(v[row:max(end, row + 1)]))
         s = float(speed[i]) if finite(speed[i]) else float(v[row])
+        if not felt:
+            before = np.interp(at - 0.03, t, observed)
+            accel = (np.interp(at, t, observed) - before) / 0.03
+            if finite(accel):
+                s += 0.5 * tau * accel
         balls.append({'row': row, 'low_row': low, 'burst': burst, 'in_burst': seen[burst], 'log_t': float(at), 'speed': s, 'raw': contact_speed(t, raw, row),
                       'dip': float(s - v[low]), 'lowest': float(v[low]), 'target': float(target[row]), 'probe': float(probe[row])})
     return balls
+
+
+def contact_seconds():
+    """FlywheelConstants.FLYWHEEL_CONTACT_SECONDS: how long a ball rides the wheel"""
+    path = os.path.join(ROOT, 'TeamCode', 'src', 'main', 'java', 'org', 'firstinspires', 'ftc', 'teamcode', 'Constants', 'FlywheelConstants.java')
+    m = re.search(r'FLYWHEEL_CONTACT_SECONDS\s*=\s*([0-9.]+)', open(path, encoding='utf-8').read())
+    return float(m.group(1)) if m else 0.04
 
 
 def contact_speed(t, raw, i, span=0.15):
@@ -315,7 +332,7 @@ def ball_rows(name, review):
                 'x': '%.1f' % col('pose.x', i), 'y': '%.1f' % col('pose.y', i), 'heading': '%.0f' % col('pose.heading', i),
                 'turret_x': '%.1f' % tx, 'turret_y': '%.1f' % ty,
                 'distance': '%.2f' % col('shooter.shot_distance', i), 'goal_distance': '%.2f' % math.hypot(gx - tx, gy - ty),
-                'cell': 'CLOSE' if col('pose.y', i) > 72 else 'FAR',
+                'cell': 'SCORING' if col('pose.y', i) > 72 else 'AUDIENCE',
                 'goal_x': '%.2f' % gx, 'goal_y': '%.2f' % gy, 'approach': '%.0f' % approach,
                 'slow_room': '%.2f' % (100 * (1 - lo)) if lo == lo else '', 'fast_room': '%.2f' % (100 * (hi - 1)) if hi == hi else '',
                 'target': '%.0f' % b['target'], 'probe': '%.0f' % b.get('probe', 0), 'speed_at_contact': '%.0f' % b['speed'], 'raw_at_contact': '%.0f' % b['raw'],

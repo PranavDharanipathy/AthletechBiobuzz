@@ -10,7 +10,6 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.Constants.DrivetrainConstants;
-import org.firstinspires.ftc.teamcode.Utility.Blaze.BlazeSession;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
 import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
 
@@ -30,25 +29,13 @@ public final class Drive implements Mechanism {
         follower.setPose(start);
     }
 
-    //with Blaze, follower.update() runs on each Pinpoint sample instead, and every change to the follower takes the lock
     @Override
     public void periodic() {
-
-        if (BlazeSession.drives()) return;
-        synchronized (BlazeSession.LOCK) {
-            follower.update();
-        }
+        follower.update();
     }
 
     private CommandBuilder start(final Path path) {
-        return new CommandBuilder().setStart(() -> locked(() -> follower.follow(path)));
-    }
-
-    private static void locked(Runnable r) {
-
-        synchronized (BlazeSession.LOCK) {
-            r.run();
-        }
+        return new CommandBuilder().setStart(() -> follower.follow(path));
     }
 
     public void configure(double positionInches, double headingDegrees, double timeoutSeconds) {
@@ -101,8 +88,6 @@ public final class Drive implements Mechanism {
                 });
     }
 
-    //for touching things (the FLOWER with the dropdown): ends at the end, when it stops moving (it touched), or at maxSeconds, never
-    //a fault; then holds where it really is, so it doesn't keep pushing into what it touched
     public Command approach(final Path path, final double stillInchesPerSecond, final double stallSeconds, final double maxSeconds) {
 
         final Pose end = path.endPose();
@@ -116,7 +101,6 @@ public final class Drive implements Mechanism {
                         status = String.format(java.util.Locale.US, "touching (%.0f, %.0f)", end.x(), end.y());
                     }
                     double speed = Math.hypot(follower.velocity().vx, follower.velocity().vy);
-                    //ignore the start, it has to get going first
                     if (now - started[0] > 0.3 && speed < stillInchesPerSecond) {
                         if (stillSince[0] != stillSince[0]) stillSince[0] = now;
                     }
@@ -130,14 +114,14 @@ public final class Drive implements Mechanism {
                     return there || stalled || now - started[0] >= maxSeconds;
                 })
                 .setEnd(condition -> {
-                    locked(() -> follower.hold(follower.pose()));
+                    follower.hold(follower.pose());
                     started[0] = Double.NaN;
                     stillSince[0] = Double.NaN;
                 });
     }
 
     public Command hold(final Pose pose) {
-        return instant(() -> locked(() -> follower.hold(pose)));
+        return instant(() -> follower.hold(pose));
     }
 
     public boolean isAt(Pose target) {
@@ -152,7 +136,7 @@ public final class Drive implements Mechanism {
     }
 
     public void stop() {
-        locked(follower::stop);
+        follower.stop();
     }
 
     public static Pose pose(double[] p) {

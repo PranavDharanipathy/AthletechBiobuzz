@@ -26,7 +26,7 @@ public final class RedPreloadPark extends NextOpMode {
 
         Pose start = Drive.pose(START);
         Pose park = Drive.pose(PARK);
-        AthletechRobot.requireCell(start, FIRST_CELL_CLOSE, "START");
+        AthletechRobot.requireCell(start, FIRST_CELL_SCORING_SIDE, "START");
         robot.init(hardwareMap, start);
         robot.configureAuto(AUTO_LIMIT_SECONDS, MAX_LOOP_SECONDS);
         robot.drive.configure(POSITION_ERROR_INCHES, HEADING_ERROR_DEGREES, PATH_TIMEOUT_SECONDS);

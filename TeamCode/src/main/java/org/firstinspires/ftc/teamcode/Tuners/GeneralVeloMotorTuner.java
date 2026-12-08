@@ -10,7 +10,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.Utility.Blaze.BlazeSession;
+import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
+import org.firstinspires.ftc.teamcode.Tuners.Load.MatchLoad;
 import org.firstinspires.ftc.teamcode.Utility.GeneralVeloMotor;
 
 @Config
@@ -33,14 +34,15 @@ public class GeneralVeloMotorTuner extends OpMode {
 
     private Telemetry telemetry;
 
+    private MatchLoad load;
+
     @Override
     public void init() {
 
-        //before any hardware
-        BlazeSession.begin(hardwareMap);
         motor = new GeneralVeloMotor(hardwareMap, motorName);
-        //Blaze: its loop on each Expansion Hub read
-        BlazeSession.mechanisms(hardwareMap, motor::update);
+        boolean intake = motorName.equals(DeviceConstants.intakeMotorDeviceName);
+        boolean flywheel = motorName.equals(DeviceConstants.flywheelMotorDeviceName) || motorName.equals(DeviceConstants.flywheelMotor2DeviceName);
+        load = (intake ? MatchLoad.tuning(MatchLoad.Part.INTAKE) : flywheel ? MatchLoad.tuning(MatchLoad.Part.FLYWHEEL) : MatchLoad.tuning()).build(hardwareMap);
 
         telemetry = new MultipleTelemetry(super.telemetry, FtcDashboard.getInstance().getTelemetry());
 
@@ -49,24 +51,24 @@ public class GeneralVeloMotorTuner extends OpMode {
 
     @Override
     public void start() {
-        BlazeSession.run();
+        load.start();
     }
 
     @Override
     public void loop() {
 
-        synchronized (BlazeSession.LOCK) {
-            motor.setDirection(DIRECTION);
-            motor.setVelocityPDFCoefficients(KP, KD, KFF);
-            motor.setVelocity(VELOCITY);
-            if (!BlazeSession.feedsExpansionHub()) motor.update();
-        }
+        motor.setDirection(DIRECTION);
+        motor.setVelocityPDFCoefficients(KP, KD, KFF);
+        motor.setVelocity(VELOCITY);
+        motor.update();
+        load.update();
 
         telemetry.addData("velocity", motor.getVelocity());
         telemetry.addData("power", motor.getPower());
         telemetry.addData("p", motor.p);
         telemetry.addData("d", motor.d);
         telemetry.addData("ff", motor.ff);
+        telemetry.addData("match load", load.describe());
         telemetry.update();
 
         sleep(LOOP_TIME);
@@ -74,6 +76,6 @@ public class GeneralVeloMotorTuner extends OpMode {
 
     @Override
     public void stop() {
-        BlazeSession.end();
+        load.stop();
     }
 }

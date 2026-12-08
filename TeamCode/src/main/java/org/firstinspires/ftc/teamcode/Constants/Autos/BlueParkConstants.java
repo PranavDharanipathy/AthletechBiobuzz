@@ -5,7 +5,7 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public final class BlueParkConstants {
 
-    public static double[] START = {134.28, 78, 180};
+    public static double[] START = {136.38, 78, 180};
     public static double[] PARK = {129, 36, 180};
 
     public static double AUTO_LIMIT_SECONDS = 29.5;

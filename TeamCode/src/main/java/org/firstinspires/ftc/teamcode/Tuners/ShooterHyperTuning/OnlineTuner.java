@@ -29,14 +29,10 @@ public class OnlineTuner {
 
     public final String name;
     public final Knob[] knobs;
-    //paired: a trial alternates the new value and the old one sample by sample (ABBA) and judges the differences, so a battery
-    //running down or a motor warming up over the session can't make a change look better or worse (2028-05-15: the baseline
-    //drifted 9.1 -> 11.3 while 6 changes were kept)
     public boolean paired = true;
     public double margin = 0.03, grow = 1.3, shrink = 0.6, confidence = 1.5;
     public int samplesPerTrial = 3, maxSamplesPerTrial = 9, lastSamples;
     public int trials, keeps;
-    //cost spread / cost, squared, learned from every trial (one trial's few samples alone can't say)
     public double relativeVariance = 0.01;
     public double baseline = Double.NaN, firstBaseline = Double.NaN;
     public final Trial last = new Trial();
@@ -69,7 +65,6 @@ public class OnlineTuner {
         throw new IllegalArgumentException(name);
     }
 
-    //what to run now: the knob on trial reads its old value on the old half of a pair
     public double value(String name) {
 
         Knob k = knob(name);
@@ -98,7 +93,6 @@ public class OnlineTuner {
             startTrial(k, 1);
             return false;
         }
-        //how many samples depends on the noise: stop once it's clearly better or clearly not, else keep measuring up to the max
         double gain = baseline > 1e-12 ? (baseline - mean) / baseline : baseline - mean;
         double error = confidence * Math.sqrt(relativeVariance * (1.0 / samples + 1.0 / Math.max(1, baselineSamples)));
         boolean better = gain > margin && gain > error;
@@ -137,12 +131,10 @@ public class OnlineTuner {
 
     private boolean submitPaired(double cost) {
 
-        //nothing on trial yet: that sample ran the old values, start the first trial
         if (phase == 0) {
             startTrial(knobs[index], 1);
             return false;
         }
-        //ABBA: new-old, old-new, new-old, ...
         if (Double.isNaN(pending)) {
             pending = cost;
             pendingOld = onOld;
@@ -163,7 +155,6 @@ public class OnlineTuner {
         if (Double.isNaN(firstBaseline)) firstBaseline = old;
         if (pairs < samplesPerTrial) return false;
         double sampleVariance = pairs > 1 ? Math.max(0, (diffSquares - pairs * mean * mean) / (pairs - 1)) : 0;
-        //a few pairs can look quiet by luck: never trust less spread than the noise learned so far
         double prior = 2 * relativeVariance * old * old;
         double error = confidence * Math.sqrt(Math.max(sampleVariance, prior) / pairs);
         double scale = Math.max(Math.abs(old), 1e-12);

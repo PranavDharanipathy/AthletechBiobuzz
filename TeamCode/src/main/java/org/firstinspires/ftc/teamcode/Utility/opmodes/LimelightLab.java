@@ -197,7 +197,6 @@ public class LimelightLab extends LinearOpMode {
         }
     }
 
-    //the SDK doesn't expose the Limelight's address
     private static String address(Limelight3A limelight) {
 
         if (limelight != null) {

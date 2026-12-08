@@ -10,10 +10,10 @@ import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.Constants.TunedConstants;
 import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
-import org.firstinspires.ftc.teamcode.Utility.Encoder;
+import org.firstinspires.ftc.teamcode.Utility.AnalogEncoder;
 import org.firstinspires.ftc.teamcode.Utility.HubVoltage;
+import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredAnalogInput;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredCRServo;
-import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 import org.firstinspires.ftc.teamcode.Utility.MathUtil;
 import org.firstinspires.ftc.teamcode.Utility.VoltageCompensator;
 
@@ -22,7 +22,7 @@ public class TurretBase {
     private final CRServo leftTurretBase;
     private final CRServo rightTurretBase;
 
-    private final Encoder encoder;
+    private final AnalogEncoder encoder;
 
     private final TurretController controller = new TurretController();
 
@@ -63,20 +63,20 @@ public class TurretBase {
     }
 
     public TurretBase(HardwareMap hardwareMap) {
-        this (hardwareMap, null);
+        this(hardwareMap, leftServo(hardwareMap));
     }
 
-    public TurretBase(HardwareMap hardwareMap, Double currentPosition) {
-
-        this(hardwareMap, new MonitoredCRServo(hardwareMap, DeviceConstants.leftTurretCRServoDeviceName, false), currentPosition);
-        for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) hub.clearBulkCache(); //MANUAL bulk cache still has the old count
+    private TurretBase(HardwareMap hardwareMap, CRServo left) {
+        this(left, new MonitoredCRServo(hardwareMap, DeviceConstants.rightTurretCRServoDeviceName, false), new AnalogEncoder(new MonitoredAnalogInput(hardwareMap, DeviceConstants.turretEncoderDeviceName, false), TurretConstants.TURRET_ENCODER_TICKS_PER_REV, TurretConstants.TURRET_ANALOG_MIN_VOLTS, TurretConstants.TURRET_ANALOG_MAX_VOLTS, TurretConstants.TURRET_ANALOG_DEADBAND_TICKS), HubVoltage.forDevice(hardwareMap, left));
     }
 
-    private TurretBase(HardwareMap hardwareMap, CRServo left, Double currentPosition) {
-        this(left, new MonitoredCRServo(hardwareMap, DeviceConstants.rightTurretCRServoDeviceName, false), new Encoder(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.turretEncoderDeviceName, false)), HubVoltage.forDevice(hardwareMap, left), currentPosition);
+    private static CRServo leftServo(HardwareMap hardwareMap) {
+
+        for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) hub.clearBulkCache(); //MANUAL bulk cache still has the old reading
+        return new MonitoredCRServo(hardwareMap, DeviceConstants.leftTurretCRServoDeviceName, false);
     }
 
-    public TurretBase(CRServo left, CRServo right, Encoder angleEncoder, VoltageSensor voltageSensor, Double currentPosition) {
+    public TurretBase(CRServo left, CRServo right, AnalogEncoder angleEncoder, VoltageSensor voltageSensor) {
 
         leftTurretBase = java.util.Objects.requireNonNull(left, "left servo");
         rightTurretBase = java.util.Objects.requireNonNull(right, "right servo");
@@ -93,36 +93,33 @@ public class TurretBase {
 
         batteryVoltageSensor = java.util.Objects.requireNonNull(voltageSensor, "voltage sensor");
 
-        double now = currentPosition != null && MathUtil.isFinite(currentPosition) ? wrapIntoTravel(currentPosition) : 0;
-        encoder.reset((int) Math.round(now));
-        startPosition = 0;
+        encoder.resetAbsolute(TurretConstants.TURRET_ANALOG_HOME_VOLTS);
+        double now = encoder.getCurrentPosition();
         lastCurrentPosition = this.currentPosition = lastTargetPosition = targetPosition = Math.round(now);
         applyConstants();
     }
 
-    public static double wrapIntoTravel(double ticks) {
+    public double getEncoderVolts() {
+        return encoder.getVoltage();
+    }
 
-        final double tpd = ShooterConstants.TURRET_TICKS_PER_DEGREE, margin = TurretConstants.TURRET_HARD_LIMIT_MARGIN_DEGREES;
+    public String encoderStatus() {
 
-        double degrees = ShooterConstants.TURRET_AIM_DIRECTION * ticks / tpd;
-        while (degrees > ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES + margin) degrees -= 360d;
-        while (degrees < ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES - margin) degrees += 360d;
-        
-        return ShooterConstants.TURRET_AIM_DIRECTION * degrees * tpd;
+        String s = String.format(java.util.Locale.US, "%.1f deg from straight back, %.3f V", ShooterConstants.TURRET_AIM_DIRECTION * currentPosition / ShooterConstants.TURRET_TICKS_PER_DEGREE, getEncoderVolts());
+        if (!encoderCounted) s += ", turn the turret by hand: this must change";
+        return s;
     }
 
     public void applyConstants() {
         controller.applyConstants(ShooterConstants.TURRET_TICKS_PER_DEGREE);
     }
 
-    //runs right after the constants every loop, so a live tuner's values stick
     public java.util.function.Consumer<TurretController> overrides;
 
     public TurretController getController() {
         return controller;
     }
 
-    public double startPosition;
     private double lastTargetPosition;
     private double targetPosition;
 
@@ -180,7 +177,7 @@ public class TurretBase {
         v = controller.v - (controller.p + controller.i + controller.d) / controller.gain;
 
         double tpd = ShooterConstants.TURRET_TICKS_PER_DEGREE;
-        double aimDegrees = ShooterConstants.TURRET_AIM_DIRECTION * (currentPosition - startPosition) / tpd, outward = ShooterConstants.TURRET_AIM_DIRECTION * volts;
+        double aimDegrees = ShooterConstants.TURRET_AIM_DIRECTION * currentPosition / tpd, outward = ShooterConstants.TURRET_AIM_DIRECTION * volts;
         double margin = TurretConstants.TURRET_HARD_LIMIT_MARGIN_DEGREES;
         if ((aimDegrees > ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES + margin && outward > 0) || (aimDegrees < ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES - margin && outward < 0)) volts = 0;
 

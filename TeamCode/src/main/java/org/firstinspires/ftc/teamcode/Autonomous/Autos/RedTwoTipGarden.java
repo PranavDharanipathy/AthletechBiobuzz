@@ -33,8 +33,8 @@ public final class RedTwoTipGarden extends NextOpMode {
         Pose sideShot = Drive.pose(SIDE_FLOWER_SHOT);
         Pose sideTouch = Drive.pose(SIDE_FLOWER_TOUCH);
         Pose park = Drive.pose(PARK);
-        AthletechRobot.requireCell(start, FIRST_CELL_CLOSE, "START");
-        AthletechRobot.requireCell(sideShot, !FIRST_CELL_CLOSE, "SIDE_FLOWER_SHOT");
+        AthletechRobot.requireCell(start, FIRST_CELL_SCORING_SIDE, "START");
+        AthletechRobot.requireCell(sideShot, !FIRST_CELL_SCORING_SIDE, "SIDE_FLOWER_SHOT");
         robot.init(hardwareMap, start);
         robot.configureAuto(AUTO_LIMIT_SECONDS, MAX_LOOP_SECONDS);
         robot.drive.configure(POSITION_ERROR_INCHES, HEADING_ERROR_DEGREES, PATH_TIMEOUT_SECONDS);

@@ -52,6 +52,8 @@ tasks.register('pullTuningData') {
             [remote: '/sdcard/FIRST/data/TurretAutotune', file: 'result.csv', pattern: /\/TurretAutotune\/(\d{8}-\d{6}(?:-[a-z]+)?)\/result\.csv (\d+)/, local: rootProject.file('tuning-data/turret-autotune')],
             [remote: '/sdcard/FIRST/data/DriveAutotune', file: 'result.csv', pattern: /\/DriveAutotune\/(\d{8}-\d{6})\/result\.csv (\d+)/, local: rootProject.file('tuning-data/drive-autotune')],
             [remote: '/sdcard/FIRST/data/ShooterHyperTuning', file: 'gains.csv', pattern: /\/ShooterHyperTuning\/(\d{8}-\d{6})\/gains\.csv (\d+)/, local: rootProject.file('tuning-data/hypertuning')],
+            [remote: '/sdcard/FIRST/data/FlywheelAgent/agent', file: 'plant.properties', pattern: /\/FlywheelAgent\/agent\/(\d{8}-\d{6})\/plant\.properties (\d+)/, local: rootProject.file('tuning-data/flywheel-agent/agent')],
+            [remote: '/sdcard/FIRST/data/FlywheelAgent/human', file: 'plant.properties', pattern: /\/FlywheelAgent\/human\/(\d{8}-\d{6})\/plant\.properties (\d+)/, local: rootProject.file('tuning-data/flywheel-agent/human')],
             [remote: '/sdcard/FIRST/data/RobotLog', file: 'frames.bin', pattern: /\/RobotLog\/(\d{8}-\d{6}-[A-Za-z0-9]+)\/frames\.bin (\d+)/, local: rootProject.file('tuning-data/robot-logs')]
     ]
     doLast {

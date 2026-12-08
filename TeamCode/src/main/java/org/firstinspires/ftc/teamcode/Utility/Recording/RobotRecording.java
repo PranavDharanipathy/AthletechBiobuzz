@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.Systems.Blocker;
 import org.firstinspires.ftc.teamcode.Systems.Drivetrain.DriveController;
 import org.firstinspires.ftc.teamcode.Systems.Drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel;
+import org.firstinspires.ftc.teamcode.Systems.Intake.Dropdown;
 import org.firstinspires.ftc.teamcode.Systems.Intake.FIArm;
 import org.firstinspires.ftc.teamcode.Systems.Intake.Intake;
 import org.firstinspires.ftc.teamcode.Systems.Shooter;
@@ -20,7 +21,6 @@ import org.firstinspires.ftc.teamcode.Systems.Turret.TurretController;
 import org.firstinspires.ftc.teamcode.Utility.AutoHandoff;
 import org.firstinspires.ftc.teamcode.Utility.BetterGamepad;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
-import org.firstinspires.ftc.teamcode.Utility.Blaze.BlazeSession;
 import org.firstinspires.ftc.teamcode.Utility.GeneralVeloMotor;
 import org.firstinspires.ftc.teamcode.Utility.Monitoring.HardwareMonitor;
 
@@ -34,7 +34,7 @@ public final class RobotRecording {
     private RobotRecording() {}
 
     static final String[] CONSTANTS = {
-            "BlazeConstants", "BlockerConstants", "DeviceConstants", "DrivetrainConstants", "FieldConstants", "FlywheelConstants",
+            "BlockerConstants", "DeviceConstants", "DrivetrainConstants", "FieldConstants", "FlywheelConstants",
             "GeneralConstants", "IntakeConstants", "ShooterConstants", "TunedConstants", "TurretConstants", "VisionConstants",
             "Autos.BlueParkConstants", "Autos.BluePreloadParkConstants", "Autos.BlueTwoTipGardenConstants",
             "Autos.RedParkConstants", "Autos.RedPreloadParkConstants", "Autos.RedTwoTipGardenConstants"
@@ -57,17 +57,6 @@ public final class RobotRecording {
         r.channel("power", "current_a", "A", "all hubs (sampled)", () -> HardwareMonitor.get().getTotalCurrentAmps());
         r.channel("power", "energy_wh", "Wh", "used so far", () -> HardwareMonitor.get().getEnergyWh());
         r.channel("loop", "heap_mb", "MB", "Java heap in use", () -> (runtime.totalMemory() - runtime.freeMemory()) / 1048576.0);
-    }
-
-    public static void blaze(Recorder r) {
-
-        r.channel("blaze", "open", "0/1", "started this OpMode", () -> BlazeSession.isOpen() ? 1 : 0);
-        r.channel("blaze", "running", "0/1", "", () -> BlazeSession.isRunning() ? 1 : 0);
-        r.channel("blaze", "drives", "0/1", "the drive runs on Blaze's Pinpoint samples", () -> BlazeSession.drives() ? 1 : 0);
-        r.channel("blaze", "feeds_eh", "0/1", "flywheel, turret, intake run on Blaze's Expansion Hub reads", () -> BlazeSession.feedsExpansionHub() ? 1 : 0);
-        r.channel("blaze", "drive_updates", "", "drive callbacks so far", () -> BlazeSession.driveUpdates);
-        r.channel("blaze", "mechanism_updates", "", "mechanism callbacks so far", () -> BlazeSession.mechanismUpdates);
-        r.watch("blaze", "fault", () -> BlazeSession.fault);
     }
 
     public static void gamepad(Recorder r, String name, final BetterGamepad g) {
@@ -152,8 +141,8 @@ public final class RobotRecording {
 
         if (t == null) return;
         final TurretController c = t.getController();
-        r.channel("turret", "target", "deg", "where it's told to go", () -> (t.getTargetPosition() - t.startPosition) / tpd());
-        r.channel("turret", "position", "deg", "encoder", () -> (t.getCurrentPosition() - t.startPosition) / tpd());
+        r.channel("turret", "target", "deg", "where it's told to go", () -> t.getTargetPosition() / tpd());
+        r.channel("turret", "position", "deg", "encoder", () -> t.getCurrentPosition() / tpd());
         r.channel("turret", "error", "deg", "target - position", () -> (t.getTargetPosition() - t.getCurrentPosition()) / tpd());
         r.channel("turret", "aim_error", "deg", "what the aim gate checks (smoothed)", t::getAimErrorDegrees);
         r.channel("turret", "velocity", "deg/s", "filtered", () -> t.getVelocity() / tpd());
@@ -193,7 +182,9 @@ public final class RobotRecording {
         r.channel("flywheel", "observer_innovation", "ticks/s", "reading - model", () -> f.observer.innovation);
         r.channel("flywheel", "contacts", "", "balls the observer saw hit", f::getContacts);
         r.channel("flywheel", "contact_error", "ticks/s", "last ball's speed - target", () -> f.lastContactError);
-        r.channel("flywheel", "contact_speed", "ticks/s", "last ball's speed when it hit", () -> f.lastContactSpeed);
+        r.channel("flywheel", "contact_speed", "ticks/s", "what the last ball got: the wheel over its contact (acceleration included)", () -> f.lastContactSpeed);
+        r.channel("flywheel", "contact_wheel_speed", "ticks/s", "the wheel just before the last ball hit", () -> f.lastContactWheelSpeed);
+        r.channel("flywheel", "contact_accel", "ticks/s^2", "the wheel's acceleration just before the last ball hit", () -> f.lastContactAccel);
         r.channel("flywheel", "contact_ago", "s", "how long ago the last ball hit", () -> Clock.seconds() - f.lastContactTime);
         r.channel("flywheel", "ball_drop", "ticks/s", "speed a ball takes, learned", () -> f.observer.ballDrop);
         r.channel("flywheel", "window_below", "ticks/s", "this shot's room slow (CellGeometry)", () -> f.windowBelow);
@@ -222,7 +213,7 @@ public final class RobotRecording {
         r.flag("shooter", "auto_aim", "", s::isAutoAimOn);
         r.flag("shooter", "locked", "turret held at 0 (gamepad 1 Y)", s::isTurretLocked);
         r.flag("shooter", "aim_usable", "inside the travel, not mid-swing", s::isAimSolutionUsable);
-        r.flag("shooter", "close_cell", "aiming at the CLOSE cell", s::isCloseCell);
+        r.flag("shooter", "scoring_cell", "aiming at the HIVE's scoring-side CELL (0 = audience side)", s::isScoringSideCell);
         r.channel("shooter", "aim_raw", "deg", "aim before routing (-180..180)", () -> s.rawAimDegrees);
         r.channel("shooter", "aim", "deg", "aim after routing (the turret's target)", () -> s.tt);
         r.channel("shooter", "aim_rate", "deg/s", "", () -> s.aimRateDegrees);
@@ -236,8 +227,12 @@ public final class RobotRecording {
         r.channel("shooter", "flywheel_target", "ticks/s", "what the aim asked for", () -> s.flywheelTargetVelocity);
         r.channel("shooter", "manual_velocity", "ticks/s", "tuner/auto override (NaN = none)", () -> s.manualFlywheelVelocity);
         r.channel("shooter", "shot_distance", "in", "still distance the flywheel speed is for", () -> s.shotDistance);
-        r.channel("shooter", "shot_time", "s", "flight time used", () -> s.shotTime);
-        r.channel("shooter", "shot_miss", "in", "+ long / - short with the speed it's at", () -> s.shotMissInches);
+        r.channel("shooter", "shot_time", "s", "flight time (BallFlight: drag, backspin lift)", () -> s.shotTime);
+        r.channel("shooter", "shot_miss", "in", "+ long / - short with the speed the next ball gets", () -> s.shotMissInches);
+        r.channel("shooter", "ball_speed", "ticks/s", "what the next ball gets from the wheel (lag, acceleration, contact)", () -> s.ballSpeed);
+        r.channel("shooter", "launch_speed", "in/s", "ball speed off the hood the shot needs (launcher frame)", () -> s.shot.launchSpeed);
+        r.channel("shooter", "launch_heading", "deg", "where the ball must leave toward (field), moving shots included", () -> Math.toDegrees(s.shot.heading));
+        r.flag("shooter", "shot_solved", "the moving-shot solve converged (else it aims as if still)", () -> s.shot.converged);
         r.flag("shooter", "will_score", "miss gate", Shooter::shotWillScore);
         r.channel("shooter", "approach", "deg", "off straight-on to the CELL", () -> s.cell.approachDegrees);
         r.channel("shooter", "window_slow", "", "fraction slower than the aim-point speed that still goes in (drag-free)", () -> s.cell.slow);
@@ -283,8 +278,15 @@ public final class RobotRecording {
 
         if (a == null) return;
         r.flag("fiarm", "deployed", "", () -> a.getState() == FIArm.FIArmState.DEPLOY);
-        r.channel("fiarm", "left", "", "servo (its state's)", () -> a.getState().getLeftPosition());
-        r.channel("fiarm", "right", "", "servo (its state's)", () -> a.getState().getRightPosition());
+        r.channel("fiarm", "servo", "", "flower linkage servo", () -> FIArm.position(a.getState()));
+    }
+
+    public static void dropdown(Recorder r, final Dropdown d) {
+
+        if (d == null) return;
+        r.flag("dropdown", "down", "down while the intake runs", () -> d.getState() == Dropdown.DropdownState.DOWN);
+        r.channel("dropdown", "left", "", "servo", () -> Dropdown.position(d.getState(), Dropdown.LEFT));
+        r.channel("dropdown", "right", "", "servo", () -> Dropdown.position(d.getState(), Dropdown.RIGHT));
     }
 
     public static void context(Recorder r, String opMode, String alliance, HardwareMap hardwareMap) {

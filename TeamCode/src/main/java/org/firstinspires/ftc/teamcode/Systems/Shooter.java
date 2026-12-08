@@ -4,6 +4,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 
+import org.firstinspires.ftc.teamcode.Constants.FieldConstants;
 import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
 import org.firstinspires.ftc.teamcode.Constants.GeneralConstants;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
@@ -49,7 +50,6 @@ public class Shooter extends Subsystem {
         this.controller2 = controller2;
     }
 
-    private double turretStartPosition;
 
     private Goal goal;
 
@@ -72,7 +72,7 @@ public class Shooter extends Subsystem {
 
         goal = Goal.forAlliance(alliance.getAlliance());
 
-        turretAimPosition = turretStartPosition = turret.startPosition;
+        turretAimPosition = 0;
 
         flywheel.reset();
     }
@@ -96,14 +96,12 @@ public class Shooter extends Subsystem {
 
     public double flywheelTargetVelocity;
     public double manualFlywheelVelocity = Double.NaN;
-    //added to the table's speed (the SHT's probes)
     public double tableOffset;
-    //a live tuner's TURRET_RATE_FEEDFORWARD_SCALE, NaN = the constant
     public double turretRateScale = Double.NaN;
 
     private boolean autoAim = true;
     private boolean turretLocked;
-    private boolean closeCell, cellChosen;
+    private boolean scoringSideCell, cellChosen;
     private int swings;
 
     @Override
@@ -123,7 +121,6 @@ public class Shooter extends Subsystem {
             turretLocked = !turretLocked;
             Recorder.note("driver", turretLocked ? "turret locked at 0" : "turret aiming");
         }
-        //flywheel always on from START
         updateMechanisms(true, autoAim && !turretLocked);
     }
 
@@ -152,14 +149,14 @@ public class Shooter extends Subsystem {
 
         turretPose = getTurretPoseFromBotPose(currentRobotPose);
 
-        double y = currentRobotPose.y(), line = ShooterConstants.FAR_ZONE_CLOSE_ZONE_BARRIER, band = ShooterConstants.CELL_SWITCH_BAND_INCHES;
-        boolean wasClose = closeCell;
-        if (y > line + band) closeCell = true;
-        else if (y < line - band) closeCell = false;
-        else if (!cellChosen) closeCell = y > line;
-        if (cellChosen && wasClose != closeCell) Recorder.note("shooter", closeCell ? "cell CLOSE" : "cell FAR", y);
+        double y = currentRobotPose.y(), line = FieldConstants.HIVE_CENTER_Y, band = ShooterConstants.CELL_SWITCH_BAND_INCHES;
+        boolean wasScoringSide = scoringSideCell;
+        if (y > line + band) scoringSideCell = true;
+        else if (y < line - band) scoringSideCell = false;
+        else if (!cellChosen) scoringSideCell = y > line;
+        if (cellChosen && wasScoringSide != scoringSideCell) Recorder.note("shooter", scoringSideCell ? "cell SCORING side" : "cell AUDIENCE side", y);
         cellChosen = true;
-        goalCoordinate = closeCell ? goal.getCloseCoordinate() : goal.getFarCoordinate();
+        goalCoordinate = goal.getCellCoordinate(scoringSideCell);
         boolean goalSet = Goal.isSet(goalCoordinate);
 
         double vx = robotVelocity.vx - robotVelocity.omega * offsetY(turretPose.heading());
@@ -177,15 +174,15 @@ public class Shooter extends Subsystem {
 
         double gx = goalSet ? goalCoordinate.x() - turretPose.x() : 0;
         double gy = goalSet ? goalCoordinate.y() - turretPose.y() : 0;
-        double actual = flywheel.getCurrentVelocity();
-        boolean near = Math.abs(actual - flywheelTargetVelocity) <= ShooterConstants.SOTM_ACTUAL_SPEED_BAND;
-        shotMissInches = goalSet && near ? shot.missInches(gx, gy, vx, vy, actual, ShooterConstants.FLYWHEEL_FIT_EXTRAPOLATE_INCHES) : Double.NaN;
-        if (shotMissInches != shotMissInches) shot.equivalentDistance(gx, gy, vx, vy);
+        if (goalSet) shot.equivalentDistance(gx, gy, vx, vy);
+        ballSpeed = flywheel.getBallSpeed();
+        boolean near = Math.abs(ballSpeed - flywheelTargetVelocity) <= ShooterConstants.SOTM_ACTUAL_SPEED_BAND;
+        shotMissInches = goalSet && near ? shot.missInches(gx, gy, vx, vy, ballSpeed, ShooterConstants.FLYWHEEL_FIT_EXTRAPOLATE_INCHES) : Double.NaN;
         shotTime = shot.time;
         double extrapolate = ShooterConstants.FLYWHEEL_FIT_EXTRAPOLATE_INCHES;
         boolean covered = FLYWHEEL_MODEL.isValid() && Math.abs(FLYWHEEL_MODEL.evaluate(FLYWHEEL_MODEL.maxDistance()) - FLYWHEEL_MODEL.evaluate(FLYWHEEL_MODEL.minDistance())) > 1 && shotDistance >= FLYWHEEL_MODEL.minDistance() - extrapolate && shotDistance <= FLYWHEEL_MODEL.maxDistance() + extrapolate;
         publishMiss(shotMissInches, covered);
-        virtualGoal = goalSet ? new Pose(goalCoordinate.x() - vx * shotTime, goalCoordinate.y() - vy * shotTime) : goalCoordinate;
+        virtualGoal = goalSet ? new Pose(turretPose.x() + shot.aimX, turretPose.y() + shot.aimY) : goalCoordinate;
         distanceToGoal = goalSet ? turretPose.distance(virtualGoal) : Double.NaN;
 
         if (rampUp) flywheel.setVelocity(flywheelTargetVelocity, false);
@@ -198,8 +195,8 @@ public class Shooter extends Subsystem {
 
             double angleToGoal = Math.toDegrees(Math.atan2(virtualGoal.y() - aimTurretPose.y(), virtualGoal.x() - aimTurretPose.x()));
 
-            double rawtt = MathUtil.normalizeAngleDeg(angleToGoal - Math.toDegrees(aimBotPose.heading()));
-            double turretNow = ShooterConstants.TURRET_AIM_DIRECTION * (turret.getPosition() - turretStartPosition) / ShooterConstants.TURRET_TICKS_PER_DEGREE;
+            double rawtt = MathUtil.normalizeAngleDeg(angleToGoal - Math.toDegrees(aimBotPose.heading()) - ShooterConstants.TURRET_HOME_HEADING_DEGREES);
+            double turretNow = ShooterConstants.TURRET_AIM_DIRECTION * turret.getPosition() / ShooterConstants.TURRET_TICKS_PER_DEGREE;
             double aimRate = getTurretAimRate(aimBotPose, robotVelocity, virtualGoal);
             double min = ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES, max = ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES;
             tt = turretRoute.update(rawtt, aimRate, turretNow, min, max, ShooterConstants.TURRET_SWING_MARGIN_DEGREES, Clock.seconds());
@@ -207,10 +204,10 @@ public class Shooter extends Subsystem {
             aimRateDegrees = aimRate;
             if (turretRoute.hasSwung()) {
                 swings++;
-                Recorder.note("turret", "swing a full turn to", tt);//keep cuz wrap around can overshoot and take a long time to settle so use its log to see how we can improve tuning
+                Recorder.note("turret", "swing a full turn to", tt);
             }
 
-            turretAimPosition = ShooterConstants.TURRET_AIM_DIRECTION * tt * ShooterConstants.TURRET_TICKS_PER_DEGREE + turretStartPosition;
+            turretAimPosition = ShooterConstants.TURRET_AIM_DIRECTION * tt * ShooterConstants.TURRET_TICKS_PER_DEGREE;
 
             turretAimVelocity = turretRoute.isOutside(min, max) ? 0 : ShooterConstants.TURRET_AIM_DIRECTION * (turretRateScale == turretRateScale ? turretRateScale : TurretConstants.TURRET_RATE_FEEDFORWARD_SCALE) * aimRate * ShooterConstants.TURRET_TICKS_PER_DEGREE;
         }
@@ -219,29 +216,24 @@ public class Shooter extends Subsystem {
             tt = 0;
             rawAimDegrees = Double.NaN;
             aimRateDegrees = 0;
-            turretAimPosition = turretStartPosition;
+            turretAimPosition = 0;
             turretAimVelocity = 0;
         }
 
         turret.setPosition(turretAimPosition);
         turret.setTargetVelocity(turretAimVelocity);
 
-        //with Blaze they run on each Expansion Hub bulk read instead
-        if (!mechanismsElsewhere) {
-            flywheel.update();
-            turret.update();
-        }
+        flywheel.update();
+        turret.update();
     }
 
-    public boolean mechanismsElsewhere;
+    public final ShotSolver shot = new ShotSolver(FLYWHEEL_MODEL);
+    public final CellGeometry cell = new CellGeometry(shot.flight);
 
-    public final CellGeometry cell = new CellGeometry();
-
-    //how far under / over the target still goes in from here, for the feed gate and the logs
     private void shotWindow(boolean goalSet) {
 
         double exit = CellGeometry.aimZ() - ShooterConstants.SHOT_RISE_INCHES;
-        boolean in = goalSet && cell.update(goalCoordinate.x(), goalCoordinate.y(), closeCell, turretPose.x(), turretPose.y(), exit, ShooterConstants.SHOT_LAUNCH_ANGLE_DEGREES);
+        boolean in = goalSet && cell.update(goalCoordinate.x(), goalCoordinate.y(), scoringSideCell, turretPose.x(), turretPose.y(), exit, ShooterConstants.SHOT_LAUNCH_ANGLE_DEGREES);
         double scale = FlywheelConstants.FEED_GATE_WINDOW_SCALE * flywheelTargetVelocity;
         double min = FlywheelConstants.FEED_GATE_MIN_BAND, max = FlywheelConstants.FEED_GATE_MAX_BAND;
         flywheel.windowBelow = in ? MathUtil.clamp(scale * cell.slow, min, max) : FlywheelConstants.FEED_GATE_DEFAULT_BELOW;
@@ -249,8 +241,7 @@ public class Shooter extends Subsystem {
     }
 
     private static final FlywheelVelocityModel FLYWHEEL_MODEL = new FlywheelVelocityModel();
-    private final ShotSolver shot = new ShotSolver(FLYWHEEL_MODEL);
-    public double shotDistance, shotTime, shotMissInches = Double.NaN;
+    public double shotDistance, shotTime, shotMissInches = Double.NaN, ballSpeed = Double.NaN;
 
     private static double lastMiss = Double.NaN;
     private static long lastMissNs = Long.MIN_VALUE / 2;
@@ -312,16 +303,10 @@ public class Shooter extends Subsystem {
 
     private void goalAimUpdate() {
 
-        if (controller2.bHasJustBeenPressed) {
-            turretStartPosition-=ShooterConstants.TURRET_HOME_POSITION_INCREMENT;
-        }
-        else if (controller2.xHasJustBeenPressed) {
-            turretStartPosition+=ShooterConstants.TURRET_HOME_POSITION_INCREMENT;
-        }
-
         double up = (controller2.dpad_upHasJustBeenPressed ? 1 : 0) - (controller2.dpad_downHasJustBeenPressed ? 1 : 0);
         double right = (controller2.dpad_rightHasJustBeenPressed ? 1 : 0) - (controller2.dpad_leftHasJustBeenPressed ? 1 : 0);
-        if (up != 0 || right != 0) goal.nudgeFromDriver(currentRobotPose, up * ShooterConstants.GOAL_NUDGE_INCHES, right * ShooterConstants.GOAL_NUDGE_INCHES);
+        boolean side = cellChosen ? scoringSideCell : Goal.onScoringSide(currentRobotPose);
+        if (up != 0 || right != 0) goal.nudgeFromDriver(side, up * ShooterConstants.GOAL_NUDGE_INCHES, right * ShooterConstants.GOAL_NUDGE_INCHES);
     }
 
     private int relocalizations;
@@ -334,8 +319,8 @@ public class Shooter extends Subsystem {
         controller1.rumble(GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME);
     }
 
-    public boolean isCloseCell() {
-        return closeCell;
+    public boolean isScoringSideCell() {
+        return scoringSideCell;
     }
 
     public int getSwings() {
@@ -357,9 +342,4 @@ public class Shooter extends Subsystem {
     public boolean isAutoAimOn() {
         return autoAim;
     }
-
-    public String getCurrentZoneBasedOnLocation() {
-        return Goal.isClose(currentRobotPose) ? "CLOSE" : "FAR";
-    }
-
 }

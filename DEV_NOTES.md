@@ -3,6 +3,306 @@
 Project decisions, gotchas and caveats. Referenced by [AGENTS.md](./AGENTS.md).
 Newest notes at the top.
 
+**How systems work now lives next to their code** (no paragraph comments in classes):
+- flywheel + shots: `TeamCode/.../Systems/Flywheel/FLYWHEEL.md`;
+- SHT: `TeamCode/.../Tuners/ShooterHyperTuning/SHT.md`;
+- match load for tuners: `TeamCode/.../Tuners/Load/LOAD.md`;
+- intake, dropdown, FIArm: `TeamCode/.../Systems/Intake/INTAKE.md`;
+- flywheel agent + human tuner, wheel model, sim-vs-real review: `TeamCode/.../Tuners/FlywheelAgent/FLYWHEEL_AGENT.md`.
+
+**2026-12-06 PID review (no sudoxE logs yet):** the Sim says sudoxE's two motors double accel per volt and the old gains then
+oscillate (overshoot 130, hold 48 ticks/s rms). The structure isn't the problem yet; the numbers are the old robot's. Run the
+Flywheel Agent Tuner, then a Human Tuner session, then `flywheel_fit.py compare` before deciding on any controller change.
+
+These notes keep history and evidence.
+
+## 2026-12-06 — Shots: backspin, drag and the wheel's acceleration
+
+**The ball in the air** (`Systems/Flywheel/BallFlight`, twin `Flight` in `tools/field_geometry.py`; numbers in docs/FIELD.md).
+- **Spin:** the ball rolls between the wheel and the still hood, so it leaves with backspin of about its own speed.
+  - Magnus lift goes across the path. On our 72° lob that's mostly backward on the way up: a still shot needs more speed and
+    flies longer than with drag alone.
+  - The drag-free arc said 0.72 s at 48 in; the model says 0.81 s.
+- **Used by:**
+  - `ShotSolver`: moving shots, the flight time and the miss gate;
+  - `CellGeometry`: the feed gate's window and each ball's window in the video fit.
+  - `SHOT_PHYSICS` off gives back the old arc exactly.
+- **The flywheel table stays the truth for still shots.** The model turns a still distance into a launch speed and back; a
+  moving shot is solved as the launch speed and heading that bring the real ball down on the goal. That becomes the "equivalent
+  still distance" whose table speed the flywheel runs.
+- **Moving-shot solve:** damped Newton on (speed, heading).
+  - Starts: last loop's answer (≈2 iterations), the virtual-goal guesses, then a coarse scan.
+  - `ShotSolverTest` checks every shot it solves lands within 0.05 in. Every one it can't is proven unsolvable within the
+    table's speeds by brute force: fast toward a close goal leaves a throw shorter than any 72° shot, and fast away needs more
+    speed than the table has.
+  - `shooter.shot_solved` logs it, and an unsolved shot aims as if still.
+  - The turret aims along the solved heading (`virtualGoal` = turret + the solve's aim), not at goal − v·t.
+- **Cost:** two solves + the miss ≈ 110 µs on a desktop per loop. The window is ≈ 250 µs when recomputed, reused within 1 in,
+  or 6 in for 0.1 s. Shooter's window shares the solver's flight, so there's one still-shot table: ≈ 80 ms to build on a
+  desktop (~10× on the Control Hub, at INIT and whenever a `SHOT_*` constant changes on the dashboard).
+- `SHOT_TIMES_OF_FLIGHT` is gone (never filled). The model gives the time; tune drag and lift against measured flight times.
+  `SOTM_TIME_SCALE` now scales the robot velocity the solve counts.
+- **Launch angle:** `field_geometry.py fit-angle` on the old bot's table says 63.5° (physics) / 66.5° (drag-free), not 72°. But
+  both imply a launch at 0.9 of the wheel's surface speed (a rolling ball gets ~0.5), so that table can't pin it. 72 stays
+  until sudoxE's table is fit.
+
+**The wheel's acceleration:** a ball rides the wheel for `FLYWHEEL_CONTACT_SECONDS` (0.04 s) and leaves with its mean speed
+over that. A wheel still recovering from the last ball (or overshooting) gives it a different speed from the one read just
+before.
+- `FlywheelObserver`: `contactSpeed` = the wheel just before + half its acceleration × the contact time
+  (`contactWheelSpeed`, `contactAccel` logged too).
+  - `predict` (the feed gate's view) is the mean speed over the contact.
+  - `felt()` is the same for a ball touching now.
+- `Flywheel.getBallSpeed()` / `getBallSpeedIn(s)` are what everything about the shot uses: the miss gate, the auto's "fast
+  enough" check (judged at `firstContactSeconds`, when the ball gets there), the ShotGate, the SHT's ball scores.
+  `getCurrentVelocity` stays for control and display.
+- **Sim:** `FlywheelBursts` now judges each ball by the wheel's mean speed over its contact (its own drop added back).
+  `contactSpeedIsWhatTheBallGets` (balls 0.2 s apart): the code's per-ball speed is 6.6 ticks/s from the truth, against 8.8
+  reading the wheel just before.
+- **Video fit:** newer logs' `flywheel.contact_speed` is that speed. For older logs `shot_video.py` adds the same half
+  acceleration from the logged observer. `sht-20280515` refreshed with the physics windows (all 49 marks kept), and its
+  proposed table didn't change.
+
+**Still failing, not from this:** `FlywheelBurstTest.oldSystemMissesLikeTheVideo` (failed before, now 0.36 vs 0.40) and
+`TurretControllerTest.deadEncoderIsCaught` (turret only).
+
+## 2026-12-06 — Goals: no more DECODE CLOSE/FAR
+
+- **What the field has:** each alliance HIVE has 2 CELLs, the field CAD's **Cell (Scoring)** and **Cell (Audience)**. Read
+  from the field assembly over the Onshape API: CAD origin = field center, Pedro = CAD + 72.
+  - HIVEs at x 59.25 / 84.75.
+  - Scoring cells at y ≈ 87–92 and audience cells at y ≈ 52–57 (part origins, not the openings).
+  - That matches the `FieldConstants` aim points, so no number changed.
+- **What changed:** only DECODE's close/far-zone wording:
+  - `RED/BLUE_GOAL_SCORING_*` / `_AUDIENCE_*` and `FieldConstants.HIVE_CENTER_Y` (was `ShooterConstants.FAR_ZONE_CLOSE_ZONE_BARRIER`);
+  - `Goal.onScoringSide` / `getCellCoordinate(scoringSide)`;
+  - the autos' `FIRST_CELL_SCORING_SIDE`;
+  - the log channel `shooter.scoring_cell` (was `close_cell`) and its events `cell SCORING side` / `cell AUDIENCE side`.
+- **Behavior is the same:** the Shooter aims at the CELL that opens toward the robot's half (3 in of hysteresis), and
+  the flywheel speed comes from the one distance table.
+- **One fix:** the driver's d-pad goal nudge now moves the CELL the aim actually picked. It used to re-pick without
+  hysteresis, so near y = 72 it could nudge the other CELL.
+
+## 2026-12-06 — Tune loop: SHT + video -> code
+
+`tools/tune_loop.py`, steps in docs/TUNE_LOOP.md. Decisions:
+- **The SHT's learned gains never reached the code before.** It resumed from its own SD card session, and
+  `TunedConstants` was rebuilt from the last Turret Autotuner every build.
+  - Now `apply` writes the flywheel gains into `FlywheelConstants`.
+  - It writes the turret gains into `TunedConstants` and `tuning-data/tune-loop/accepted.csv`. `TuningAnalyzer.reviewed`
+    re-applies that file every build unless a Turret Autotuner run is newer than the reviewed SHT session (same robot
+    clock, names compare as text).
+  - `TunedConstants.TUNE_LOOP_SHT` makes the SHT skip resuming that session and older ones.
+- **The video's vote is a veto, not a score.** Too few balls per trial to re-judge a knob from the video. A trial whose
+  marked balls were 25%+ spoiled (jam, hit, rattled, ...) doesn't move the code.
+- **SHT time vs robot-log time:** the robot log's zero is at INIT, the SHT's at START (7.85 s apart in the 2028-05-15 00:29
+  session, 0.55 s in the 13:20 one). Found by flywheel-speed cross-correlation around the first-loop difference, ±3 s,
+  correlation 0.98-0.99.
+- **Pods from turns in place:**
+  - Fit: v_field = R(heading) · e · omega, where e is the offset error in the robot frame.
+  - On the old bot's logs: 0.28 ± 0.22 and −0.59 ± 0.24 in. Not significant, so it proposed nothing. That bot's
+    logs say nothing about sudoxE.
+  - A robot that physically turns about another point looks identical, so the video (does it stay on its tiles?) decides.
+    Pods are hardware: `--pods` only after asking.
+- **Turret travel stays ±200°** (`ShooterConstants.MIN/MAX_TURRET_POSITION_IN_DEGREES`). The loop doesn't touch it.
+
+## 2026-12-06 — sudoxE: every mechanism, and the FIArm linkages
+
+Done by the AGENTS.md rule "Porting the code to a new robot or CAD". CAD frame: −Y forward, +X left, Z up; drive center CAD
+(−2.975, −1.21); floor z −1.23.
+
+| Mechanism | Actuators / sensors (CAD) | Drive | Code | Status |
+|---|---|---|---|---|
+| Drivetrain | 4× goBILDA 6000 rpm bare, 104 mm mecanum | geared to 108T hub gears | `DrivetrainConstants`, Pedro | Foresight constants are the old bot's: re-run Pedro tuning |
+| Odometry | Pinpoint, 2× 4-bar 32 mm pods | — | `xPodOffset −3.31`, `yPodOffset −6.55` | directions: Pinpoint tuner |
+| Turret | 2× Axon Max (CR), ELC Encoder V2 analog | 80T→20T, 18T→72T (net 1:1); encoder 4:1 | `TurretBase`, `AnalogEncoder` | done (12-06 entry below); range: see below |
+| Flywheel | 2× goBILDA 6000 rpm bare | 20T→40T belts (2:1 down) | `Flywheel` (`shooter`, `shooter2`) | gains and table re-tune |
+| Feeder rollers | driven off the flywheel shaft | 40T→20T | none needed | — |
+| Hood | stationary hood | none | none | — |
+| Intake | rollers, intake motor | belts | `Intake`, `GeneralVeloMotor` | unchanged |
+| Blocker | Speed Servo + 4-hole servo arm → Stopper Linkage → Ball Blocker | four-bar | `Blocker` | below |
+| Intake dropdown | 2× Axon Mini | non-Grashof four-bar each | `Systems/Intake/Dropdown` (`dropdownleft`, `dropdownright`) | split 12-06, below |
+| **FIArm** (flower-intaking arm) | flower linkage: 1× goBILDA Speed Servo | Grashof four-bar | `Systems/Intake/FIArm` (`flower`) | split 12-06, below |
+
+**Corrected later on 12-06:** the dropdown is not part of the FIArm (Pranav: "the intake dropdown is 2 servos and different
+from FIArm which is Flower intake arm ... only 1 servo"). TeleOp: FIArm = gamepad 1 left bumper, dropdown down whenever the
+intake runs. The autos still deploy both together at the FLOWERS (their poses come from the dropdown's reach) until he says how
+they should go. The linkage numbers below were already per mechanism and stay; constants are now `DROPDOWN_*` and `FIARM_*`.
+
+- **Dropdown** (per side; pivots and pins from the mates, in the side plane):
+  - links: servo axis (−5.72, 4.15), crank pin (−7.00, 3.95), coupler pin on the dropdown (−8.32, 3.60);
+  - the dropdown pivots on the first intake roller shaft (−7.66, 3.26);
+  - crank 1.296, coupler 1.366, rocker 0.742, ground 2.134 in;
+  - **non-Grashof**: the servo can turn only −55..+86° from the CAD pose.
+  - The CAD pose is the dropdown's down dead point: the output is at its extreme, so a push on the rollers can't
+    back-drive it.
+  - From there either way raises it: +55° servo → 92° up, −55° → 86° up, right at the other toggle (avoid).
+- **Flower linkage:**
+  - links: Speed Servo axis (−5.01, 6.28), 120 mm beam crank → `Flower Linkage` → `Flower Plate`;
+  - the plate pivots on the 10-hole U-channel at (−5.91, −0.52);
+  - crank 4.105, coupler 5.051, rocker 6.941, ground 6.859 in; Grashof, so the crank turns all the way round.
+  - The CAD pose is the plate's down end (output extreme), and either way raises it: 150° → ~70° up (max 73°).
+- **Code:**
+  - `FIARM_DEPLOY` {left, right, flower} = each servo's position at its down dead point.
+  - `RETRACT = DEPLOY + FIARM_RAISE_SERVO_DEGREES / FIARM_SERVO_RANGE_DEGREES`: {55, 55, 150} over {355, 355, 300}. The ranges
+    are the Axon and goBILDA defaults; set them to how the servos are programmed.
+  - New servo: `flower`. The positions are clamped to 0..1.
+- **Calibrate on the robot:**
+  1. Set each `FIARM_DEPLOY` so its linkage sits exactly at the down dead point. That's the point where turning the servo
+     either way starts lifting.
+  2. Check that RETRACT lifts each part and nothing hits.
+  - The raise direction can't be wrong (both ways lift), but the dropdown must not go the −55° way, into its other toggle.
+
+**Blocker:**
+- Links: servo (1.12, 2.75), arm pin (0.34, 2.22), blocker pin (−0.37, 1.87); the blocker pivots on the 80 mm shaft at
+  (0.06, 0.60).
+- Crank 0.943, coupler 0.792, rocker 1.341, ground 2.397 in. **Non-Grashof**: the servo can turn only −32..+92° from the CAD
+  pose.
+- The CAD pose is a dead point (the output's extreme), so a ball pushing on it can't open it. That's BLOCK.
+- CLEAR is now `BLOCK − BLOCKER_CLEAR_SERVO_DEGREES / BLOCKER_SERVO_RANGE_DEGREES` (90 / 300). That's the same 0.7 / 1.0 as
+  before, but it's now known that:
+  - +90° of servo swings the blocker ~57°;
+  - the other way the linkage locks at −32° and the servo stalls.
+- On the robot, check that 0.7 swings it open. If it stalls instead, the direction is the locking side: flip
+  `BLOCKER_SERVO_DIRECTION` and re-find BLOCK at the dead point.
+
+**Turret cable chain.**
+- It's a rotary chain in three rings about the turret axis:
+  - inner, on the turret's Bottom Turret Plate, r 2.9-3.8 in;
+  - chain links, r 4.0-5.4 in;
+  - outer, on the chassis Turret Plate at 135° CW from the front, r 5.6-6.4 in.
+- The links are fastened in one pose, with no joint limits and no stops modeled. So the CAD can't drag to an end, and
+  ±200° from home is unconfirmed.
+- Turn the turret by hand to each end with the wiring in, and set `MIN/MAX_TURRET_POSITION_IN_DEGREES` to that minus margin.
+
+## 2026-12-06 — sudoxE CAD re-read: pods, turret encoder, mass
+
+Onshape `3db883199cbbc6a4de3fb1aa`, Main Assy, read on 12-06.
+
+**Pinpoint pods.** Each wheel's center and axle direction came from its tessellated geometry. Drive center = CAD
+(−2.975, −1.21); −Y = forward, +X = left.
+- Forward pod (axle along X, rolls along Y): wheel at CAD (−6.28, 5.19), so **3.31 in right** of center:
+  `xPodOffset = −3.31` (goBILDA: left is +).
+- Strafe pod (axle along Y, rolls along X): wheel at CAD (0.74, 5.34), so **6.55 in behind** center:
+  `yPodOffset = −6.55` (forward is +).
+- The CAD hangs both arms below the floor (springs not compressed). That moves each wheel only along its own rolling
+  direction, which these offsets don't use.
+- The pod directions are still the old bot's: run the Pinpoint tuner. The Foresight constants are the old bot's too.
+
+**Turret encoder: why it needs no homing, and the one rule it does need.**
+- The ELC Encoder V2 analog output is absolute over one turn of its own shaft (0-3.3 V, factory zero at the notch).
+- Measured from tooth edges:
+  - the 72T is an external spur gear, tip radius 2.55 in (OD 5.1 in, module 1.75);
+  - the 18T sits 3.10 in from the turret axis, exactly (72+18)·1.75/2 = 78.75 mm;
+  - the encoder insert is on that 18T's shaft (with the 20T the servos drive).
+- So the encoder turns 4× per turret turn, and a voltage names the turret's angle only within 90°.
+- The fix is to start the turret within ±45° of straight back, not to home it: then exactly one angle in that window
+  matches the voltage.
+  - Every auto homes the turret at the end, so TeleOp INIT is always in the window.
+- Removed:
+  - `TurretBase.startPosition` and `Shooter.turretStartPosition`;
+  - the quadrature fallback (`TURRET_ENCODER_ANALOG`) and `wrapIntoTravel`;
+  - the auto handoff's turret ticks.
+- `TURRET_ANALOG_HOME_VOLTS = 0`: mount the encoder with its notch on the white mark when the turret is straight back, or
+  measure the volts there.
+- Making it fully absolute would need the encoder to turn 1:1 with the turret (on the turret axis, or its own 72T).
+- The cable chain isn't in the assembly, so the ±200° travel isn't checked by CAD.
+
+**Mass:** 9.38 kg in CAD, with no wiring; the center of mass is ~0.15 in ahead of the drive center. Profile
+`robot.mass_kg = 9.38` (manual).
+
+## 2026-12-05 — Blaze removed
+
+BlazeFTC is gone, at Pranav's request. It had been off (`BlazeConstants.ENABLED = false`) since the 2028-05-12 runs froze loops
+150-650 ms.
+
+- Every OpMode now runs exactly the way it did with Blaze off: one loop that reads, updates the follower and the mechanisms, and
+  writes.
+- **Deleted:**
+  - `Utility/Blaze/` (`BlazeSession`, `BlazeLocalizer`), `Constants/BlazeConstants`, `tools/blaze_check.py`;
+  - the `dev.anygeneric:blazeftc` + `blazeftc_pedro3` dependencies and their Maven repository.
+- **Deleted from `TeleOpBaseOpMode`:** the `usesBlaze` / `driveUpdate` / `mechanismUpdate` / `updateFollower` / `runDrive` /
+  `mechanismsInLoop` hooks and the shared lock.
+- **Also deleted:**
+  - `Drivetrain.throughFollower`; `readButtons` / `driveFromSticks` are back inside `update()`;
+  - `Shooter.mechanismsElsewhere` and `Intake.motorElsewhere`;
+  - the auto subsystems' `control()` callbacks and locks;
+  - the `blaze.*` recording channels.
+- Every hub's bulk cache is cleared each loop again; the Expansion Hub's used to be skipped when Blaze filled it.
+- `TemporalLog.record` stays `synchronized` (harmless). The Blaze notes below are history.
+
+## 2026-12-01 — New robot sudoxE (V2) from CAD
+
+Source: Onshape doc `3db883199cbbc6a4de3fb1aa` ("'sudoxE' - V2 Biobuzz Athletech 26-27", Main Assy), read through the
+API on 12-01.
+
+**Frames:** same as the old CAD: −Y = robot forward (the intake), +X = left, +Z = up.
+- Drive center (the middle of the 4 mecanum wheels): CAD (−2.975, −1.21).
+- Floor: z = −1.23 (wheel center 0.81, 104 mm wheels).
+
+**Outline from the drive center:**
+- Frame front 10.23 in (the drivetrain plates, dropdown up), back 7.62 in, sides 8.07 in.
+- `FieldConstants.ROBOT_CENTER_TO_*` were 9.72 / 7.64.
+- The autos start back-on-wall, so their `START` moved 9.72 → 7.62 (blue: 134.28 → 136.38).
+- The path clearances in docs/AUTOS.md were checked with the old outline, so check them again.
+
+**Turret:**
+- Axis at CAD (−2.97, −0.88): **0.33 in behind** the drive center, centered left/right (`TURRET_POSITIONAL_OFFSET` was −2.82).
+- **Home (INIT, turret 0) faces straight back.** `TURRET_HOME_HEADING_DEGREES = 180` is subtracted from the aim in `Shooter`.
+- Travel stays ±200° from home, which is now 20° past straight *ahead*. The cable chain range wasn't checked in CAD.
+- Drive: 2× Axon Max with 80T hub gears → a 20T slip-fit gear (4× up), and an 18T on that shaft → the 72T turret gear
+  (4× down). Net 1:1, as before.
+- Encoder: an **ELC Encoder V2 in analog mode** (East Loop Components; datasheet: 0-3.3 V over one shaft turn, 0 at the notch,
+  quadrature 4000 CPR, 3.3-3.6 V supply) on the 18T shaft, so it turns 4 times per turret turn. It's on an analog port,
+  still named `turretEncoder`, so set it as an Analog Input in the RC config.
+  - `Utility/AnalogEncoder` turns the volts into a fraction of a turn and unwraps it (the shorter way round) into a continuous count
+    of `TURRET_ENCODER_TICKS_PER_REV` (4000, its quadrature CPR, so both modes agree) a turn. So
+    **`TURRET_TICKS_PER_DEGREE = 4000·4/360 ≈ 44.44`**, and everything downstream stays in ticks.
+  - Velocity comes from the change in count over time.
+  - `TURRET_ANALOG_DEADBAND_TICKS` (5, about 0.1°, ~4 mV) holds the count still through analog noise. Without it, noise would look like
+    motion to the dead-encoder cutoff, the "has counted" cap and the pulse hold.
+  - `TURRET_ANALOG_MIN/MAX_VOLTS` (0 / 3.3) are the datasheet's range. Check the real ends at the wrap by hand.
+  - **Unwrap limit:** the encoder can turn at most half a turn (45° of turret) between reads. At ~600°/s that is a 75 ms loop.
+    The old 150-650 ms Blaze freezes would break it (Blaze is off).
+  - `TURRET_ENCODER_ANALOG = false` goes back to quadrature on a motor port.
+  - **Absolute at INIT.** The output repeats every 90° of turret: the encoder sits on the 18T pinion's shaft, re-checked in CAD on
+    12-01. So a reading alone can't tell 10° from 100°.
+    - `TURRET_ANALOG_HOME_VOLTS` is the volts with the turret exactly straight back. Measure it once on the "Turret encoder" INIT
+      line.
+    - With it set, `TurretBase` takes the angle that reads like that and is nearest to the hint: the auto's handoff if there is
+      one, otherwise straight back.
+    - So the turret only has to start **within 45° of straight back**, not exactly. An auto that ends with it anywhere still hands
+      over correctly.
+    - Below 0 (the default, not measured yet): the old way, home = wherever it points at INIT.
+  - Gone: the gamepad 2 B/X home nudge (`TURRET_HOME_POSITION_INCREMENT`).
+  - Kept: `AutoHandoff`'s turret angle, as the hint that picks the right 90° when the turret ends an auto more than 45° from
+    straight back.
+- The turret's `TunedConstants` gain is in ticks, so it changes with ticks/deg. Re-run the Turret Autotuner.
+- In the profile, `turret.ticks_per_degree` is still the old bot's measured 68.27 (a manual value can't overwrite it).
+
+**Flywheel:**
+- **2× goBILDA 6000 rpm bare**, one on each end of the flywheel shaft, facing each other. Each runs a **20T → 40T** GT2 belt,
+  so the wheel turns at half motor speed.
+- Three 72 mm SWYFT wheels + a 72 mm Rhino; the axle is **10.24 in** above the floor (old 9.30).
+- The feeder: a 40T on the flywheel shaft → 20T → two 70A 1 in wheels under the flywheel.
+- Code: `shooter` + `shooter2` (`FLYWHEEL_MOTOR_2_DIRECTION` opposite), `FLYWHEEL_MOTOR_TO_WHEEL = 2`.
+- `SHOT_RISE_INCHES` 48.58 → 47.64 (exit 0.94 in higher with the axle). The hood exit point wasn't re-derived.
+- **Speed range:** the old table asked for 1450-1520 motor ticks/s at 1:1, about 3100-3260 wheel rpm. With 2:1 the wheel tops out at
+  ~3000 rpm (2800 ticks/s at the motor, unloaded). So the old wheel speeds can't be reached, and the table, gains
+  (`ACCEL_PER_VOLT`, kv, ks) and observer all need re-tuning on this bot.
+- Profile: `launcher.motor_count = 2`, `launcher.gear_ratio = 2`, `launcher.offset_forward_m = −0.0084`,
+  `launcher.exit_height_m = 0.316`, `robot.length_m = 0.453`, `robot.width_m = 0.410` (all manual, CAD).
+
+**FIArm (intake dropdown):**
+- Still 2× mirrored servos (Axon Mini, `dropdownleft` / `dropdownright`), on axes ±X at CAD x = −9.70 / 3.75.
+- They now drive the dropdown through a linkage (`Linkage`) instead of directly. No code change: same two `setPosition`s.
+- `FIARM_RETRACT` / `FIARM_DEPLOY` are the old bot's and must be re-set on the robot.
+
+**Not changed:** the Pinpoint pod offsets (re-run the Pinpoint tuner; in CAD the pods sit ~6.6 in behind center), the drive
+model, the old flywheel Sim replays (`FlywheelBurstTest` keeps 48.58: it replays the old bot's logs).
+**Also in CAD:** a Flower linkage with one Speed Servo on the Flower Servo Block, and a Stopper Linkage + servo arm by the
+ball blocker. Neither has code yet.
+
 ## 2026-11-14 (later still) — Flywheel gains from the logs; balls come 0.17 s apart
 
 - **`tools/flywheel_fit.py`:** runs the observer's model over the logged loops (speed, power × supply) and fits the wheel.
@@ -1322,7 +1622,7 @@ bandwidth"):
 - The analyzer (`Sim/.../tuning/TuningAnalyzer`) uses the robot's own `Encoder`, `VoltageCompensator` and
   `FlywheelVoltageFilterFit` sources, copied in at build time with a 1-line `DcMotorEx` stand-in in
   `Sim/src/tuningStubs`. It uses the last 5 sessions with at least 300 rows. It sets:
-  - loop time (median, which also sets `FlywheelTuner` `LOOP_TIME`; p95 too);
+  - loop time (median, which also sets `FlywheelHumanTuner` `LOOP_TIME`; p95 too);
   - flywheel and turret voltage filters (replay fit on the real hub voltage);
   - flywheel and turret velocity filter settings (bandwidth range and score memory, by smallest next-reading
     prediction error over 36 combinations, kept unless at least 2% better; the stale time is 2.5× the hub's
@@ -1348,7 +1648,7 @@ bandwidth"):
   weighted mix. Filters that fall far behind snap to the best one. There is nothing to tune.
 - Off-robot test on synthetic hub data: steady noise went from 11.6 to 3.4 RMS, about what a tuned low-pass
   gets. On spin-up it did 14.8 against 71.1 for the low-pass. It kept ball dips (lowest 1297 vs true 1303).
-- The PID now sees a smoother signal, so recheck the flywheel gains. `FlywheelTuner` shows `Raw Velocity`
+- The PID now sees a smoother signal, so recheck the flywheel gains. `FlywheelHumanTuner` shows `Raw Velocity`
   and `Filter Hz`.
 
 ## 2026-11-05 — Shooter subsystem
@@ -1380,7 +1680,7 @@ Symptom: with everything running, the shooter twitches and shoots high. Not yet 
   position is the bulk read from the top of the loop. `Flywheel.update()` timed it later, after
   `follower.update()` and `intake.update()`, and every 20 ms after its own voltage read. So dt varied with
   the rest of the robot's work, and velocity spiked both ways. P is clamped to -2/+3 V, so spikes that
-  saturate it average out positive: a net push that makes the flywheel run fast. `FlywheelTuner` sleeps
+  saturate it average out positive: a net push that makes the flywheel run fast. `FlywheelHumanTuner` sleeps
   60 ms per loop, which hid this. **Fix:** control now uses `getVelocity()` (the hub's own
   counts-per-second, part of the bulk read). `getVelocityEstimate()` still returns the old value, for
   comparison only.
@@ -1395,7 +1695,7 @@ Symptom: with everything running, the shooter twitches and shoots high. Not yet 
   fit from this run, using the flywheel hub's voltage read every loop. `FlywheelVoltageFilterTuner` now
   reads the same hub.
 - **Retune check:** gain units are unchanged (volts per tick/s), but P/D now see a much cleaner signal.
-  Recheck `FlywheelTuner` and `FlywheelLoadTuner` before trusting the old gains.
+  Recheck `FlywheelHumanTuner` and `FlywheelLoadTuner` before trusting the old gains.
 - **Turret:** `TurretBase` now uses the left turret servo's hub, through the shared
   `Utility/HubVoltage.forDevice` (the flywheel uses it too). Caveat: hub servo ports are powered from a
   regulated rail, not straight from the battery, so scaling the turret command by battery voltage may
@@ -1417,7 +1717,7 @@ Symptom: with everything running, the shooter twitches and shoots high. Not yet 
 - All five flywheel terms were already compensated: `toPower(p + i + d + v + s)` divides the sum by
   filtered battery volts. Don't compensate individual terms too, or it divides twice.
 - `FLYWHEEL_VOLTAGE_SAMPLE_PERIOD` and `FLYWHEEL_VOLTAGE_FILTER_TAU` are real tuning values, now live
-  in `FlywheelTuner`. `FLYWHEEL_NOMINAL_VOLTS` is deliberately not: it is only used until the first
+  in `FlywheelHumanTuner`. `FLYWHEEL_NOMINAL_VOLTS` is deliberately not: it is only used until the first
   valid sample, which is normally taken in the first `update()`, and it is not a gain.
 - **`FlywheelVoltageFilterTuner`** runs by itself: 4 cycles of spin to the top of
   `FLYWHEEL_VELOCITIES` for 3 s, then coast for 2.5 s, recording raw voltage. It stops early above
@@ -1426,7 +1726,7 @@ Symptom: with everything running, the shooter twitches and shoots high. Not yet 
 - **Single-loop flywheel velocity is noisy.** The first robot run stopped on a false-looking
   2200 ticks/s reading from `Flywheel.getCurrentVelocity()`, which is one loop's position change over
   dt, unfiltered. Don't use it for safety checks. The controller's P and D use the same value, and
-  `FlywheelTuner` sleeps 60 ms per loop, so gains are tuned on a less noisy signal than TeleOp sees.
+  `FlywheelHumanTuner` sleeps 60 ms per loop, so gains are tuned on a less noisy signal than TeleOp sees.
 - **`FlywheelVoltageFilterFit`:** the period is the shortest that keeps reads under 10% of loop time.
   Tau is the candidate with the lowest RMS error, replaying the recording through the real
   `VoltageCompensator` against a 60 ms centered average.

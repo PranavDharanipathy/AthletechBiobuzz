@@ -5,7 +5,7 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public final class RedParkConstants {
 
-    public static double[] START = {9.72, 64, 0};
+    public static double[] START = {7.62, 64, 0};
     public static double[] PARK = {15, 108, 0};
 
     public static double AUTO_LIMIT_SECONDS = 29.5;

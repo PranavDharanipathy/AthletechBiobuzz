@@ -20,7 +20,6 @@ public class TurretController {
     public double p, i, d, f, v, s, positionalVelocity;
     public boolean pulsing;
     public double pulseLength = Double.NaN;
-    //learned in the match from the pulses: battery, servo supply and friction drift; kept across reset()
     public double frictionTrim, frictionTrimStep, frictionTrimMax;
     public int pulsesWithoutCounts;
 
@@ -97,8 +96,6 @@ public class TurretController {
         double magnitude = Math.abs(error);
         if (dt > 0) clock += dt;
 
-        //small error, still aim: timed pushes shorter than the ~110 ms it takes to see motion, so a correction can't throw it far past
-        //only once slowed down: coming in fast, the normal loop brakes it
         if (pulseEnabled && !first && magnitude <= pulseZone && Math.abs(travelVelocity) < pulseAimRate && (pulsing || Math.abs(measuredVelocity) < pulseEnterVelocity)) return pulse(error, magnitude, position);
         endPulses();
 
@@ -119,7 +116,6 @@ public class TurretController {
 
         positionalVelocity = (1 - kVelocityFilter) * positionalVelocity + kVelocityFilter * (p + i + d);
         double targetVelocity = positionalVelocity + travelVelocity;
-        //never toward an end faster than it can still coast to a stop before it
         if (endDecel > 0 && targetVelocity != 0) {
             double room = (targetVelocity > 0 ? travelMax - position : position - travelMin) - Math.abs(measuredVelocity) * endLag;
             double cap = Math.sqrt(2 * endDecel * Math.max(0, room));
@@ -128,12 +124,10 @@ public class TurretController {
         v = gain > 0 ? targetVelocity / gain : 0;
 
         boolean still = Math.abs(travelVelocity) < stribeckVelocity;
-        //once on target, no friction push until it's off by the release band: re-kicking every small drift is the shake
         held = still && (magnitude <= frictionDeadband || held && magnitude <= Math.max(frictionDeadband, frictionRelease));
         double sign = held ? 0 : Math.signum(frictionFromVelocity ? targetVelocity : error);
         double slip = stribeckFromMeasured ? measuredVelocity : targetVelocity;
         double stribeck = stribeckVelocity > 0 ? Math.exp(-(slip / stribeckVelocity) * (slip / stribeckVelocity)) : 0;
-        //moving push shrinks with the asked speed, so a small correction can't run on friction push alone when friction is lower than thought
         double moving = frictionRamp > 0 ? Math.min(1, Math.abs(targetVelocity) / frictionRamp) : 1;
         double ks = kStatic + frictionTrim, kc = kStatic > 0 ? kCoulomb * ks / kStatic : kCoulomb;
         s = kc * sign * moving + (ks - kc * moving) * sign * stribeck;
@@ -145,7 +139,6 @@ public class TurretController {
 
     private double pulse(double error, double magnitude, double position) {
 
-        //the normal loop's last push hasn't shown yet
         if (!pulsing) waitUntil = clock + pulseWait;
         if (pulseOn && clock >= pulseUntil) {
             pulseOn = false;
@@ -154,7 +147,6 @@ public class TurretController {
         boolean still = Math.abs(measuredVelocity) < pulseStillVelocity;
         if (!pulseOn && clock >= waitUntil && still) {
             if (pulsed) {
-                //learn the push length from where the last one landed
                 double moved = pulseSign * (position - pulseFrom);
                 if (position == pulseFrom) pulsesWithoutCounts++;
                 else pulsesWithoutCounts = 0;

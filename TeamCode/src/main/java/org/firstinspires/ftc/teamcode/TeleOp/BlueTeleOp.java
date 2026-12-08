@@ -26,7 +26,7 @@ public class BlueTeleOp extends TeleOpBaseOpMode {
 
         drivetrain = createDrivetrain();
 
-        intake.provideComponents(new Intake(super.intake, fiArm), controller1);
+        intake.provideComponents(new Intake(super.intake, fiArm, dropdown), controller1);
         blocker.provideComponents(super.blocker, controller1, flywheel, turret);
         shooter.provideComponents(flywheel, turret, follower, controller1, controller2);
         addDriverTelemetry(shooter);
@@ -46,39 +46,13 @@ public class BlueTeleOp extends TeleOpBaseOpMode {
 
         clearCacheOfLynxModule();
 
-        synchronized (lock) {
-            controller1.getInformation();
-            controller2.getInformation();
-            shooter.mechanismsElsewhere = intake.motorElsewhere = !mechanismsInLoop();
+        controller1.getInformation();
+        controller2.getInformation();
 
-            blocker.update();
-            updateFollower();
-            intake.update();
-            shooter.update();
-            runDrive(drivetrain);
-        }
-    }
-
-    @Override
-    protected boolean usesBlaze() {
-        return true;
-    }
-
-    //each Pinpoint sample
-    @Override
-    protected void driveUpdate() {
-
-        drivetrain.driveFromSticks();
+        blocker.update();
         follower.update();
-    }
-
-    //each Expansion Hub bulk read: the flywheel, the turret's encoder and the intake are on it
-    @Override
-    protected void mechanismUpdate() {
-
-        if (!shooter.mechanismsElsewhere) return;
-        flywheel.update();
-        turret.update();
-        super.intake.update();
+        intake.update();
+        shooter.update();
+        drivetrain.update();
     }
 }

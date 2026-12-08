@@ -96,7 +96,7 @@ public class ShotGateTuner extends TeleOpBaseOpMode {
         applyComponentTraits();
 
         drivetrain = createDrivetrain();
-        intake.provideComponents(new Intake(super.intake), controller1);
+        intake.provideComponents(new Intake(super.intake, fiArm, dropdown), controller1);
 
         record(null, null, intake, drivetrain);
         setUpLynxModule();
@@ -113,31 +113,8 @@ public class ShotGateTuner extends TeleOpBaseOpMode {
     }
 
     @Override
-    protected boolean usesBlaze() {
-        return true;
-    }
-
-    @Override
-    protected void driveUpdate() {
-
-        drivetrain.driveFromSticks();
-        follower.update();
-    }
-
-    @Override
-    protected void mechanismUpdate() {
-
-        flywheel.update();
-        super.intake.update();
-        if (RUN_TURRET) turret.update();
-    }
-
-    @Override
     public void loop() {
-
-        synchronized (lock) {
-            step();
-        }
+        step();
     }
 
     private void step() {
@@ -187,15 +164,14 @@ public class ShotGateTuner extends TeleOpBaseOpMode {
                 break;
         }
 
-        intake.motorElsewhere = !mechanismsInLoop();
-        updateFollower();
+        follower.update();
         intake.update();
-        if (mechanismsInLoop()) flywheel.update();
-        runDrive(drivetrain);
+        flywheel.update();
+        drivetrain.update();
         if (RUN_TURRET) {
-            turret.setPosition(turret.startPosition);
+            turret.setPosition(0);
             turret.setTargetVelocity(0);
-            if (mechanismsInLoop()) turret.update();
+            turret.update();
         }
         else turret.setVolts(0, 0);
 
@@ -348,7 +324,7 @@ public class ShotGateTuner extends TeleOpBaseOpMode {
         telemetry.addLine("Vibration (no shots):");
         telemetry.addData("RMS / peak to peak (ticks/s)", "%.1f / %.1f", vibrationRms, vibrationPeakToPeak);
         telemetry.addData("Frequency (Hz)", "%.1f", vibrationHz);
-        telemetry.addData("Flywheel turns (rev/s)", "%.1f", TARGET_VELOCITY / FlywheelConstants.FLYWHEEL_TICKS_PER_REV);
+        telemetry.addData("Wheel turns (rev/s)", "%.1f", TARGET_VELOCITY / FlywheelConstants.FLYWHEEL_TICKS_PER_REV / FlywheelConstants.FLYWHEEL_MOTOR_TO_WHEEL);
         telemetry.addData("Dip threshold used (ticks/s)", "%.0f", detector.getThreshold());
         telemetry.addLine();
 

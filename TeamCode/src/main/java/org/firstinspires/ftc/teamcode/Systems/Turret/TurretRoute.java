@@ -49,7 +49,6 @@ public class TurretRoute {
         return swung;
     }
 
-    //the aim's turn nearest the turret is within 180 of it; if that's past an end the next turn in is the closest legal one
     private static double nearest(double aim, double turretNow, double min, double max) {
 
         double c = turretNow + Math.IEEEremainder(aim - turretNow, 360);

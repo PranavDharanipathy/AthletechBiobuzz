@@ -376,7 +376,6 @@ public final class MonitorStore {
             w.close();
         }
         if (!tmp.renameTo(target)) {
-            //noinspection ResultOfMethodCallIgnored
             target.delete();
             if (!tmp.renameTo(target)) throw new IOException("cannot replace " + target);
         }
@@ -503,7 +502,6 @@ public final class MonitorStore {
                     if (deleteRecursively(d)) deleted++;
                 }
             }
-            //noinspection ResultOfMethodCallIgnored
             indexFile().delete();
             RobotLog.ii(TAG, "HardwareMonitor database cleared (%d sessions)", deleted);
             return deleted;

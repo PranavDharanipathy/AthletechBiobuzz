@@ -12,9 +12,9 @@ import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
 import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel;
-import org.firstinspires.ftc.teamcode.Utility.Blaze.BlazeSession;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredVoltageSensor;
+import org.firstinspires.ftc.teamcode.Tuners.Load.MatchLoad;
 import org.firstinspires.ftc.teamcode.Utility.Monitoring.HardwareMonitor;
 
 import java.util.Collections;
@@ -39,14 +39,11 @@ public class FlywheelVoltageFilterTuner extends LinearOpMode {
 
         Telemetry telemetry = new MultipleTelemetry(this.telemetry, FtcDashboard.getInstance().getTelemetry());
 
-
-        //before any hardware
-        BlazeSession.begin(hardwareMap);
-        final Flywheel flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false));
-        //Blaze: the flywheel's loop on each Expansion Hub read
-        BlazeSession.mechanisms(hardwareMap, flywheel::update);
+        final Flywheel flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false), new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotor2DeviceName, false));
         flywheel.initVoltageSensor(hardwareMap);
         flywheel.setVelocityPIDVSCoefficients(FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS);
+
+        MatchLoad load = MatchLoad.tuning(MatchLoad.Part.FLYWHEEL).build(hardwareMap);
 
         VoltageSensor battery = new MonitoredVoltageSensor(flywheel.getVoltageSensor(), "voltageFilterTuner", false);
 
@@ -56,14 +53,14 @@ public class FlywheelVoltageFilterTuner extends LinearOpMode {
         telemetry.addData("Run time (s)", CYCLES * (SPIN_SECONDS + COAST_SECONDS));
         telemetry.addData("Top speed (ticks/s)", spinVelocity);
         telemetry.addLine("Remove all balls and keep clear of the flywheel, then press START.");
+        telemetry.addData("Match load from START", load.describe());
         telemetry.update();
-
 
         waitForStart();
         if (isStopRequested()) return;
 
         flywheel.reset();
-        BlazeSession.run();
+        load.start();
 
         double[] times = new double[MAX_SAMPLES];
         double[] volts = new double[MAX_SAMPLES];
@@ -99,10 +96,9 @@ public class FlywheelVoltageFilterTuner extends LinearOpMode {
             double cycleTime = elapsed % cycleLength;
             boolean spinning = cycleTime < SPIN_SECONDS;
 
-            synchronized (BlazeSession.LOCK) {
-                flywheel.setVelocity(spinning ? spinVelocity : 0, true);
-                if (!BlazeSession.feedsExpansionHub()) flywheel.update();
-            }
+            flywheel.setVelocity(spinning ? spinVelocity : 0, true);
+            flywheel.update();
+            load.update();
 
             double windowEndTime = seconds();
             if (windowEndTime - windowStartTime >= SPEED_WINDOW_SECONDS) {
@@ -132,6 +128,7 @@ public class FlywheelVoltageFilterTuner extends LinearOpMode {
         }
 
         flywheel.reset();
+        load.stop();
 
         if (isStopRequested()) return;
 

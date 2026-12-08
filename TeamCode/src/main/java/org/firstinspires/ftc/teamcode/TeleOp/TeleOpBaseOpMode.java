@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.Systems.Alliance.AllianceState;
 import org.firstinspires.ftc.teamcode.Systems.Blocker;
 import org.firstinspires.ftc.teamcode.Systems.Drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel;
+import org.firstinspires.ftc.teamcode.Systems.Intake.Dropdown;
 import org.firstinspires.ftc.teamcode.Systems.Intake.FIArm;
 import org.firstinspires.ftc.teamcode.Systems.Shooter;
 import org.firstinspires.ftc.teamcode.Systems.Turret.TurretBase;
@@ -27,7 +28,6 @@ import org.firstinspires.ftc.teamcode.Utility.BetterGamepad;
 import org.firstinspires.ftc.teamcode.Systems.Intake.Intake;
 import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
 import org.firstinspires.ftc.teamcode.Utility.AutoHandoff;
-import org.firstinspires.ftc.teamcode.Utility.Blaze.BlazeSession;
 import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
 import org.firstinspires.ftc.teamcode.Utility.Recording.RobotRecording;
 import org.firstinspires.ftc.teamcode.Utility.GeneralVeloMotor;
@@ -57,6 +57,8 @@ public abstract class TeleOpBaseOpMode extends OpMode {
 
     public FIArm fiArm;
 
+    public Dropdown dropdown;
+
     public TurretBase turret;
 
     public Flywheel flywheel;
@@ -69,38 +71,6 @@ public abstract class TeleOpBaseOpMode extends OpMode {
 
     protected final TickRateChecker tickRate = new TickRateChecker();
 
-    protected final Object lock = BlazeSession.LOCK;
-
-    //an OpMode that returns true gets Blaze: driveUpdate runs on each Pinpoint sample (and must call follower.update()),
-    //mechanismUpdate on each Expansion Hub bulk read (flywheel, turret encoder, intake); the loop keeps buttons, aim, telemetry
-    protected boolean usesBlaze() {
-        return false;
-    }
-
-    protected void driveUpdate() {
-        follower.update();
-    }
-
-    protected void mechanismUpdate() {}
-
-    //with Blaze, follower.update() is driveUpdate's (each Pinpoint sample)
-    protected void updateFollower() {
-        if (!BlazeSession.drives()) follower.update();
-    }
-
-    //the loop's drive: with Blaze it only takes the drive's buttons, driveUpdate drives on each Pinpoint sample
-    protected void runDrive(Drivetrain drivetrain) {
-
-        drivetrain.throughFollower = BlazeSession.drives();
-        if (drivetrain.throughFollower) drivetrain.readButtons();
-        else drivetrain.update();
-    }
-
-    //false while Blaze runs the motor loops on each Expansion Hub read
-    protected boolean mechanismsInLoop() {
-        return !BlazeSession.feedsExpansionHub();
-    }
-
     @Override
     public void stop() {
 
@@ -108,7 +78,6 @@ public abstract class TeleOpBaseOpMode extends OpMode {
             recorder.sample();
             recorder.close();
         }
-        BlazeSession.end();
     }
 
     public void addDriverTelemetry(final Shooter shooter) {
@@ -119,15 +88,13 @@ public abstract class TeleOpBaseOpMode extends OpMode {
             Pose pose = follower.pose();
             return String.format(Locale.US, "x %.1f  y %.1f  heading %.0f deg", pose.x(), pose.y(), Math.toDegrees(pose.heading()));
         });
-        telemetry.addData("Blaze", BlazeSession::status);
         telemetry.addData("Start", () -> AutoHandoff.lastResult);
         telemetry.addData("Log", () -> recorder != null ? recorder.status() : "off");
         telemetry.addData("Turret", () -> !TurretConstants.TURRET_ENABLED ? "DISABLED (TurretConstants.TURRET_ENABLED)" : turret.isEncoderFrozen() ? "STOPPED: encoder not changing under a push (check its cable). Restart the OpMode" : shooter.isTurretLocked() ? "LOCKED at 0 (gamepad 1 Y to aim again)" : "aiming (gamepad 1 Y locks it at 0)");
-        telemetry.addData("Turret encoder", () -> String.format(Locale.US, "%.1f deg", (turret.getPosition() - turret.startPosition) / ShooterConstants.TURRET_TICKS_PER_DEGREE) + (turret.hasEncoderCounted() ? "" : ", hasn't counted yet: at INIT turn the turret by hand, this must change"));
+        telemetry.addData("Turret encoder", turret::encoderStatus);
         telemetry.addData("Relocalize (gamepad 1 PS/guide)", () -> (controller1.curr_main_button ? "button DOWN" : "button up") + ", done " + shooter.getRelocalizations() + "x, to the " + Garden.forAlliance(alliance.getAlliance()) + " GARDEN corner");
     }
 
-    //keeps the turret reading live at INIT, so turning it by hand shows the encoder works
     @Override
     public void init_loop() {
 
@@ -138,9 +105,7 @@ public abstract class TeleOpBaseOpMode extends OpMode {
     private void clearCaches() {
 
         if (robotHubs == null) return;
-        for (LynxModule hub : robotHubs) {
-            if (hub.isParent() || !BlazeSession.feedsExpansionHub()) hub.clearBulkCache();
-        }
+        for (LynxModule hub : robotHubs) hub.clearBulkCache();
     }
 
     public void addLoopTimeTelemetry() {
@@ -154,16 +119,10 @@ public abstract class TeleOpBaseOpMode extends OpMode {
         for (LynxModule hub : robotHubs) {
             hub.setBulkCachingMode(GeneralConstants.BULK_CACHING_MODE);
         }
-
-        if (usesBlaze()) {
-            BlazeSession.drive(follower, this::driveUpdate);
-            BlazeSession.mechanisms(hardwareMap, this::mechanismUpdate);
-        }
     }
 
     public void clearCacheOfLynxModule() {
 
-        BlazeSession.run();
         clearCaches();
         tickRate.tick();
 
@@ -174,10 +133,6 @@ public abstract class TeleOpBaseOpMode extends OpMode {
     public void initializeComponents(Alliance alliance) {
 
         this.alliance = new AllianceState(alliance);
-
-        //Blaze before any hardware (its motor acceleration swaps the hardwareMap's motors)
-        if (usesBlaze()) BlazeSession.begin(hardwareMap);
-        else BlazeSession.end();
 
         left_front = new MonitoredDcMotor(hardwareMap, DeviceConstants.leftFrontMotorDeviceName, false);
         right_front = new MonitoredDcMotor(hardwareMap, DeviceConstants.rightFrontMotorDeviceName, false);
@@ -190,15 +145,13 @@ public abstract class TeleOpBaseOpMode extends OpMode {
 
         blocker = new Blocker(new MonitoredServo(hardwareMap, DeviceConstants.blockerServoDeviceName, false));
 
-        fiArm = new FIArm(
-                new MonitoredServo(hardwareMap, DeviceConstants.fiArmLeftServoDeviceName, false),
-                new MonitoredServo(hardwareMap, DeviceConstants.fiArmRightServoDeviceName, false)
-        );
+        fiArm = new FIArm(hardwareMap);
+        dropdown = new Dropdown(hardwareMap);
 
-        flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false));
+        flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false), new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotor2DeviceName, false));
 
         fromAuto = AutoHandoff.take();
-        turret = fromAuto ? new TurretBase(hardwareMap, AutoHandoff.turretTicks) : new TurretBase(hardwareMap);
+        turret = new TurretBase(hardwareMap);
 
         controller1 = new BetterGamepad(gamepad1);
         controller2 = new BetterGamepad(gamepad2);
@@ -206,7 +159,6 @@ public abstract class TeleOpBaseOpMode extends OpMode {
         recorder = RobotRecording.open(getClass().getSimpleName());
         RobotRecording.context(recorder, getClass().getSimpleName(), alliance.toString(), hardwareMap);
         RobotRecording.loop(recorder);
-        RobotRecording.blaze(recorder);
         RobotRecording.gamepad(recorder, "gamepad1", controller1);
         RobotRecording.gamepad(recorder, "gamepad2", controller2);
         RobotRecording.pose(recorder, follower);
@@ -214,6 +166,7 @@ public abstract class TeleOpBaseOpMode extends OpMode {
         RobotRecording.flywheel(recorder, flywheel);
         RobotRecording.veloMotor(recorder, "intake_motor", intake);
         RobotRecording.fiArm(recorder, fiArm);
+        RobotRecording.dropdown(recorder, dropdown);
     }
 
     protected void record(Shooter shooter, Blocker blocker, Intake intake, Drivetrain drivetrain) {

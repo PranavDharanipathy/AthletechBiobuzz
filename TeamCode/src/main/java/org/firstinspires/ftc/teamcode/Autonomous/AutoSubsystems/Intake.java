@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
 import org.firstinspires.ftc.teamcode.Constants.IntakeConstants;
-import org.firstinspires.ftc.teamcode.Utility.Blaze.BlazeSession;
 import org.firstinspires.ftc.teamcode.Utility.GeneralVeloMotor;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 
@@ -27,19 +26,12 @@ public final class Intake implements Mechanism {
     @Override
     public void periodic() {
 
-        synchronized (BlazeSession.LOCK) {
-            if (velocity == 0) {
-                motor.getMotor().setPower(0);
-                return;
-            }
-            motor.setVelocity(velocity);
-            if (!BlazeSession.feedsExpansionHub()) motor.update();
+        if (velocity == 0) {
+            motor.getMotor().setPower(0);
+            return;
         }
-    }
-
-    //Blaze: its speed loop on each Expansion Hub read
-    public void control() {
-        if (velocity != 0) motor.update();
+        motor.setVelocity(velocity);
+        motor.update();
     }
 
     public void setVelocity(double velocity) {
@@ -47,18 +39,16 @@ public final class Intake implements Mechanism {
     }
 
     public Command run() {
-        return instant(() -> velocity = IntakeConstants.INTAKE_VELOCITY);
+        return instant(() -> setVelocity(IntakeConstants.INTAKE_VELOCITY));
     }
 
     public Command stop() {
-        return instant(() -> velocity = 0);
+        return instant(() -> setVelocity(0));
     }
 
     public void stopNow() {
 
-        synchronized (BlazeSession.LOCK) {
-            velocity = 0;
-            motor.getMotor().setPower(0);
-        }
+        setVelocity(0);
+        motor.getMotor().setPower(0);
     }
 }

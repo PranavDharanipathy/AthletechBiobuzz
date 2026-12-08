@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.Systems.Flywheel;
 
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -22,26 +21,26 @@ public final class Flywheel {
         return encoder;
     }
 
-    private final DcMotorEx flywheelMotor;
+    private final FlywheelActuator actuator;
+
+    public FlywheelActuator getActuator() {
+        return actuator;
+    }
 
     private VoltageSensor batteryVoltageSensor;
 
     private final VoltageCompensator voltageCompensator = new VoltageCompensator(FlywheelConstants.FLYWHEEL_VOLTAGE_SAMPLE_PERIOD, FlywheelConstants.FLYWHEEL_VOLTAGE_FILTER_TAU, FlywheelConstants.FLYWHEEL_NOMINAL_VOLTS);
 
-    public Flywheel(DcMotorEx flywheelMotor) {
+    public Flywheel(DcMotorEx flywheelMotor, DcMotorEx flywheelMotor2) {
 
-        this.flywheelMotor = flywheelMotor;
+        actuator = new FlywheelActuator(flywheelMotor, flywheelMotor2);
 
-        this.flywheelMotor.setDirection(FlywheelConstants.FLYWHEEL_MOTOR_DIRECTION);
-
-        encoder = new Encoder(this.flywheelMotor);
+        encoder = new Encoder(actuator.getEncoderMotor());
         encoder.setDirection(Encoder.Direction.FORWARD);
         encoder.setVelocityFilterParameters(
                 TunedConstants.FLYWHEEL_FILTER_MIN_BANDWIDTH, TunedConstants.FLYWHEEL_FILTER_MAX_BANDWIDTH,
                 TunedConstants.FLYWHEEL_FILTER_SCORE_MEMORY, TunedConstants.FLYWHEEL_FILTER_STALE_TIME
         );
-
-        this.flywheelMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         observer.accelPerVolt = FlywheelConstants.FLYWHEEL_ACCEL_PER_VOLT;
         observer.coastVolts = FlywheelConstants.FLYWHEEL_COAST_VOLTS;
@@ -50,16 +49,15 @@ public final class Flywheel {
         observer.loadGain = FlywheelConstants.FLYWHEEL_OBSERVER_LOAD_GAIN;
         observer.maxLoad = FlywheelConstants.FLYWHEEL_MAX_LOAD_VOLTS;
         observer.contactDrop = FlywheelConstants.FLYWHEEL_CONTACT_DROP;
+        observer.contactSeconds = FlywheelConstants.FLYWHEEL_CONTACT_SECONDS;
     }
 
-    //always runs (ball contacts and logs come from it); the controller uses it instead of the filtered speed when on
     public final FlywheelObserver observer = new FlywheelObserver();
     public boolean useObserver = FlywheelConstants.FLYWHEEL_OBSERVER;
-    //this shot's window, ticks/s under / over the target that still go in (Shooter, from CellGeometry)
     public double windowBelow = FlywheelConstants.FEED_GATE_DEFAULT_BELOW, windowAbove = FlywheelConstants.FEED_GATE_DEFAULT_ABOVE;
 
     public void initVoltageSensor(HardwareMap hardwareMap) {
-        batteryVoltageSensor = HubVoltage.forDevice(hardwareMap, flywheelMotor);
+        batteryVoltageSensor = HubVoltage.forDevice(hardwareMap, actuator.getEncoderMotor());
     }
 
     public VoltageSensor getVoltageSensor() {
@@ -108,13 +106,11 @@ public final class Flywheel {
     private double feedEnd = Double.NEGATIVE_INFINITY, shutAt = Double.NEGATIVE_INFINITY;
     private boolean cleanStart = true;
     private int observerContacts;
-    public double lastContactTime = Double.NaN, lastContactSpeed = Double.NaN, lastContactError = Double.NaN;
+    public double lastContactTime = Double.NaN, lastContactSpeed = Double.NaN, lastContactError = Double.NaN, lastContactWheelSpeed = Double.NaN, lastContactAccel = Double.NaN;
+    private static final double[] NO_HITS = new double[0];
     private double kickUntil = -1;
-    //while feeding it aims this share of the shot's fast-side window over the target: balls come ~0.17 s apart (2028-05-15 logs),
-    //faster than it can see a ball and win the speed back, so every ball after the first hits it slow
     public double burstLiftShare = FlywheelConstants.FLYWHEEL_BURST_LIFT_SHARE;
-    //one continuous shot: this share of what the balls take on average (learned drop / learned gap) pushed from lead before the
-    //first ball until they stop coming
+    public double firstBallTrim = FlywheelConstants.FLYWHEEL_FIRST_BALL_TRIM;
     public double burstFeedShare = FlywheelConstants.FLYWHEEL_BURST_FEED_SHARE, burstFeedLead = FlywheelConstants.FLYWHEEL_BURST_FEED_LEAD;
     private double aim;
 
@@ -226,7 +222,6 @@ public final class Flywheel {
         double lastFiltered = filteredVelocity;
         filteredVelocity = encoder.updateFilteredVelocity(now, rawVelocity);
         if (feeding) feedEnd = now;
-        //balls already past the blocker still hit after it closes
         observer.update(now, rawVelocity, now - feedEnd <= FlywheelConstants.FLYWHEEL_CONTACT_AFTER_CLOSE);
         currentVelocity = useObserver ? observer.velocity : filteredVelocity;
         boolean contact = observer.contacts != observerContacts;
@@ -234,13 +229,16 @@ public final class Flywheel {
         if (contact) {
             lastContactTime = observer.contactTime;
             lastContactSpeed = observer.contactSpeed;
+            lastContactWheelSpeed = observer.contactWheelSpeed;
+            lastContactAccel = observer.contactAccel;
             lastContactError = observer.contactSpeed - targetVelocity;
         }
 
         chooseCoefficientsInternal();
 
         boolean lifting = targetVelocity != 0 && now - feedEnd <= 0.15 && MathUtil.isFinite(windowAbove);
-        aim = targetVelocity + (lifting ? burstLiftShare * windowAbove : 0);
+        boolean inBurst = burstContacts > 0 && now - feedEnd <= FlywheelConstants.FLYWHEEL_CONTACT_AFTER_CLOSE;
+        aim = targetVelocity + (lifting ? burstLiftShare * windowAbove : 0) + (targetVelocity != 0 && !inBurst ? firstBallTrim : 0);
         error = aim - currentVelocity;
 
         v = kv * aim;
@@ -285,7 +283,6 @@ public final class Flywheel {
         }
 
         if (feeding && !wasFeedingTick) {
-            //reopened with balls still on the way (the feed gate): the first ball to hit isn't one this opening sent
             cleanStart = now - shutAt >= FlywheelConstants.FLYWHEEL_CONTACT_AFTER_CLOSE;
             feedStart = now;
             burstContacts = 0;
@@ -301,8 +298,6 @@ public final class Flywheel {
                 kickUntil = now + shotKickTime;
                 shotsSeen++;
             }
-            //the observer dates a ball best; the filtered drop also fires on recovery wobble, so it's only for when the observer is off.
-            //One dip spans a few loops: a new ball only after 80 ms
             boolean ball = useObserver ? contact : dropped;
             double at = contact ? observer.contactTime : now;
             if (ball && (burstContacts == 0 || at - lastContact > 0.08)) {
@@ -318,7 +313,6 @@ public final class Flywheel {
         }
         else expectedContact = Double.NaN;
         if (targetVelocity != 0 && now < kickUntil) boost += shotKickVolts;
-        //balls come faster than it can see one and catch up (~60-85 ms), so it carries them instead
         if (targetVelocity != 0 && burstFeedShare > 0) {
             boolean flowing = feeding ? now >= feedStart + firstContactSeconds - burstFeedLead : burstContacts > 0 && now - feedEnd <= 0.15;
             boolean stopped = burstContacts > 0 && now - lastContact > 1.5 * ballIntervalSeconds;
@@ -332,7 +326,7 @@ public final class Flywheel {
         if (isPIDEnabled) observer.setVolts(power * voltageCompensator.volts());
 
         if (isPIDEnabled) {
-            flywheelMotor.setPower(power);
+            writePower(power);
         }
 
         prevError = error;
@@ -358,8 +352,12 @@ public final class Flywheel {
         if (isPIDEnabled) throw new IllegalArgumentException("Must disable PID mode!");
 
         this.power = MathUtil.isFinite(power) ? MathUtil.clamp(power, -1, 1) : 0;
-        flywheelMotor.setPower(this.power);
+        writePower(this.power);
         observer.setVolts(this.power * voltageCompensator.volts());
+    }
+
+    private void writePower(double power) {
+        actuator.setPower(power);
     }
 
     private boolean isPIDEnabled = true;
@@ -384,7 +382,6 @@ public final class Flywheel {
 
     private double filteredVelocity = 0;
 
-    //the encoder's filtered speed, whichever one the controller uses
     public double getFilteredVelocity() {
         return filteredVelocity;
     }
@@ -393,9 +390,19 @@ public final class Flywheel {
         return observer.velocity;
     }
 
-    //speed `seconds` from now if the controller does its job and balls hit at the first `balls` of `hits`, for the feed gate
     public double predictVelocity(double seconds, double[] hits, int balls) {
         return observer.predict(aim != 0 ? aim : targetVelocity, seconds, kp, voltageCompensator.volts(), hits, balls);
+    }
+
+    public double getBallSpeed() {
+
+        double now = Clock.seconds();
+        if (isFeeding() && expectedContact == expectedContact && expectedContact > now) return getBallSpeedIn(expectedContact - now);
+        return observer.felt();
+    }
+
+    public double getBallSpeedIn(double seconds) {
+        return seconds > 0 ? predictVelocity(seconds, NO_HITS, 0) : observer.felt();
     }
 
     public int getContacts() {
@@ -435,7 +442,7 @@ public final class Flywheel {
         observer.reset();
         observerContacts = observer.contacts;
 
-        flywheelMotor.setPower(0);
+        writePower(0);
         power = 0;
         p = d = v = s = load = lastSentVolts = 0;
         error = velocityEstimate = dt = 0;
@@ -467,7 +474,7 @@ public final class Flywheel {
     }
 
     public double getMotorPower() {
-        return flywheelMotor.getPower();
+        return actuator.getPower();
     }
 
     public double getLoopDt() {

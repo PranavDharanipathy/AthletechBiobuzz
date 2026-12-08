@@ -2,13 +2,11 @@ package org.firstinspires.ftc.teamcode.Utility;
 
 import com.pedropathing.math.Pose;
 
-import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
-import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
 
 public final class AutoHandoff {
 
     public static boolean infoFromAuto;
-    public static double x, y, heading, turretTicks, savedAt = Double.NaN;
+    public static double x, y, heading, savedAt = Double.NaN;
     public static String auto = "";
     public static double MAX_AGE_SECONDS = 180;
 
@@ -16,13 +14,12 @@ public final class AutoHandoff {
 
     private AutoHandoff() {}
 
-    public static void record(String autoName, Pose pose, double turretTicksFromHome) {
+    public static void record(String autoName, Pose pose) {
 
-        if (pose == null || !MathUtil.isFinite(pose.x()) || !MathUtil.isFinite(pose.y()) || !MathUtil.isFinite(pose.heading()) || !MathUtil.isFinite(turretTicksFromHome)) return;
+        if (pose == null || !MathUtil.isFinite(pose.x()) || !MathUtil.isFinite(pose.y()) || !MathUtil.isFinite(pose.heading())) return;
         x = pose.x();
         y = pose.y();
         heading = pose.heading();
-        turretTicks = turretTicksFromHome;
         savedAt = Clock.seconds();
         auto = autoName;
         infoFromAuto = true;
@@ -33,13 +30,10 @@ public final class AutoHandoff {
         boolean fresh = infoFromAuto;
         infoFromAuto = false;
         double age = Clock.seconds() - savedAt;
-        double degrees = ShooterConstants.TURRET_AIM_DIRECTION * turretTicks / ShooterConstants.TURRET_TICKS_PER_DEGREE;
-        double margin = TurretConstants.TURRET_HARD_LIMIT_MARGIN_DEGREES;
-        if (!fresh) lastResult = "nothing from an auto: turret home = where it is now";
-        else if (!(age >= 0 && age <= MAX_AGE_SECONDS)) lastResult = String.format(java.util.Locale.US, "%s was %.0f s ago, ignored: turret home = where it is now", auto, age);
-        else if (degrees < ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES - margin || degrees > ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES + margin) lastResult = String.format(java.util.Locale.US, "%s turret %.0f deg is past the travel, ignored", auto, degrees);
+        if (!fresh) lastResult = "nothing from an auto";
+        else if (!(age >= 0 && age <= MAX_AGE_SECONDS)) lastResult = String.format(java.util.Locale.US, "%s was %.0f s ago, ignored", auto, age);
         else {
-            lastResult = String.format(java.util.Locale.US, "from %s (%.0f s ago): x %.1f y %.1f heading %.0f deg, turret %.1f deg from home", auto, age, x, y, Math.toDegrees(heading), degrees);
+            lastResult = String.format(java.util.Locale.US, "pose from %s (%.0f s ago): x %.1f y %.1f heading %.0f deg", auto, age, x, y, Math.toDegrees(heading));
             return true;
         }
         return false;

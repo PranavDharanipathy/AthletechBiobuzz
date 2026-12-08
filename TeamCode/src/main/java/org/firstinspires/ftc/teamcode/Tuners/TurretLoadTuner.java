@@ -68,7 +68,7 @@ public class TurretLoadTuner extends TeleOpBaseOpMode {
         applyComponentTraits();
 
         drivetrain = createDrivetrain();
-        intake.provideComponents(new Intake(super.intake), controller1);
+        intake.provideComponents(new Intake(super.intake, fiArm, dropdown), controller1);
         blocker.provideComponents(super.blocker, controller1);
 
         record(null, blocker, intake, drivetrain);
@@ -86,31 +86,8 @@ public class TurretLoadTuner extends TeleOpBaseOpMode {
     }
 
     @Override
-    protected boolean usesBlaze() {
-        return true;
-    }
-
-    @Override
-    protected void driveUpdate() {
-
-        drivetrain.driveFromSticks();
-        follower.update();
-    }
-
-    @Override
-    protected void mechanismUpdate() {
-
-        flywheel.update();
-        turret.update();
-        super.intake.update();
-    }
-
-    @Override
     public void loop() {
-
-        synchronized (lock) {
-            step();
-        }
+        step();
     }
 
     private void step() {
@@ -129,7 +106,7 @@ public class TurretLoadTuner extends TeleOpBaseOpMode {
         turret.setVoltageCompensation(compensation);
 
         double offset = MathUtil.clamp(TARGET_OFFSET_DEGREES, ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES, ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES);
-        double target = turret.startPosition + offset * ShooterConstants.TURRET_TICKS_PER_DEGREE;
+        double target = offset * ShooterConstants.TURRET_TICKS_PER_DEGREE;
         if (target != lastTarget) {
             lastTarget = target;
             ignoreUntil = now + SETTLE_SECONDS;
@@ -138,15 +115,12 @@ public class TurretLoadTuner extends TeleOpBaseOpMode {
 
         flywheel.setVelocity(FLYWHEEL_VELOCITY, true);
 
-        intake.motorElsewhere = !mechanismsInLoop();
         blocker.update();
-        updateFollower();
+        follower.update();
         intake.update();
-        if (mechanismsInLoop()) {
-            flywheel.update();
-            turret.update();
-        }
-        runDrive(drivetrain);
+        flywheel.update();
+        turret.update();
+        drivetrain.update();
 
         if (now - lastVoltageRead >= VOLTAGE_READ_PERIOD) {
             lastVoltageRead = now;

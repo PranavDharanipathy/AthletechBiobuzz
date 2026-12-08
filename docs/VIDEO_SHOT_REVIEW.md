@@ -12,7 +12,7 @@ every ball in the video, lines each one up with the log, and makes small, eviden
 - **The logs.** Every OpMode records `/sdcard/FIRST/data/RobotLog/<time>-<OpMode>/`, the Temporal Log TeleOp too. Pull them
   with `python tools/robot_log.py pull`, or any Gradle build with the robot on adb. A match is two runs: the auto and the
   TeleOp.
-- **The temporal log,** from the SHT Stability Tuner or Temporal Log Red: `python tools/temporal_log.py pull` puts
+- **The temporal log,** from the Shooter Hyper Tuner or Temporal Log Red: `python tools/temporal_log.py pull` puts
   `/sdcard/FIRST/data/TemporalLog/<time>/` into `temporal-logs/`. The same session also leaves a robot-log run (and the SHT
   tuner its `ShooterHyperTuning/<time>/` folder); send the run too.
 - **The match time and alliance,** if there were several matches.
@@ -55,7 +55,7 @@ useless. Each run gets one offset: `video seconds = log seconds + offset`.
 
 ## Temporal logs: what I look at by hand
 
-The SHT Stability Tuner records a temporal log of everything it has (`SHTStabilityTuner.TEMPORAL_LOG`, on):
+The Shooter Hyper Tuner records a temporal log of everything it has (`ShooterHyperTuner.TEMPORAL_LOG`, on):
 - every hardware read and write with its duration;
 - every variable of the OpMode when it changes: shooter, flywheel controller terms, turret controller, blocker, intake,
   FIArm, pose, gamepads, and both hyper tuners (each knob's value, trials, keeps, the costs, every ball's contact time and
@@ -168,7 +168,10 @@ python -I tools/shot_video.py report M3
   - `short`: the speed that scores is above it;
   - `long`: it's below.
 - **Distance:** `shooter.shot_distance`, turret to goal, the table's own key.
-- **Speed at contact:** the filtered speed (`flywheel.velocity`) where the fall starts, the same thing the SHT tuner scores.
+- **Speed at contact:** what the ball got: the wheel's mean speed over its contact (`FLYWHEEL_CONTACT_SECONDS`), so a wheel still
+  speeding up counts. Newer logs have it as `flywheel.contact_speed`, which the SHT tuner scores too. For older logs the tool adds
+  half the observer's acceleration over the contact to the speed just before. Dip-found balls (oldest logs) use the filtered
+  speed (`flywheel.velocity`) where the fall starts.
   - The encoder's own speed (a line through its last 0.15 s; it steps 20 ticks/s) is in `raw_at_contact`.
   - While the wheel is still speeding up the two can differ: 1574 filtered vs 1500 raw on the 2028-05-13 auto's first ball.
     A ball like that deserves a note.
@@ -212,7 +215,7 @@ python -I tools/shot_video.py report M3
 
 ## SHT probes: measuring the window
 
-`SHTStabilityTuner.PROBE` (on) shoots some bursts off the table: `PROBE_OFFSETS` {0, 0, -20, 0, 0, +12, 0, 0, -35}, one
+`ShooterHyperTuner.PROBE` (on) shoots some bursts off the table: `PROBE_OFFSETS` {0, 0, -20, 0, 0, +12, 0, 0, -35}, one
 per burst in turn, changed only once a burst's balls are all in. Telemetry "Probe" shows the one in use. Some probe balls
 will miss on purpose: that's the measurement.
 

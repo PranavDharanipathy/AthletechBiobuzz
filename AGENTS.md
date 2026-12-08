@@ -115,7 +115,6 @@ with `=`. Genuine AGP DSL methods (`keyAlias`, `pickFirst`, `abiFilters`,
 | Pedro tuning | `com.pedropathing:tuning:1.0.1` (pulls Sloth) | Maven Central + `https://repo.dairy.foundation/releases/` |
 | NextFTC v2 | `dev.nextftc.v2:control` / `hardware` / `robot`, all `0.3.0` | Maven Central |
 | Ivy Pedro commands | `com.pedropathing.ivy:pedro:1.1.1` (`PedroCommands`) | Maven Central |
-| BlazeFTC (beta, **off**) | `dev.anygeneric:blazeftc:0.1.66` + `blazeftc_pedro3:0.1.66` | `https://maven.anygeneric.dev/` |
 | Apache Commons Math | `org.apache.commons:commons-math3:3.6.1` | Maven Central |
 | Kotlin stdlib | `org.jetbrains.kotlin:kotlin-stdlib:2.4.10` | Maven Central |
 
@@ -134,59 +133,6 @@ Never add NextFTC v1 (`dev.nextftc:ftc`, `dev.nextftc:hardware`) or `dev.nextftc
 v1 clashes with v2, and the extension pulls `com.pedropathing:ftc:2.0.0`. Keep exactly one
 `NextRobot` (`Systems/AthletechRobot`) with no hardware access in its constructor. Details are in DEV_NOTES.
 
-**BlazeFTC** (`dev.anygeneric:blazeftc` + `blazeftc_pedro3`, 0.1.66) is used **the way its README says**
-(github.com/owenpmckenna/blaze_ftc). Blaze reads the Pinpoint and the hubs on its own threads and calls you the moment new
-data is in; the robot's control runs in those callbacks. Don't wrap it, buffer its data or poll it from the loop: its author
-read our old 240-line wrapper (it only timestamped the callbacks and kept everything in the slow loop) and said exactly that.
-
-- **All of it is `Utility/Blaze/BlazeSession`** (begin, drive, mechanisms, run, end) plus `BlazeLocalizer`. `BlazeLocalizer`
-  is Blaze's `Pedro3SingleDataLocalizer` with `setPose` added; Blaze's own throws "not implemented", and the GARDEN
-  relocalize needs it.
-- **Built into every OpMode that drives or runs the shooter, and all of it is OFF** (`BlazeConstants.ENABLED = false`; the
-  user doesn't want it used). With it off, every OpMode runs exactly as before, in the same order.
-  - **Which:**
-    - the TeleOps;
-    - every `TeleOpBaseOpMode` tuner (SHT, Flywheel Interpolation, TunerTeleOp, Flywheel/Turret Load, Shot Gate, Turret
-      and Drivetrain Autotuners);
-    - the six autos (through `AthletechRobot`);
-    - Flywheel Tuner, Flywheel Voltage Filter Tuner, GeneralVeloMotor Tuner, Turret Manual Tuner.
-  - **Not:** Pedro's own tuners (they run `follower.update()` inside Pedro's procedures), `Testing/` testers and the
-    utility OpModes.
-  - **TeleOp base:** `usesBlaze()` opts in. `updateFollower()` and `runDrive()` do the loop's share; `driveUpdate()` /
-    `mechanismUpdate()` are the callbacks.
-  - **The autotuners:** the Turret Autotuner's engine runs in the Expansion Hub callback. The Drivetrain Autotuner's runs
-    in the Pinpoint callback and drives through `follower.manual`.
-  - **Autos:** `Drive` starts paths and holds under the lock, so the follower is only changed between Blaze's updates (its
-    README warns about that). The auto Shooter/Intake have `control()` for the callback.
-- **Where things run:**
-  - `driveUpdate()`, on each Pinpoint sample through `Pedro3SingleDataLocalizer.setup`: the drive from the sticks, then
-    `follower.update()`. With Blaze, Blaze owns `follower.update()` and nothing else may call it. The drive goes out through
-    `follower.manual(...)`, the same wheel mixing as `DriveController`, and Blaze writes it after the callback (a direct
-    motor write would be overwritten by the follower's stop).
-  - `mechanismUpdate()`, on each Expansion Hub bulk read (`engageBulkReadAcceleration`, Hub.ExHub, where the flywheel,
-    turret encoder and intake are): `flywheel.update()`, `turret.update()`, the intake's speed loop.
-  - The loop: gamepads, buttons (once per press), blocker, aim and flywheel targets (`Shooter.update` with
-    `mechanismsElsewhere`), telemetry, recording. The Control Hub cache is cleared each loop; the Expansion Hub's isn't,
-    because Blaze fills it.
-- **One lock** (`BlazeSession.LOCK`): both callbacks and every loop body (and every follower change in the autos) take
-  turns on the robot's objects. Never `sleep` while holding it.
-  `TemporalLog.record` is synchronized because hardware calls now come from Blaze's threads.
-- **Lifecycle:**
-  - `begin` (initialize, before any hardware) in `initializeComponents`;
-  - the hooks in `setUpLynxModule`;
-  - `run` on the first loop;
-  - `end` (`closeBlazeFTC`, or the robot restarts) in `stop` and again in `MonitorOpModeHook` after every OpMode.
-  - Blaze's motors stay in the hardwareMap: no swapping SDK motors back.
-- **Switches:**
-  - `BlazeConstants.ENABLED` is **false** until the new way passes `python -I tools/blaze_check.py` on the robot (callback
-    rates, gaps, loop times, lag, pose, turret, intake). The old way froze loops 150-650 ms about every second
-    (2028-05-12).
-  - `MOTOR_ACCELERATION` is off: Blaze's motor writes skip RUN_USING_ENCODER, which the intake's speed loop sits on (it ran
-    under half speed). Blaze's README calls faster writes secondary anyway.
-- **Recorded:** `blaze.drives`, `blaze.feeds_eh`, `blaze.drive_updates`, `blaze.mechanism_updates`, faults.
-
-Details and what's unproven are in DEV_NOTES.
-
 **Temporal Log Red** (`TeleOp/TemporalLogRedTeleOp`) is the RED TeleOp exactly, with everything logged against time by
 `Utility/TemporalLog`:
 
@@ -198,13 +144,48 @@ Files go to `/sdcard/FIRST/data/TemporalLog/<time>/`. Read them with `python too
 decisions, keys). A new wrapper read or write must call `tracker.v(value)` before `tracker.read/write`, or its value logs as
 NaN.
 
+## Porting the code to a new robot or CAD (required, no shortcuts)
+
+When the user says to change the code to fit a new robot, new CAD or a changed mechanism, **every mechanism** is in scope.
+That means the drivetrain, Pinpoint pods, turret, flywheel, hood, intake, **FIArm**, blocker, the flower mechanism, autos
+and anything new in the CAD.
+
+1. **Inventory every mechanism in the CAD.** List each actuator (motor, servo, CR servo), what it drives and how (direct,
+   gears, belt, linkage), and each sensor. Write the list into DEV_NOTES before changing code.
+2. **Match each one to its code, by what it physically does, not by names.** For each mechanism, say which class and
+   which hardware names drive it, or that no code drives it.
+   - If you can't tell which mechanism a piece of code is (e.g. whether FIArm is the dropdown or the flower linkage),
+     **ask the user**. Never assume.
+3. **Work through the mechanics of each one.** Don't port the old numbers.
+   - Gear and belt ratios come from tooth counts, verified by center distance.
+   - Linkages: pivots and link lengths from the mates. Then:
+     - the servo angle at each end of travel;
+     - whether the linkage toggles;
+     - the travel the servo needs.
+   - Sensor ranges come from the datasheet.
+   - Offsets and directions come from the CAD frame.
+   - Then reason about what the new mechanics change in the code (homing, limits, positions, safety checks), and delete
+     what is no longer needed.
+4. **Change the code for every mechanism**, or state exactly why it needs no change.
+   - "The structure already fits, re-tune the numbers on the robot" counts only after step 3 shows which numbers. In that
+     case, give the starting values and the procedure.
+5. **Report per mechanism:**
+   - what changed;
+   - what was measured and from where;
+   - what still has to be measured on the robot;
+   - what the user still has to answer.
+
+   A mechanism missing from the report means the job isn't done.
+
 ## Conventions for agents
 
 - Format like Pranav: one statement per line (no hanging wraps; only his block lists, builder chains and array
   lists go multi-line), `else` on the line after `}`, blank line after `{` in multi-line methods. Run
   `python tools/pranavfmt.py <files>` on Java you write. See the code style rule in DEV_NOTES.
 - Only comment when people literally won't get it, rough and short, `//blah`. See the code style rule in
-  DEV_NOTES.
+  DEV_NOTES. No paragraph comments, Javadoc or KDoc. How a class or system works goes in one short md per system next to
+  its code, e.g. `Systems/Flywheel/FLYWHEEL.md` and `Tuners/ShooterHyperTuning/SHT.md`. Point to it from here and DEV_NOTES,
+  and keep it terse (token-cheap).
 - Threads and loop code must suit the Control Hub: 4 slow A53 cores and little RAM, shared with the RC app,
   and one serial link per hub. At most one low-priority daemon background thread per job (`Thread.MIN_PRIORITY`).
   It does file/network I/O only, never hardware calls (hub transactions are serialized, so threads don't
@@ -236,6 +217,10 @@ NaN.
   without the user asking.
 - Never fill `Sim/data/robot_profile.db` with `--example` placeholders. Example runs use a
   scratch `--db out/...` file, or `--assume` (a filled copy in `out/`).
+- Tune holistically: in the full TeleOp, judged per ball on the whole shot chain (`HyperTune.Ledger`), weakest link first.
+  See "Hypertuning and system evolution".
+- A tuner that drives only some mechanisms runs the rest at match duty with `Tuners/Load/MatchLoad`, so the battery sag and
+  hub current match a match. See [LOAD.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/Load/LOAD.md).
 - Robot code that needs the time reads `Utility/Clock.seconds()` (same as `System.nanoTime()` on the robot),
   so the code-in-the-loop sims can run it on sim time.
 
@@ -284,6 +269,18 @@ old table (1436 at 38 in, 1482 at 54): on-target balls arrived high on the CELL.
 - **Probes:** the SHT shoots some bursts off the table to measure the window.
 - **Contacts:** newer logs list every ball the observer saw. The old dip detector missed later balls of a burst.
 
+**Tune loop** (`tools/tune_loop.py`, steps in [docs/TUNE_LOOP.md](./docs/TUNE_LOOP.md)): when the user sends an SHT session and
+a video of it (driving, shooting, everything), run `start`, mark every ball and a few pose checks, then `analyze` and
+`apply`.
+- **What it changes:**
+  - the flywheel table, from every review;
+  - the SHT's kept flywheel gains (`FlywheelConstants`) and turret gains (`TunedConstants` + `tuning-data/tune-loop/accepted.csv`,
+    which the build keeps unless a newer Turret Autotuner run beats it);
+  - a keep the video shows was judged on spoiled bursts stays at the code's value.
+- **What it only reports:** left/right misses against turret error, the flywheel model, pose against the video.
+- **Pods:** it fits the Pinpoint pod offsets from turns in place. It writes them only with `--pods`, after asking the user.
+- **Next round:** `apply` sets `TunedConstants.TUNE_LOOP_SHT`, so the next SHT starts from the code, not that session.
+
 **Field measurements** are all in [docs/FIELD.md](./docs/FIELD.md), from the manual's figures. Re-extract them with
 `tools/manual_figures.py`. The field CAD is Onshape and needs a login. The CELL opening is a 20 in wide, 14 in tall pentagon
 (a peaked roof above 7.61 in sides) leaning back 30°. So the speed range that goes in depends on the approach angle, not
@@ -325,7 +322,7 @@ log shows it), so the cutoff only counts after `TURRET_SERVO_WAKE_SECONDS` (coun
 `TURRET_UNCOUNTED_OVER_BREAKAWAY_VOLTS` over breakaway. The cutoff latches for the OpMode and the Driver Station "Turret" line says so; "Turret encoder" shows its angle at INIT, so turn the turret by hand there.
 
 **Turret Autotuner** (`Tuners/TurretAutotuner` + `TurretAutotuneEngine`, one OpMode, no hardware calls in the engine; sim-tested
-in `TurretAutotuneTest`): robot still, turret straight at INIT. Stages:
+in `TurretAutotuneTest`): robot still, turret straight back at INIT. Stages:
 
 1. after the servos wake (~1.1 s), a 4 V kick each way: no count is retried longer (0.15 / 0.22 / 0.3 s, alternating so a dead
    encoder can't carry it far); still no count after all three, or counts the wrong way, = fault;
@@ -346,14 +343,28 @@ pulls real-match aim traces into `Sim/out/turret-traces`, and `TURRET_TUNE=1 ./g
 replays them on the measured turret, a stickier one and the log-fitted one and searches the knobs. The ~120 ms from command to
 motion caps match tracking near 50% of loops within 2 deg; only less delay (faster loops) beats that.
 
-The turret travels **±200° from home** (20° past straight back each way) (`ShooterConstants.MIN/MAX_TURRET_POSITION_IN_DEGREES`)
+**Home is straight back** (sudoxE): turret 0 points behind the robot (`ShooterConstants.TURRET_HOME_HEADING_DEGREES = 180`, taken off the aim in `Shooter`).
+**The turret's angle comes from its encoder, not from where it started.**
+- The encoder is an ELC Encoder V2 (East Loop Components) in analog mode: 0-3.3 V over one shaft turn, factory zero at its
+  notch. It's on `turretEncoder`, an Analog Input.
+- It sits on the 18T pinion shaft, and the 18T drives the 72T turret gear (1.75 mm teeth, 3.10 in apart, measured in CAD
+  2026-12-06). So it turns 4 times per turret turn, and its voltage gives the turret's angle within any 90° of turret.
+- At INIT, `TurretBase` takes the angle within ±45° of straight back that matches the voltage (`AnalogEncoder.resetAbsolute`,
+  `TURRET_ANALOG_HOME_VOLTS`, 0 when the notch is on its white mark with the turret straight back).
+  - So there is no turret homing, no start-position offset and no auto-to-TeleOp turret handoff.
+  - The one rule: **the turret starts within 45° of straight back**. Every auto ends with it homed, so TeleOp gets that.
+- While it runs, `AnalogEncoder` unwraps the reading into 4000 ticks per encoder turn (its quadrature CPR, 44.44 ticks/deg).
+  - The encoder must turn under half a turn between reads, which is 45° of turret. The turret travels **±200° from home** (20° past straight ahead each way) (`ShooterConstants.MIN/MAX_TURRET_POSITION_IN_DEGREES`)
 and the robot may spin forever. `TurretRoute` follows the aim round continuously. The match aim (`Shooter`) uses the whole ±200°
 and swings a full turn only once the aim is past an end (`TURRET_SWING_MARGIN_DEGREES`). An aim that jumps over 90° in one
 loop (a relocalization) is re-picked as the in-travel angle nearest the turret: following it round sent the turret to the far
 end and then a full turn back (~1 s lost, half the logged relocalizations).
-In the match TeleOps (`Shooter.update`), **gamepad 1 Y** toggles a turret lock: held still at home (0 deg) instead of aiming.
-The flywheel runs from START until the OpMode stops (no toggle), and the FIArm dropdown is down only while **gamepad 1 left
-bumper** is held.
+In the match TeleOps (`Shooter.update`), **gamepad 1 Y** toggles a turret lock: held still at home (0 deg, straight back) instead of aiming.
+The flywheel runs from START until the OpMode stops (no toggle). Intake, dropdown and FIArm are three mechanisms:
+- the **FIArm** (flower-intaking arm, 1 Speed Servo `flower`) is down only while **gamepad 1 left bumper** is held;
+- the **dropdown** (2 Axon Minis, `dropdownleft` / `dropdownright`) is down whenever the intake runs.
+- See [Systems/Intake/INTAKE.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Intake/INTAKE.md). The autos
+  still move both together (pending).
 
 ## Drivetrain pose hold
 
@@ -392,11 +403,12 @@ one self-contained class in `Autonomous/Autos/` with its own `Constants/Autos/<A
 - **Goal:** the shooter aims at its own color's goal on the robot's half (the one in front). Preload + Park (1 tip) starts
   where 2 Tip Flowers does, in line with the upward CELL, and shoots the same first volley; both check their shot poses'
   halves at INIT.
-- **FIArm:** every auto sends it to RETRACT at INIT.
-- **Auto to TeleOp handoff** (`Utility/AutoHandoff`): from START every auto (`robot.handOffAs(name)`) keeps the robot's pose and
-  the turret's ticks from home in statics and sets `infoFromAuto`. `TeleOpBaseOpMode` takes it once at INIT (and sets the
-  flag false): the turret starts from where it really is instead of calling that home, and the follower from the auto's
-  pose. Ignored if older than `AutoHandoff.MAX_AGE_SECONDS` or past the turret's travel. Telemetry "Start" says which.
+- **FIArm + dropdown:** every auto sends both up at INIT. In the autos `fiArm.deploy()` / `collect()` still move both together.
+- **Auto to TeleOp handoff** (`Utility/AutoHandoff`):
+  - Every auto (`robot.handOffAs(name)`) keeps the robot's pose in statics. `TeleOpBaseOpMode` starts the follower from it,
+    once.
+  - It's ignored if older than `AutoHandoff.MAX_AGE_SECONDS`.
+  - The turret needs no handoff: it reads its own angle (see Turret control).
 - **Paths that can't quite finish:** `Drive.follow` also counts a path done once it's at the end within `AUTO_ARRIVE_INCHES` /
   `AUTO_ARRIVE_DEGREES` and stopped for `AUTO_STILL_SECONDS` (`DrivetrainConstants`), noting it in the log. Before, a robot pressed into
   a wall or POLLEN sat until the 8 s path timeout, which faulted and stopped the whole auto.
@@ -404,6 +416,11 @@ one self-contained class in `Autonomous/Autos/` with its own `Constants/Autos/<A
 - **Rules, routes and field checks:** `docs/AUTOS.md`.
 
 ## Flywheel control
+
+**sudoxE: two motors** (`shooter`, `shooter2`, facing each other so `FLYWHEEL_MOTOR_2_DIRECTION` is the opposite), each on a 20T -> 40T belt (`FLYWHEEL_MOTOR_TO_WHEEL = 2`). `Flywheel` makes a `FlywheelActuator` (Kotlin) from the two motors. It sets both directions, writes the same power to both
+(`setPower` / `getPower`) and throws without two different motors. There's no one-motor option. Speed and position come from
+the `Encoder` on `shooter` (`actuator.getEncoderMotor()`), never from the actuator. Every speed stays in motor ticks/s. The
+Sim compiles the actuator too and passes `SimFollowerMotor` as `shooter2`. The gains and table are the old one-motor bot's until re-tuned.
 
 The wheel **can't be braked**: with the power cut it only coasts down (~100 ticks/s², 2028-05-15 logs). So any overshoot
 lasts ~0.4 s, and the old controller overshot +30..+55 after every ball (its filter lags and runs past the end of a
@@ -439,11 +456,32 @@ recovery). Second balls came in a median +21 fast and went long, slow ones went 
     At 0.30 s it would be 0.3%.
 - **Aim point:** the top middle of the opening's rectangle (7.61 in up the face, `FieldConstants` goals), not its middle.
   `docs/FIELD.md`.
+- **Flywheel Agent Tuner / Flywheel Human Tuner**, the wheel model they identify, the 6 shot reviews, the apply tool and the
+  "is the PID right" review after a Human Tuner session:
+  [Tuners/FlywheelAgent/FLYWHEEL_AGENT.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FLYWHEEL_AGENT.md).
+- **How every flywheel/shot class works** (contact speed and acceleration, `getBallSpeed`, `BallFlight` spin and drag,
+  `ShotSolver`, `CellGeometry`): [Systems/Flywheel/FLYWHEEL.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Flywheel/FLYWHEEL.md).
+  Read it before touching that package.
 
 ## Hypertuning and system evolution
 
-**SHT Stability Tuner** (`Tuners/ShooterHyperTuning`) is the full RED TeleOp with the feed gate on. While it's played it
-keeps tuning, with `OnlineTuner`:
+**Shooter Hyper Tuner** (`Tuners/ShooterHyperTuning`: the OpMode `ShooterHyperTuner`, its pure brain `HyperTune` and the
+engine `OnlineTuner`) is the one shooter tuner. It is the full RED TeleOp with the feed gate on. The system, ideas and reasons:
+[SHT.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/ShooterHyperTuning/SHT.md).
+
+**Holistic tuning is required** ([SYSTEM_EVOLUTION.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/ShooterHyperTuning/SYSTEM_EVOLUTION.md#holistic-tuning-required)):
+- Tuning happens inside the whole TeleOp.
+- `HyperTune.Ledger` tracks every link of every shot, one row per ball (`balls.csv`) and one per trigger press
+  (`bursts.csv`):
+  - the triggers;
+  - the feed and the speed against the shot's window;
+  - the dip and the recovery;
+  - the turret error against the angle the CELL allows;
+  - pose, battery and probe.
+- Each ball is judged by its weakest link, and `findings.md` says whether speed or aim limits the shots.
+- Fix that link first. Every new tuner or principle follows this.
+
+While it's played it keeps tuning, with `OnlineTuner`:
 - the flywheel. **Shots** (`kp_close`, `accel_per_volt`, `observer_lag`, `kp_far`, `observer_gain`, `max_p`): every ball the
   observer sees hit scores its speed error over that shot's window (1 = at the edge, past it = a predicted miss; later balls
   weigh more), plus the gate's holding and the overshoot after. **Stability** (`kd`, `observer_load_gain`): holding at speed,
@@ -452,14 +490,14 @@ keeps tuning, with `OnlineTuner`:
   - **paired trials:** each trial alternates the new and old value burst by burst (ABBA) and judges the differences, so the
     battery running down can't fake a better knob (the 2028-05-15 baseline drifted 9.1 → 11.3 while 6 changes were kept). It
     measures until clearly better or clearly not (1.5 sigma, noise learned across trials);
-  - sessions only resume from ones with `format.txt` = `SHTStabilityTuner.FORMAT` (2), so older gains don't come back;
+  - sessions only resume from ones with `format.txt` = `ShooterHyperTuner.FORMAT` (2), so older gains don't come back;
   - a trigger press the gate let no ball out of counts as a burst at the window's edge plus the wait, so a value the gate
     won't feed can't stay on unjudged;
   - **probes** (`PROBE`, on): some bursts shoot off the table (`PROBE_OFFSETS`, −35..+12) so the video measures the window
     (docs/VIDEO_SHOT_REVIEW.md). Some of those balls miss on purpose;
   - sim: `FlywheelBurstTest.shtTunerFixesABadModelInOneSession` plays 15 min from a bad start: every ball still goes, 3 of 540
     miss, and the gate's waiting falls 39 → 30 s a third;
-- the turret (`TurretHyperTuner`, live through `TurretBase.overrides`): holding (aim still: error, swings, flips, counted double
+- the turret (`HyperTune.TurretTune`, live through `TurretBase.overrides`): holding (aim still: error, swings, flips, counted double
   while a shot is fed) and tracking (aim moving: error) are scored apart.
 It also keeps a **temporal log** (`TEMPORAL_LOG`, on): every read/write and every variable of the OpMode (shooter, flywheel,
 turret, blocker, intake, pose, both tuners) plus the shooter Constants. Every 10 s it drops a `sync` mark in both the temporal

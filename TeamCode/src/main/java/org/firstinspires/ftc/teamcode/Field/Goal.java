@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.Field;
 import com.pedropathing.math.Pose;
 
 import org.firstinspires.ftc.teamcode.Constants.FieldConstants;
-import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.Systems.Alliance.Alliance;
 import org.firstinspires.ftc.teamcode.Utility.MathUtil;
 
@@ -11,51 +10,51 @@ public enum Goal {
 
     RED, BLUE;
 
-    private double closeXOffset = 0, closeYOffset = 0, farXOffset = 0, farYOffset = 0;
+    private double scoringXOffset = 0, scoringYOffset = 0, audienceXOffset = 0, audienceYOffset = 0;
 
     public static Goal forAlliance(Alliance alliance) {
         return alliance.isRedAlliance() ? RED : BLUE;
     }
 
-    public static boolean isClose(Pose robotPose) {
-        return robotPose.y() > ShooterConstants.FAR_ZONE_CLOSE_ZONE_BARRIER;
+    public static boolean onScoringSide(Pose robotPose) {
+        return robotPose.y() > FieldConstants.HIVE_CENTER_Y;
     }
 
-    public Pose getCloseCoordinate() {
-        return this == RED ? new Pose(FieldConstants.RED_GOAL_CLOSE_X + closeXOffset, FieldConstants.RED_GOAL_CLOSE_Y + closeYOffset) : new Pose(FieldConstants.BLUE_GOAL_CLOSE_X + closeXOffset, FieldConstants.BLUE_GOAL_CLOSE_Y + closeYOffset);
+    public Pose getScoringCellCoordinate() {
+        return this == RED ? new Pose(FieldConstants.RED_GOAL_SCORING_X + scoringXOffset, FieldConstants.RED_GOAL_SCORING_Y + scoringYOffset) : new Pose(FieldConstants.BLUE_GOAL_SCORING_X + scoringXOffset, FieldConstants.BLUE_GOAL_SCORING_Y + scoringYOffset);
     }
 
-    public Pose getFarCoordinate() {
-        return this == RED ? new Pose(FieldConstants.RED_GOAL_FAR_X + farXOffset, FieldConstants.RED_GOAL_FAR_Y + farYOffset) : new Pose(FieldConstants.BLUE_GOAL_FAR_X + farXOffset, FieldConstants.BLUE_GOAL_FAR_Y + farYOffset);
+    public Pose getAudienceCellCoordinate() {
+        return this == RED ? new Pose(FieldConstants.RED_GOAL_AUDIENCE_X + audienceXOffset, FieldConstants.RED_GOAL_AUDIENCE_Y + audienceYOffset) : new Pose(FieldConstants.BLUE_GOAL_AUDIENCE_X + audienceXOffset, FieldConstants.BLUE_GOAL_AUDIENCE_Y + audienceYOffset);
     }
 
-    public Pose getCoordinate(Pose robotPose) {
-        return isClose(robotPose) ? getCloseCoordinate() : getFarCoordinate();
+    public Pose getCellCoordinate(boolean scoringSide) {
+        return scoringSide ? getScoringCellCoordinate() : getAudienceCellCoordinate();
     }
 
     public static boolean isSet(Pose coordinate) {
         return MathUtil.isFinite(coordinate.x()) && MathUtil.isFinite(coordinate.y());
     }
 
-    public void nudgeFromDriver(Pose robotPose, double up, double right) {
+    public void nudgeFromDriver(boolean scoringSide, double up, double right) {
 
         double toward = this == RED ? 1 : -1;
         double dx = toward * up, dy = -toward * right;
-        if (isClose(robotPose)) {
-            closeXOffset += dx;
-            closeYOffset += dy;
+        if (scoringSide) {
+            scoringXOffset += dx;
+            scoringYOffset += dy;
         }
         else {
-            farXOffset += dx;
-            farYOffset += dy;
+            audienceXOffset += dx;
+            audienceYOffset += dy;
         }
     }
 
     public void resetOffsets() {
 
-        closeXOffset = 0;
-        closeYOffset = 0;
-        farXOffset = 0;
-        farYOffset = 0;
+        scoringXOffset = 0;
+        scoringYOffset = 0;
+        audienceXOffset = 0;
+        audienceYOffset = 0;
     }
 }

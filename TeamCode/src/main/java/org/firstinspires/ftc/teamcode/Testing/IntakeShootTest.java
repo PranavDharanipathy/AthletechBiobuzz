@@ -16,15 +16,17 @@ public class IntakeShootTest extends OpMode {
     public static double INTAKE_POWER = 0;
     public static double FLYWHEEL_POWER = 0;
 
-    private DcMotor intake, flywheel;
+    private DcMotor intake, flywheel, flywheel2;
 
     @Override
     public void init() {
 
         flywheel = hardwareMap.dcMotor.get(DeviceConstants.flywheelMotorDeviceName);
+        flywheel2 = hardwareMap.dcMotor.get(DeviceConstants.flywheelMotor2DeviceName);
         intake = hardwareMap.dcMotor.get(DeviceConstants.intakeMotorDeviceName);
 
         flywheel.setDirection(FlywheelConstants.FLYWHEEL_MOTOR_DIRECTION);
+        flywheel2.setDirection(FlywheelConstants.FLYWHEEL_MOTOR_2_DIRECTION);
         intake.setDirection(IntakeConstants.INTAKE_MOTOR_DIRECTION);
     }
 
@@ -32,6 +34,7 @@ public class IntakeShootTest extends OpMode {
     public void loop() {
 
         flywheel.setPower(FLYWHEEL_POWER);
+        flywheel2.setPower(FLYWHEEL_POWER);
         intake.setPower(INTAKE_POWER);
     }
 }

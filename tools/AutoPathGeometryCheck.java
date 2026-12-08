@@ -59,7 +59,7 @@ public final class AutoPathGeometryCheck {
         double minRange = ShooterConstants.FLYWHEEL_DISTANCES.get(0), maxRange = ShooterConstants.FLYWHEEL_DISTANCES.get(ShooterConstants.FLYWHEEL_DISTANCES.size() - 1);
         for (int i = 0; i < shots.length; i++) {
             Pose p = shots[i];
-            boolean north = p.y() > ShooterConstants.FAR_ZONE_CLOSE_ZONE_BARRIER;
+            boolean north = p.y() > FieldConstants.HIVE_CENTER_Y;
             require(north == (i == 1), "Firing sides must alternate south/north/south");
             double minimum = 1000, maximum = 0;
             for (double dx : new double[] {-positionError, 0, positionError}) {
@@ -82,8 +82,8 @@ public final class AutoPathGeometryCheck {
 
         double x = p.x() + ShooterConstants.TURRET_OFFSET_X * Math.cos(p.heading()) - ShooterConstants.TURRET_OFFSET_Y * Math.sin(p.heading());
         double y = p.y() + ShooterConstants.TURRET_OFFSET_X * Math.sin(p.heading()) + ShooterConstants.TURRET_OFFSET_Y * Math.cos(p.heading());
-        boolean north = p.y() > ShooterConstants.FAR_ZONE_CLOSE_ZONE_BARRIER;
-        return Math.hypot((north ? FieldConstants.RED_GOAL_CLOSE_X : FieldConstants.RED_GOAL_FAR_X) - x, (north ? FieldConstants.RED_GOAL_CLOSE_Y : FieldConstants.RED_GOAL_FAR_Y) - y);
+        boolean north = p.y() > FieldConstants.HIVE_CENTER_Y;
+        return Math.hypot((north ? FieldConstants.RED_GOAL_SCORING_X : FieldConstants.RED_GOAL_AUDIENCE_X) - x, (north ? FieldConstants.RED_GOAL_SCORING_Y : FieldConstants.RED_GOAL_AUDIENCE_Y) - y);
     }
 
     private static double fieldMargin(Pose p, double heading, double error) {

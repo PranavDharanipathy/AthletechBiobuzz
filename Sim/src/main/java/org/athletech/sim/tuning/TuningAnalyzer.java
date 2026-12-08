@@ -59,11 +59,12 @@ public final class TuningAnalyzer {
         File reportFile = new File(args.length > 2 ? args[2] : "tuning-data/REPORT.md");
         File autotuneDir = new File(args.length > 3 ? args[3] : "tuning-data/turret-autotune");
         File driveDir = new File(args.length > 4 ? args[4] : "tuning-data/drive-autotune");
+        File accepted = new File(args.length > 5 ? args[5] : "tuning-data/tune-loop/accepted.csv");
 
         List<Session> sessions = load(sessionsDir);
         File autotune = latestAutotune(autotuneDir, "kp_far");
         File drive = latestAutotune(driveDir);
-        if (sessions.isEmpty() && autotune == null && drive == null) {
+        if (sessions.isEmpty() && autotune == null && drive == null && !accepted.isFile()) {
             System.out.println("tuning: no TunerTeleOp sessions or Turret / Drivetrain Autotuner results, TunedConstants left alone");
             return;
         }
@@ -73,6 +74,7 @@ public final class TuningAnalyzer {
         if (!sessions.isEmpty()) analyzer.analyze(sessions);
         analyzer.driveModel(drive);
         analyzer.turretModel(autotune);
+        analyzer.reviewed(accepted, autotune);
 
         boolean changed = writeIfChanged(constantsFile, analyzer.constantsSource());
         writeIfChanged(reportFile, analyzer.reportText(sessions));
@@ -255,6 +257,35 @@ public final class TuningAnalyzer {
         }
         put("TURRET_AUTOTUNE", "\"" + folder.getName() + "\"");
         report.add(String.format(Locale.US, "- **Turret** from Turret Autotuner %s: %.1f deg/s per V, friction %.2f / %.2f V, score %s -> %s%s.", folder.getName(), parsed.get("TURRET_GAIN") / tpd(r), parsed.get("TURRET_KINETIC_FRICTION"), parsed.get("TURRET_BREAKAWAY_FRICTION"), r.get("score_before"), r.get("score_after"), r.containsKey("match_score_after") ? ", match course " + r.get("match_score_before") + " -> " + r.get("match_score_after") : ""));
+    }
+
+    void reviewed(File file, File autotune) throws IOException {
+
+        if (!file.isFile()) return;
+        Map<String, String> r = readKeyValues(file);
+        String session = r.get("sht_session");
+        if (session == null || session.isEmpty()) {
+            report.add("- Tune loop ignored: " + file + " has no sht_session.");
+            return;
+        }
+        put("TUNE_LOOP_SHT", "\"" + session + "\"");
+        if (autotune != null && autotune.getName().compareTo(session) > 0) {
+            report.add("- Tune loop " + r.get("loop") + " (SHT " + session + ") not applied to the turret: Turret Autotuner " + autotune.getName() + " is newer.");
+            return;
+        }
+        int applied = 0;
+        for (Map.Entry<String, String> e : r.entrySet()) {
+            if (!e.getKey().startsWith("TURRET_") || !values.containsKey(e.getKey())) continue;
+            try {
+                double v = Double.parseDouble(e.getValue());
+                if (finite(v) && v >= 0) {
+                    put(e.getKey(), fmt(v));
+                    applied++;
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
+        report.add("- **Tune loop** " + r.get("loop") + " (SHT " + session + ", video-reviewed): " + applied + " turret gains.");
     }
 
     static double positiveOrZero(String text) {
@@ -527,7 +558,7 @@ public final class TuningAnalyzer {
                 {"FLYWHEEL_FILTER_MIN_BANDWIDTH"}, {"FLYWHEEL_FILTER_MAX_BANDWIDTH"}, {"FLYWHEEL_FILTER_SCORE_MEMORY"}, {"FLYWHEEL_FILTER_STALE_TIME"}, {""},
                 {"TURRET_FILTER_MIN_BANDWIDTH"}, {"TURRET_FILTER_MAX_BANDWIDTH"}, {"TURRET_FILTER_SCORE_MEMORY"}, {"TURRET_FILTER_STALE_TIME"}, {""},
                 {"SHOT_GATE_ENTER_BAND"}, {"SHOT_GATE_HOLD_BAND"}, {"SHOT_GATE_DWELL"}, {""},
-                {"TURRET_GAIN"}, {"TURRET_KINETIC_FRICTION"}, {"TURRET_BREAKAWAY_FRICTION"}, {"TURRET_KP_FAR"}, {"TURRET_KP_CLOSE"}, {"TURRET_KI_FAR"}, {"TURRET_KI_CLOSE"}, {"TURRET_KD_FAR"}, {"TURRET_KD_CLOSE"}, {"TURRET_K_HOLD_VOLTS"}, {"TURRET_FRICTION_DEADBAND_DEGREES"}, {"TURRET_MAX_I"}, {"TURRET_STRIBECK_DEGREES_PER_SECOND"}, {"TURRET_PULSE_OVER_BREAKAWAY_VOLTS"}, {"TURRET_PULSE_WAIT_SECONDS"}, {"TURRET_PULSE_ZONE_DEGREES"}, {"TURRET_FRICTION_RAMP_DEGREES_PER_SECOND"}, {"TURRET_RATE_FEEDFORWARD_SCALE"}, {"TURRET_AUTOTUNE", "String"}, {""},
+                {"TURRET_GAIN"}, {"TURRET_KINETIC_FRICTION"}, {"TURRET_BREAKAWAY_FRICTION"}, {"TURRET_KP_FAR"}, {"TURRET_KP_CLOSE"}, {"TURRET_KI_FAR"}, {"TURRET_KI_CLOSE"}, {"TURRET_KD_FAR"}, {"TURRET_KD_CLOSE"}, {"TURRET_K_HOLD_VOLTS"}, {"TURRET_FRICTION_DEADBAND_DEGREES"}, {"TURRET_MAX_I"}, {"TURRET_STRIBECK_DEGREES_PER_SECOND"}, {"TURRET_PULSE_OVER_BREAKAWAY_VOLTS"}, {"TURRET_PULSE_WAIT_SECONDS"}, {"TURRET_PULSE_ZONE_DEGREES"}, {"TURRET_FRICTION_RAMP_DEGREES_PER_SECOND"}, {"TURRET_RATE_FEEDFORWARD_SCALE"}, {"TURRET_AUTOTUNE", "String"}, {"TUNE_LOOP_SHT", "String"}, {""},
                 {"DRIVE_FORWARD_KS"}, {"DRIVE_FORWARD_KV"}, {"DRIVE_FORWARD_KA"}, {"DRIVE_FORWARD_MAX_ACCEL"}, {"DRIVE_FORWARD_MAX_DECEL"}, {"DRIVE_FORWARD_BANDWIDTH"},
                 {"DRIVE_STRAFE_KS"}, {"DRIVE_STRAFE_KV"}, {"DRIVE_STRAFE_KA"}, {"DRIVE_STRAFE_MAX_ACCEL"}, {"DRIVE_STRAFE_MAX_DECEL"}, {"DRIVE_STRAFE_BANDWIDTH"},
                 {"DRIVE_TURN_KS"}, {"DRIVE_TURN_KV"}, {"DRIVE_TURN_KA"}, {"DRIVE_TURN_MAX_ACCEL"}, {"DRIVE_TURN_MAX_DECEL"}, {"DRIVE_TURN_BANDWIDTH"}, {"DRIVE_AUTOTUNE", "String"}, {""},

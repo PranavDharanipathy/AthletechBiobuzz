@@ -66,7 +66,7 @@ public class TunerTeleOp extends TeleOpBaseOpMode {
 
         drivetrain = createDrivetrain();
 
-        intake.provideComponents(new Intake(super.intake, fiArm), controller1);
+        intake.provideComponents(new Intake(super.intake, fiArm, dropdown), controller1);
         blocker.provideComponents(super.blocker, controller1, flywheel, turret);
         shooter.provideComponents(flywheel, turret, follower, controller1, controller2);
 
@@ -105,31 +105,8 @@ public class TunerTeleOp extends TeleOpBaseOpMode {
     }
 
     @Override
-    protected boolean usesBlaze() {
-        return true;
-    }
-
-    @Override
-    protected void driveUpdate() {
-
-        drivetrain.driveFromSticks();
-        follower.update();
-    }
-
-    @Override
-    protected void mechanismUpdate() {
-
-        flywheel.update();
-        turret.update();
-        super.intake.update();
-    }
-
-    @Override
     public void loop() {
-
-        synchronized (lock) {
-            step();
-        }
+        step();
     }
 
     private void step() {
@@ -139,12 +116,11 @@ public class TunerTeleOp extends TeleOpBaseOpMode {
         controller1.getInformation();
         controller2.getInformation();
 
-        shooter.mechanismsElsewhere = intake.motorElsewhere = !mechanismsInLoop();
         blocker.update();
-        updateFollower();
+        follower.update();
         intake.update();
         shooter.update();
-        runDrive(drivetrain);
+        drivetrain.update();
 
         log();
 

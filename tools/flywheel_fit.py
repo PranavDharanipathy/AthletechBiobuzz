@@ -8,6 +8,7 @@ FlywheelBursts reads the file (FlywheelBursts.Config.fitted), so FlywheelTuning 
 
   python -I tools/flywheel_fit.py fit [RUN ...]       default: every run in tuning-data/robot-logs with the flywheel spinning
   python -I tools/flywheel_fit.py fit RUN --no-save   print only
+  python -I tools/flywheel_fit.py compare [RUN ...]   where the code / Sim / agent wheel models differ from the real one, by regime
 
 Steps in docs/VIDEO_SHOT_REVIEW.md ("Flywheel gains from the logs").
 """
@@ -268,9 +269,128 @@ def cmd_fit(a):
         print('wrote', OUT)
 
 
+HINTS = {
+    'spin-up': ('accel per volt (or max volts) too low in the model', 'accel per volt too high in the model'),
+    'hold': ('kv / ks / load too high in the model (real holds faster on the same volts)', 'kv / ks / load too low in the model'),
+    'slow-down': ('coast too strong in the model', 'coast too weak in the model (real slows faster)'),
+    'coast': ('coast volts too high in the model', 'coast volts too low in the model (real coasts down faster)'),
+    'ball': ('the model takes too much per ball (ball drop / contact time)', 'the real ball takes more speed or longer than the model (ball drop / contact time)'),
+}
+
+
+def models():
+    out = {'code': {'accel': constant('FLYWHEEL_ACCEL_PER_VOLT', 165), 'kv': 0.00475, 'ks': 0.42, 'coast': constant('FLYWHEEL_COAST_VOLTS', 0.7),
+                    'lag': constant('FLYWHEEL_OBSERVER_LAG', 0.035), 'ball': 95}}
+    sim = {'accel': 165, 'kv': 0.00475, 'ks': 0.42, 'coast': 0.7, 'lag': 0.035, 'ball': 95}
+    if os.path.isfile(OUT):
+        p = {}
+        for line in open(OUT, encoding='utf-8'):
+            if '=' in line and not line.startswith('#'):
+                k, v = line.split('=', 1)
+                p[k.strip()] = float(v)
+        if p.get('wheelFit') == 1:
+            sim.update({k: p[k] for k in ('accel', 'kv', 'ks', 'coast') if k in p})
+        sim['ball'] = p.get('ballDrop', 95)
+    out['sim'] = sim
+    agent = os.path.join(ROOT, 'tuning-data', 'flywheel-agent', 'agent')
+    if os.path.isdir(agent) and os.listdir(agent):
+        f = os.path.join(agent, sorted(os.listdir(agent))[-1], 'plant.properties')
+        if os.path.isfile(f):
+            p = {}
+            for line in open(f, encoding='utf-8'):
+                if '=' in line and not line.startswith('#'):
+                    k, v = line.split('=', 1)
+                    try:
+                        p[k.strip()] = float(v)
+                    except ValueError:
+                        pass
+            out['agent'] = {'accel': p.get('accel_per_volt', 165), 'kv': p.get('kv', 0.00475), 'ks': p.get('ks', 0.42), 'coast': p.get('coast_volts', 0.7),
+                            'lag': p.get('lag', 0.035), 'ball': p.get('ball_drop', 95)}
+    return out
+
+
+def regime(d, i, j):
+    t, raw, volts, target, feeding = d['t'], d['raw'], d['volts'], d['target'], d['feeding']
+    if feeding[i:j].any():
+        return 'ball'
+    if np.all(np.abs(volts[i:j]) < 0.05) and raw[i] > 300:
+        return 'coast'
+    if target[i] - raw[i] > 100:
+        return 'spin-up'
+    if raw[i] - target[i] > 60:
+        return 'slow-down'
+    return 'hold' if target[i] > 0 else None
+
+
+def cmd_compare(a):
+    names = a.runs or (sorted(os.listdir(robot_log.LOCAL))[-a.last:] if os.path.isdir(robot_log.LOCAL) else [])
+    runs = [d for d in (load(n) for n in names) if d is not None]
+    if not runs:
+        sys.exit('no runs with the flywheel spinning')
+    ms = models()
+    observer = {'accel': ms['code']['accel'], 'kv': 0.00475, 'ks': 0.42, 'coast': ms['code']['coast'], 'lag': ms['code']['lag'], 'gain': constant('FLYWHEEL_OBSERVER_GAIN', 0.35),
+                'load_gain': constant('FLYWHEEL_OBSERVER_LOAD_GAIN', 0.0005), 'contact_drop': constant('FLYWHEEL_CONTACT_DROP', 45)}
+    for d in runs:
+        d['contacts'] = [c for c, _ in observe(d, observer, keep=True)[2]]
+    print('%d run(s): %s' % (len(runs), ', '.join(d['name'] for d in runs)))
+    print('each model flies the logged volts open-loop for %.2f s from the real speed; error = real - model at the end (+ = real faster)' % a.horizon)
+    worst = []
+    for name, m in ms.items():
+        stats = {}
+        for d in runs:
+            t, raw, volts, ok = d['t'], d['raw'], d['volts'], d['ok']
+            k = 0
+            while k < len(t) - 2:
+                j = int(np.searchsorted(t, t[k] + a.horizon))
+                if j >= len(t) or not ok[k:j + 1].all():
+                    k = max(k + 1, j)
+                    continue
+                r = regime(d, k, j)
+                if r is None:
+                    k = j
+                    continue
+                v = float(np.mean(raw[max(0, k - 1):k + 2]))
+                tt = float(t[k])
+                for i in range(k, j):
+                    steps = max(1, int(math.ceil((t[i + 1] - t[i]) / STEP)))
+                    h = (t[i + 1] - t[i]) / steps
+                    u = float(np.interp(t[i] - m['lag'], t, volts))
+                    for _ in range(steps):
+                        net = u - m['kv'] * v - m['ks'] * smooth_sign(v, 35)
+                        v += m['accel'] * max(net, -m['coast']) * h
+                    tt = t[i + 1]
+                if r == 'ball':
+                    v -= m['ball'] * sum(1 for c in d['contacts'] if t[k] <= c < t[j])
+                real = float(np.mean(raw[max(0, j - 1):j + 2]))
+                stats.setdefault(r, []).append(real - v)
+                k = j
+        print('%s model (accel %.0f, kv %.5f, ks %.2f, coast %.2f, lag %.3f):' % (name, m['accel'], m['kv'], m['ks'], m['coast'], m['lag']))
+        for r in ('spin-up', 'hold', 'slow-down', 'coast', 'ball'):
+            e = np.array(stats.get(r, []))
+            if len(e) < 3:
+                continue
+            bias, rms = float(np.mean(e)), float(np.sqrt(np.mean(e * e)))
+            hint = ''
+            if abs(bias) > a.bias:
+                hint = '  <- ' + HINTS[r][0 if bias > 0 else 1]
+                worst.append((abs(bias), name, r, hint.strip('<- ')))
+            print('  %-9s %4d windows: bias %+6.1f, rms %5.1f ticks/s%s' % (r, len(e), bias, rms, hint))
+    if worst:
+        worst.sort(reverse=True)
+        print('biggest gap: the %s model in %s (%s). Fix that model first, re-run `fit`, then the Sim.' % (worst[0][1], worst[0][2], worst[0][3]))
+    else:
+        print('every model matches the real wheel within %.0f ticks/s in every regime' % a.bias)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='cmd', required=True)
+    s = sub.add_parser('compare', help='where the code / Sim / agent wheel models differ from the real one, by regime')
+    s.add_argument('runs', nargs='*')
+    s.add_argument('--last', type=int, default=3)
+    s.add_argument('--horizon', type=float, default=0.3)
+    s.add_argument('--bias', type=float, default=10)
+    s.set_defaults(f=cmd_compare)
     s = sub.add_parser('fit')
     s.add_argument('runs', nargs='*')
     s.add_argument('--passes', type=int, default=2)

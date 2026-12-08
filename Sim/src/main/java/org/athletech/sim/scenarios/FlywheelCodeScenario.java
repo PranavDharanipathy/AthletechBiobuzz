@@ -8,6 +8,7 @@ import org.athletech.sim.physics.MotorSpec;
 import org.athletech.sim.robot.Flywheel;
 import org.athletech.sim.robotcode.SimClock;
 import org.athletech.sim.robotcode.SimFlywheelMotor;
+import org.athletech.sim.robotcode.SimFollowerMotor;
 import org.athletech.sim.utility.Csv;
 import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
@@ -75,7 +76,7 @@ public final class FlywheelCodeScenario {
             motor = new SimFlywheelMotor(new Flywheel(s.physics), s.ticksPerRev, s.velocityWindow);
             HardwareMap map = new HardwareMap();
             map.simVoltageSensor = () -> battery.lastVolts() > 0 ? battery.lastVolts() : battery.openCircuitVolts();
-            code = new org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel(motor);
+            code = new org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel(motor, new SimFollowerMotor());
             code.setVelocityPIDVSCoefficients(FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS);
             code.initVoltageSensor(map);
             loop = new CodeLoop(s.loop.meanSeconds, s.loop.jitter, seed);

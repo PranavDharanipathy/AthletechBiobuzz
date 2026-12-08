@@ -16,7 +16,7 @@ public class DriveIntakeShoot extends OpMode {
 
     private RobotCentricDrive drive;
 
-    private DcMotor intake, flywheel;
+    private DcMotor intake, flywheel, flywheel2;
 
     private BetterGamepad controller1;
 
@@ -49,9 +49,11 @@ public class DriveIntakeShoot extends OpMode {
         );
 
         flywheel = hardwareMap.dcMotor.get(DeviceConstants.flywheelMotorDeviceName);
+        flywheel2 = hardwareMap.dcMotor.get(DeviceConstants.flywheelMotor2DeviceName);
         intake = hardwareMap.dcMotor.get(DeviceConstants.intakeMotorDeviceName);
 
         flywheel.setDirection(FlywheelConstants.FLYWHEEL_MOTOR_DIRECTION);
+        flywheel2.setDirection(FlywheelConstants.FLYWHEEL_MOTOR_2_DIRECTION);
         intake.setDirection(IntakeConstants.INTAKE_MOTOR_DIRECTION);
 
     }
@@ -62,6 +64,7 @@ public class DriveIntakeShoot extends OpMode {
         controller1.getInformation();
 
         flywheel.setPower(0.66);
+        flywheel2.setPower(0.66);
         intake.setPower(1);
 
         drive.update();

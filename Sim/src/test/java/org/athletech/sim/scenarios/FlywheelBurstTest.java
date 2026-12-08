@@ -2,7 +2,7 @@ package org.athletech.sim.scenarios;
 
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.CellGeometry;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.FlywheelPIDVSCoefficients;
-import org.firstinspires.ftc.teamcode.Tuners.ShooterHyperTuning.FlywheelHyperTuner;
+import org.firstinspires.ftc.teamcode.Tuners.ShooterHyperTuning.HyperTune;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -81,6 +81,41 @@ public class FlywheelBurstTest {
         }
     }
 
+    @Test
+    public void contactSpeedIsWhatTheBallGets() {
+
+        double[] err = new double[2];
+        for (int mode = 0; mode < 2; mode++) {
+            final double contact = mode == 0 ? 0 : org.firstinspires.ftc.teamcode.Constants.FlywheelConstants.FLYWHEEL_CONTACT_SECONDS;
+            FlywheelBursts.Config c = base(true, false);
+            c.interval = 0.2;
+            c.seconds = 200;
+            final java.util.List<double[]> seen = new java.util.ArrayList<>();
+            final int[] contacts = {0};
+            FlywheelBursts.Result r = FlywheelBursts.run(c, (f, g) -> f.observer.contactSeconds = contact, (t, f, g, open) -> {
+                if (f.getContacts() != contacts[0]) {
+                    contacts[0] = f.getContacts();
+                    seen.add(new double[] {f.lastContactTime, f.lastContactError});
+                }
+            });
+            double sum = 0;
+            int n = 0;
+            for (FlywheelBursts.Ball b : r.balls) {
+                for (double[] s : seen) {
+                    if (Math.abs(s[0] - b.time) < 0.04) {
+                        sum += Math.abs(s[1] - b.error);
+                        n++;
+                        break;
+                    }
+                }
+            }
+            err[mode] = sum / Math.max(1, n);
+            System.out.println(String.format("contact %.2f s: %d of %d balls matched, |code - truth| %.1f ticks/s", contact, n, r.balls.size(), err[mode]));
+            assertTrue(n > 0.6 * r.balls.size());
+        }
+        assertTrue(err[1] + " vs " + err[0], err[1] < 0.85 * err[0]);
+    }
+
     //exit gain -> the speed that hits the aim point at 47.5 in, from `shot_video.py fit` on the 2028-05-15 video (all of them fit it)
     static final double[] GAINS = {0.4, 0.6, 0.8, 1.0};
     static final double[] AIM_SPEED = {1468.3, 1460.1, 1451.3, 1443.1};
@@ -132,7 +167,7 @@ public class FlywheelBurstTest {
         c.seconds = 900;
         c.burstsEvery = 5;
         final FlywheelPIDVSCoefficients[] k = new FlywheelPIDVSCoefficients[1];
-        final FlywheelHyperTuner[] h = new FlywheelHyperTuner[1];
+        final HyperTune.FlywheelTune[] h = new HyperTune.FlywheelTune[1];
         final int[] seen = new int[2];
         final double[] start = new double[2], heldAt = new double[3];
         FlywheelBursts.Result r = FlywheelBursts.run(c, (f, g) -> {
@@ -140,7 +175,7 @@ public class FlywheelBurstTest {
             f.observer.lag = 0;
             f.getCoefficients().kpClose = 0.015;
             k[0] = f.getCoefficients();
-            h[0] = new FlywheelHyperTuner(k[0], f.observer.gain, f.observer.lag, f.observer.accelPerVolt, f.observer.loadGain);
+            h[0] = new HyperTune.FlywheelTune(k[0], f.observer.gain, f.observer.lag, f.observer.accelPerVolt, f.observer.loadGain);
             start[0] = h[0].shots.value("kp_close");
             start[1] = h[0].shots.value("observer_lag");
         }, (t, f, g, open) -> {
@@ -157,7 +192,7 @@ public class FlywheelBurstTest {
             }
             h[0].apply(f, k[0]);
         });
-        FlywheelHyperTuner tuner = h[0];
+        HyperTune.FlywheelTune tuner = h[0];
         int n = r.balls.size(), third = n / 3;
         double early = 0, late = 0;
         for (int b = 0; b < third; b++) early += Math.abs(r.balls.get(b).error);
@@ -186,18 +221,18 @@ public class FlywheelBurstTest {
     @Test
     public void cellGeometryMatchesTheTool() {
 
-        //python -I tools/field_geometry.py window X Y --goal ... (goals as in FieldConstants)
         CellGeometry g = new CellGeometry();
         double exit = CellGeometry.aimZ() - 48.58;
         assertTrue(g.update(59.25, 56.53, false, 59.25, 20, exit, 72));
-        assertEquals(0.054, g.slow, 0.002);
-        assertEquals(0.039, g.fast, 0.002);
+        assertEquals(0.0576, g.slow, 0.001);
+        assertEquals(0.0425, g.fast, 0.001);
+        assertEquals(216.90, g.aimSpeed, 0.1);
         assertTrue(g.update(59.25, 87.47, true, 59.25, 130, exit, 72));
-        assertEquals(0.049, g.slow, 0.002);
-        assertEquals(0.036, g.fast, 0.002);
+        assertEquals(0.0534, g.slow, 0.001);
+        assertEquals(0.0399, g.fast, 0.001);
         assertTrue(g.update(59.25, 87.47, true, 30, 110, exit, 72));
-        assertEquals(0.060, g.slow, 0.002);
-        assertEquals(0.031, g.fast, 0.002);
+        assertEquals(0.0700, g.slow, 0.001);
+        assertEquals(0.0370, g.fast, 0.001);
         assertEquals(52, g.approachDegrees, 1);
         //too close for a 72 deg arc
         g.update(59.25, 56.53, false, 59.25, 45, exit, 72);

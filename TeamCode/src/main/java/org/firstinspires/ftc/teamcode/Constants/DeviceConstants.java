@@ -10,6 +10,7 @@ public class DeviceConstants {
     public static String pinpointDeviceName = "pinpoint";
 
     public static String flywheelMotorDeviceName = "shooter";
+    public static String flywheelMotor2DeviceName = "shooter2";
     public static String intakeMotorDeviceName = "intake";
 
     public static String blockerServoDeviceName = "blocker";
@@ -20,6 +21,7 @@ public class DeviceConstants {
 
     public static String limelightCameraDeviceName = "ll";
 
-    public static String fiArmLeftServoDeviceName = "dropdownleft";
-    public static String fiArmRightServoDeviceName = "dropdownright";
+    public static String dropdownLeftServoDeviceName = "dropdownleft";
+    public static String dropdownRightServoDeviceName = "dropdownright";
+    public static String fiArmServoDeviceName = "flower";
 }

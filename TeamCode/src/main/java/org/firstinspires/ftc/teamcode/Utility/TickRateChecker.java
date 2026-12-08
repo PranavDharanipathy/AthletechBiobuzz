@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.Utility;
 
 import java.util.Locale;
 
-//tick() once per loop; telemetry is only sent ~4 times a second, so read what the loop measured
 public class TickRateChecker {
 
     public static double WORST_WINDOW_SECONDS = 5;

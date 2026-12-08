@@ -1,26 +1,34 @@
 package org.firstinspires.ftc.teamcode.Systems.Intake;
 
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
 import org.firstinspires.ftc.teamcode.Constants.IntakeConstants;
 import org.firstinspires.ftc.teamcode.Utility.BetterGamepad;
+import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredServo;
 import org.firstinspires.ftc.teamcode.Utility.Subsystem;
 
 public class FIArm extends Subsystem {
 
     private boolean isSubsystem;
 
-    private Object lFIArm, rFIArm;
+    private Servo servo;
+
+    private FIArm parent;
 
     private BetterGamepad controller1;
 
-    public FIArm(Servo lFIArm, Servo rFIArm) {
+    public FIArm(Servo servo) {
 
         isSubsystem = false;
-
-        this.lFIArm = lFIArm;
-        this.rFIArm = rFIArm;
+        this.servo = servo;
     }
+
+    public FIArm(HardwareMap hardwareMap) {
+        this(new MonitoredServo(hardwareMap, DeviceConstants.fiArmServoDeviceName, false));
+    }
+
     public FIArm() {}
 
     public FIArm asSubsystem() {
@@ -30,21 +38,14 @@ public class FIArm extends Subsystem {
     }
 
     public enum FIArmState {
-        DEPLOY(IntakeConstants.FIARM_DEPLOY), RETRACT(IntakeConstants.FIARM_RETRACT);
+        DEPLOY, RETRACT
+    }
 
-        private double[] positions;
+    public static double position(FIArmState state) {
 
-        FIArmState(double[] positions) {
-            this.positions = positions;
-        }
-
-        public double getLeftPosition() {
-            return positions[0];
-        }
-
-        public double getRightPosition() {
-            return positions[1];
-        }
+        double deploy = IntakeConstants.FIARM_DEPLOY;
+        if (state == FIArmState.DEPLOY) return deploy;
+        return Math.max(0, Math.min(1, deploy + IntakeConstants.FIARM_RAISE_SERVO_DEGREES / IntakeConstants.FIARM_SERVO_RANGE_DEGREES));
     }
 
     private FIArmState state;
@@ -57,11 +58,10 @@ public class FIArm extends Subsystem {
 
         if (isSubsystem) {
 
-            ((FIArm) lFIArm).setState(state);
+            parent.setState(state);
         }
         else {
-            ((Servo) lFIArm).setPosition(this.state.getLeftPosition());
-            ((Servo) rFIArm).setPosition(this.state.getRightPosition());
+            servo.setPosition(position(state));
         }
     }
 
@@ -71,7 +71,7 @@ public class FIArm extends Subsystem {
 
     public void provideComponents(FIArm fiArm, BetterGamepad controller1) {
 
-        this.lFIArm = fiArm;
+        this.parent = fiArm;
 
         this.controller1 = controller1;
     }

@@ -1,10 +1,8 @@
 package org.athletech.sim.scenarios;
 
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.FlywheelPIDVSCoefficients;
-import org.firstinspires.ftc.teamcode.Tuners.ShooterHyperTuning.Findings;
-import org.firstinspires.ftc.teamcode.Tuners.ShooterHyperTuning.FlywheelHyperTuner;
+import org.firstinspires.ftc.teamcode.Tuners.ShooterHyperTuning.HyperTune;
 import org.firstinspires.ftc.teamcode.Tuners.ShooterHyperTuning.OnlineTuner;
-import org.firstinspires.ftc.teamcode.Tuners.ShooterHyperTuning.TurretHyperTuner;
 import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
 import org.junit.Assume;
 import org.junit.Test;
@@ -56,16 +54,16 @@ public class HyperTuningTest {
         assertTrue("small dip " + small + " big dip " + big, big > small && small > 0);
     }
 
-    static FlywheelHyperTuner tuner() {
+    static HyperTune.FlywheelTune tuner() {
 
         FlywheelPIDVSCoefficients c = FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS;
         FlywheelPIDVSCoefficients copy = new FlywheelPIDVSCoefficients(c.kpFar, c.kpClose, c.kiFar, c.kiClose, c.kd, c.kv, c.ks, c.ksSignWidth, c.iSwitch, c.pSwitch, c.kISmash, c.minP, c.maxP, c.minI, c.maxI, c.minD, c.maxD);
-        return new FlywheelHyperTuner(copy, 0.35, 0.035, 165, 0.0005);
+        return new HyperTune.FlywheelTune(copy, 0.35, 0.035, 165, 0.0005);
     }
 
     static double burstCost(double dip) {
 
-        FlywheelHyperTuner h = run(new double[] {10.2, 10.5, 10.8, 11.1}, new double[] {dip, dip, dip, dip}, 10, 11.2, 0, 3);
+        HyperTune.FlywheelTune h = run(new double[] {10.2, 10.5, 10.8, 11.1}, new double[] {dip, dip, dip, dip}, 10, 11.2, 0, 3);
         assertTrue("steady windows scored", !Double.isNaN(h.lastSteadyCost));
         assertEquals(1, h.bursts);
         assertEquals(4, h.balls);
@@ -73,9 +71,9 @@ public class HyperTuningTest {
     }
 
     //balls hit at ballTimes and pull the wheel down over `spread` loops; after the feed the wheel can overshoot by `overshoot`
-    static FlywheelHyperTuner run(double[] ballTimes, double[] dips, double feedFrom, double feedTo, double overshoot, int spread) {
+    static HyperTune.FlywheelTune run(double[] ballTimes, double[] dips, double feedFrom, double feedTo, double overshoot, int spread) {
 
-        FlywheelHyperTuner h = tuner();
+        HyperTune.FlywheelTune h = tuner();
         Random rnd = new Random(4);
         double v = 1450, t = 0, pull = 0;
         int left = 0;
@@ -104,7 +102,7 @@ public class HyperTuningTest {
     public void flywheelTunerCountsEachBallOnceEvenLateOrSlow() {
 
         //a slow dip over 4 loops is one ball, and one landing 0.5 s after the blocker closed still counts
-        FlywheelHyperTuner h = run(new double[] {10.2, 11.7}, new double[] {90, 90}, 10, 11.2, 0, 4);
+        HyperTune.FlywheelTune h = run(new double[] {10.2, 11.7}, new double[] {90, 90}, 10, 11.2, 0, 4);
         assertEquals(2, h.balls);
         assertEquals(1, h.bursts);
     }
@@ -113,8 +111,8 @@ public class HyperTuningTest {
     public void flywheelTunerIgnoresOvershootAndScoresIt() {
 
         //settling down from an overshoot is not a ball, but the overshoot just after the burst costs
-        FlywheelHyperTuner calm = run(new double[] {10.2}, new double[] {90}, 10, 10.4, 0, 2);
-        FlywheelHyperTuner over = run(new double[] {10.2}, new double[] {90}, 10, 10.4, 60, 2);
+        HyperTune.FlywheelTune calm = run(new double[] {10.2}, new double[] {90}, 10, 10.4, 0, 2);
+        HyperTune.FlywheelTune over = run(new double[] {10.2}, new double[] {90}, 10, 10.4, 60, 2);
         assertEquals(1, over.balls);
         assertTrue("overshoot " + over.lastShotCost + " vs calm " + calm.lastShotCost, over.lastShotCost > calm.lastShotCost + 10);
         assertTrue("overshoot " + over.lastOvershoot, over.lastOvershoot > 30);
@@ -124,8 +122,8 @@ public class HyperTuningTest {
     public void flywheelTunerWeighsLaterBallsMore() {
 
         //the same slow-to-recover ball costs more as the third of a burst than as the first
-        FlywheelHyperTuner first = run(new double[] {10.2, 10.6, 11.0}, new double[] {160, 60, 60}, 10, 11.2, 0, 2);
-        FlywheelHyperTuner third = run(new double[] {10.2, 10.6, 11.0}, new double[] {60, 60, 160}, 10, 11.2, 0, 2);
+        HyperTune.FlywheelTune first = run(new double[] {10.2, 10.6, 11.0}, new double[] {160, 60, 60}, 10, 11.2, 0, 2);
+        HyperTune.FlywheelTune third = run(new double[] {10.2, 10.6, 11.0}, new double[] {60, 60, 160}, 10, 11.2, 0, 2);
         assertEquals(3, first.balls);
         assertEquals(3, third.balls);
         assertTrue("third " + third.lastShotCost + " vs first " + first.lastShotCost, third.lastShotCost > first.lastShotCost);
@@ -169,7 +167,7 @@ public class HyperTuningTest {
         }
         int n = names.size(), time = names.indexOf("time.t"), target = names.indexOf("flywheel.target"), velocity = names.indexOf("flywheel.velocity"), clear = names.indexOf("blocker.clear");
         ByteBuffer data = ByteBuffer.wrap(Files.readAllBytes(new File(run, "frames.bin").toPath())).order(ByteOrder.LITTLE_ENDIAN);
-        FlywheelHyperTuner h = tuner();
+        HyperTune.FlywheelTune h = tuner();
         for (int row = 0; (row + 1) * n * 8 <= data.capacity(); row++) {
             int at = row * n * 8;
             h.update(data.getDouble(at + 8 * time), data.getDouble(at + 8 * target), data.getDouble(at + 8 * velocity), data.getDouble(at + 8 * clear) == 1);
@@ -201,20 +199,20 @@ public class HyperTuningTest {
 
         double centered = contactCost(5), edge = contactCost(-55);
         assertTrue("centered " + centered + " edge " + edge, edge > 5 * centered);
-        FlywheelHyperTuner h = tuner();
+        HyperTune.FlywheelTune h = tuner();
         contactBurst(h, -80);
         assertEquals(1, h.outside);
     }
 
     static double contactCost(double error) {
 
-        FlywheelHyperTuner h = tuner();
+        HyperTune.FlywheelTune h = tuner();
         contactBurst(h, error);
         assertEquals(1, h.bursts);
         return h.lastShotCost;
     }
 
-    static void contactBurst(FlywheelHyperTuner h, double error) {
+    static void contactBurst(HyperTune.FlywheelTune h, double error) {
 
         for (double t = 0; t < 4; t += 0.02) {
             boolean feeding = t > 1 && t < 1.4;
@@ -227,12 +225,12 @@ public class HyperTuningTest {
     public void findingsCallOutAPinnedKnob() {
 
         FlywheelPIDVSCoefficients c = FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS;
-        FlywheelHyperTuner f = new FlywheelHyperTuner(c, 0.35, 0.035, 165, 0.0005);
+        HyperTune.FlywheelTune f = new HyperTune.FlywheelTune(c, 0.35, 0.035, 165, 0.0005);
         OnlineTuner.Knob lag = f.shots.knob("observer_lag");
         lag.value = lag.max;
         lag.kept = 3;
         lag.atBound = 2;
-        String md = Findings.markdown("test", 60, f, new TurretHyperTuner());
+        String md = HyperTune.markdown("test", 60, f, new HyperTune.TurretTune(), null);
         assertTrue(md, md.contains("observer_lag wants past its top"));
         assertTrue(md, md.contains("loop order"));
     }
@@ -244,18 +242,64 @@ public class HyperTuningTest {
         double still = holdCost(0, false), shaky = holdCost(3, false), shakyFeeding = holdCost(3, true);
         assertTrue("still " + still + " shaky " + shaky, shaky > 2 * still);
         assertTrue("feeding counts more: " + shakyFeeding + " vs " + shaky, shakyFeeding > shaky);
-        TurretHyperTuner h = new TurretHyperTuner();
+        HyperTune.TurretTune h = new HyperTune.TurretTune();
         for (int k = 0; k < 200; k++) h.update(k * 0.02, 0.02, 20 * k * 0.02, 20 * k * 0.02 - 1.5, 20, 1, false);
         assertEquals(1.5, h.lastTrackCost, 1e-6);
     }
 
     static double holdCost(double shake, boolean feeding) {
 
-        TurretHyperTuner h = new TurretHyperTuner();
+        HyperTune.TurretTune h = new HyperTune.TurretTune();
         for (int k = 0; k < 300; k++) {
             double t = k * 0.02, pos = 0.4 + shake * Math.sin(2 * Math.PI * 4 * t);
             h.update(t, 0.02, 0, pos, 0, Math.cos(2 * Math.PI * 4 * t), feeding && t > 1);
         }
         return h.lastHoldCost;
+    }
+
+    @Test
+    public void ledgerTracksEveryBallAndBurst() {
+
+        HyperTune.Ledger l = new HyperTune.Ledger();
+        l.target = 1450;
+        l.raw = 1450;
+        l.windowBelow = 50;
+        l.windowAbove = 30;
+        l.distance = 50;
+        int balls = 0, bursts = 0;
+        double[] contacts = {1.20, 1.45, 1.70};
+        double lastBurstBalls = -1, lastDip = Double.NaN, lastRecovery = Double.NaN;
+        int next = 0;
+        for (double t = 0; t < 4; t += 0.02) {
+            l.now = t;
+            l.leftTrigger = t >= 1 && t < 2 ? 1 : 0;
+            l.feeding = t >= 1.05 && t < 1.9;
+            if (next < contacts.length && t >= contacts[next]) {
+                l.contacts++;
+                l.contactError = next == 0 ? -10 : -70;
+                l.turretErrorDeg = next == 2 ? 20 : 1;
+                next++;
+            }
+            double since = next > 0 ? t - contacts[next - 1] : 99;
+            l.raw = since < 0.08 ? 1450 - 90 * since / 0.08 : since < 0.2 ? 1360 + 90 * (since - 0.08) / 0.12 : 1450;
+            int ready = l.update();
+            if ((ready & 1) != 0) {
+                balls++;
+                lastDip = l.doneBallRow[9];
+                lastRecovery = l.doneBallRow[10];
+            }
+            if ((ready & 2) != 0) {
+                bursts++;
+                lastBurstBalls = l.burstRow[4];
+            }
+        }
+        assertEquals(3, balls);
+        assertEquals(1, bursts);
+        assertEquals(3, lastBurstBalls, 0);
+        assertEquals(1, l.predictedIn);
+        assertEquals(1, l.aimLimited);
+        assertEquals(2, l.speedLimited);
+        assertTrue("dip " + lastDip, lastDip > 60 && lastDip < 100);
+        assertTrue("recovery " + lastRecovery, lastRecovery > 0.1 && lastRecovery < 0.4);
     }
 }

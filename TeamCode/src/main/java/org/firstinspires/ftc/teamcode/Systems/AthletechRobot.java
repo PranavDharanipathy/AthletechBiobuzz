@@ -20,7 +20,6 @@ import org.firstinspires.ftc.teamcode.Systems.Alliance.AllianceState;
 import org.firstinspires.ftc.teamcode.Utility.AutoHandoff;
 import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
 import org.firstinspires.ftc.teamcode.Utility.Recording.RobotRecording;
-import org.firstinspires.ftc.teamcode.Utility.Blaze.BlazeSession;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
 import org.firstinspires.ftc.teamcode.Utility.Monitoring.HardwareMonitor;
 import org.firstinspires.ftc.teamcode.Utility.TickRateChecker;
@@ -63,8 +62,6 @@ public final class AthletechRobot implements NextRobot {
 
     public void init(HardwareMap hardwareMap, Pose start) {
 
-        //before any hardware
-        BlazeSession.begin(hardwareMap);
         hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs) hub.setBulkCachingMode(GeneralConstants.BULK_CACHING_MODE);
         clearCaches();
@@ -79,13 +76,6 @@ public final class AthletechRobot implements NextRobot {
         mechanisms.add(fiArm);
         mechanisms.add(blocker);
         mechanisms.add(shooter);
-        //Blaze: paths on each Pinpoint sample, the shooter's and intake's loops on each Expansion Hub read
-        BlazeSession.drive(drive.follower, drive.follower::update);
-        BlazeSession.mechanisms(hardwareMap, () -> {
-
-            shooter.control();
-            intake.control();
-        });
         status = "Init";
         fault = "";
         shotsTaken = shotTimeouts = 0;
@@ -100,7 +90,6 @@ public final class AthletechRobot implements NextRobot {
         recorder = RobotRecording.open(auto);
         RobotRecording.context(recorder, auto, "", hardwareMap);
         RobotRecording.loop(recorder);
-        RobotRecording.blaze(recorder);
         RobotRecording.pose(recorder, drive.follower);
         RobotRecording.turret(recorder, shooter.turret);
         RobotRecording.flywheel(recorder, shooter.flywheel);
@@ -108,6 +97,7 @@ public final class AthletechRobot implements NextRobot {
         RobotRecording.blocker(recorder, blocker.blocker, false);
         RobotRecording.veloMotor(recorder, "intake_motor", intake.motor);
         RobotRecording.fiArm(recorder, fiArm.arm);
+        RobotRecording.dropdown(recorder, fiArm.dropdown);
         recorder.channel("auto", "time", "s", "since the routine started", () -> startedAt > 0 ? Clock.seconds() - startedAt : Double.NaN);
         recorder.channel("auto", "shots", "", "count", () -> shotsTaken);
         recorder.channel("auto", "shot_timeouts", "", "fed before the flywheel was up", () -> shotTimeouts);
@@ -135,10 +125,7 @@ public final class AthletechRobot implements NextRobot {
     }
 
     private void clearCaches() {
-
-        for (LynxModule hub : hubs) {
-            if (hub.isParent() || !BlazeSession.feedsExpansionHub()) hub.clearBulkCache();
-        }
+        for (LynxModule hub : hubs) hub.clearBulkCache();
     }
 
     public void configureShots(double feedSeconds, double settleSeconds, double timeoutSeconds, double flywheelBand) {
@@ -150,8 +137,6 @@ public final class AthletechRobot implements NextRobot {
     }
 
     public void start(Alliance alliance) {
-
-        BlazeSession.run();
         shooter.start(new AllianceState(alliance));
     }
 
@@ -163,18 +148,17 @@ public final class AthletechRobot implements NextRobot {
     }
 
     private void recordHandoff() {
-        if (handoff) AutoHandoff.record(autoName, drive.pose(), shooter.turret.getPosition() - shooter.turret.startPosition);
+        if (handoff) AutoHandoff.record(autoName, drive.pose());
     }
 
-    public static void requireCell(Pose shotPose, boolean close, String name) {
-        if (Goal.isClose(shotPose) != close) throw new IllegalArgumentException(name + " is on the wrong half for the " + (close ? "CLOSE" : "FAR") + " cell");
+    public static void requireCell(Pose shotPose, boolean scoringSide, String name) {
+        if (Goal.onScoringSide(shotPose) != scoringSide) throw new IllegalArgumentException(name + " is on the wrong half for the " + (scoringSide ? "SCORING" : "AUDIENCE") + "-side cell");
     }
 
     public Command shoot(final Pose at) {
         return shoot(at, Double.NaN);
     }
 
-    //shoots where the robot already is (it stays held there), feeding for seconds: every ball the intake takes in goes straight out
     public Command shootHere(final double seconds) {
         return shoot(null, seconds);
     }
@@ -197,7 +181,7 @@ public final class AthletechRobot implements NextRobot {
                 .setExecute(() -> {
                     double now = Clock.seconds();
                     if (!feeding) {
-                        boolean fast = shooter.flywheel.getCurrentVelocity() >= shooter.flywheel.getTargetVelocity() - flywheelBand;
+                        boolean fast = shooter.flywheel.getBallSpeedIn(shooter.flywheel.firstContactSeconds) >= shooter.flywheel.getTargetVelocity() - flywheelBand;
                         shotLate = !fast && now - shotStart >= shotTimeout;
                         if (fast || shotLate) {
                             feeding = true;
@@ -207,7 +191,6 @@ public final class AthletechRobot implements NextRobot {
                             intake.setVelocity(IntakeConstants.INTAKE_VELOCITY);
                         }
                     }
-                    //intake stops after the feed, the blocker stays open a moment so the last ball clears, then shuts before it drives off
                     else if (now - feedStart >= feed[0] + settleSeconds) {
                         blocker.set(false);
                         shotDone = true;
@@ -279,18 +262,16 @@ public final class AthletechRobot implements NextRobot {
         if (intake != null) intake.stopNow();
         if (shooter != null) shooter.stopNow();
         if (drive != null) drive.stop();
-        BlazeSession.end();
     }
 
     public void showInit(String name, boolean shoots) {
 
         Telemetry.log(name);
-        Telemetry.log("Turret must point straight at INIT: that's its 0.");
+        Telemetry.log("Turret: start it within 45 deg of straight back.");
         if (shoots) Telemetry.log("4 POLLEN loaded.");
         Telemetry.log("Start pose", drive.pose());
-        Telemetry.log("Blaze", BlazeSession.status());
         shooter.turret.readSensors();
-        Telemetry.log("Turret encoder", String.format(java.util.Locale.US, "%.1f deg", (shooter.turret.getPosition() - shooter.turret.startPosition) / ShooterConstants.TURRET_TICKS_PER_DEGREE) + (shooter.turret.hasEncoderCounted() ? "" : ", turn the turret by hand: this must change"));
+        Telemetry.log("Turret encoder", shooter.turret.encoderStatus());
     }
 
     public void show() {

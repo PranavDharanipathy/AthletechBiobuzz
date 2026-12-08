@@ -43,17 +43,13 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-@TeleOp(name = "SHT Stability Tuner", group = "tuning")
-public class SHTStabilityTuner extends TeleOpBaseOpMode {
+@TeleOp(name = "Shooter Hyper Tuner", group = "tuning")
+public class ShooterHyperTuner extends TeleOpBaseOpMode {
 
     public static final String FOLDER = "ShooterHyperTuning";
-    //every hardware read/write and every variable of this OpMode (shooter, flywheel, turret, blocker, intake, both tuners, pose) against time
     public static boolean TEMPORAL_LOG = true;
     public static double SYNC_MARK_SECONDS = 10;
-    //sessions only resume from ones written the same way (knobs and costs changed on 2026-11-14: older gains aren't comparable)
     public static final String FORMAT = "2";
-    //some bursts shoot off the table's speed, so the session's video shows where balls stop going in on each side: nothing else
-    //says how wide the window is (docs/VIDEO_SHOT_REVIEW.md). One offset per burst, in turn; 0 = the table
     public static boolean PROBE = true;
     public static double[] PROBE_OFFSETS = {0, 0, -20, 0, 0, 12, 0, 0, -35};
 
@@ -63,8 +59,10 @@ public class SHTStabilityTuner extends TeleOpBaseOpMode {
     private Drivetrain drivetrain;
 
     private FlywheelPIDVSCoefficients coefficients;
-    private FlywheelHyperTuner flywheelTuner;
-    private final TurretHyperTuner turretTuner = new TurretHyperTuner();
+    private HyperTune tune;
+    private HyperTune.FlywheelTune flywheelTuner;
+    private HyperTune.TurretTune turretTuner;
+    private HyperTune.Ledger ledger;
     private double lastLoopTime = Double.NaN;
     private int contactsSeen, starvedSeen, probeIndex;
     private double probeNext = Double.POSITIVE_INFINITY;
@@ -72,7 +70,7 @@ public class SHTStabilityTuner extends TeleOpBaseOpMode {
     private OnlineTuner.Knob[] allKnobs;
     private String resumedFrom = "defaults";
 
-    private CsvLogger loopLog, eventLog, gainsLog;
+    private CsvLogger loopLog, eventLog, gainsLog, ballLog, burstLog;
     private double[] loopRow, gainsRow;
     private final double[] eventRow = new double[7];
     private final List<String> recent = new ArrayList<>();
@@ -92,9 +90,8 @@ public class SHTStabilityTuner extends TeleOpBaseOpMode {
     @Override
     public void init() {
 
-        //open before hardware so INIT's writes are in
         if (TEMPORAL_LOG) {
-            temporalDir = TemporalLog.open("SHT Stability Tuner");
+            temporalDir = TemporalLog.open("Shooter Hyper Tuner");
             TemporalLog.mark("phase.init", 0);
         }
         initializeComponents(Alliance.RED);
@@ -104,9 +101,13 @@ public class SHTStabilityTuner extends TeleOpBaseOpMode {
         FlywheelPIDVSCoefficients c = org.firstinspires.ftc.teamcode.Constants.FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS;
         coefficients = new FlywheelPIDVSCoefficients(c.kpFar, c.kpClose, c.kiFar, c.kiClose, c.kd, c.kv, c.ks, c.ksSignWidth, c.iSwitch, c.pSwitch, c.kISmash, c.minP, c.maxP, c.minI, c.maxI, c.minD, c.maxD);
         flywheel.setVelocityPIDVSCoefficients(coefficients);
-        flywheelTuner = new FlywheelHyperTuner(coefficients, flywheel.observer.gain, flywheel.observer.lag, flywheel.observer.accelPerVolt, flywheel.observer.loadGain);
+        tune = new HyperTune(coefficients, flywheel.observer.gain, flywheel.observer.lag, flywheel.observer.accelPerVolt, flywheel.observer.loadGain);
+        flywheelTuner = tune.flywheel;
+        turretTuner = tune.turret;
+        ledger = tune.ledger;
+        ledger.triggerThreshold = GeneralConstants.TRIGGER_THRESHOLD;
         List<OnlineTuner.Knob> knobs = new ArrayList<>();
-        for (OnlineTuner t : new OnlineTuner[] {flywheelTuner.stability, flywheelTuner.shots, turretTuner.hold, turretTuner.track}) knobs.addAll(Arrays.asList(t.knobs));
+        for (OnlineTuner t : tune.tuners()) knobs.addAll(Arrays.asList(t.knobs));
         allKnobs = knobs.toArray(new OnlineTuner.Knob[0]);
         resume();
         flywheelTuner.apply(flywheel, coefficients);
@@ -114,9 +115,8 @@ public class SHTStabilityTuner extends TeleOpBaseOpMode {
         turret.overrides = controller -> turretTuner.apply(controller, tpd);
         shooter.turretRateScale = turretTuner.rateScale();
 
-        intake.provideComponents(new Intake(super.intake, fiArm), controller1);
+        intake.provideComponents(new Intake(super.intake, fiArm, dropdown), controller1);
         blocker.provideComponents(super.blocker, controller1, flywheel, turret);
-        //holds a ball the wheel won't be ready for: its holds and predictions are what decide whether the match TeleOps get it
         blocker.feedGateOn = true;
         shooter.provideComponents(flywheel, turret, follower, controller1, controller2);
         addDriverTelemetry(shooter);
@@ -124,7 +124,7 @@ public class SHTStabilityTuner extends TeleOpBaseOpMode {
         record(shooter, blocker, intake, drivetrain);
         setUpLynxModule();
         if (TEMPORAL_LOG) {
-            TemporalLog.watch(this, "sht", FieldConstants.class, GeneralConstants.class, TunedConstants.class, FlywheelConstants.class, ShooterConstants.class, TurretConstants.class, BlockerConstants.class, IntakeConstants.class, DrivetrainConstants.class);
+            TemporalLog.watch(this, "hyper", FieldConstants.class, GeneralConstants.class, TunedConstants.class, FlywheelConstants.class, ShooterConstants.class, TurretConstants.class, BlockerConstants.class, IntakeConstants.class, DrivetrainConstants.class);
             TemporalLog.mark("phase.init_done", TemporalLog.variableCount());
             telemetry.addData("Temporal log", () -> temporalDir == null ? "FAILED to open (see logcat)" : temporalDir.getPath() + ", " + TemporalLog.records + " records, " + TemporalLog.dropped + " dropped");
         }
@@ -135,7 +135,7 @@ public class SHTStabilityTuner extends TeleOpBaseOpMode {
 
         TemporalLog.beginLoop();
         TemporalLog.endLoop();
-        telemetry.addLine("SHT STABILITY TUNER (red): play it like a match.");
+        telemetry.addLine("SHOOTER HYPER TUNER (red): play it like a match.");
         telemetry.addLine("Shoot a lot, in bursts, from different spots.");
         telemetry.addLine("Flywheel and turret gains change while you play, every change is logged. Starting from: " + resumedFrom);
         telemetry.addLine("Hold still on targets sometimes and turn while aiming sometimes: the turret is scored on both.");
@@ -160,43 +160,17 @@ public class SHTStabilityTuner extends TeleOpBaseOpMode {
         for (int k = 0; k < allKnobs.length; k++) gainColumns[k + 1] = allKnobs[k].name;
         gainsRow = new double[gainColumns.length];
         gainsLog = new CsvLogger(new File(folder, "gains.csv"), gainColumns);
+        ballLog = new CsvLogger(new File(folder, "balls.csv"), HyperTune.Ledger.BALL_COLUMNS);
+        burstLog = new CsvLogger(new File(folder, "bursts.csv"), HyperTune.Ledger.BURST_COLUMNS);
         startTime = Clock.seconds();
         logGains(0);
     }
 
     @Override
-    protected boolean usesBlaze() {
-        return true;
-    }
-
-    @Override
-    protected void driveUpdate() {
-
-        drivetrain.driveFromSticks();
-        follower.update();
-    }
-
-    @Override
-    protected void mechanismUpdate() {
-
-        flywheel.update();
-        turret.update();
-        super.intake.update();
-    }
-
-    @Override
     public void loop() {
-
-        synchronized (lock) {
-            step();
-        }
-    }
-
-    private void step() {
 
         TemporalLog.beginLoop();
         clearCacheOfLynxModule();
-        //same instant in both logs (the robot log only starts at its first sample, just above): lines the temporal log up with the robot log and so with a video
         double clock = Clock.seconds();
         if (clock >= nextSyncMark) {
             TemporalLog.mark("sync", clock);
@@ -206,13 +180,12 @@ public class SHTStabilityTuner extends TeleOpBaseOpMode {
         controller1.getInformation();
         controller2.getInformation();
 
-        shooter.mechanismsElsewhere = intake.motorElsewhere = !mechanismsInLoop();
         probe(Clock.seconds());
         blocker.update();
-        updateFollower();
+        follower.update();
         intake.update();
         shooter.update();
-        runDrive(drivetrain);
+        drivetrain.update();
 
         double now = Clock.seconds(), t = now - startTime;
         double tpd = ShooterConstants.TURRET_TICKS_PER_DEGREE, dir = ShooterConstants.TURRET_AIM_DIRECTION;
@@ -246,8 +219,11 @@ public class SHTStabilityTuner extends TeleOpBaseOpMode {
         shooter.turretRateScale = turretTuner.rateScale();
 
         log(t, target, position, turretVelocity, turretVolts, targetRate, omega);
+        track(t, velocity, omega);
 
         telemetry.addData("Recording", folder.getName());
+        telemetry.addData("Shots", "%d presses, %d balls, %d predicted in; limited by speed %d, aim %d", ledger.presses, ledger.balls, ledger.predictedIn, ledger.speedLimited, ledger.aimLimited);
+        telemetry.addData("Last ball (whole shot)", "score %.2f: speed %+.2f, aim %.2f of the CELL", ledger.lastBallScore, ledger.lastSpeedScore, ledger.lastAimScore);
         telemetry.addData("Flywheel stability", status(flywheelTuner.stability, flywheelTuner.lastSteadyCost));
         telemetry.addData("Flywheel shots", status(flywheelTuner.shots, flywheelTuner.lastShotCost));
         telemetry.addData("Balls", "%d seen hitting, %d outside their window (%.0f%%)", flywheelTuner.contacts, flywheelTuner.outside, flywheelTuner.contacts > 0 ? 100.0 * flywheelTuner.outside / flywheelTuner.contacts : 0.0);
@@ -275,10 +251,12 @@ public class SHTStabilityTuner extends TeleOpBaseOpMode {
         if (loopLog != null) loopLog.close();
         if (eventLog != null) eventLog.close();
         if (gainsLog != null) gainsLog.close();
+        if (ballLog != null) ballLog.close();
+        if (burstLog != null) burstLog.close();
         if (folder != null) {
             File file = new File(folder, "findings.md");
             try (Writer w = new OutputStreamWriter(new FileOutputStream(file), Charset.forName("UTF-8"))) {
-                w.write(Findings.markdown(folder.getName(), Clock.seconds() - startTime, flywheelTuner, turretTuner));
+                w.write(tune.markdown(folder.getName(), Clock.seconds() - startTime));
             } catch (IOException e) {
                 telemetry.log().add("couldn't write " + file);
             }
@@ -303,7 +281,35 @@ public class SHTStabilityTuner extends TeleOpBaseOpMode {
         if (last.kept) logGains(t);
     }
 
-    //the next offset once this burst's balls are all in (trigger let go, blocker shut, the last balls landed)
+    private void track(double t, Velocity velocity, double omega) {
+
+        Pose pose = follower.pose();
+        ledger.now = t;
+        ledger.leftTrigger = gamepad1.left_trigger;
+        ledger.rightTrigger = gamepad1.right_trigger;
+        ledger.feeding = flywheel.isFeeding();
+        ledger.target = flywheel.getTargetVelocity();
+        ledger.raw = flywheel.getRawVelocity();
+        ledger.contacts = flywheel.getContacts();
+        ledger.contactError = flywheel.lastContactError;
+        ledger.windowBelow = flywheel.windowBelow;
+        ledger.windowAbove = flywheel.windowAbove;
+        ledger.turretErrorDeg = turret.getAimErrorDegrees();
+        ledger.aimRateDps = shooter.aimRateDegrees;
+        ledger.distance = shooter.shotDistance;
+        ledger.robotSpeed = Math.hypot(velocity.vx, velocity.vy);
+        ledger.omegaDps = omega;
+        ledger.x = pose.x();
+        ledger.y = pose.y();
+        ledger.headingDeg = Math.toDegrees(pose.heading());
+        ledger.battery = flywheel.getFilteredVolts();
+        ledger.probe = shooter.tableOffset;
+        ledger.gateHeldTotal = blocker.feedGate.heldSeconds;
+        int ready = ledger.update();
+        if ((ready & 1) != 0) ballLog.row(ledger.doneBallRow);
+        if ((ready & 2) != 0) burstLog.row(ledger.burstRow);
+    }
+
     private void probe(double now) {
 
         boolean burst = flywheel.isFeeding() || controller1.left_trigger(GeneralConstants.TRIGGER_THRESHOLD);
@@ -398,10 +404,14 @@ public class SHTStabilityTuner extends TeleOpBaseOpMode {
         File[] sessions = new File(AppUtil.ROBOT_DATA_DIR, FOLDER).listFiles();
         if (sessions == null) return;
         Arrays.sort(sessions);
+        String reviewed = TunedConstants.TUNE_LOOP_SHT;
         for (int s = sessions.length - 1; s >= 0; s--) {
+            if (!reviewed.isEmpty() && sessions[s].getName().compareTo(reviewed) <= 0) {
+                resumedFrom = "the code (tune loop reviewed " + reviewed + ")";
+                return;
+            }
             File gains = new File(sessions[s], "gains.csv");
             if (!gains.isFile() || !FORMAT.equals(readFormat(sessions[s]))) continue;
-            //no java.nio.file on the hub
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(gains), Charset.forName("UTF-8")))) {
                 String header = reader.readLine(), line, lastLine = null;
                 while ((line = reader.readLine()) != null) if (!line.trim().isEmpty()) lastLine = line;

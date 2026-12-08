@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.athletech.sim.robotcode.SimClock;
+import org.athletech.sim.robotcode.SimFollowerMotor;
 import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.FeedGate;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel;
@@ -30,6 +31,7 @@ final class FlywheelBursts {
         double accel = 165, kv = 0.00475, ks = 0.42, coast = 0.7, readAgeMax = 0.012, rInternal = 0.035, rMotor = 0.3;
         double startVolts = 13.3, endVolts = 11.0, startLoad = -0.2, endLoad = -0.7, driveAmps = 25, drivePerSecond = 0.5;
         double ballDrop = 95, ballDropSpread = 15, ballSeconds = 0.025;
+        double contactSeconds = org.firstinspires.ftc.teamcode.Constants.FlywheelConstants.FLYWHEEL_CONTACT_SECONDS;
         double firstContact = 0.24, interval = 0.30, intervalSpread = 0.03, commit = 0.10;
         double loopMedian = 0.034, loopSpread = 0.35;
         //the CELL's room under / over the aim-point speed at exit gain 0.6 (docs/FIELD.md: 0.3-1 all fit the 2028-05-15 video)
@@ -93,6 +95,7 @@ final class FlywheelBursts {
             c.ballDrop = ballDrop;
             c.ballDropSpread = ballDropSpread;
             c.ballSeconds = ballSeconds;
+            c.contactSeconds = contactSeconds;
             c.firstContact = firstContact;
             c.interval = interval;
             c.intervalSpread = intervalSpread;
@@ -114,6 +117,9 @@ final class FlywheelBursts {
 
         int burst, index;
         double time, error, below, above, volts, shift;
+        double drop, feltSum;
+        int feltCount;
+        boolean onWheel;
 
         boolean miss() {
             return error + shift < -below || error + shift > above;
@@ -314,7 +320,7 @@ final class FlywheelBursts {
         try (SimClock clock = new SimClock()) {
             HardwareMap map = new HardwareMap();
             map.simVoltageSensor = () -> plant.bus + 0.02 * rnd.nextGaussian();
-            Flywheel code = new Flywheel(plant);
+            Flywheel code = new Flywheel(plant, new SimFollowerMotor());
             code.setVelocityPIDVSCoefficients(copyCoefficients());
             code.initVoltageSensor(map);
             code.useObserver = c.observer;
@@ -375,6 +381,18 @@ final class FlywheelBursts {
                 }
                 plant.step(t);
 
+                for (int k = r.balls.size() - 1; k >= 0 && k >= r.balls.size() - 4; k--) {
+                    Ball on = r.balls.get(k);
+                    if (!on.onWheel) continue;
+                    double own = c.ballSeconds > 0 ? on.drop * Math.min(1, (t - on.time) / c.ballSeconds) : on.drop;
+                    on.feltSum += plant.w - target + own;
+                    on.feltCount++;
+                    if (t - on.time >= c.contactSeconds) {
+                        on.onWheel = false;
+                        on.error = on.feltSum / on.feltCount;
+                    }
+                }
+
                 //the blocker: a ball reaches the wheel firstContact after it opens, then every interval; shut, the next one waits
                 //unless it's already within commit of the wheel
                 if (open && !wasOpen && ballsLeft > 0 && !(nextContact == nextContact)) nextContact = t + c.firstContact + 0.015 * rnd.nextGaussian();
@@ -392,7 +410,9 @@ final class FlywheelBursts {
                     b.shift = c.tableError + (c.ballSpread > 0 ? c.ballSpread * rnd.nextGaussian() : 0);
                     if (c.trace) r.trace.add(new double[] {t, b.error, Double.NaN, -1, b.below, b.above, b.index, 0, 0, 0});
                     r.balls.add(b);
-                    plant.ball(Math.max(40, c.ballDrop + c.ballDropSpread * rnd.nextGaussian()));
+                    b.drop = Math.max(40, c.ballDrop + c.ballDropSpread * rnd.nextGaussian());
+                    b.onWheel = c.contactSeconds > 0;
+                    plant.ball(b.drop);
                     ballsLeft--;
                     nextContact = ballsLeft > 0 && open ? t + Math.max(0.08, c.interval + c.intervalSpread * rnd.nextGaussian()) : Double.NaN;
                     if (ballsLeft == 0) burstEnd = t;

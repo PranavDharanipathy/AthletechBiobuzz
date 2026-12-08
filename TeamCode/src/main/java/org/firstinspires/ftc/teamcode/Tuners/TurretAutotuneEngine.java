@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-//no hardware: the OpMode feeds it the turret position (ticks from home) and sends out its volts, the sim does the same
 public class TurretAutotuneEngine {
 
     public static final String[] KNOBS = {"kp_far", "kp_close", "ki_far", "ki_close", "kd_far", "kd_close", "k_hold_volts", "friction_deadband_degrees", "max_i", "stribeck_degrees_per_second",
@@ -18,19 +17,16 @@ public class TurretAutotuneEngine {
     static final double[] MIN = {0.5, 0.5, 0, 0, 0, 0, 0, 0, 0, 0.01, 0, 0.08, 0, 0, 0.5, -0.4, -0.4};
     static final double[] MAX = {20, 20, 40, 60, 1.5, 1.5, 1.5, 3, 6000, 30, 0.6, 0.4, 15, 200, 1.3, 0.4, 0.4};
     static final double[] STEP = {1, 1, 3, 4, 0.1, 0.1, 0.1, 0.25, 400, 0.5, 0.05, 0.04, 2, 20, 0.1, 0.05, 0.05};
-    //step moves tune these, then the match course tunes the hold and tracking ones
     static final int[] TUNE_KNOBS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
     static final int[] MATCH_KNOBS = {1, 3, 5, 7, 10, 11, 12, 13, 14, 15, 16};
     public static final int MATCH_ROUNDS = 1;
 
-    //trial moves, deg from home; each target is held SEGMENT s
     static final double[] TARGETS = {10, -10, 40, -40, 3, -3, 80, 0};
     static final double SEGMENT = 1.4, SCORE_WINDOW = 0.4, SAFE_DEGREES = 110;
     static final double RAMP_RATE = 2, RAMP_MAX = 7, MOVED_DEGREES = 0.4, RAMP_LAG = 0.12;
     static final double[] SPEED_OFFSETS = {0.2, 0.5, 0.9};
     static final double PREP_DEGREES = 60;
     static final double HOLD_DEGREES = 120, HOLD_SECONDS = 1.5, HOLD_SKIP = 0.25, COAST_GUESS = 900;
-    //each kick that shows no count is retried longer; any real count (MOVED_DEGREES) passes
     static final double KICK_VOLTS = 4, KICK_LOOK = 0.4;
     static final double[] KICK_SECONDS = {0.15, 0.22, 0.3};
     public static final int ROUNDS = 2;
@@ -81,7 +77,6 @@ public class TurretAutotuneEngine {
         breakaway = breakawayGuess;
     }
 
-    //callers may pass only the step-move knobs: the rest start from TurretConstants
     static double[] withDefaults(double[] k) {
 
         double[] all = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, TurretConstants.TURRET_PULSE_OVER_BREAKAWAY_VOLTS, TurretConstants.TURRET_PULSE_WAIT_SECONDS, TurretConstants.TURRET_PULSE_ZONE_DEGREES, TurretConstants.TURRET_FRICTION_RAMP_DEGREES_PER_SECOND, TurretConstants.TURRET_RATE_FEEDFORWARD_SCALE, 0, 0};
@@ -109,7 +104,6 @@ public class TurretAutotuneEngine {
             case REST:
                 volts = 0;
                 status = "keep the robot still, hands clear";
-                //the servos ignore commands for ~1.1 s after START
                 if (now - stageStart > 0.5 && now >= TurretConstants.TURRET_SERVO_WAKE_SECONDS + 0.2) next(after, now);
                 break;
             case KICK:
@@ -155,7 +149,6 @@ public class TurretAutotuneEngine {
         history.add("FAULT: " + why);
     }
 
-    //away from the side it's on, so it stays near home
     private double towardHome(double position) {
         return position > 0 ? -1 : 1;
     }
@@ -166,7 +159,6 @@ public class TurretAutotuneEngine {
     private int kickTry;
     private double kickDir = 1;
 
-    //short push each way first: no counts after every try, or counts the wrong way, faults before anything long runs
     private void kick(double now, double position) {
 
         double dir = kickDir;
@@ -178,7 +170,6 @@ public class TurretAutotuneEngine {
         double moved = (position - kickStart) * dir;
         if (Math.abs(moved) < MOVED_DEGREES * tpd) {
             if (++kickTry < KICK_SECONDS.length) {
-                //retries alternate, so a dead encoder can't carry it far one way
                 kickDir = -kickDir;
                 history.add(String.format(Locale.US, "%.0f V for %.2f s: no count, trying longer", KICK_VOLTS, push));
                 after = Stage.KICK;
@@ -250,7 +241,6 @@ public class TurretAutotuneEngine {
             holdLastT = now;
         }
         if (prepping) {
-            //crawl to the far side so the hold has room to reach its speed
             double e = (-holdDir * PREP_DEGREES * tpd - position) / tpd;
             boolean there = Math.abs(e) < 6;
             volts = there ? 0 : Math.signum(e) * (0.95 * breakaway + Math.min(1, 0.03 * Math.abs(e)));
@@ -359,7 +349,6 @@ public class TurretAutotuneEngine {
         rateScale = k[14];
         controller.kCoulomb = Math.max(0, kinetic + k[15]);
         controller.kStatic = Math.max(controller.kCoulomb, breakaway + k[16]);
-        //trials must compare the knobs, not a friction guess that drifted
         controller.frictionTrimStep = 0;
         controller.frictionTrim = 0;
         controller.reset();
@@ -406,8 +395,6 @@ public class TurretAutotuneEngine {
         finishTrial(now);
     }
 
-    //the match course, deg from home: {seconds, kind, from, to}. kind 0 settle (not scored), 1 hold, 2 linear, 3 quadratic, 4 cubic,
-    //5 wobble (sine round "from", amplitude "to"), 6 slow drift with aim jitter; the holds include no move at all and 0.5-2 deg nudges
     static final double[][] COURSE = {
             {0.8, 0, 0, 0}, {1.5, 2, 0, 45}, {1.2, 1, 45, 45}, {1.5, 3, 45, 0}, {1.0, 1, 0, 0}, {1.2, 4, 0, -50}, {1.0, 1, -50, -50},
             {2.5, 5, -20, 15}, {1.0, 1, -20, -20}, {0.8, 1, -19, -19}, {0.8, 1, -19.5, -19.5}, {0.8, 1, -17.5, -17.5}, {1.5, 1, -17.5, -17.5},
@@ -506,7 +493,6 @@ public class TurretAutotuneEngine {
         mDir = 0;
     }
 
-    //lower is better; holding counts most, shake is what this is for
     private double matchCost() {
 
         double move = mMoveN > 0 ? mMoveErr / mMoveN : 5;
@@ -528,7 +514,6 @@ public class TurretAutotuneEngine {
         stalledSince = Double.NaN;
     }
 
-    //lower is better: settle time, overshoot past 0.5 deg, final error, holding jitter and volt flips (shake), stalls
     private double segmentCost() {
 
         double settle = Double.isNaN(settledAt) ? SEGMENT + 1 : settledAt;
@@ -586,7 +571,6 @@ public class TurretAutotuneEngine {
         next(Stage.SETTLE, now);
     }
 
-    //true when this phase is over: done, or the match course starts
     private boolean nextRound(double now) {
 
         round++;
@@ -632,7 +616,6 @@ public class TurretAutotuneEngine {
         results.put("match_score_after", matchCost);
     }
 
-    //B once the step moves are done: keep what's tuned so far instead of throwing it all away
     public boolean keepEarly() {
 
         if (!matching || stage == Stage.DONE || stage == Stage.FAULT) return false;

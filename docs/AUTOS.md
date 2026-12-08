@@ -50,9 +50,9 @@ Commands live on the mechanisms (`Autonomous/AutoSubsystems`) and on `AthletechR
   - touching exactly 4 preload POLLEN;
   - motionless after INIT.
 - **HIVE:**
-  - At setup each alliance's upward CELL holds 3 NECTAR: red's is the FAR one, blue's the CLOSE one.
+  - At setup each alliance's upward CELL holds 3 NECTAR: red's is the audience-side one, blue's the scoring-side one (field CAD: Cell (Audience) / Cell (Scoring)).
   - It tips once "enough" is launched in. The manual gives no number, so whether 4 POLLEN is enough is unknown until it's tried on a real HIVE.
-- **CELL choice:** `Shooter` picks the CELL by the robot's half (y > 72 = CLOSE). The Preload autos shoot from the start, which must be on the upward CELL's half. A pose on the wrong half throws at INIT.
+- **CELL choice:** `Shooter` picks the CELL by the robot's half (y > 72 = the scoring-side CELL, else the audience-side one). The Preload autos shoot from the start, which must be on the upward CELL's half. A pose on the wrong half throws at INIT.
 - **Taking POLLEN:**
   - GARDENS can be emptied by either alliance.
   - FLOWERS only from their bottom opening (G418).
@@ -67,7 +67,7 @@ Everything uses the turret's frame (`FieldConstants`): Pedro inches, (0, 0) in t
 | Preload (1 tip) start | (59.25, 9.72, 90°), the 2 Tip Flowers start | (84.75, 134.28, −90°), the 2 Tip Flowers start |
 | Preload (1 tip): to LZ controls | (23, 34), (23, 50); clears the HIVE by 3.9 in | (130, 104), (114, 92); 3.9 in either way it turns |
 | Park (LOADING ZONE) | (15, 108, 0°), red LZ x 0–11, y 96–120 | (129, 36, 180°), blue LZ x 133–144, y 24–48 |
-| 2 Tip Flowers start | (59.25, 9.72, 90°), back on the audience wall under the FAR CELL | (84.75, 134.28, −90°), back on the far wall over the CLOSE CELL |
+| 2 Tip Flowers start | (59.25, 9.72, 90°), back on the audience wall under the audience-side CELL | (84.75, 134.28, −90°), back on the far wall over the scoring-side CELL |
 | 2 Tip Flowers: alliance FLOWER stage (dropdown goes down here) | Red Alliance FLOWER: (20.47, 48, 180°), controls (48, 24), (24, 40); face x 3.8 + swing 13.77 + 2.9 (it grazed the FLOWER with 1.9); y 1 in to the drivers' left of the FLOWER (it sat too far right) | Blue Alliance FLOWER: (121.03, 93.75, 0°), controls (100, 120), (108, 112); face x 137.7 − 13.77 − 2.9 |
 | 2 Tip Flowers: alliance FLOWER touch | (12.49, 48, 180°): face + roller reach 12.19 − 3.5 | (129.01, 93.75, 0°) |
 | 2 Tip Flowers: side FLOWER stage | Scoring-Side FLOWER: (48.75, 122.03, 90°), controls (24, 116), (40, 108); x 2 in off the FLOWER so it's 2 in left of the robot's center | Audience-Side FLOWER: (92.475, 19.47, −90°), controls (116, 16), (108, 48) |

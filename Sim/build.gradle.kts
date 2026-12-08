@@ -74,9 +74,11 @@ val teamCodeSources = tasks.register<Sync>("copyTeamCodeSources") {
         include("org/firstinspires/ftc/teamcode/Constants/ShooterConstants.java")
         include("org/firstinspires/ftc/teamcode/Constants/TurretConstants.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/Flywheel.java")
+        include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelActuator.kt")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelPIDVSCoefficients.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelVelocityModel.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/ShotSolver.java")
+        include("org/firstinspires/ftc/teamcode/Systems/Flywheel/BallFlight.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/ShotGate.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelObserver.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FeedGate.java")
@@ -87,10 +89,11 @@ val teamCodeSources = tasks.register<Sync>("copyTeamCodeSources") {
         include("org/firstinspires/ftc/teamcode/Tuners/TurretAutotuneEngine.java")
         include("org/firstinspires/ftc/teamcode/Tuners/DriveAutotuneEngine.java")
         include("org/firstinspires/ftc/teamcode/Tuners/ShooterHyperTuning/OnlineTuner.java")
-        include("org/firstinspires/ftc/teamcode/Tuners/ShooterHyperTuning/FlywheelHyperTuner.java")
-        include("org/firstinspires/ftc/teamcode/Tuners/ShooterHyperTuning/Findings.java")
-        include("org/firstinspires/ftc/teamcode/Tuners/ShooterHyperTuning/TurretHyperTuner.java")
+        include("org/firstinspires/ftc/teamcode/Tuners/ShooterHyperTuning/HyperTune.java")
         include("org/firstinspires/ftc/teamcode/Tuners/FlywheelVoltageFilterFit.java")
+        include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FlywheelPlant.java")
+        include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FlywheelIdentifier.java")
+        include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FlywheelAgentEngine.java")
     }
     from(file("src/ftcStubs/java"))
     into(layout.buildDirectory.dir("generated/teamcode-src"))
@@ -102,7 +105,7 @@ sourceSets.named("main") {
 
 tasks.register<JavaExec>("analyzeTuning") {
     group = "tuning"
-    description = "Pulls new TunerTeleOp sessions and Turret / Drivetrain Autotuner results (if a robot is on adb) and writes TunedConstants.java + tuning-data/REPORT.md"
+    description = "Pulls new TunerTeleOp sessions and Turret / Drivetrain Autotuner results (if a robot is on adb), plus the tune loop's reviewed turret gains, and writes TunedConstants.java + tuning-data/REPORT.md"
     dependsOn(":TeamCode:pullTuningData")
     classpath = sourceSets["main"].runtimeClasspath
     mainClass.set("org.athletech.sim.tuning.TuningAnalyzer")
@@ -112,6 +115,7 @@ tasks.register<JavaExec>("analyzeTuning") {
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Constants/TunedConstants.java",
         "tuning-data/REPORT.md",
         "tuning-data/turret-autotune",
-        "tuning-data/drive-autotune"
+        "tuning-data/drive-autotune",
+        "tuning-data/tune-loop/accepted.csv"
     )
 }

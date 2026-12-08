@@ -13,6 +13,8 @@ public class Intake extends Subsystem {
 
     private FIArm fiArm;
 
+    private Dropdown dropdown;
+
     private Object intake;
 
     public Object getIntake() {
@@ -22,14 +24,15 @@ public class Intake extends Subsystem {
     private BetterGamepad controller1;
 
     public Intake(GeneralVeloMotor intake) {
-        this(intake, null);
+        this(intake, null, null);
     }
 
-    public Intake(GeneralVeloMotor intake, FIArm fiArm) {
+    public Intake(GeneralVeloMotor intake, FIArm fiArm, Dropdown dropdown) {
 
         isSubsystem = false;
 
         this.fiArm = fiArm;
+        this.dropdown = dropdown;
 
         intake.setDirection(IntakeConstants.INTAKE_MOTOR_DIRECTION);
         this.intake = intake;
@@ -83,6 +86,10 @@ public class Intake extends Subsystem {
         return fiArm;
     }
 
+    public Dropdown getDropdown() {
+        return dropdown;
+    }
+
     public void provideComponents(Intake intake, BetterGamepad controller1) {
 
         this.intake = intake;
@@ -103,15 +110,14 @@ public class Intake extends Subsystem {
             setState(IntakeState.IDLE);
         }
 
+        Dropdown drop = ((Intake) intake).getDropdown();
+        if (drop != null) drop.setState(state == IntakeState.IDLE ? Dropdown.DropdownState.UP : Dropdown.DropdownState.DOWN);
+
         FIArm arm = ((Intake) intake).getFIArm();
         if (arm != null) {
-            //down only while gamepad 1 left bumper is held
             arm.setState(controller1.left_bumper() ? FIArm.FIArmState.DEPLOY : FIArm.FIArmState.RETRACT);
         }
 
-        if (!motorElsewhere) ((GeneralVeloMotor) ((Intake) intake).getIntake()).update();
+        ((GeneralVeloMotor) ((Intake) intake).getIntake()).update();
     }
-
-    //with Blaze its speed loop runs on each Expansion Hub bulk read instead
-    public boolean motorElsewhere;
 }

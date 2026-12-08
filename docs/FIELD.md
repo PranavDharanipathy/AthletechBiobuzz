@@ -53,7 +53,7 @@ The red alliance area is behind x = 0 and blue's behind x = 144.
     pivot.
     - So the opening spans 14 × cos 30° = 12.12 in of height (53.5 to 65.6 ✓) and 14 × sin 30° = 7 in of y.
     - **The aim point** is the top middle of the pentagon's rectangle, **7.61 in up the face** (just under where the roof
-      starts), z ≈ 60.1 in. In code (`FieldConstants` goals) it's at y = 87.47 (CLOSE CELL, opens toward +y) or 56.53 (FAR,
+      starts), z ≈ 60.1 in. In code (`FieldConstants` goals) it's at y = 87.47 (SCORING-side CELL, opens toward +y) or 56.53 (AUDIENCE-side,
       opens toward −y). Until 2026-11-14 it was the middle of the 14 in (7 in up, y 87.77 / 56.23); the CELL itself didn't move.
   - **AprilTags:** a cluster of 4 on the CELL's bottom (outside) face, facing the tiles. 3.25 in tags, 36h11. IDs:
     - red: 30–33 opposite the audience, 34–37 on the audience side;
@@ -81,20 +81,34 @@ POLLEN about 2.8 in. NECTAR about 3.6 in.
 
 ## What the pentagon does to a shot (`tools/field_geometry.py`)
 
-- **The model:** a drag-free arc at `SHOT_LAUNCH_ANGLE_DEGREES` (72) from `SHOT_RISE_INCHES` (48.58) below the aim point
-  (exit 11.5 in up). It aims at the aim point from the turret. `Systems/Flywheel/CellGeometry` is the same model in Java (the
-  Shooter runs it every loop for the feed gate's window; `FlywheelBurstTest` checks the two agree).
+- **The model** (`Systems/Flywheel/BallFlight` in Java, `Flight` in `tools/field_geometry.py`, kept equal; `FlywheelBurstTest`
+  checks they agree):
+  - the ball leaves at `SHOT_LAUNCH_ANGLE_DEGREES` (72) from `SHOT_RISE_INCHES` below the aim point (exit ≈ 12.5 in up);
+  - **drag:** Cd `SHOT_DRAG_COEFF` 0.5 on a 2.8 in, `SHOT_BALL_MASS_GRAMS` 20 g ball (the mass isn't in the manual: weigh a few);
+  - **backspin lift (Magnus):** the ball rolls between the spinning wheel and the still hood, so it leaves with backspin of about
+    its own speed (spin ratio r·ω/v = `SHOT_SPIN_RATIO` 0.8, a pure roll is 1). Lift coefficient
+    `SHOT_LIFT_MAX` · (1 − e^(−spin ratio / `SHOT_LIFT_SPIN_SCALE`)) ≈ 0.32, across the path, the spin fading over
+    `SHOT_SPIN_DECAY_SECONDS`;
+  - **on a 72° lob that lift points mostly backward on the way up,** so it slows the ball's progress: a still shot needs more
+    speed and hangs longer than with drag alone (`ShotSolverTest.dragSlowsItAndBackspinHoldsItUp`). At 36 / 48 / 60 in: flight
+    0.64 / 0.81 / 0.96 s (drag-free 0.57 / 0.72 / 0.84) and launch speed 215 / 235 / 259 in/s (drag-free 204 / 216 / 230);
+  - `SHOT_PHYSICS` off = the old drag-free arc, exactly (`physicsOffIsTheOldDragFreeArc`).
+  - Drag, lift, spin and mass are physics estimates, not measured yet. The flywheel table is still the truth for still shots:
+    the model only shapes the window, the flight time and moving shots.
 - **What it reports:** the range of speeds, as a ratio of the speed that hits the aim point, for which the ball crosses the
   tilted face with its whole 2.8 in inside the pentagon (center 1.4 in up to 12.3 in up straight on). Examples at the red
-  CLOSE CELL:
+  scoring-side CELL, with the physics (drag-free in brackets):
 
 | Turret at | Away | Off straight-on | Still goes in |
 |---|---|---|---|
-| (59.25, 130) | 42 in | 0° | 4.9% slow to 3.6% fast |
-| (40, 125) | 42 in | 27° | 5.1% slow to 3.2% fast |
-| (30, 110) | 37 in | 52° | 6.0% slow to 3.1% fast |
-| (20, 100) | 41 in | 72° | 7.0% slow to 3.1% fast |
-| (59.25, 110) | 22 in | 0° | 3.5% slow to 2.9% fast |
+| (59.25, 130) | 43 in | 0° | 5.4% slow to 4.0% fast (4.9 / 3.6) |
+| (40, 125) | 42 in | 27° | 5.7% slow to 3.7% fast (5.1 / 3.2) |
+| (30, 110) | 37 in | 52° | 7.1% slow to 3.8% fast (6.0 / 3.1) |
+| (20, 100) | 41 in | 72° | 9.3% slow to 4.1% fast (7.0 / 3.1) |
+| (59.25, 110) | 23 in | 0° | no way in (3.5 / 2.9) |
+
+- The ball comes down steeper with drag and backspin, so each window is a little wider. The slowest launch that still reaches
+  the aim height comes down 29 in out, so anything closer has no way in.
 
 - **Why not the middle:** from an angle a fast ball crosses off-center under the sloped roof (below), so the room above the
   aim shrinks while the room below grows. Aiming at the top of the rectangle keeps the roof out of a centered shot; the
@@ -109,7 +123,7 @@ POLLEN about 2.8 in. NECTAR about 3.6 in.
     grows.
   - So from an angle the best speed is a bit *below* the straight-on speed for the same distance: about −1% at 53°
     (≈15 ticks/s) and −2% at 73° (≈25 ticks/s).
-- **Close in** (under about 20 in in front), a 72° arc can't get in at all.
+- **Close in** (under about 29 in in front with the physics, 20 in drag-free), a 72° arc can't get in at all.
 
 ### How the flywheel fit uses it
 
@@ -124,11 +138,18 @@ POLLEN about 2.8 in. NECTAR about 3.6 in.
 
 ### Not known yet (check before trusting the numbers)
 
-- **Launch angle and exit height.** 72° and 11.5 in are in `ShooterConstants`, but not measured. The window scales with
+- **Launch angle and exit height.** 72° and 12.5 in are in `ShooterConstants`, but not measured. The window scales with
   them: steeper arcs come down more vertically, which changes how much a speed error moves the crossing.
+  - `python -I tools/field_geometry.py fit-angle` finds the angle that makes launch speed most nearly proportional to wheel
+    speed over the flywheel table. On the old bot's table (still in the code): 66.5° drag-free, 63.5° with the physics.
+  - Both imply a launch speed of ~0.9 of the wheel's surface speed, where a ball rolling off a fixed hood should get ~0.5. That
+    table can't pin the angle: re-run it on sudoxE's table before changing 72.
+- **Drag, backspin, ball mass.** Weigh POLLEN (`SHOT_BALL_MASS_GRAMS`). A slow-motion video of a shot from the side gives the
+  spin and the flight time; the measured flight time against `shooter.shot_time` tunes drag and lift.
 - **Exit gain** (the window in wheel speed over the window in exit speed; 1 = exit speed proportional to wheel speed).
   - 72° with gain ~0.45, or ~68° with gain 1, both fit the table's slope.
   - The 2028-05-15 video fits 0.35-1 about equally: its balls sat near the table's speed, so they only pin the fast edge.
   - So `fit` keeps the whole range and picks the table that scores across it.
-  - The SHT probes (`SHTStabilityTuner.PROBE`) measure it.
-- **Not modeled:** drag, spin, and the other HIVE, the frame or the arm being in the way.
+  - The SHT probes (`ShooterHyperTuner.PROBE`) measure it.
+- **Not modeled:** wind from the robot's motion on the spin axis (the robot's velocity is in the flight, its effect on spin isn't),
+  and the other HIVE, the frame or the arm being in the way.

@@ -38,16 +38,13 @@ public class Blocker extends Subsystem {
     }
 
     public enum BlockerState {
-        CLEAR(BlockerConstants.BLOCKER_CLEAR_POSITION), BLOCK(BlockerConstants.BLOCKER_BLOCK_POSITION);
-
-        private double position;
-
-        BlockerState(double position) {
-            this.position = position;
-        }
+        CLEAR, BLOCK;
 
         public double getPosition() {
-            return position;
+
+            double block = BlockerConstants.BLOCKER_BLOCK_POSITION;
+            if (this == BLOCK) return block;
+            return Math.max(0, Math.min(1, block - BlockerConstants.BLOCKER_CLEAR_SERVO_DEGREES / BlockerConstants.BLOCKER_SERVO_RANGE_DEGREES));
         }
     }
 
@@ -124,7 +121,7 @@ public class Blocker extends Subsystem {
     public void update() {
 
         if (shotGate != null) {
-            shotGate.update(System.nanoTime() * 1e-9, flywheel.getTargetVelocity(), flywheel.getCurrentVelocity(), state == BlockerState.CLEAR);
+            shotGate.update(System.nanoTime() * 1e-9, flywheel.getTargetVelocity(), flywheel.getBallSpeed(), state == BlockerState.CLEAR);
             flywheel.setFeeding(state == BlockerState.CLEAR);
         }
 

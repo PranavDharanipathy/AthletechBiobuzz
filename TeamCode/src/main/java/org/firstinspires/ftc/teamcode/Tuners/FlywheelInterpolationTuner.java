@@ -52,7 +52,7 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         initializeComponents(ALLIANCE);
         applyComponentTraits();
         drivetrain = createDrivetrain();
-        intakeSystem.provideComponents(new Intake(intake, fiArm), controller1);
+        intakeSystem.provideComponents(new Intake(intake, fiArm, dropdown), controller1);
         blockerSystem.provideComponents(blocker, controller1, flywheel, turret);
         shooter.provideComponents(flywheel, turret, follower);
         turret.setVolts(0, 0);
@@ -68,7 +68,7 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         telemetry.addLine("FLYWHEEL INTERPOLATION TUNER (" + ALLIANCE + " goal)");
         telemetry.addLine();
         telemetry.addLine("Before START:");
-        telemetry.addLine(" - Turret pointing straight forward (that's its home).");
+        telemetry.addLine(" - Turret pointing straight back (that's its home).");
         telemetry.addLine(" - Balls out of the way of the flywheel.");
         telemetry.addLine();
         telemetry.addLine("After START:");
@@ -90,43 +90,17 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
     }
 
     @Override
-    protected boolean usesBlaze() {
-        return true;
-    }
-
-    @Override
-    protected void driveUpdate() {
-
-        drivetrain.driveFromSticks();
-        follower.update();
-    }
-
-    @Override
-    protected void mechanismUpdate() {
-
-        super.intake.update();
-        //the shooter only runs once it's localized
-        if (!localized) return;
-        flywheel.update();
-        turret.update();
-    }
-
-    @Override
     public void loop() {
-
-        synchronized (lock) {
-            step();
-        }
+        step();
     }
 
     private void step() {
 
         clearCacheOfLynxModule();
         controller1.getInformation();
-        shooter.mechanismsElsewhere = intakeSystem.motorElsewhere = !mechanismsInLoop();
-        updateFollower();
+        follower.update();
         intakeSystem.update();
-        runDrive(drivetrain);
+        drivetrain.update();
 
         if (controller1.main_buttonHasJustBeenPressed) localize();
         if (!localized) {
@@ -146,7 +120,6 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         if (spinning) blockerSystem.update();
         else blockerSystem.setState(Blocker.BlockerState.BLOCK);
         shooter.updateAutonomous(spinning);
-        //turret to the CELL, the number the match's flywheel lookup uses
         distance = Goal.isSet(shooter.goalCoordinate) ? shooter.shotDistance : Double.NaN;
 
         if (controller1.dpad_upHasJustBeenPressed) record();
@@ -189,7 +162,7 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
 
         telemetry.addData("Note", note);
         telemetry.addData("Turret to goal (in)", "%.1f", distance);
-        telemetry.addData("Aiming at", Goal.isClose(follower.pose()) ? "CLOSE cell" : "FAR cell");
+        telemetry.addData("Aiming at", Goal.onScoringSide(follower.pose()) ? "SCORING-side cell" : "AUDIENCE-side cell");
         telemetry.addData("Flywheel target / actual", "%.0f / %.0f%s", FLYWHEEL_VELOCITY, flywheel.getCurrentVelocity(), spinning ? "" : " (OFF, B)");
         telemetry.addData("Turret on target", turret.isOnTarget());
         telemetry.addData("Blocker / intake / FIArm", "%s / %s / %s", blockerSystem.getState(), intakeSystem.getState(), fiArm.getState());

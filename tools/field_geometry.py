@@ -2,10 +2,12 @@
 """BIOBUZZ field geometry (Competition Manual TU09, section 9 figures; field CAD is the official version, +-1 in) and what the
 CELL's pentagon opening does to a shot. Numbers and where each one comes from: docs/FIELD.md.
 
-  python -I tools/field_geometry.py window X Y [--goal RED_CLOSE] [--angle 72] [--exit-height 11.5]
+  python -I tools/field_geometry.py window X Y [--goal RED_SCORING] [--angle 72] [--exit-height 11.5]
         the speeds (as a ratio of the speed that hits the opening's center) that go in from turret position X, Y
-  python -I tools/field_geometry.py map [--goal RED_CLOSE] [-o map.png]
+  python -I tools/field_geometry.py map [--goal RED_SCORING] [-o map.png]
         the same over the field: how much faster / slower than a center hit still scores, and the approach angle
+  python -I tools/field_geometry.py fit-angle
+        the launch angle that best explains the flywheel table, drag-free and with drag + backspin lift
 
 Frame: Pedro inches, (0,0) the audience-left corner, x toward blue, y away from the audience, z up from the tiles.
 """
@@ -35,7 +37,7 @@ def field_goals():
     src = open(FIELD, encoding='utf-8').read()
     out = {}
     for side in ('RED', 'BLUE'):
-        for cell in ('CLOSE', 'FAR'):
+        for cell in ('SCORING', 'AUDIENCE'):
             x = float(re.search(r'%s_GOAL_%s_X\s*=\s*([-0-9.]+)' % (side, cell), src).group(1))
             y = float(re.search(r'%s_GOAL_%s_Y\s*=\s*([-0-9.]+)' % (side, cell), src).group(1))
             out[side + '_' + cell] = (x, y)
@@ -49,8 +51,188 @@ def shot_constants():
     return angle, rise
 
 
+def constant(name, default, src=None):
+    src = src or open(SHOOTER, encoding='utf-8').read()
+    m = re.search(r'\b%s\s*=\s*([-0-9.eE]+|true|false)' % name, src)
+    if not m:
+        return default
+    v = m.group(1)
+    return v == 'true' if v in ('true', 'false') else float(v)
+
+
+AIM_Z = OPENING_BOTTOM_Z + AIM_H * math.cos(math.radians(HIVE_TILT_DEG))
+
+
+class Flight:
+    """The ball in the air, the same model as TeamCode's Systems/Flywheel/BallFlight (keep them equal; FlywheelBurstTest checks):
+    gravity, drag and backspin lift (Magnus). It rolls off the fixed hood, so its spin ratio r w / v starts near 1.
+    Lift coefficient = LIFT_MAX (1 - exp(-spin ratio / LIFT_SPIN_SCALE)), across the path; spin decays over SPIN_DECAY s.
+    RK4, 0.01 s steps, inches and seconds."""
+    DT, MAX_T, TABLE_TOP, TABLE_STEP, TABLE = 0.01, 3.0, 700.0, 3.0, 240
+
+    def __init__(self, angle_deg=None, exit_height=None, physics=None, table=True, **over):
+        src = open(SHOOTER, encoding='utf-8').read()
+        c = {k: constant(k, d, src) for k, d in (
+            ('SHOT_PHYSICS', True), ('SHOT_BALL_DIAMETER_INCHES', 2.8), ('SHOT_BALL_MASS_GRAMS', 20.0), ('SHOT_AIR_DENSITY', 1.2),
+            ('SHOT_DRAG_COEFF', 0.5), ('SHOT_LIFT_MAX', 0.35), ('SHOT_LIFT_SPIN_SCALE', 0.3), ('SHOT_SPIN_RATIO', 0.8), ('SHOT_SPIN_DECAY_SECONDS', 3.0))}
+        c.update(over)
+        a, rise = shot_constants()
+        self.physics = c['SHOT_PHYSICS'] if physics is None else physics
+        self.angle = a if angle_deg is None else angle_deg
+        self.exit_z = AIM_Z - rise if exit_height is None else exit_height
+        self.radius = c['SHOT_BALL_DIAMETER_INCHES'] / 2
+        area = math.pi * (c['SHOT_BALL_DIAMETER_INCHES'] * 0.0254 / 2) ** 2
+        mass = c['SHOT_BALL_MASS_GRAMS'] / 1000
+        per_inch = 0.5 * c['SHOT_AIR_DENSITY'] * area / mass * 0.0254 if mass > 0 else 0
+        self.drag_k = per_inch * c['SHOT_DRAG_COEFF'] if self.physics else 0
+        self.lift_k = per_inch * c['SHOT_LIFT_MAX'] if self.physics else 0
+        self.lift_scale = max(1e-6, c['SHOT_LIFT_SPIN_SCALE'])
+        self.spin_ratio = c['SHOT_SPIN_RATIO']
+        self.spin_decay = c['SHOT_SPIN_DECAY_SECONDS'] if c['SHOT_SPIN_DECAY_SECONDS'] > 0 else float('inf')
+        self.speed, self.dist, self.time, self.slowest = [], [], [], float('nan')
+        if table:
+            self._table()
+
+    def exact_speed(self, d):
+        """still-shot launch speed for distance d by bisection (no table)"""
+        hi = 20.0
+        while True:
+            r = self.to_height(hi, 0, 0, 0, AIM_Z)
+            if r is not None and r[0] >= d:
+                break
+            hi += 20
+            if hi > 700:
+                return float('nan')
+        lo = hi - 20
+        for _ in range(40):
+            mid = 0.5 * (lo + hi)
+            r = self.to_height(mid, 0, 0, 0, AIM_Z)
+            if r is not None and r[0] >= d:
+                hi = mid
+            else:
+                lo = mid
+        return hi
+
+    def _deriv(self, q, t, sx, sy, w0):
+        ux, uy, uz = q[3], q[4], q[5]
+        v = math.sqrt(ux * ux + uy * uy + uz * uz)
+        ax, ay, az = 0.0, 0.0, -G
+        if self.drag_k > 0:
+            ax -= self.drag_k * v * ux
+            ay -= self.drag_k * v * uy
+            az -= self.drag_k * v * uz
+        if self.lift_k > 0 and v > 1e-6:
+            omega = w0 * math.exp(-t / self.spin_decay)
+            cl = 1 - math.exp(-self.radius * omega / v / self.lift_scale)
+            f = self.lift_k * cl * v
+            ax += f * sy * uz
+            ay -= f * sx * uz
+            az += f * (sx * uy - sy * ux)
+        return (ux, uy, uz, ax, ay, az)
+
+    def _launch(self, speed, psi, rvx, rvy, ox, oy):
+        a = math.radians(self.angle)
+        s = [ox, oy, self.exit_z, speed * math.cos(a) * math.cos(psi) + rvx, speed * math.cos(a) * math.sin(psi) + rvy, speed * math.sin(a)]
+        return s, math.sin(psi), -math.cos(psi), self.spin_ratio * speed / max(1e-6, self.radius)
+
+    def _step(self, s, t, sx, sy, w0):
+        h = self.DT
+        k1 = self._deriv(s, t, sx, sy, w0)
+        k2 = self._deriv([s[i] + 0.5 * h * k1[i] for i in range(6)], t + 0.5 * h, sx, sy, w0)
+        k3 = self._deriv([s[i] + 0.5 * h * k2[i] for i in range(6)], t + 0.5 * h, sx, sy, w0)
+        k4 = self._deriv([s[i] + h * k3[i] for i in range(6)], t + h, sx, sy, w0)
+        return [s[i] + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) for i in range(6)]
+
+    def to_height(self, speed, psi, rvx, rvy, height):
+        """from (0, 0, exit): (x, y, t) where it comes down through height, or None"""
+        s, sx, sy, w0 = self._launch(speed, psi, rvx, rvy, 0, 0)
+        t, down = 0.0, False
+        while t < self.MAX_T:
+            p = s
+            s = self._step(s, t, sx, sy, w0)
+            t += self.DT
+            down = down or s[5] < 0
+            if down and p[2] >= height > s[2]:
+                f = (p[2] - height) / (p[2] - s[2])
+                return p[0] + f * (s[0] - p[0]), p[1] + f * (s[1] - p[1]), t - self.DT + f * self.DT
+            if down and s[2] < height:
+                return None
+        return None
+
+    def to_plane(self, speed, psi, origin, point, normal):
+        """from origin (x, y): where it passes through the plane from its + side, (x, y, z) or None"""
+        s, sx, sy, w0 = self._launch(speed, psi, 0, 0, origin[0], origin[1])
+        side = lambda q: sum(normal[k] * (q[k] - point[k]) for k in range(3))
+        t, before = 0.0, side(s)
+        while t < self.MAX_T and s[2] > 0:
+            p = s
+            s = self._step(s, t, sx, sy, w0)
+            t += self.DT
+            after = side(s)
+            if before > 0 >= after:
+                f = before / (before - after)
+                return tuple(p[k] + f * (s[k] - p[k]) for k in range(3))
+            before = after
+        return None
+
+    def _table(self):
+        """still shots from the slowest that comes down through the aim height (finely spaced there) up to TABLE_TOP"""
+        self.speed, self.dist, self.time = [], [], []
+        hi = 20.0
+        while hi <= self.TABLE_TOP and self.to_height(hi, 0, 0, 0, AIM_Z) is None:
+            hi += 20
+        if hi > self.TABLE_TOP:
+            self.slowest = float('nan')
+            return
+        lo = hi - 20
+        for _ in range(30):
+            mid = 0.5 * (lo + hi)
+            if self.to_height(mid, 0, 0, 0, AIM_Z) is not None:
+                hi = mid
+            else:
+                lo = mid
+        self.slowest = hi + 1e-6
+        speed = self.slowest
+        for i in range(self.TABLE):
+            if speed > self.TABLE_TOP:
+                break
+            r = self.to_height(speed, 0, 0, 0, AIM_Z)
+            if r is None or (self.dist and r[0] <= self.dist[-1]):
+                break
+            self.speed.append(speed)
+            self.dist.append(r[0])
+            self.time.append(r[2])
+            speed += min(self.TABLE_STEP, 0.02 + 0.1 * i * i)
+
+    def still_speed(self, d, time=False):
+        """launch speed of a still shot that comes down through the aim height d away (or its flight time)"""
+        if len(self.dist) < 2 or not (self.dist[0] <= d <= self.dist[-1]):
+            return float('nan')
+        lo, hi = 0, len(self.dist) - 1
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if self.dist[mid] <= d:
+                lo = mid
+            else:
+                hi = mid
+        u = (d - self.dist[lo]) / max(1e-9, self.dist[hi] - self.dist[lo])
+        if time:
+            return self.time[lo] + u * (self.time[hi] - self.time[lo])
+        return self.speed[lo] + u * (self.speed[hi] - self.speed[lo])
+
+
+_FLIGHTS = {}
+
+
+def flight(angle_deg=None, exit_height=None):
+    key = (angle_deg, exit_height)
+    if key not in _FLIGHTS:
+        _FLIGHTS[key] = Flight(angle_deg, exit_height)
+    return _FLIGHTS[key]
+
+
 class Cell:
-    """One CELL tipped up. CLOSE cells (y > 72) open toward +y, FAR ones toward -y; the opening leans back 30 deg, peak toward the pivot."""
+    """One CELL tipped up. Scoring-side cells (y > 72) open toward +y, audience-side ones toward -y; the opening leans back 30 deg, peak toward the pivot."""
 
     def __init__(self, name, x, y):
         self.name = name
@@ -88,42 +270,19 @@ def inside(u, h, margin):
 
 
 def crossing(cell, turret, exit_height, angle_deg, speed):
-    """where the ball (no drag) first crosses the opening's plane coming in from the front: (u, h, s) or None"""
+    """where the ball (Flight: drag, backspin lift) first crosses the opening's plane coming in from the front: (u, h, z) or None"""
     cx, cy, _ = cell.center
-    dx, dy = cx - turret[0], cy - turret[1]
-    reach = math.hypot(dx, dy)
-    wx, wy = dx / reach, dy / reach
-    a = math.radians(angle_deg)
-    vh, vz = speed * math.cos(a), speed * math.sin(a)
-    prev = None
-    s = 0.0
-    step = 0.05
-    while s < reach + 40:
-        t = s / vh
-        p = (turret[0] + wx * s, turret[1] + wy * s, exit_height + vz * t - 0.5 * G * t * t)
-        if p[2] < 0:
-            return None
-        side = cell.local(p)[2]
-        if prev is not None and prev > 0 >= side:
-            f = prev / (prev - side)
-            sp = s - step + f * step
-            t = sp / vh
-            q = (turret[0] + wx * sp, turret[1] + wy * sp, exit_height + vz * t - 0.5 * G * t * t)
-            u, h, _ = cell.local(q)
-            return u, h, sp
-        prev = side
-        s += step
-    return None
+    psi = math.atan2(cy - turret[1], cx - turret[0])
+    p = flight(angle_deg, exit_height).to_plane(speed, psi, turret, cell.bottom, cell.n)
+    if p is None:
+        return None
+    u, h, _ = cell.local(p)
+    return u, h, p[2]
 
 
 def center_speed(cell, turret, exit_height, angle_deg):
-    cx, cy, cz = cell.center
-    s = math.hypot(cx - turret[0], cy - turret[1])
-    a = math.radians(angle_deg)
-    rise = s * math.tan(a) - (cz - exit_height)
-    if rise <= 0:
-        return float('nan')
-    return math.sqrt(G * s * s / (2 * math.cos(a) ** 2 * rise))
+    cx, cy, _ = cell.center
+    return flight(angle_deg, exit_height).still_speed(math.hypot(cx - turret[0], cy - turret[1]))
 
 
 def window(cell, turret, exit_height=None, angle_deg=None, radius=POLLEN_DIAMETER / 2):
@@ -146,8 +305,8 @@ def window(cell, turret, exit_height=None, angle_deg=None, radius=POLLEN_DIAMETE
         return float('nan'), float('nan'), approach, v0
 
     def edge(direction):
-        lo, hi = 1.0, 1.0 + direction * 0.4
-        for _ in range(40):
+        lo, hi = 1.0, 1.0 + direction * 0.3
+        for _ in range(20):
             mid = 0.5 * (lo + hi)
             if ok(mid):
                 lo = mid
@@ -201,23 +360,67 @@ def cmd_map(a):
     cx, cy, _ = cell.center
     d.rectangle((cx * scale - 10 * scale, (144 - cy) * scale - 3, cx * scale + 10 * scale, (144 - cy) * scale + 3), fill='black')
     d.text((6, 144 * scale + 4), '%s: %% faster (top) / slower (bottom) than a center hit that still goes in. Red = little room long. Grey = no way in.' % a.goal, fill='black', font=f)
-    d.text((6, 144 * scale + 20), 'audience at the bottom; launch %.0f deg; no drag' % shot_constants()[0], fill='black', font=f)
+    d.text((6, 144 * scale + 20), 'audience at the bottom; launch %.0f deg; drag + backspin lift (Flight)' % shot_constants()[0], fill='black', font=f)
     im.save(a.o)
     print(a.o)
+
+
+def flywheel_table():
+    src = open(SHOOTER, encoding='utf-8').read()
+
+    def lst(name):
+        return [float(x) for x in re.search(r'%s\s*=\s*new ArrayList<>\(Arrays\.asList\(([^)]*)\)\)' % name, src).group(1).split(',')]
+    return lst('FLYWHEEL_DISTANCES'), lst('FLYWHEEL_VELOCITIES')
+
+
+def cmd_fit_angle(a):
+    """the launch angle that makes the launch speed most nearly proportional to the wheel speed over the flywheel table"""
+    ds, vs = flywheel_table()
+    fly_src = open(SHOOTER.replace('ShooterConstants', 'FlywheelConstants'), encoding='utf-8').read()
+    gear = constant('FLYWHEEL_MOTOR_TO_WHEEL', 2.0, fly_src)
+    print('flywheel table: %s' % ', '.join('%.0f in %.0f' % dv for dv in zip(ds, vs)))
+    for physics in (False, True):
+        best = None
+        for k in range(int((a.max - a.min) / a.step) + 1):
+            ang = a.min + k * a.step
+            f = Flight(ang, physics=physics, table=False)
+            s = [f.exact_speed(d) for d in ds]
+            if any(x != x for x in s):
+                continue
+            r = [si / vi for si, vi in zip(s, vs)]
+            mean = sum(r) / len(r)
+            cv = math.sqrt(sum((x - mean) ** 2 for x in r) / len(r)) / mean
+            if best is None or cv < best[0]:
+                best = (cv, ang, mean, s)
+        if best is None:
+            print('%s: no angle reaches every table distance' % ('physics' if physics else 'drag-free'))
+            continue
+        cv, ang, mean, s = best
+        # surface speed of the wheel per motor tick/s
+        surface = 2 * math.pi * a.wheel_radius / 28 / gear
+        print('%s: best launch angle %.1f deg (launch speed / wheel speed spread %.2f%%); launch speed = %.4f in/s per tick/s = %.2f of the wheel surface'
+              % ('physics (drag, backspin lift)' if physics else 'drag-free', ang, 100 * cv, mean, mean / surface))
+        print('   launch speeds: %s' % ', '.join('%.0f' % x for x in s))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='cmd', required=True)
+    s = sub.add_parser('fit-angle', help='launch angle that best explains the flywheel table, drag-free and with physics')
+    s.add_argument('--min', type=float, default=55)
+    s.add_argument('--max', type=float, default=85)
+    s.add_argument('--step', type=float, default=0.5)
+    s.add_argument('--wheel-radius', type=float, default=1.42, help='flywheel wheel radius, in (72 mm wheels; check the CAD)')
+    s.set_defaults(f=cmd_fit_angle)
     s = sub.add_parser('window')
     s.add_argument('x', type=float)
     s.add_argument('y', type=float)
-    s.add_argument('--goal', default='RED_CLOSE')
+    s.add_argument('--goal', default='RED_SCORING')
     s.add_argument('--angle', type=float)
     s.add_argument('--exit-height', type=float)
     s.set_defaults(f=cmd_window)
     s = sub.add_parser('map')
-    s.add_argument('--goal', default='RED_CLOSE')
+    s.add_argument('--goal', default='RED_SCORING')
     s.add_argument('-o', default='cell_window_map.png')
     s.set_defaults(f=cmd_map)
     a = p.parse_args()

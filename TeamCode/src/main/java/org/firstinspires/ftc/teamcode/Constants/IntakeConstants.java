@@ -11,7 +11,10 @@ public class IntakeConstants {
 
     public static double[] INTAKE_PDF_COEFFICIENTS = {0.00015, 0, 0.0005};
 
-    public static double[] FIARM_RETRACT = {0, 0};
-    public static double[] FIARM_DEPLOY = {0.41, 0.41};
+    public static double[] DROPDOWN_DOWN = {0.5, 0.5};
+    public static double DROPDOWN_RAISE_SERVO_DEGREES = 55, DROPDOWN_SERVO_RANGE_DEGREES = 355;
+
+    public static double FIARM_DEPLOY = 0.5;
+    public static double FIARM_RAISE_SERVO_DEGREES = 150, FIARM_SERVO_RANGE_DEGREES = 300;
 
 }

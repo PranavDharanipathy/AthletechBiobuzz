@@ -15,7 +15,7 @@ public class Spin2Servos extends OpMode {
     public static double SERVO1_POSITION = 0;
     public static double SERVO2_POSITION = 0;
 
-    public static boolean MIRROR = true;
+    public static boolean MIRROR = false;
 
     private Servo servo1, servo2;
 

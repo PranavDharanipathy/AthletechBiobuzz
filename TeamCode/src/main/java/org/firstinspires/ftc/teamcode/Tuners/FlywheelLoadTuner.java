@@ -61,7 +61,7 @@ public class FlywheelLoadTuner extends TeleOpBaseOpMode {
 
         drivetrain = createDrivetrain();
 
-        intake.provideComponents(new Intake(super.intake), controller1);
+        intake.provideComponents(new Intake(super.intake, fiArm, dropdown), controller1);
         blocker.provideComponents(super.blocker, controller1);
 
         flywheelHubVoltage = new MonitoredVoltageSensor(flywheel.getVoltageSensor(), "flywheelLoadTuner", false);
@@ -79,30 +79,8 @@ public class FlywheelLoadTuner extends TeleOpBaseOpMode {
     }
 
     @Override
-    protected boolean usesBlaze() {
-        return true;
-    }
-
-    @Override
-    protected void driveUpdate() {
-
-        drivetrain.driveFromSticks();
-        follower.update();
-    }
-
-    @Override
-    protected void mechanismUpdate() {
-
-        flywheel.update();
-        super.intake.update();
-    }
-
-    @Override
     public void loop() {
-
-        synchronized (lock) {
-            step();
-        }
+        step();
     }
 
     private void step() {
@@ -125,12 +103,11 @@ public class FlywheelLoadTuner extends TeleOpBaseOpMode {
 
         flywheel.setVelocity(TARGET_VELOCITY, true);
 
-        intake.motorElsewhere = !mechanismsInLoop();
         blocker.update();
-        updateFollower();
+        follower.update();
         intake.update();
-        if (mechanismsInLoop()) flywheel.update();
-        runDrive(drivetrain);
+        flywheel.update();
+        drivetrain.update();
 
         if (!finished) {
             record();

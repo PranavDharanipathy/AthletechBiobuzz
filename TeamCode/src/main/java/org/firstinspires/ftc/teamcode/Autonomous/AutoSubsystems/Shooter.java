@@ -8,7 +8,6 @@ import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
 import org.firstinspires.ftc.teamcode.Systems.Alliance.AllianceState;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel;
 import org.firstinspires.ftc.teamcode.Systems.Turret.TurretBase;
-import org.firstinspires.ftc.teamcode.Utility.Blaze.BlazeSession;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 
 import dev.nextftc.robot.Mechanism;
@@ -22,7 +21,7 @@ public final class Shooter implements Mechanism {
 
     public Shooter(HardwareMap hardwareMap, Drive drive) {
 
-        flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false));
+        flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false), new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotor2DeviceName, false));
         flywheel.initVoltageSensor(hardwareMap);
         flywheel.setVelocityPIDVSCoefficients(FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS);
         flywheel.reset();
@@ -40,25 +39,12 @@ public final class Shooter implements Mechanism {
     @Override
     public void periodic() {
 
-        synchronized (BlazeSession.LOCK) {
-            shooter.mechanismsElsewhere = BlazeSession.feedsExpansionHub();
-            if (started) shooter.updateAutonomous(rampUp, aim);
-            else if (locked) {
-                turret.setPosition(turret.startPosition);
-                turret.setTargetVelocity(0);
-                if (!shooter.mechanismsElsewhere) turret.update();
-            }
-        }
-    }
-
-    //Blaze: the flywheel and turret loops on each Expansion Hub read
-    public void control() {
-
-        if (started) {
-            flywheel.update();
+        if (started) shooter.updateAutonomous(rampUp, aim);
+        else if (locked) {
+            turret.setPosition(0);
+            turret.setTargetVelocity(0);
             turret.update();
         }
-        else if (locked) turret.update();
     }
 
     public void setRampUp(boolean rampUp) {
@@ -88,15 +74,13 @@ public final class Shooter implements Mechanism {
     }
 
     public boolean isReady(double flywheelBand) {
-        return started && rampUp && turret.isOnTarget() && shooter.isAimSolutionUsable() && Math.abs(flywheel.getTargetVelocity() - flywheel.getCurrentVelocity()) <= flywheelBand;
+        return started && rampUp && turret.isOnTarget() && shooter.isAimSolutionUsable() && Math.abs(flywheel.getTargetVelocity() - flywheel.getBallSpeedIn(flywheel.firstContactSeconds)) <= flywheelBand;
     }
 
     public void stopNow() {
 
-        synchronized (BlazeSession.LOCK) {
-            started = rampUp = locked = false;
-            flywheel.reset();
-            turret.setVolts(0, 0);
-        }
+        started = rampUp = locked = false;
+        flywheel.reset();
+        turret.setVolts(0, 0);
     }
 }

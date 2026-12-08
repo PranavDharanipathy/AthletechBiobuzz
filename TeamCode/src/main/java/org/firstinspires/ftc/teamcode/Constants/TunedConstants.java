@@ -46,6 +46,7 @@ public class TunedConstants {
     public static double TURRET_FRICTION_RAMP_DEGREES_PER_SECOND = 60;
     public static double TURRET_RATE_FEEDFORWARD_SCALE = 1;
     public static String TURRET_AUTOTUNE = "20280513-222052";
+    public static String TUNE_LOOP_SHT = "";
 
     public static double DRIVE_FORWARD_KS = 0.06;
     public static double DRIVE_FORWARD_KV = 0.01053;
