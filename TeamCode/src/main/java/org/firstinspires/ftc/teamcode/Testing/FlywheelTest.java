@@ -15,7 +15,8 @@ import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
 @TeleOp(group = "testing")
 public class FlywheelTest extends OpMode {
 
-    public static double POWER = 1;
+    public static double LEFT_POWER = 1;
+    public static double RIGHT_POWER = 1;
 
     private DcMotorEx flywheel1;
     private DcMotorEx flywheel2;
@@ -37,8 +38,8 @@ public class FlywheelTest extends OpMode {
     @Override
     public void loop() {
 
-        flywheel1.setPower(POWER);
-        flywheel2.setPower(POWER);
+        flywheel1.setPower(LEFT_POWER);
+        flywheel2.setPower(RIGHT_POWER);
 
         telemetry.addData("Raw velocity", flywheel1.getVelocity());
         telemetry.update();
