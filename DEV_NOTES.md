@@ -16,6 +16,9 @@ Flywheel Agent Tuner, then a Human Tuner session, then `flywheel_fit.py compare`
 
 These notes keep history and evidence.
 
+**2026-12-09: `FLYWHEEL_OBSERVER` on** (Pranav). `flywheel_fit.py` now also fits open-loop runs and coast-downs (the Agent Tuner's
+identify steps), and the Agent Tuner logs the blocker so its balls are found. Same change as on `main`.
+
 ## 2026-12-06 — Shots: backspin, drag and the wheel's acceleration
 
 **The ball in the air** (`Systems/Flywheel/BallFlight`, twin `Flight` in `tools/field_geometry.py`; numbers in docs/FIELD.md).

@@ -5,6 +5,11 @@
 - `FlywheelIdentifier`: fits it from (t, volts sent, raw speed), balls excluded. Lag = the shift that best fits; least squares of accel ~ V, w, 1 under power (accel, kv, ks + load); coast from zero-power samples over 600 ticks/s.
 - Stored: `/sdcard/FIRST/data/FlywheelAgent/latest-plant.properties` (last identified) + one `plant.properties` per session. The build pulls sessions into `tuning-data/flywheel-agent/{agent,human}/`.
 
+## Logs -> observer -> Sim
+- On the robot: the Agent Tuner's IDENTIFY fits the wheel and sets the observer's accel/coast/lag live for that session.
+- Into the code: `tools/flywheel_agent.py apply --apply` writes `FLYWHEEL_ACCEL_PER_VOLT`, `FLYWHEEL_COAST_VOLTS`, `FLYWHEEL_OBSERVER_LAG`, kv, ks.
+- Into the Sim: every robot log (Agent / Human Tuner, TeleOps; the agent's open-loop steps and coasts count) -> `flywheel_fit.py fit` -> `tuning-data/flywheel-fit/plant.properties` (`FlywheelBursts.Config.fitted`); `compare` shows where each model still misses.
+
 ## Flywheel Human Tuner (you drive it)
 - Dashboard: gains, `VELOCITY`, `SHOOT` (blocker open/shut), `RUN_INTAKE`, `INTAKE_VELOCITY`. Match load runs turret + FIArm.
 - Logs everything: temporal log (every read/write, every field of the OpMode and Constants, marks for SHOOT open/close, sync marks) + robot log (flywheel, intake, blocker, dropdown, dashboard inputs, `model.predicted/residual/accel`).

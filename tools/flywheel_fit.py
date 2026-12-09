@@ -50,7 +50,7 @@ def load(name):
     battery = np.array(run.col('power.battery_v')) if run.has('power.battery_v') else supply
     clear = np.array(run.col('blocker.clear')) if run.has('blocker.clear') else np.zeros(len(t))
     ok = np.isfinite(t) & np.isfinite(raw) & np.isfinite(power) & np.isfinite(supply)
-    if ok.sum() < 200 or np.nanmax(target) <= 0:
+    if ok.sum() < 200 or (np.nanmax(target) <= 0 and np.nanmax(power) <= 0.02):
         return None
     # a ball can hit while the blocker is open and until 0.6 s after it shuts (balls still on the way)
     feeding = np.zeros(len(t), dtype=bool)
@@ -88,7 +88,7 @@ def observe(d, p, keep=False):
         if not ok[k]:
             continue
         tk = float(t[k])
-        if last is None or tk <= last or tk - last > 0.3 or target[k] <= 0:
+        if last is None or tk <= last or tk - last > 0.3 or (target[k] <= 0 and volts[k] <= 0.05 and raw[k] < 50):
             v = float(raw[k])
             times, speeds = [tk], [v]
             last = tk
@@ -188,7 +188,7 @@ def cmd_fit(a):
     runs = []
     for name in names:
         d = load(name)
-        if d is not None and np.sum(d['target'] > 0) > 300:
+        if d is not None and np.sum((d['target'] > 0) | (d['volts'] > 0.5)) > 300:
             runs.append(d)
     if not runs:
         sys.exit('no runs with the flywheel spinning')

@@ -67,6 +67,7 @@ public class FlywheelAgentTuner extends OpMode {
         RobotRecording.flywheel(session.recorder, flywheel);
         RobotRecording.intakeMotor(session.recorder, intake);
         RobotRecording.dropdown(session.recorder, dropdown);
+        RobotRecording.blocker(session.recorder, blocker, false);
         session.recorder.channel("agent", "stage", "", "FlywheelAgentEngine.Stage ordinal", () -> engine.stage.ordinal());
         session.recorder.channel("agent", "target", "ticks/s", "shot velocity + offset", engine::target);
         session.recorder.channel("agent", "offset", "ticks/s", "", () -> engine.targetOffset);

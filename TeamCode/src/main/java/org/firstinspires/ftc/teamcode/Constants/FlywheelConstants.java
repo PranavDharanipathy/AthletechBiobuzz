@@ -35,7 +35,7 @@ public class FlywheelConstants {
     public static double FLYWHEEL_LOAD_OBSERVER_TIME = 2, FLYWHEEL_MAX_LOAD_VOLTS = 1.5;
     public static double FLYWHEEL_ACCEL_PER_VOLT = 165;
 
-    public static boolean FLYWHEEL_OBSERVER = false;
+    public static boolean FLYWHEEL_OBSERVER = true;
     public static double FLYWHEEL_COAST_VOLTS = 0.7;
     public static double FLYWHEEL_OBSERVER_LAG = 0.035, FLYWHEEL_OBSERVER_GAIN = 0.35, FLYWHEEL_OBSERVER_LOAD_GAIN = 0.0005;
     public static double FLYWHEEL_CONTACT_DROP = 45, FLYWHEEL_CONTACT_AFTER_CLOSE = 0.6;
