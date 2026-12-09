@@ -362,7 +362,8 @@ end and then a full turn back (~1 s lost, half the logged relocalizations).
 In the match TeleOps (`Shooter.update`), **gamepad 1 Y** toggles a turret lock: held still at home (0 deg, straight back) instead of aiming.
 The flywheel runs from START until the OpMode stops (no toggle). Intake, dropdown and FIArm are three mechanisms:
 - the **FIArm** (flower-intaking arm, 1 Speed Servo `flower`) is down only while **gamepad 1 left bumper** is held;
-- the **dropdown** (2 Axon Minis, `dropdownleft` / `dropdownright`) is down whenever the intake runs.
+- the **dropdown** (2 Axon Minis, `dropdownleft` / `dropdownright`) is down whenever the intake runs;
+- the **intake** is 2 motors spinning opposite ways (`leftintake`, `rightintake`) in `IntakeMotor` (P + D + FF, encoder on `leftintake`); tune with the Intake Tuner.
 - See [Systems/Intake/INTAKE.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Intake/INTAKE.md). The autos
   still move both together (pending).
 

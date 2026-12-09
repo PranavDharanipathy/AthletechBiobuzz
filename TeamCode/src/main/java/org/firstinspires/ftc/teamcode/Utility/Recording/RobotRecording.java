@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.Systems.Drivetrain.DriveController;
 import org.firstinspires.ftc.teamcode.Systems.Drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel;
 import org.firstinspires.ftc.teamcode.Systems.Intake.Dropdown;
+import org.firstinspires.ftc.teamcode.Systems.Intake.IntakeMotor;
 import org.firstinspires.ftc.teamcode.Systems.Intake.FIArm;
 import org.firstinspires.ftc.teamcode.Systems.Intake.Intake;
 import org.firstinspires.ftc.teamcode.Systems.Shooter;
@@ -262,6 +263,17 @@ public final class RobotRecording {
         if (i == null) return;
         r.channel("intake", "state", "", "1 in, -1 reverse, 0 idle", () -> i.getState() == Intake.IntakeState.INTAKE ? 1 : i.getState() == Intake.IntakeState.REVERSE_INTAKE ? -1 : 0);
         r.channel("intake", "target_velocity", "ticks/s", "its state's", () -> i.getState().getVelocity());
+    }
+
+    public static void intakeMotor(Recorder r, final IntakeMotor m) {
+
+        if (m == null) return;
+        r.channel("intake_motor", "velocity", "ticks/s", "leftintake encoder (rightintake not read)", m::getVelocity);
+        r.channel("intake_motor", "target", "ticks/s", "", m::getTargetVelocity);
+        r.channel("intake_motor", "power", "", "sent to both motors", m::getPower);
+        r.channel("intake_motor", "p", "", "", () -> m.p);
+        r.channel("intake_motor", "d", "", "", () -> m.d);
+        r.channel("intake_motor", "ff", "", "", () -> m.ff);
     }
 
     public static void veloMotor(Recorder r, String group, final GeneralVeloMotor m) {

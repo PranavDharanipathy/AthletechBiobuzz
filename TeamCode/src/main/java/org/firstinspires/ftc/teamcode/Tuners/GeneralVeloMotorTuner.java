@@ -40,7 +40,7 @@ public class GeneralVeloMotorTuner extends OpMode {
     public void init() {
 
         motor = new GeneralVeloMotor(hardwareMap, motorName);
-        boolean intake = motorName.equals(DeviceConstants.intakeMotorDeviceName);
+        boolean intake = motorName.equals(DeviceConstants.leftIntakeMotorDeviceName) || motorName.equals(DeviceConstants.rightIntakeMotorDeviceName);
         boolean flywheel = motorName.equals(DeviceConstants.flywheelMotorDeviceName) || motorName.equals(DeviceConstants.flywheelMotor2DeviceName);
         load = (intake ? MatchLoad.tuning(MatchLoad.Part.INTAKE) : flywheel ? MatchLoad.tuning(MatchLoad.Part.FLYWHEEL) : MatchLoad.tuning()).build(hardwareMap);
 

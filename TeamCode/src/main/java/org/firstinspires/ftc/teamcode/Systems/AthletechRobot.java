@@ -95,7 +95,7 @@ public final class AthletechRobot implements NextRobot {
         RobotRecording.flywheel(recorder, shooter.flywheel);
         RobotRecording.shooter(recorder, shooter.shooter);
         RobotRecording.blocker(recorder, blocker.blocker, false);
-        RobotRecording.veloMotor(recorder, "intake_motor", intake.motor);
+        RobotRecording.intakeMotor(recorder, intake.motor);
         RobotRecording.fiArm(recorder, fiArm.arm);
         RobotRecording.dropdown(recorder, fiArm.dropdown);
         recorder.channel("auto", "time", "s", "since the routine started", () -> startedAt > 0 ? Clock.seconds() - startedAt : Double.NaN);

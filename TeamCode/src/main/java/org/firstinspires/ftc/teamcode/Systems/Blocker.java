@@ -41,10 +41,7 @@ public class Blocker extends Subsystem {
         CLEAR, BLOCK;
 
         public double getPosition() {
-
-            double block = BlockerConstants.BLOCKER_BLOCK_POSITION;
-            if (this == BLOCK) return block;
-            return Math.max(0, Math.min(1, block - BlockerConstants.BLOCKER_CLEAR_SERVO_DEGREES / BlockerConstants.BLOCKER_SERVO_RANGE_DEGREES));
+            return this == BLOCK ? BlockerConstants.BLOCKER_BLOCK_POSITION : BlockerConstants.BLOCKER_CLEAR_POSITION;
         }
     }
 

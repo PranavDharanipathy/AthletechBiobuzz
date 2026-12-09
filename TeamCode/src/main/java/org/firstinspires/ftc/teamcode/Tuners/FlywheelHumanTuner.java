@@ -28,7 +28,7 @@ import org.firstinspires.ftc.teamcode.Utility.Recording.RobotRecording;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import org.firstinspires.ftc.teamcode.Utility.GeneralVeloMotor;
+import org.firstinspires.ftc.teamcode.Systems.Intake.IntakeMotor;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredServo;
 import org.firstinspires.ftc.teamcode.Utility.Monitoring.HardwareMonitor;
@@ -86,7 +86,7 @@ public class FlywheelHumanTuner extends LinearOpMode {
 
     private Blocker blocker;
 
-    private GeneralVeloMotor intake;
+    private IntakeMotor intake;
 
     private Dropdown dropdown;
 
@@ -105,9 +105,7 @@ public class FlywheelHumanTuner extends LinearOpMode {
 
         blocker = new Blocker(new MonitoredServo(hardwareMap, DeviceConstants.blockerServoDeviceName, false));
 
-        intake = new GeneralVeloMotor(hardwareMap, DeviceConstants.intakeMotorDeviceName);
-        intake.setDirection(IntakeConstants.INTAKE_MOTOR_DIRECTION);
-        intake.setVelocityPDFCoefficients(IntakeConstants.INTAKE_PDF_COEFFICIENTS[0], IntakeConstants.INTAKE_PDF_COEFFICIENTS[1], IntakeConstants.INTAKE_PDF_COEFFICIENTS[2]);
+        intake = new IntakeMotor(hardwareMap);
         dropdown = new Dropdown(hardwareMap);
 
         batteryVoltageSensor = hardwareMap.voltageSensor.iterator().next();
@@ -124,7 +122,7 @@ public class FlywheelHumanTuner extends LinearOpMode {
         check = new FlywheelModelCheck(plant);
         session = new FlywheelSession("FlywheelHumanTuner", "human", this);
         RobotRecording.flywheel(session.recorder, flywheel);
-        RobotRecording.veloMotor(session.recorder, "intake_motor", intake);
+        RobotRecording.intakeMotor(session.recorder, intake);
         RobotRecording.dropdown(session.recorder, dropdown);
         RobotRecording.blocker(session.recorder, blocker, false);
         session.recorder.flag("human", "shoot", "dashboard SHOOT: blocker open", () -> SHOOT);

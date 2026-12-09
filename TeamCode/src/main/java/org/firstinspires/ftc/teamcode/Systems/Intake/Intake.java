@@ -4,7 +4,6 @@ import static org.firstinspires.ftc.teamcode.Constants.GeneralConstants.TRIGGER_
 
 import org.firstinspires.ftc.teamcode.Constants.IntakeConstants;
 import org.firstinspires.ftc.teamcode.Utility.BetterGamepad;
-import org.firstinspires.ftc.teamcode.Utility.GeneralVeloMotor;
 import org.firstinspires.ftc.teamcode.Utility.Subsystem;
 
 public class Intake extends Subsystem {
@@ -23,18 +22,17 @@ public class Intake extends Subsystem {
 
     private BetterGamepad controller1;
 
-    public Intake(GeneralVeloMotor intake) {
+    public Intake(IntakeMotor intake) {
         this(intake, null, null);
     }
 
-    public Intake(GeneralVeloMotor intake, FIArm fiArm, Dropdown dropdown) {
+    public Intake(IntakeMotor intake, FIArm fiArm, Dropdown dropdown) {
 
         isSubsystem = false;
 
         this.fiArm = fiArm;
         this.dropdown = dropdown;
 
-        intake.setDirection(IntakeConstants.INTAKE_MOTOR_DIRECTION);
         this.intake = intake;
     }
     public Intake() {}
@@ -74,7 +72,7 @@ public class Intake extends Subsystem {
             ((Intake) intake).setState(state);
         }
         else {
-            ((GeneralVeloMotor) intake).setVelocity(this.state.getVelocity());
+            ((IntakeMotor) intake).setVelocity(this.state.getVelocity());
         }
     }
 
@@ -118,6 +116,6 @@ public class Intake extends Subsystem {
             arm.setState(controller1.left_bumper() ? FIArm.FIArmState.DEPLOY : FIArm.FIArmState.RETRACT);
         }
 
-        ((GeneralVeloMotor) ((Intake) intake).getIntake()).update();
+        ((IntakeMotor) ((Intake) intake).getIntake()).update();
     }
 }

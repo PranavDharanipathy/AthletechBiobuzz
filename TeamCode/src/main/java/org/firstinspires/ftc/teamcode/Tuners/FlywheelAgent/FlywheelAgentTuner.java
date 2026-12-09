@@ -17,7 +17,7 @@ import org.firstinspires.ftc.teamcode.Systems.Intake.Dropdown;
 import org.firstinspires.ftc.teamcode.Tuners.FlywheelAgent.FlywheelAgentEngine.Review;
 import org.firstinspires.ftc.teamcode.Tuners.Load.MatchLoad;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
-import org.firstinspires.ftc.teamcode.Utility.GeneralVeloMotor;
+import org.firstinspires.ftc.teamcode.Systems.Intake.IntakeMotor;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredServo;
 import org.firstinspires.ftc.teamcode.Utility.Monitoring.HardwareMonitor;
@@ -40,7 +40,7 @@ public class FlywheelAgentTuner extends OpMode {
     public static double BAND = 25;
 
     private Flywheel flywheel;
-    private GeneralVeloMotor intake;
+    private IntakeMotor intake;
     private Blocker blocker;
     private Dropdown dropdown;
     private MatchLoad load;
@@ -58,16 +58,14 @@ public class FlywheelAgentTuner extends OpMode {
         flywheel.initVoltageSensor(hardwareMap);
         flywheel.setVelocityPIDVSCoefficients(FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS);
         blocker = new Blocker(new MonitoredServo(hardwareMap, DeviceConstants.blockerServoDeviceName, false));
-        intake = new GeneralVeloMotor(hardwareMap, DeviceConstants.intakeMotorDeviceName);
-        intake.setDirection(IntakeConstants.INTAKE_MOTOR_DIRECTION);
-        intake.setVelocityPDFCoefficients(IntakeConstants.INTAKE_PDF_COEFFICIENTS[0], IntakeConstants.INTAKE_PDF_COEFFICIENTS[1], IntakeConstants.INTAKE_PDF_COEFFICIENTS[2]);
+        intake = new IntakeMotor(hardwareMap);
         dropdown = new Dropdown(hardwareMap);
         load = MatchLoad.tuning(MatchLoad.Part.FLYWHEEL, MatchLoad.Part.BLOCKER, MatchLoad.Part.INTAKE, MatchLoad.Part.DROPDOWN).build(hardwareMap);
         FlywheelPlant plant = FlywheelPlant.load(FlywheelSession.LATEST_PLANT);
         engine = new FlywheelAgentEngine(flywheel, FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS, plant, open -> feeding = open, SHOT_VELOCITY);
         session = new FlywheelSession("FlywheelAgentTuner", "agent", this);
         RobotRecording.flywheel(session.recorder, flywheel);
-        RobotRecording.veloMotor(session.recorder, "intake_motor", intake);
+        RobotRecording.intakeMotor(session.recorder, intake);
         RobotRecording.dropdown(session.recorder, dropdown);
         session.recorder.channel("agent", "stage", "", "FlywheelAgentEngine.Stage ordinal", () -> engine.stage.ordinal());
         session.recorder.channel("agent", "target", "ticks/s", "shot velocity + offset", engine::target);

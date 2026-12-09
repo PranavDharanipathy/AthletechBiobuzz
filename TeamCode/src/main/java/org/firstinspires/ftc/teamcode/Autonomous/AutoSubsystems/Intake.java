@@ -5,31 +5,24 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
 import org.firstinspires.ftc.teamcode.Constants.IntakeConstants;
-import org.firstinspires.ftc.teamcode.Utility.GeneralVeloMotor;
+import org.firstinspires.ftc.teamcode.Systems.Intake.IntakeMotor;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 
 import dev.nextftc.robot.Mechanism;
 
 public final class Intake implements Mechanism {
 
-    public final GeneralVeloMotor motor;
+    public final IntakeMotor motor;
     private double velocity;
 
     public Intake(HardwareMap hardwareMap) {
 
-        motor = new GeneralVeloMotor(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.intakeMotorDeviceName, false));
-        motor.getMotor().setPower(0);
-        motor.setDirection(IntakeConstants.INTAKE_MOTOR_DIRECTION);
-        motor.setVelocityPDFCoefficients(IntakeConstants.INTAKE_PDF_COEFFICIENTS[0], IntakeConstants.INTAKE_PDF_COEFFICIENTS[1], IntakeConstants.INTAKE_PDF_COEFFICIENTS[2]);
+        motor = new IntakeMotor(hardwareMap);
     }
 
     @Override
     public void periodic() {
 
-        if (velocity == 0) {
-            motor.getMotor().setPower(0);
-            return;
-        }
         motor.setVelocity(velocity);
         motor.update();
     }
@@ -49,6 +42,7 @@ public final class Intake implements Mechanism {
     public void stopNow() {
 
         setVelocity(0);
-        motor.getMotor().setPower(0);
+        motor.setVelocity(0);
+        motor.update();
     }
 }

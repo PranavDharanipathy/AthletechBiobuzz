@@ -11,7 +11,8 @@ public class DeviceConstants {
 
     public static String flywheelMotorDeviceName = "shooter";
     public static String flywheelMotor2DeviceName = "shooter2";
-    public static String intakeMotorDeviceName = "intake";
+    public static String leftIntakeMotorDeviceName = "leftintake";
+    public static String rightIntakeMotorDeviceName = "rightintake";
 
     public static String blockerServoDeviceName = "blocker";
 

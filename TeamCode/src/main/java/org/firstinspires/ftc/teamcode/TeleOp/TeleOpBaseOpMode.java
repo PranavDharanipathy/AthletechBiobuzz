@@ -26,11 +26,11 @@ import org.firstinspires.ftc.teamcode.Systems.Shooter;
 import org.firstinspires.ftc.teamcode.Systems.Turret.TurretBase;
 import org.firstinspires.ftc.teamcode.Utility.BetterGamepad;
 import org.firstinspires.ftc.teamcode.Systems.Intake.Intake;
+import org.firstinspires.ftc.teamcode.Systems.Intake.IntakeMotor;
 import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
 import org.firstinspires.ftc.teamcode.Utility.AutoHandoff;
 import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
 import org.firstinspires.ftc.teamcode.Utility.Recording.RobotRecording;
-import org.firstinspires.ftc.teamcode.Utility.GeneralVeloMotor;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotor;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredServo;
@@ -51,7 +51,7 @@ public abstract class TeleOpBaseOpMode extends OpMode {
 
     public DcMotor left_front, right_front, left_back, right_back;
 
-    public GeneralVeloMotor intake;
+    public IntakeMotor intake;
 
     public Blocker blocker;
 
@@ -141,7 +141,7 @@ public abstract class TeleOpBaseOpMode extends OpMode {
 
         follower = DrivetrainConstants.createFollower(hardwareMap);
 
-        intake = new GeneralVeloMotor(hardwareMap, DeviceConstants.intakeMotorDeviceName);
+        intake = new IntakeMotor(hardwareMap);
 
         blocker = new Blocker(new MonitoredServo(hardwareMap, DeviceConstants.blockerServoDeviceName, false));
 
@@ -164,7 +164,7 @@ public abstract class TeleOpBaseOpMode extends OpMode {
         RobotRecording.pose(recorder, follower);
         RobotRecording.turret(recorder, turret);
         RobotRecording.flywheel(recorder, flywheel);
-        RobotRecording.veloMotor(recorder, "intake_motor", intake);
+        RobotRecording.intakeMotor(recorder, intake);
         RobotRecording.fiArm(recorder, fiArm);
         RobotRecording.dropdown(recorder, dropdown);
     }
@@ -193,11 +193,6 @@ public abstract class TeleOpBaseOpMode extends OpMode {
 
         follower.setPose(fromAuto ? AutoHandoff.pose() : FieldConstants.START_POSE);
 
-        intake.setVelocityPDFCoefficients(
-                IntakeConstants.INTAKE_PDF_COEFFICIENTS[0],
-                IntakeConstants.INTAKE_PDF_COEFFICIENTS[1],
-                IntakeConstants.INTAKE_PDF_COEFFICIENTS[2]
-        );
 
         flywheel.initVoltageSensor(hardwareMap);
         flywheel.setVelocityPIDVSCoefficients(FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS);

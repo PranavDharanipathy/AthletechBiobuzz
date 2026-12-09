@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.Systems.Intake.Dropdown;
 import org.firstinspires.ftc.teamcode.Systems.Intake.FIArm;
 import org.firstinspires.ftc.teamcode.Systems.Turret.TurretBase;
 import org.firstinspires.ftc.teamcode.TeleOp.TeleOpBaseOpMode;
-import org.firstinspires.ftc.teamcode.Utility.GeneralVeloMotor;
+import org.firstinspires.ftc.teamcode.Systems.Intake.IntakeMotor;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredServo;
 
@@ -32,7 +32,7 @@ public final class MatchLoad {
     private final List<LoadPart> parts = new ArrayList<>();
     private Flywheel flywheel;
     private TurretBase turret;
-    private GeneralVeloMotor intake;
+    private IntakeMotor intake;
     private Blocker blocker;
     private FIArm fiArm;
     private Dropdown dropdown;
@@ -70,7 +70,7 @@ public final class MatchLoad {
         return this;
     }
 
-    public MatchLoad with(GeneralVeloMotor intake) {
+    public MatchLoad with(IntakeMotor intake) {
 
         this.intake = intake;
         return this;
@@ -158,12 +158,8 @@ public final class MatchLoad {
         return f;
     }
 
-    private static GeneralVeloMotor newIntake(HardwareMap hardwareMap) {
-
-        GeneralVeloMotor m = new GeneralVeloMotor(hardwareMap, DeviceConstants.intakeMotorDeviceName);
-        m.setDirection(IntakeConstants.INTAKE_MOTOR_DIRECTION);
-        m.setVelocityPDFCoefficients(IntakeConstants.INTAKE_PDF_COEFFICIENTS[0], IntakeConstants.INTAKE_PDF_COEFFICIENTS[1], IntakeConstants.INTAKE_PDF_COEFFICIENTS[2]);
-        return m;
+    private static IntakeMotor newIntake(HardwareMap hardwareMap) {
+        return new IntakeMotor(hardwareMap);
     }
 
     static final class FlywheelLoad implements LoadPart {
@@ -223,9 +219,9 @@ public final class MatchLoad {
 
     static final class IntakeLoad implements LoadPart {
 
-        private final GeneralVeloMotor m;
+        private final IntakeMotor m;
 
-        IntakeLoad(GeneralVeloMotor m) {
+        IntakeLoad(IntakeMotor m) {
             this.m = m;
         }
 
@@ -238,7 +234,6 @@ public final class MatchLoad {
         }
 
         public void stop() {
-
             m.setVelocity(0);
             m.update();
         }

@@ -159,12 +159,8 @@ they should go. The linkage numbers below were already per mechanism and stay; c
 - Crank 0.943, coupler 0.792, rocker 1.341, ground 2.397 in. **Non-Grashof**: the servo can turn only −32..+92° from the CAD
   pose.
 - The CAD pose is a dead point (the output's extreme), so a ball pushing on it can't open it. That's BLOCK.
-- CLEAR is now `BLOCK − BLOCKER_CLEAR_SERVO_DEGREES / BLOCKER_SERVO_RANGE_DEGREES` (90 / 300). That's the same 0.7 / 1.0 as
-  before, but it's now known that:
-  - +90° of servo swings the blocker ~57°;
-  - the other way the linkage locks at −32° and the servo stalls.
-- On the robot, check that 0.7 swings it open. If it stalls instead, the direction is the locking side: flip
-  `BLOCKER_SERVO_DIRECTION` and re-find BLOCK at the dead point.
+- Measured on the robot (Pranav, 2026-12-08): `BLOCKER_CLEAR_POSITION` 0, `BLOCKER_BLOCK_POSITION` 0.29, direction FORWARD. Both
+  positions are now plain constants (CLEAR is no longer worked out from BLOCK).
 
 **Turret cable chain.**
 - It's a rotary chain in three rings about the turret axis:
