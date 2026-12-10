@@ -2,7 +2,7 @@
 """Match video + robot logs -> which balls scored -> small flywheel table / flywheel tuning changes.
 
 A phone video (any spot, any phone, variable frame rate is fine) is lined up with the robot's recordings
-(tuning-data/robot-logs/<run>/, every OpMode writes one, the Temporal Log TeleOp too). Each ball is found in the log
+(logs/RobotLog/<run>/, every OpMode writes one, the Temporal Log TeleOp too). Each ball is found in the log
 from its flywheel dip, shown in the video by its own timestamps, marked score/short/long/left/right by whoever watches
 it, and every marked ball from every review fits a correction to FLYWHEEL_VELOCITIES. The steps are in docs/VIDEO_SHOT_REVIEW.md.
 
@@ -15,7 +15,7 @@ it, and every marked ball from every review fits a correction to FLYWHEEL_VELOCI
   python -I tools/shot_video.py sync NAME --run RUN (--events T,T,... | --audio | --anchor VIDEO_S=LOG)
                                                                   LOG = seconds, 'move' (first drive), 'ball:N', 'open:N'
   python -I tools/shot_video.py shot NAME BALL [--roi ...] [--before 0.25] [--after 1.6] [--step 1]   every frame of one shot
-  python -I tools/shot_video.py link NAME --run RUN SESSION     tie a temporal log (temporal-logs/) to its robot-log run
+  python -I tools/shot_video.py link NAME --run RUN SESSION     tie a temporal log (logs/TemporalLog/) to its robot-log run
   python -I tools/shot_video.py at NAME VIDEO_S [--window 0.5]   what the robot was doing at that video moment (+ temporal log around it)
   python -I tools/shot_video.py temporal NAME BALL [--grep RE]   every shooter change in the temporal log around that ball
   python -I tools/shot_video.py mark NAME BALL OUTCOME [--conf 1] [--note ...]     score|short|long|left|right|rim|blocked|none|unknown
@@ -281,7 +281,7 @@ def contact_seconds():
     """FlywheelConstants.FLYWHEEL_CONTACT_SECONDS: how long a ball rides the wheel"""
     path = os.path.join(ROOT, 'TeamCode', 'src', 'main', 'java', 'org', 'firstinspires', 'ftc', 'teamcode', 'Constants', 'FlywheelConstants.java')
     m = re.search(r'FLYWHEEL_CONTACT_SECONDS\s*=\s*([0-9.]+)', open(path, encoding='utf-8').read())
-    return float(m.group(1)) if m else 0.04
+    return float(m.group(1)) if m else 0.0
 
 
 def contact_speed(t, raw, i, span=0.15):
@@ -991,7 +991,7 @@ def cmd_report(a):
 
 # ---------- temporal log (every read, write and variable of the OpMode, its own clock) ----------
 
-TEMPORAL = os.path.join(ROOT, 'temporal-logs')
+TEMPORAL = robot_log.logdirs.TEMPORAL
 RECORD = np.dtype([('t', '<i8'), ('key', '<i4'), ('aux', '<i4'), ('value', '<f8')])
 SHOOTER_GREP = r'flywheel|shooter|turret|blocker|intake|fiArm|Tuner|sync|phase|shooterToggle|feeding'
 
@@ -999,7 +999,7 @@ SHOOTER_GREP = r'flywheel|shooter|turret|blocker|intake|fiArm|Tuner|sync|phase|s
 def find_temporal(spec):
     if os.path.isdir(spec):
         return os.path.abspath(spec)
-    runs = sorted(d for d in os.listdir(TEMPORAL) if os.path.isfile(os.path.join(TEMPORAL, d, 'events.bin'))) if os.path.isdir(TEMPORAL) else []
+    runs = sorted(d for d in os.listdir(TEMPORAL) if robot_log.logdirs.exists(os.path.join(TEMPORAL, d, 'events.bin'))) if os.path.isdir(TEMPORAL) else []
     hits = runs if spec in ('last', 'latest') else [r for r in runs if spec in r]
     if not hits:
         sys.exit('no temporal log like %r in %s (python tools/temporal_log.py pull)' % (spec, TEMPORAL))
@@ -1021,7 +1021,7 @@ class Temporal:
                         if k.lstrip('-').isdigit():
                             labels[int(k)] = v
                     self.keys[int(p[0])] = (p[1], p[2], labels)
-        raw = np.fromfile(os.path.join(path, 'events.bin'), dtype=RECORD)
+        raw = np.frombuffer(robot_log.logdirs.read_bytes(os.path.join(path, 'events.bin')), dtype=RECORD)
         raw = raw[np.argsort(raw['t'], kind='stable')]
         self.t = raw['t'] * 1e-9
         self.key = raw['key']
@@ -1210,7 +1210,7 @@ def main():
     s = sub.add_parser('link')
     s.add_argument('name')
     s.add_argument('--run', required=True)
-    s.add_argument('session', help='temporal-logs/<session>, a part of its name, or last')
+    s.add_argument('session', help='logs/TemporalLog/<session>, a part of its name, or last')
     s.set_defaults(f=cmd_link)
     s = sub.add_parser('at')
     s.add_argument('name')

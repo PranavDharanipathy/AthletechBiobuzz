@@ -1,0 +1,77 @@
+# Robot knowledge (everything but flywheel and turret)
+
+learned-through: 2026-12-10
+sources: logs/RobotLog, logs/HardwareMonitor, logs/TunerTeleOp, tuning-data/match-logs, tuning-data/match-reviews
+
+DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx ≈ Nov 2026). sudoxE: nothing run under code yet.
+
+## Drive + pose hold
+- Versions: `RobotCentricDrive` -> `Drivetrain` + `DriveController` (x² sticks, FF+PID on identified model, traction cap, 4 in /
+  20° leash, relocalization carried over). Hold off by default (`DRIVE_HOLD_ENABLED`), gamepad 1 back toggles.
+- **D1** [measured, old robot] Foresight: 89.3 in/s top, strafe efficiency 0.818 (DN 11-06).
+- **D2** [sim] Pose hold only in `DriveCodeTest`; no Drivetrain Autotuner run pulled yet. Whether it helps is unknown.
+- Directions measured 12-09 (REALITY.md). Pedro/Foresight constants still the old robot's.
+
+## Localization
+- **L1** [assumed: CAD] Pods xPod −3.31, yPod −6.55 (12-06). Directions unchecked: Pinpoint tuner.
+- **L2** [measured] Goals, START and barriers must share one frame (`FieldConstants`): the old −35 barrier from last season's frame
+  always picked CLOSE (DN 11-06).
+- **L3** [measured] Relocalization jumps > 90° cost the turret ~1 s per jump until re-pick (turret T-file).
+- Superseded: Pinpoint data "in mm" (`PINPOINT_RAW_MM`) -> it was inches/radians already (Blaze's driver converted it, DN 11-14).
+
+## Autos
+- Versions: 11-03 NextFTC v2 + Ivy (v1 rejected: pulls Pedro 2 core) -> 11-07 self-contained autos, command based, watchdog race
+  -> six autos now (Park, Preload + Park, 2 Tip Flowers + Park, per color).
+- **A1** [measured] Before blaming hardware, check which commit ran and whether the user's points were changed: the "strafe flip"
+  was an agent shifting points (commit `16d5d0d`), not the robot (DN 11-07).
+- **A2** [measured] `PedroCommands.hold(follower)` reads the pose when built, not when run. `Follower.stop` writes zero only on
+  the next `update()`. Exit cleanup isn't guaranteed after an exception (AUTO_REVIEW).
+- **A3** [measured] Paths pressed into a wall/POLLEN sat until the 8 s timeout and faulted the auto -> done-within-tolerance-
+  and-still (`AUTO_ARRIVE_*`).
+- **A4** [measured] Field tweaks: stage offset 1.9 -> 2.9 in after grazing a FLOWER; y moved 1 in (AUTOS.md).
+- Cost: self-contained autos (user's choice) = every fix done in every auto.
+- Open: does a 4-POLLEN volley tip a CELL? Feed 4 s / 2 s enough? Clearances with the sudoxE outline (front 10.23 / back 7.62)?
+
+## Loop, threads, hardware I/O
+- **P1** [measured] Loop 29.4 ms median, p95 41.8, p99 48.7, worst 76.9 (6639 loops). Drive command->motion ~170 ms.
+- **P2** [measured] Blaze (background hardware feeds): feeds died silently after 0.8 s, median loop 28 -> 38 ms, freezes 150-650 ms
+  ~1/s (14% of a run), intake starved (under half speed 100% of trigger time vs 10-15%). Off 11-11, deleted 12-05. Lab numbers
+  (500-1000 Hz) didn't hold on the robot.
+- **P4** [measured, sudoxE] A battery-voltage read costs 2.54 ms (Voltage Filter Tuner 2026-12-10): reading it every loop would
+  eat ~13% of a 20 ms budget; sampled every 26 ms instead, tracking 0.072 V rms (0.005 V worse, negligible).
+- **P3** [assumed] Monitor reads cost ~+1-2 ms on ~25% of loops; unwrapped devices (Pinpoint, Limelight) aren't attributed.
+- Rules from it: one MIN_PRIORITY I/O thread, no hardware off the loop thread, no per-loop allocation.
+
+## Recording
+- `RobotRecording` ~170 channels/loop, sync mark every 10 s for video; `TemporalLog` 48×64 KB reused buffers, one writer.
+- Gotcha: a wrapper without `tracker.v()` logs NaN. Check `temporal.watch_us` before trusting loop times with it on.
+
+## Build
+- **B1** [measured] Kotlin plugin is pinned by the newest stdlib any dependency pulls (Sloth -> 2.4.10); 2.2 failed. Stock
+  dashboard is blind under Sloth (slothboard only). `pedropathing:ftc` silently mixes Pedro cores.
+- Open: targetSdk 36 runtime/storage permissions on the Control Hub (first suspect for odd I/O failures).
+
+## Intake, blocker, dropdown, FIArm
+- **M1** [measured] CAD degree math for linkages was replaced by measured plain positions (12-08/09): servo programming and
+  mounting make CAD angles unreliable. Measure positions with a test OpMode (`DropdownTest`, `SpinServo`).
+- Values: REALITY.md. Intake 2 motors, encoder `leftintake`.
+- **M2** [measured, sudoxE] Intake free speed at full power ~2440 ticks/s (`leftintake`, unloaded, WIPTest 2028-06-09).
+  Tuned by Pranav 12-08 (`c1a70a1`): 2300, PDF {0.001, 0.00002, 0.00044}; ff alone = 1.01 power, so it runs flat out by design
+  (max intake speed, no headroom to hold speed under load). Check git history before calling a tuner un-run.
+
+## Sims
+- Profile 49/361 filled (DN 11-06). ESD coefficients are placeholders (only real: 470 Ω strap, 8 V hub minimum).
+- Limits: quasi-static wheel slip; reverse-braking draws ~2× stall; shot sims still model a removed hood.
+
+## Cross-system
+- **X1** A feature that hurts the loop loses to everything else it helps (Blaze). Measure loop cost first.
+- **X2** Sims prove the math, not the robot: almost every feature is "builds, not run". A `sim` lesson stays `sim` until logs.
+- **X3** Vendor/guess numbers are wrong until measured (Pinpoint mm, Blaze Hz, turret 170°/s, linkage angles).
+- **X4** Simple and verified beats clever and unverified (turret model controller, Blaze, curve fits that overfit).
+
+## Process (how to work with Pranav)
+- **W1** Port every mechanism; ask when unsure which code drives which (FIArm vs dropdown mix-up, 12-06).
+- **W2** A value he measured beats CAD: REALITY.md the same turn. Hardware he hasn't confirmed: ask (one vs two flywheel motors).
+- **W3** Style: near-zero comments, `pranavfmt`, Java 8, terse docs. Token-cheap docs are a requirement, not a preference.
+- **W4** His choices win over agent preference even at a cost (self-contained autos, fast feeding, v1 flywheel for now).
+- **W5** Duties he shouldn't have to repeat live in CONTEXT.md (WIPTest, REALITY, EVOLUTION).

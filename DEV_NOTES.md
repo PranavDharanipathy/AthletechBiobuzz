@@ -9,12 +9,87 @@ Newest notes at the top.
 - match load for tuners: `TeamCode/.../Tuners/Load/LOAD.md`;
 - intake, dropdown, FIArm: `TeamCode/.../Systems/Intake/INTAKE.md`;
 - flywheel agent + human tuner, wheel model, sim-vs-real review: `TeamCode/.../Tuners/FlywheelAgent/FLYWHEEL_AGENT.md`.
+- turret: `TeamCode/.../Systems/Turret/TURRET.md`. Cross-cutting: CONTEXT, ARCHITECTURE, FTC, SIMS, REALITY (root).
 
 **2026-12-06 PID review (no sudoxE logs yet):** the Sim says sudoxE's two motors double accel per volt and the old gains then
 oscillate (overshoot 130, hold 48 ticks/s rms). The structure isn't the problem yet; the numbers are the old robot's. Run the
 Flywheel Agent Tuner, then a Human Tuner session, then `flywheel_fit.py compare` before deciding on any controller change.
 
 These notes keep history and evidence.
+
+**2026-12-10: first sudoxE Flywheel Autotuner run applied** (`20280610-011056`, 46 bursts, DONE on 4 GOOD). Applied: gains,
+feedforward, wheel model, table +39. Not applied: burst push 1.2 / lift 0.2 (the dip was identical with them; motor already at full
+power). The run exposed 3 diagnosis bugs, fixed: shares were over the whole 2.5 s window (power read ~20% maxed, really ~95-100% of
+the dip); TOO_LOW <-> LAST_BALL_TOO_LOW <-> FIRST_HIGH_AND_LAST_LOW was taken as progress (now one sag judged on dip area); 2 of 4
+balls seen was trusted as "on speed" (now not). New cause: motor maxed -> raise the target (`target_up_for_sag`). Test from the
+real burst 35: `realSudoxEBurstIsOutOfPowerNotOnSpeed`. With the new gains `shtTunerFixesABadModelInOneSession` and
+`oldSystemMissesLikeTheVideo` pass again; the 0.026 voltage period question is moot.
+
+**2026-12-10: the Autotuner understands reviews** (Pranav: the 6 reviews mean different things, each with several causes).
+`BurstEvidence` + `FlywheelDiagnosis`: a review + what the wheel did -> ranked causes (kp_close, kp_far/p_switch, max_p, ki_close,
+i_switch/ki_smash windup, kv, kd hunting, burst push/lift, pre-kick, spin settle, target, out of power, not the flywheel), tried
+one at a time and judged on the next review (keep/push/undo/half back). First version undid every change on one noisy burst and
+looped; now only "clearly worse" undoes. Side finding: `FlywheelBurstTest.shtTunerFixesABadModelInOneSession` fails (2 late misses
+vs <= 1) with the 0.026 s voltage sample period from 12-10's tuner; passes at 0.020. The Sim doesn't charge the 2.54 ms read.
+
+**2026-12-10: Autotuner reviews are always yours** (Pranav). Bug fixed: burst-tuning bursts went straight back to READY_WAIT
+without a review; now every burst waits (your review adds to that burst's cost; `everyBurstWaitsForTheReview`). Driver Station review menu (DPAD + Y, cursor on the speeds' suggestion),
+X toggles details; `AUTO_REVIEW` off by default; only your 4 GOODs in a row finish it (`GOODS_TO_FINISH`, no burst limit).
+
+**2026-12-09: Flywheel Autotuner + Manual Tuner** (Pranav: a bot that does what the Human Tuner's person did, plus everything the
+Agent Tuner did; and the old simple tuner back). `FlywheelAgentTuner` + `FlywheelHumanTuner` -> `FlywheelAutotuner` (engine adds
+step trials at every table speed, BURST TUNE on real bursts, SETTLE after each burst, its own reviews until 2 GOOD) +
+`FlywheelManualTuner` (old `FlywheelTuner`, deleted in e4da565, on today's classes). Sessions still go to `FlywheelAgent/agent`
+so the tools work. A person still loads balls (A): the robot can't reload itself. Sim-tested, not robot-tested.
+
+**2026-12-09: MatchLoad audit** (Pranav: "u sure its working?"). Wiring, ownership, hardware sharing and safe stop (target 0 =
+0 power) were right. Fixed: `ENABLED` off then on never restarted it (now pauses/resumes, `LoadSchedule`, Sim-tested); the
+intake ran 100% with the dropdown down the whole tuner (now `INTAKE_DUTY` 0.5 of `INTAKE_CYCLE_SECONDS` 4, dropdown follows);
+nothing logged that the load ran (now `load.*` channels in the Turret/Drivetrain autotuners and Flywheel Agent/Human tuners).
+Not robot-tested.
+
+**2026-12-09: logs/ (tracked) + LOGS.md + `tools/logs.py`** (Pranav: logs go to this computer, in git, and off the Control Hub).
+Robot `/sdcard/FIRST/data/<Kind>` = `logs/<Kind>`; paths only in `tools/logdirs.py`. `logs.py move` md5-verifies every file
+against the robot before deleting its run folder there, keeps what the robot reads back (newest SHT session, Flywheel Agent's
+latest plant) and anything written in the last 60 s, then says "ALL LOGS LOADED ... Safe to unplug" or "NOT SAFE". Big files
+are gzipped (1226 -> 268 MB for the old tuning-data logs, all moved in: 135 runs, 262 monitor sessions; ~440 MB total): every
+reader takes `.gz` (`logdirs.read_bytes`, Sim `Csv.readLines/readBytes`). Build pulls and Sim `analyzeTuning` now use `logs/`.
+`turret_fit.py fit` fails on the one old TunerTeleOp session (no `velocity` column): pre-existing, same file as before.
+Also: AGENTS.md lists every md/txt (generated: `context_check.py index`, flagged stale); WIPTest's flywheel runs on PIDVS.
+
+**2026-12-09: STRATEGY.md, MATCH_REVIEW.md, `tools/match_review.py`.** Game numbers from Competition Manual TU12 (AUTO 2:30->2:00,
+8 s, TELEOP 2:00, FLOWERS + all NECTAR at 1:00; TIP 20, CELL/FLOWER 2, GARDEN 1, LEAVE 3, PARK 5; SWARM ≥ 16, POLLINATOR ≥ 4/7
+TIPS; ≤ 4 elements). Finding: the up CELL swaps halves every TIP, but `Shooter` picks the CELL by the robot's half: after a TIP
+on the wrong half it aims at the down CELL (STRATEGY.md S1, not built: needs Pranav's call on a driver button / AprilTags).
+`match_review.py`: overlay OCR from taught glyphs (no tesseract), match split from the timer, FTCScout `scout`, field homography,
+our robot found by drawing our logged pose on the video (`track`), any robot tracked (`follow`, TrackerMIL), score + log
+timeline. Tested on a synthetic stream: both matches found to 0.0 s, OCR 1.00 conf, follow within half a robot.
+
+**2026-12-09: EVOLUTION.md + `evolution/`** (Pranav: build and update your own knowledge without me asking, from everything).
+`evolution/flywheel.md`, `turret.md`, `robot.md` distill every DEV_NOTES entry, tuner report and video review into lessons
+(F/T/D/L/A/P/B/M/X/W ids, confidence measured/sim/assumed), versions, worked/failed, cost-benefit, accuracy, superseded beliefs,
+next experiments. `context_check.py` flags data pulled into `tuning-data/` after a file's `learned-through` date.
+`SYSTEM_EVOLUTION.md` stays the protocol for changing the SHT-tuned system; EVOLUTION.md is the knowledge it feeds on.
+
+**2026-12-09: context system** (Pranav: knowledge "is stored on md not in ur context"). `CONTEXT.md` routes each task to the
+smallest docs and lists the standing duties; `ARCHITECTURE.md`, `FTC.md`, `SIMS.md`, `REALITY.md` are new terse root guides;
+`Systems/Turret/TURRET.md` added. `tools/context_check.py` (agent-made) checks doc links, md budgets, unrouted/missing system
+mds, WIPTest device coverage (`WIP_SKIP` = left out on purpose) and Constants changed without REALITY.md; `route <file>`
+names a file's docs. Why: AGENTS.md (500 lines) and this file (2000+) are too costly to load whole; duties nobody repeats
+must live in a file.
+
+**2026-12-09: WIPTest** (`Testing/WIPTest`, Pranav): a bring-up TeleOp of "whatever we have now", on plain powers with the
+mechanism classes' positions: drive, intake, flywheel (power), blocker, dropdown, FIArm. It is **always** kept matching the robot,
+unasked (CONTEXT.md duty 1); the match TeleOps stay the full system.
+
+**2026-12-08: `main` is back on the v1 flywheel** (Pranav: "for now we will use the v1 flywheel"). `Systems/Flywheel/*` and the
+flywheel/shot constants are exactly `6b43323` (one `shooter` motor, drag-free shot, `SHOT_RISE_INCHES` 48.58), comments stripped.
+The V2 turret, intake (2 motors), dropdown/FIArm split, match load and the agent/human/intake tuners stay, adapted: no first-ball
+trim, no `getBallSpeed`, no contact acceleration. The 12-06 notes below on two motors, ball physics and contact acceleration
+describe branch `v2shooter`. `field_geometry.py` defaults to the drag-free arc when `SHOT_PHYSICS` is absent, `shot_video.py` to no
+contact correction; `sht-20280515` windows refreshed back to drag-free.
+- Then `FLYWHEEL_OBSERVER` turned on (Pranav). `flywheel_fit.py` now also fits open-loop runs and coast-downs (the Agent Tuner's
+  identify steps), and the Agent Tuner logs the blocker so its balls are found.
 
 ## 2026-12-06 — Shots: backspin, drag and the wheel's acceleration
 
@@ -146,6 +221,8 @@ they should go. The linkage numbers below were already per mechanism and stay; c
   - `FIARM_DEPLOY` {left, right, flower} = each servo's position at its down dead point.
   - `RETRACT = DEPLOY + FIARM_RAISE_SERVO_DEGREES / FIARM_SERVO_RANGE_DEGREES`: {55, 55, 150} over {355, 355, 300}. The ranges
     are the Axon and goBILDA defaults; set them to how the servos are programmed.
+  - 2026-12-09: the degree math is gone (Pranav). Dropdown: both servos REVERSE, `DROPDOWN_DOWN` 0.0, `DROPDOWN_UP` 0.13.
+    FIArm: plain `FIARM_DEPLOY` / `FIARM_RETRACT` positions.
   - New servo: `flower`. The positions are clamped to 0..1.
 - **Calibrate on the robot:**
   1. Set each `FIARM_DEPLOY` so its linkage sits exactly at the down dead point. That's the point where turning the servo

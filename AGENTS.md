@@ -4,6 +4,19 @@ Canonical guide for AI coding agents (and humans) working in this repository.
 Read this first. Operational procedures live in [AGENTOPS.md](./AGENTOPS.md);
 project-specific decisions, gotchas and caveats live in [DEV_NOTES.md](./DEV_NOTES.md).
 
+**Context control: [CONTEXT.md](./CONTEXT.md)** says what to read for each task, the standing duties (done every time, never
+asked for) and where new docs go. Knowledge lives in the mds, not in a chat. The guides:
+[ARCHITECTURE.md](./ARCHITECTURE.md) (code shape, layers, data loop), [FTC.md](./FTC.md) (hardware, software, firmware),
+[SIMS.md](./SIMS.md) (sims and where their models come from), [REALITY.md](./REALITY.md) (the robot as built vs the CAD,
+measured values), [EVOLUTION.md](./EVOLUTION.md) (the agent's self-kept knowledge of how each system
+really behaves: lessons, versions, what worked and failed, cost-benefit, accuracy; read `evolution/<system>.md` before changing
+or tuning a system, update it after any data, unasked), [STRATEGY.md](./STRATEGY.md) (BIOBUZZ rules in numbers, what's worth
+scoring, AUTO/TELEOP plans, how to spend build/test time) and [MATCH_REVIEW.md](./MATCH_REVIEW.md) (livestream + logs + FTCScout
+-> what went wrong, why, why not fixed before, prevention, fix; `tools/match_review.py`), [LOGS.md](./LOGS.md) (every log: made,
+stored in the tracked `logs/` folder, moved off the robot with `tools/logs.py move`, read). **Robot on adb = run `logs.py move`
+and tell the user its last line ("ALL LOGS LOADED ... Safe to unplug" or what failed).** All md/txt files: "Every doc in the
+repo" below. Check the docs with `python -I tools/context_check.py` before ending a turn; `route <file>` names a file's docs.
+
 ## What this is
 
 `AthletechBiobuzzV1` is a **FIRST Tech Challenge (FTC)** robot project for the
@@ -252,7 +265,7 @@ Channels read cached state only (no hardware calls) and are fixed at the first l
 subsystem gets a method in `RobotRecording`; an OpMode adds its subsystems with `record(shooter, blocker, intake, drivetrain)`
 and its own numbers with `recorder.channel(...)` / `recorder.watch(...)` in init; anything can drop an event with
 `Recorder.note(...)`. Read runs with `python tools/robot_log.py` (pull, list, summary, events, meta, channels, csv); the build
-also pulls them into `tuning-data/robot-logs` (git-ignored). TunerTeleOp differs only in also tuning live.
+also pulls them into `logs/RobotLog` (tracked, LOGS.md). TunerTeleOp differs only in also tuning live.
 
 **Match video review** (`tools/shot_video.py`, steps in [docs/VIDEO_SHOT_REVIEW.md](./docs/VIDEO_SHOT_REVIEW.md)): when the user
 sends a phone video of a match with its logs, sync it to the runs (flywheel-dip balls against sound onsets, marked launches or
@@ -361,11 +374,20 @@ loop (a relocalization) is re-picked as the in-travel angle nearest the turret: 
 end and then a full turn back (~1 s lost, half the logged relocalizations).
 In the match TeleOps (`Shooter.update`), **gamepad 1 Y** toggles a turret lock: held still at home (0 deg, straight back) instead of aiming.
 The flywheel runs from START until the OpMode stops (no toggle). Intake, dropdown and FIArm are three mechanisms:
-- the **FIArm** (flower-intaking arm, 1 Speed Servo `flower`) is down only while **gamepad 1 left bumper** is held;
-- the **dropdown** (2 Axon Minis, `dropdownleft` / `dropdownright`) is down whenever the intake runs;
+- the **FIArm** (flower-intaking arm, 1 Speed Servo `flower`) is down (0.222) while **gamepad 1 left bumper** is held, at 0.6
+  while shooting (left trigger), else up (0.8);
+- the **dropdown** (2 Axon Minis, `dropdownleft` / `dropdownright`) is down whenever the intake runs, except UP while the FIArm is down;
 - the **intake** is 2 motors spinning opposite ways (`leftintake`, `rightintake`) in `IntakeMotor` (P + D + FF, encoder on `leftintake`); tune with the Intake Tuner.
 - See [Systems/Intake/INTAKE.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Intake/INTAKE.md). The autos
-  still move both together (pending).
+  follow the same rule.
+
+**WIPTest** (`Testing/WIPTest`, group testing) is **always** the plain TeleOp of whatever works on the robot right now. Any
+mechanism change (device, position, direction, button, a mechanism working or removed) updates it in the same turn, unasked
+(CONTEXT.md duty 1); devices it leaves out on purpose are `WIP_SKIP` in `tools/context_check.py`, with the reason. Now: robot-centric drive,
+intake on power, flywheel on its PIDVS controller (`Flywheel`, dashboard `FLYWHEEL_VELOCITY`, default the table's first speed;
+observer and feeding flag as in the match), blocker, dropdown, FIArm. Gamepad 1: right trigger intake,
+right bumper reverse, left trigger shoot (blocker open, FIArm 0.6), left bumper FIArm down (dropdown up). No PID, turret or
+logging.
 
 ## Drivetrain pose hold
 
@@ -404,7 +426,8 @@ one self-contained class in `Autonomous/Autos/` with its own `Constants/Autos/<A
 - **Goal:** the shooter aims at its own color's goal on the robot's half (the one in front). Preload + Park (1 tip) starts
   where 2 Tip Flowers does, in line with the upward CELL, and shoots the same first volley; both check their shot poses'
   halves at INIT.
-- **FIArm + dropdown:** every auto sends both up at INIT. In the autos `fiArm.deploy()` / `collect()` still move both together.
+- **FIArm + dropdown:** every auto sends both up at INIT. `fiArm.deploy()` / `collect()` put the FIArm down with the dropdown up;
+  `robot.shoot` moves a raised FIArm to 0.6.
 - **Auto to TeleOp handoff** (`Utility/AutoHandoff`):
   - Every auto (`robot.handOffAs(name)`) keeps the robot's pose in statics. `TeleOpBaseOpMode` starts the follower from it,
     once.
@@ -418,10 +441,8 @@ one self-contained class in `Autonomous/Autos/` with its own `Constants/Autos/<A
 
 ## Flywheel control
 
-**sudoxE: two motors** (`shooter`, `shooter2`, facing each other so `FLYWHEEL_MOTOR_2_DIRECTION` is the opposite), each on a 20T -> 40T belt (`FLYWHEEL_MOTOR_TO_WHEEL = 2`). `Flywheel` makes a `FlywheelActuator` (Kotlin) from the two motors. It sets both directions, writes the same power to both
-(`setPower` / `getPower`) and throws without two different motors. There's no one-motor option. Speed and position come from
-the `Encoder` on `shooter` (`actuator.getEncoderMotor()`), never from the actuator. Every speed stays in motor ticks/s. The
-Sim compiles the actuator too and passes `SimFollowerMotor` as `shooter2`. The gains and table are the old one-motor bot's until re-tuned.
+**v1 flywheel on `main`** (one motor, `shooter`): the flywheel classes are exactly commit `6b43323`. The two-motor flywheel
+(`FlywheelActuator`), ball physics (`BallFlight`) and contact acceleration (`getBallSpeed`) are on branch `v2shooter`.
 
 The wheel **can't be braked**: with the power cut it only coasts down (~100 ticks/s², 2028-05-15 logs). So any overshoot
 lasts ~0.4 s, and the old controller overshot +30..+55 after every ball (its filter lags and runs past the end of a
@@ -457,11 +478,11 @@ recovery). Second balls came in a median +21 fast and went long, slow ones went 
     At 0.30 s it would be 0.3%.
 - **Aim point:** the top middle of the opening's rectangle (7.61 in up the face, `FieldConstants` goals), not its middle.
   `docs/FIELD.md`.
-- **Flywheel Agent Tuner / Flywheel Human Tuner**, the wheel model they identify, the 6 shot reviews, the apply tool and the
-  "is the PID right" review after a Human Tuner session:
+- **Flywheel Autotuner** (identify, step-tune at every table speed, tune on real bursts, shoot and review itself until GOOD;
+  you only load balls and press A) and **Flywheel Manual Tuner** (the old simple dashboard tuner), the wheel model, the 6 shot
+  reviews, the apply tool and the "is the PID right" review after a session:
   [Tuners/FlywheelAgent/FLYWHEEL_AGENT.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FLYWHEEL_AGENT.md).
-- **How every flywheel/shot class works** (contact speed and acceleration, `getBallSpeed`, `BallFlight` spin and drag,
-  `ShotSolver`, `CellGeometry`): [Systems/Flywheel/FLYWHEEL.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Flywheel/FLYWHEEL.md).
+- **How every flywheel/shot class works** (`Flywheel`, observer, `ShotSolver`, `CellGeometry`): [Systems/Flywheel/FLYWHEEL.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Flywheel/FLYWHEEL.md).
   Read it before touching that package.
 
 ## Hypertuning and system evolution
@@ -550,6 +571,10 @@ This applies to all project sources and configuration: `*.md` docs, `*.gradle` /
 profile, `Sim/data/robot_profile.db` (binary, tracked on purpose), and `Sim/data/templates/`.
 `Sim/out/` is ignored.
 
+**Branches:** `main` is the working branch. `v2shooter` (pushed 2026-12-08) = `main` at `c1a70a1` (sudoxE V2: flywheel, shot
+physics, agent/human/intake tuners, match load, intake + dropdown + FIArm split) plus one `Testing/FlywheelTest.java` change
+(`b28ff93`) that is only on `v2shooter`. For now the robot uses the v1 flywheel; the v2 shooter work waits on `v2shooter`.
+
 **Do not add:**
 
 - Anything already matched by [`.gitignore`](./.gitignore) — `build/`, `.gradle/`,
@@ -566,7 +591,79 @@ profile, `Sim/data/robot_profile.db` (binary, tracked on purpose), and `Sim/data
 If you are unsure whether something is a secret, ask before staging it. Staging is
 cheap to undo (`git restore --staged <file>`); a committed credential is not.
 
+## Every doc in the repo
+
+Every md and txt file, so none gets lost (generated; `context_check.py` flags it stale). Vendor docs (`FtcRobotController/`,
+`doc/`) and files inside `logs/` (e.g. SHT `findings.md`) aren't listed.
+
+<!-- DOC INDEX START (python -I tools/context_check.py index) -->
+
+- **.github**
+  - [CONTRIBUTING.md](./.github/CONTRIBUTING.md)
+  - [PULL_REQUEST_TEMPLATE.md](./.github/PULL_REQUEST_TEMPLATE.md)
+- **(root)**
+  - [AGENTOPS.md](./AGENTOPS.md)
+  - [AGENTS.md](./AGENTS.md)
+  - [ARCHITECTURE.md](./ARCHITECTURE.md)
+  - [CLAUDE.md](./CLAUDE.md)
+  - [CONTEXT.md](./CONTEXT.md)
+  - [DEV_NOTES.md](./DEV_NOTES.md)
+  - [EVOLUTION.md](./EVOLUTION.md)
+  - [FTC.md](./FTC.md)
+  - [LOGS.md](./LOGS.md)
+  - [License](./License)
+  - [MATCH_REVIEW.md](./MATCH_REVIEW.md)
+  - [README.md](./README.md)
+  - [REALITY.md](./REALITY.md)
+  - [SIMS.md](./SIMS.md)
+  - [STRATEGY.md](./STRATEGY.md)
+- **Sim**
+  - [PROFILE.md](./Sim/PROFILE.md)
+  - [README.md](./Sim/README.md)
+- **TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Autonomous**
+  - [README.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Autonomous/README.md)
+- **TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Flywheel**
+  - [FLYWHEEL.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Flywheel/FLYWHEEL.md)
+- **TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Intake**
+  - [INTAKE.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Intake/INTAKE.md)
+- **TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Turret**
+  - [TURRET.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Turret/TURRET.md)
+- **TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Vision**
+  - [README.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Vision/README.md)
+- **TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent**
+  - [FLYWHEEL_AGENT.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FLYWHEEL_AGENT.md)
+- **TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/Load**
+  - [LOAD.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/Load/LOAD.md)
+- **TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/ShooterHyperTuning**
+  - [SHT.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/ShooterHyperTuning/SHT.md)
+  - [SYSTEM_EVOLUTION.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/ShooterHyperTuning/SYSTEM_EVOLUTION.md)
+- **TeamCode/src/main/res/raw**
+  - [readme.md](./TeamCode/src/main/res/raw/readme.md)
+- **docs**
+  - [AUTOS.md](./docs/AUTOS.md)
+  - [AUTO_REVIEW.md](./docs/AUTO_REVIEW.md)
+  - [CODE_NOTES.md](./docs/CODE_NOTES.md)
+  - [FIELD.md](./docs/FIELD.md)
+  - [POLLEN_SHOT_EXPERIMENT.md](./docs/POLLEN_SHOT_EXPERIMENT.md)
+  - [SHOOTER_DESIGN.md](./docs/SHOOTER_DESIGN.md)
+  - [TUNE_LOOP.md](./docs/TUNE_LOOP.md)
+  - [TURRET_DIAGNOSTIC.md](./docs/TURRET_DIAGNOSTIC.md)
+  - [VIDEO_SHOT_REVIEW.md](./docs/VIDEO_SHOT_REVIEW.md)
+- **evolution**
+  - [flywheel.md](./evolution/flywheel.md)
+  - [robot.md](./evolution/robot.md)
+  - [turret.md](./evolution/turret.md)
+- **tuning-data**
+  - [REPORT.md](./tuning-data/REPORT.md)
+- **tuning-data/video-reviews**
+  - [CHANGES.md](./tuning-data/video-reviews/CHANGES.md)
+- **tuning-data/video-reviews/sht-20280515**
+  - [REPORT.md](./tuning-data/video-reviews/sht-20280515/REPORT.md)
+
+<!-- DOC INDEX END -->
+
 ## Where to go next
 
+- **What to read for a task, duties, where docs go** → [CONTEXT.md](./CONTEXT.md)
 - **Build, deploy, run, verify** → [AGENTOPS.md](./AGENTOPS.md)
 - **Decisions, caveats, gotchas** → [DEV_NOTES.md](./DEV_NOTES.md)

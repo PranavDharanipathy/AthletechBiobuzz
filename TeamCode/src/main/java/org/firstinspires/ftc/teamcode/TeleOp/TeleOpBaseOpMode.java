@@ -148,7 +148,7 @@ public abstract class TeleOpBaseOpMode extends OpMode {
         fiArm = new FIArm(hardwareMap);
         dropdown = new Dropdown(hardwareMap);
 
-        flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false), new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotor2DeviceName, false));
+        flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false));
 
         fromAuto = AutoHandoff.take();
         turret = new TurretBase(hardwareMap);

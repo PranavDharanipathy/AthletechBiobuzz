@@ -6,7 +6,7 @@ and fits the wheel so the hub's readings surprise it least: accel per volt, how 
 late the hub's reading is. The same pass gives each ball's drop, the ball timing, the battery and the loop times. The Sim's
 FlywheelBursts reads the file (FlywheelBursts.Config.fitted), so FlywheelTuning tries gains on the wheel these logs show.
 
-  python -I tools/flywheel_fit.py fit [RUN ...]       default: every run in tuning-data/robot-logs with the flywheel spinning
+  python -I tools/flywheel_fit.py fit [RUN ...]       default: every run in logs/RobotLog with the flywheel spinning
   python -I tools/flywheel_fit.py fit RUN --no-save   print only
   python -I tools/flywheel_fit.py compare [RUN ...]   where the code / Sim / agent wheel models differ from the real one, by regime
 
@@ -50,7 +50,7 @@ def load(name):
     battery = np.array(run.col('power.battery_v')) if run.has('power.battery_v') else supply
     clear = np.array(run.col('blocker.clear')) if run.has('blocker.clear') else np.zeros(len(t))
     ok = np.isfinite(t) & np.isfinite(raw) & np.isfinite(power) & np.isfinite(supply)
-    if ok.sum() < 200 or np.nanmax(target) <= 0:
+    if ok.sum() < 200 or (np.nanmax(target) <= 0 and np.nanmax(power) <= 0.02):
         return None
     # a ball can hit while the blocker is open and until 0.6 s after it shuts (balls still on the way)
     feeding = np.zeros(len(t), dtype=bool)
@@ -88,7 +88,7 @@ def observe(d, p, keep=False):
         if not ok[k]:
             continue
         tk = float(t[k])
-        if last is None or tk <= last or tk - last > 0.3 or target[k] <= 0:
+        if last is None or tk <= last or tk - last > 0.3 or (target[k] <= 0 and volts[k] <= 0.05 and raw[k] < 50):
             v = float(raw[k])
             times, speeds = [tk], [v]
             last = tk
@@ -188,7 +188,7 @@ def cmd_fit(a):
     runs = []
     for name in names:
         d = load(name)
-        if d is not None and np.sum(d['target'] > 0) > 300:
+        if d is not None and np.sum((d['target'] > 0) | (d['volts'] > 0.5)) > 300:
             runs.append(d)
     if not runs:
         sys.exit('no runs with the flywheel spinning')
@@ -292,7 +292,7 @@ def models():
             sim.update({k: p[k] for k in ('accel', 'kv', 'ks', 'coast') if k in p})
         sim['ball'] = p.get('ballDrop', 95)
     out['sim'] = sim
-    agent = os.path.join(ROOT, 'tuning-data', 'flywheel-agent', 'agent')
+    agent = os.path.join(robot_log.logdirs.FLYWHEEL_AGENT, 'agent')
     if os.path.isdir(agent) and os.listdir(agent):
         f = os.path.join(agent, sorted(os.listdir(agent))[-1], 'plant.properties')
         if os.path.isfile(f):

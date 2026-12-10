@@ -79,14 +79,14 @@ public final class MonitorImport {
     public static List<Path> findSessions(Path p) throws IOException {
 
         List<Path> out = new ArrayList<>();
-        if (Files.isRegularFile(p.resolve("system.csv"))) {
+        if (Files.isRegularFile(Csv.orGz(p.resolve("system.csv")))) {
             out.add(p);
             return out;
         }
         Path root = Files.isDirectory(p.resolve("sessions")) ? p.resolve("sessions") : p;
         if (!Files.isDirectory(root)) throw new IOException("not a folder: " + p);
         try (Stream<Path> s = Files.list(root)) {
-            s.filter(d -> Files.isRegularFile(d.resolve("system.csv"))).sorted().forEach(out::add);
+            s.filter(d -> Files.isRegularFile(Csv.orGz(d.resolve("system.csv")))).sorted().forEach(out::add);
         }
         return out;
     }
@@ -336,7 +336,7 @@ public final class MonitorImport {
                 }
             }
             Path dev = s.dir().resolve("devices.csv"), ev = s.dir().resolve("events.csv");
-            if (!Files.isRegularFile(dev) || !Files.isRegularFile(ev)) continue;
+            if (!Files.isRegularFile(dev) || !Files.isRegularFile(Csv.orGz(ev))) continue;
             java.util.Map<String, String> types = new java.util.HashMap<>();
             Csv.Table dt = Csv.read(dev);
             for (String[] row : dt.rows) types.put(dt.str(row, "name"), dt.str(row, "type"));
@@ -420,7 +420,7 @@ public final class MonitorImport {
         List<Double> speeds = new ArrayList<>();
         for (Session s : sessions) {
             Path m = s.dir().resolve("motors.csv");
-            if (!Files.isRegularFile(m)) continue;
+            if (!Files.isRegularFile(Csv.orGz(m))) continue;
             Csv.Table t = Csv.read(m);
             for (String[] row : t.rows) {
                 String name = t.str(row, "motor");

@@ -173,6 +173,7 @@ public final class AthletechRobot implements NextRobot {
                     feed[0] = seconds == seconds ? seconds : feedSeconds;
                     if (at != null) drive.follower.hold(at);
                     blocker.set(false);
+                    fiArm.clearShot();
                     intake.setVelocity(0);
                     shotStart = Clock.seconds();
                     feeding = shotDone = shotLate = false;
@@ -181,7 +182,7 @@ public final class AthletechRobot implements NextRobot {
                 .setExecute(() -> {
                     double now = Clock.seconds();
                     if (!feeding) {
-                        boolean fast = shooter.flywheel.getBallSpeedIn(shooter.flywheel.firstContactSeconds) >= shooter.flywheel.getTargetVelocity() - flywheelBand;
+                        boolean fast = shooter.flywheel.getCurrentVelocity() >= shooter.flywheel.getTargetVelocity() - flywheelBand;
                         shotLate = !fast && now - shotStart >= shotTimeout;
                         if (fast || shotLate) {
                             feeding = true;

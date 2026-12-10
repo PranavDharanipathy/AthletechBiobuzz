@@ -1,13 +1,22 @@
 package org.firstinspires.ftc.teamcode.Systems.Flywheel;
 
+//holds a ball back when the wheel won't be inside this shot's window by the time that ball reaches it. Balls closer than `commit`
+//to the wheel are already past the blocker: they'll hit no matter what, so the prediction takes their speed off first. Open: it
+//judges the first ball it can still stop; shut: one let go now, firstContact later
 public final class FeedGate {
 
     public interface Predictor {
+        //the wheel's speed `seconds` from now, with a ball hitting at each of the first `balls` of `hits` (seconds from now)
         double speedIn(double seconds, double[] hits, int balls);
     }
 
+    //early: balls come up to this much sooner than expected, judge them then (a recovering wheel is slower earlier); margins keep
+    //clear of the window's edges, more to let one go than to keep going
     public double commit = 0.12, early = 0.05, stayMargin = 8, enterMargin = 15, minClosed = 0.06;
+    //a trigger press at least this long that got no ball out (the blocker never stayed open long enough to send one)
     public double starveSeconds = 0.4;
+    //the first ball of an opening only counts as past the blocker this long after `commit` says so: shutting for the next ball
+    //while the first one isn't really through stops both, and a gate that does that every time never lets a ball out
     public double firstGuard = 0.04;
     public double predictedError = Double.NaN, judgedIn = Double.NaN;
     public boolean open;
@@ -18,6 +27,7 @@ public final class FeedGate {
     private final double[] hits = new double[8], pending = new double[8];
     private int pendingCount;
 
+    //nextContact: when the next ball is due while open (NaN = unknown)
     public boolean update(double now, boolean wanted, double target, Predictor predictor, double nextContact, double firstContact, double interval, double below, double above) {
 
         double dt = Double.isNaN(last) ? 0 : now - last;
@@ -66,6 +76,7 @@ public final class FeedGate {
         return open;
     }
 
+    //the balls already through still land
     private void close(double now, int balls) {
 
         if (open) {

@@ -1,5 +1,7 @@
 # System evolution: hypertuning that changes the control system, not just its numbers
 
+Knowledge this protocol feeds and is fed by: root `EVOLUTION.md` / `evolution/flywheel.md`, `evolution/turret.md`.
+
 Hypertuning OpModes (the first is **Shooter Hyper Tuner**) tune gains while the robot plays. Numbers only get you so far:
 when a knob keeps winning at its bound, or no knob moves the cost at all, the **structure** of the controller is the limit.
 This file is how that evidence becomes a new **principle**: a feature added to the control system, or one replaced or
@@ -35,7 +37,7 @@ at that instant → the ball goes in or not. Nothing in that chain is tuned alon
 
 1. **Play.** Run a hypertuning OpMode like a match. Shooter Hyper Tuner is the full RED TeleOp. It writes
    `/sdcard/FIRST/data/ShooterHyperTuning/<time>/`, as described in "What a session leaves" below.
-2. **Pull.** Plug in and build. `:TeamCode:pullTuningData` copies new sessions to `tuning-data/hypertuning/<time>/`. Commit
+2. **Pull.** Plug in and build. `:TeamCode:pullTuningData` copies new sessions to `logs/ShooterHyperTuning/<time>/`. Commit
    them: they are the evidence.
 3. **Read.** The agent reads the newest `findings.md`, then `balls.csv` and `bursts.csv` (what limited the shots), then the
    windows behind it in `loop.csv` and `events.csv`.

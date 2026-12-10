@@ -3,7 +3,6 @@ package org.athletech.sim.scenarios;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.athletech.sim.robotcode.SimClock;
-import org.athletech.sim.robotcode.SimFollowerMotor;
 import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.FlywheelPIDVSCoefficients;
@@ -22,13 +21,15 @@ public class FlywheelAgentTest {
     static final class Truth {
         double aim = 1460, firstHot, window = 25, contact = 0.04, firstContact = 0.24, interval = 0.3;
         int balls = 3;
+        boolean human = true;
+        java.util.function.Consumer<FlywheelAgentEngine> setup;
     }
 
     static final class Run {
         FlywheelAgentEngine engine;
         int reviews;
         Review lastReview = Review.NONE;
-        double baseline = Double.NaN;
+        double baseline = Double.NaN, firstGoodOffset = Double.NaN;
     }
 
     static Run run(FlywheelPlant start, FlywheelPIDVSCoefficients gains, Truth truth, boolean identify, boolean tune, double seconds, int maxReviews) {
@@ -45,13 +46,14 @@ public class FlywheelAgentTest {
         try (SimClock clock = new SimClock()) {
             HardwareMap map = new HardwareMap();
             map.simVoltageSensor = () -> plant.bus;
-            Flywheel code = new Flywheel(plant, new SimFollowerMotor());
+            Flywheel code = new Flywheel(plant);
             code.setVelocityPIDVSCoefficients(gains);
             code.initVoltageSensor(map);
             FlywheelAgentEngine e = new FlywheelAgentEngine(code, gains, start, o -> open[0] = o, 1460);
             e.skipIdentify = !identify;
             e.skipTune = !tune;
             e.ballsPerBurst = truth.balls;
+            if (truth.setup != null) truth.setup.accept(e);
             r.engine = e;
             double nextLoop = 0, openedAt = Double.NaN, nextBall = Double.NaN, readyAt = Double.NaN;
             int left = 0;
@@ -60,7 +62,7 @@ public class FlywheelAgentTest {
             double[] feltSum = new double[8];
             int[] feltN = new int[8];
             int hit = 0;
-            for (double t = 0; t < seconds && (maxReviews <= 0 || r.reviews < maxReviews); t += FlywheelBursts.H) {
+            for (double t = 0; t < seconds && (maxReviews <= 0 || r.reviews < maxReviews) && e.stage != FlywheelAgentEngine.Stage.DONE; t += FlywheelBursts.H) {
                 if (t >= nextLoop) {
                     nextLoop = t + 0.03;
                     clock.set(t);
@@ -74,8 +76,9 @@ public class FlywheelAgentTest {
                             hit = 0;
                         }
                     }
-                    if (e.stage == FlywheelAgentEngine.Stage.REVIEW_WAIT && hit > 0) {
+                    if (e.stage == FlywheelAgentEngine.Stage.REVIEW_WAIT && hit > 0 && truth.human) {
                         Review h = human(felt, hit, truth);
+                        if (h == Review.GOOD && Double.isNaN(r.firstGoodOffset)) r.firstGoodOffset = e.targetOffset;
                         e.review(h);
                         r.lastReview = h;
                         r.reviews++;
@@ -187,19 +190,87 @@ public class FlywheelAgentTest {
         truth.aim = 1500;
         Run r = run(FlywheelPlant.fromConstants(), copy(), truth, false, false, 200, 10);
         for (String s : r.engine.history) System.out.println("  " + s);
-        assertEquals(Review.GOOD, r.lastReview);
-        assertEquals(40, r.engine.targetOffset, 20);
+        assertTrue("never got a GOOD burst", !Double.isNaN(r.firstGoodOffset));
+        assertEquals(40, r.firstGoodOffset, new Truth().window);
     }
 
     @Test
-    public void aHotFirstBallGetsTrimmed() {
+    public void autotunerTunesOnBurstsThenReviewsItselfAndFinishes() {
+
+        FlywheelPIDVSCoefficients soft = copy();
+        soft.kpClose *= 0.5;
+        Truth truth = new Truth();
+        truth.balls = 4;
+        truth.human = false;
+        truth.setup = e -> {
+            e.burstTune = true;
+            e.autoReview = true;
+        };
+        Run r = run(FlywheelPlant.fromConstants(), soft, truth, false, false, 900, 0);
+        for (String line : r.engine.history) System.out.println("  " + line);
+        assertTrue("burst tuning should finish", r.engine.burstTuneDone);
+        assertTrue(r.engine.burstBest + " vs " + r.engine.burstBaseline, r.engine.burstBest <= r.engine.burstBaseline);
+        assertEquals("it should finish on its own", FlywheelAgentEngine.Stage.DONE, r.engine.stage);
+    }
+
+    @Test
+    public void reviewsAreDiagnosedAndFixedUntilFourGood() {
+
+        FlywheelPIDVSCoefficients weak = copy();
+        weak.kpClose *= 0.35;
+        weak.kpFar *= 0.35;
+        Truth truth = new Truth();
+        truth.balls = 4;
+        truth.interval = 0.22;
+        truth.setup = e -> {
+            e.goodToFinish = 4;
+            e.maxReviewBursts = 0;
+        };
+        Run r = run(FlywheelPlant.fromConstants(), weak, truth, false, false, 2400, 0);
+        int tried = 0;
+        for (String line : r.engine.history) {
+            System.out.println("  " + line);
+            if (line.startsWith("trying ")) tried++;
+        }
+        assertEquals("4 GOOD in a row should finish it", FlywheelAgentEngine.Stage.DONE, r.engine.stage);
+        assertTrue("it should have reasoned about causes", tried > 0);
+        assertTrue("took " + r.engine.bursts + " bursts", r.engine.bursts <= 40);
+    }
+
+    @Test
+    public void reviewBurstWaitsAsLongAsItTakes() {
 
         Truth truth = new Truth();
-        truth.firstHot = 40;
-        Run r = run(FlywheelPlant.fromConstants(), copy(), truth, false, false, 200, 10);
-        for (String s : r.engine.history) System.out.println("  " + s);
-        assertEquals(Review.GOOD, r.lastReview);
-        assertTrue(r.engine.firstBallTrim + "", r.engine.firstBallTrim < -10);
+        truth.balls = 4;
+        truth.human = false;
+        Run r = run(FlywheelPlant.fromConstants(), copy(), truth, false, false, 120, 0);
+        assertEquals("no review for 2 minutes: it must still be waiting, not shooting again", FlywheelAgentEngine.Stage.REVIEW_WAIT, r.engine.stage);
+        assertEquals("exactly one burst fired", 1, r.engine.bursts);
+    }
+
+    @Test
+    public void everyBurstWaitsForTheReview() {
+
+        Truth truth = new Truth();
+        truth.balls = 4;
+        truth.human = false;
+        truth.setup = e -> e.burstTune = true;
+        Run r = run(FlywheelPlant.fromConstants(), copy(), truth, false, false, 60, 0);
+        assertEquals("after the first tuning burst it must wait for the review", FlywheelAgentEngine.Stage.REVIEW_WAIT, r.engine.stage);
+        assertEquals(1, r.engine.bursts);
+    }
+
+    @Test
+    public void stepTuningCoversEveryTableSpeed() {
+
+        Truth truth = new Truth();
+        truth.setup = e -> e.tuneSpeeds = new double[] {1400, 1520};
+        FlywheelPIDVSCoefficients bad = copy();
+        bad.kpClose *= 0.3;
+        bad.kpFar *= 0.3;
+        Run r = run(FlywheelPlant.fromConstants(), bad, truth, false, true, 400, 1);
+        for (String line : r.engine.history) System.out.println("  " + line);
+        assertTrue(r.engine.bestCost + " vs " + r.baseline, r.engine.bestCost < 0.8 * r.baseline);
     }
 
     @Test

@@ -219,7 +219,7 @@ public final class Main {
                     return 0;
                 }
                 case "import-autotune": {
-                    return AutotuneImport.run(db, Paths.get(a.pos(2) == null ? "../tuning-data/turret-autotune" : a.pos(2)), out, force);
+                    return AutotuneImport.run(db, Paths.get(a.pos(2) == null ? "../logs/TurretAutotune" : a.pos(2)), out, force);
                 }
                 case "import-poses": {
                     ObservationImport.importPoses(db, Paths.get(need(a.pos(2), "profile import-poses <file.csv>")), out, force);

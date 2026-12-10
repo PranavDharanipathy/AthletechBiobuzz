@@ -81,6 +81,8 @@ POLLEN about 2.8 in. NECTAR about 3.6 in.
 
 ## What the pentagon does to a shot (`tools/field_geometry.py`)
 
+- **On `main` (v1 flywheel) the code and the tools use the drag-free arc**: the table with the drag-free numbers in brackets. The model
+  below is on branch `v2shooter`.
 - **The model** (`Systems/Flywheel/BallFlight` in Java, `Flight` in `tools/field_geometry.py`, kept equal; `FlywheelBurstTest`
   checks they agree):
   - the ball leaves at `SHOT_LAUNCH_ANGLE_DEGREES` (72) from `SHOT_RISE_INCHES` below the aim point (exit ≈ 12.5 in up);

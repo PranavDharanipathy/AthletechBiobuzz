@@ -13,7 +13,7 @@ every ball in the video, lines each one up with the log, and makes small, eviden
   with `python tools/robot_log.py pull`, or any Gradle build with the robot on adb. A match is two runs: the auto and the
   TeleOp.
 - **The temporal log,** from the Shooter Hyper Tuner or Temporal Log Red: `python tools/temporal_log.py pull` puts
-  `/sdcard/FIRST/data/TemporalLog/<time>/` into `temporal-logs/`. The same session also leaves a robot-log run (and the SHT
+  `/sdcard/FIRST/data/TemporalLog/<time>/` into `logs/TemporalLog/`. The same session also leaves a robot-log run (and the SHT
   tuner its `ShooterHyperTuning/<time>/` folder); send the run too.
 - **The match time and alliance,** if there were several matches.
 
@@ -168,13 +168,8 @@ python -I tools/shot_video.py report M3
   - `short`: the speed that scores is above it;
   - `long`: it's below.
 - **Distance:** `shooter.shot_distance`, turret to goal, the table's own key.
-- **Speed at contact:** what the ball got: the wheel's mean speed over its contact (`FLYWHEEL_CONTACT_SECONDS`), so a wheel still
-  speeding up counts. Newer logs have it as `flywheel.contact_speed`, which the SHT tuner scores too. For older logs the tool adds
-  half the observer's acceleration over the contact to the speed just before. Dip-found balls (oldest logs) use the filtered
-  speed (`flywheel.velocity`) where the fall starts.
-  - The encoder's own speed (a line through its last 0.15 s; it steps 20 ticks/s) is in `raw_at_contact`.
-  - While the wheel is still speeding up the two can differ: 1574 filtered vs 1500 raw on the 2028-05-13 auto's first ball.
-    A ball like that deserves a note.
+- **Speed at contact:** the wheel just before the ball hit (`flywheel.contact_speed` on newer logs, the filtered speed where
+  the fall starts on dip-found balls). The contact-acceleration correction is on branch `v2shooter`.
 - **The CELL's shape counts.** The opening is a pentagon leaning back 30°, so how much too fast or too slow still goes in
   depends on the angle the ball comes from, not just the distance. From the side, the fast side shrinks (the roof is
   lower off-center) and the slow side grows. Each ball's window comes from `tools/field_geometry.py`, and the numbers are

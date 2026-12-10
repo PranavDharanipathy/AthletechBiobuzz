@@ -47,6 +47,7 @@ public class DrivetrainAutotuner extends TeleOpBaseOpMode {
         recorder.channel("autotune", "power_turn", "", "", () -> engine != null ? engine.getPower()[2] : Double.NaN);
         record(null, null, null, null);
         load = MatchLoad.tuning().from(this).build(hardwareMap);
+        load.record(recorder);
         setUpLynxModule();
     }
 

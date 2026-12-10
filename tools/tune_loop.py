@@ -43,7 +43,8 @@ import robot_log  # noqa: E402
 ROOT = os.path.dirname(HERE)
 DATA = os.path.join(ROOT, 'tuning-data')
 LOOPS = os.path.join(DATA, 'tune-loop')
-SHT_LOCAL = os.path.join(DATA, 'hypertuning')
+import logdirs  # noqa: E402
+SHT_LOCAL = logdirs.SHT
 SHT_REMOTE = '/sdcard/FIRST/data/ShooterHyperTuning'
 REVIEWS = os.path.join(DATA, 'video-reviews')
 TEMPORAL = os.path.join(ROOT, 'temporal-logs')
@@ -224,7 +225,7 @@ def cmd_checkpoint(a):
 
 
 def read_csv(path):
-    with open(path, newline='', encoding='utf-8') as f:
+    with logdirs.open_text(path) as f:
         rows = list(csv.reader(f))
     if not rows:
         return [], {}

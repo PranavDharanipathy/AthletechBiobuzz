@@ -1,0 +1,99 @@
+index	group	name	unit	what
+0	time	t	s	since the recorder started
+1	loop	loop_ms	ms	last loop (HardwareMonitor)
+2	loop	loop_avg_ms	ms	average loop so far
+3	power	battery_v	V	battery (sampled)
+4	power	current_a	A	all hubs (sampled)
+5	power	energy_wh	Wh	used so far
+6	loop	heap_mb	MB	Java heap in use
+7	pose	x	in	field (FieldConstants frame)
+8	pose	y	in	field
+9	pose	heading	deg	field, unwrapped as Pedro gives it
+10	pose	vx	in/s	field
+11	pose	vy	in/s	field
+12	pose	speed	in/s	
+13	pose	omega	deg/s	turn rate (+ = counterclockwise)
+14	pose	blaze_age_ms	ms	age of Blaze's Pinpoint sample (NaN = no Blaze)
+15	pose	blaze_sdk	0/1	1 = that sample was stale, read the SDK instead
+16	turret	target	deg	where it's told to go
+17	turret	position	deg	encoder
+18	turret	error	deg	target - position
+19	turret	aim_error	deg	what the aim gate checks (smoothed)
+20	turret	velocity	deg/s	filtered
+21	turret	raw_velocity	deg/s	encoder
+22	turret	target_velocity	deg/s	aim rate feedforward (turns against the robot's spin)
+23	turret	pid_velocity	deg/s	position PID output
+24	turret	power		servo power (-1..1)
+25	turret	volts	V	sent, after the limits
+26	turret	servo_left		
+27	turret	servo_right		
+28	turret	supply_v	V	what the volts are scaled against
+29	turret	p	V	
+30	turret	i	V	
+31	turret	d	V	
+32	turret	f	V	friction push + hold
+33	turret	v	V	aim rate feedforward
+34	turret	friction	V	friction push alone
+35	turret	hold	V	hold push alone
+36	turret	on_target	0/1	aim gate
+37	turret	encoder_frozen	0/1	cut off for good this OpMode
+38	turret	pulsing	0/1	holding with timed pushes (small error, still aim)
+39	turret	pulses_no_count		pushes in a row without an encoder count
+40	turret	friction_trim	V	friction learned this match on top of the tuned breakaway
+41	turret	pulse_length	s	learned push length
+42	turret	loop_dt	s	its own update gap
+43	turret	filter_hz	Hz	velocity filter
+44	flywheel	target	ticks/s	
+45	flywheel	velocity	ticks/s	filtered
+46	flywheel	raw_velocity	ticks/s	
+47	flywheel	estimate	ticks/s	
+48	flywheel	error	ticks/s	
+49	flywheel	power		sent
+50	flywheel	volts	V	filtered supply
+51	flywheel	p		
+52	flywheel	v		
+53	flywheel	s		
+54	flywheel	load		
+55	flywheel	boost		
+56	flywheel	feed_boost_v	V	
+57	flywheel	feeding	0/1	
+58	flywheel	shots_seen		count
+59	flywheel	loop_dt	s	
+60	flywheel	filter_hz	Hz	
+61	shooter	on	0/1	flywheel on (always from START in TeleOp)
+62	shooter	auto_aim	0/1	
+63	shooter	locked	0/1	turret held at 0 (gamepad 1 Y)
+64	shooter	aim_usable	0/1	inside the travel, not mid-swing
+65	shooter	close_cell	0/1	aiming at the CLOSE cell
+66	shooter	aim_raw	deg	aim before routing (-180..180)
+67	shooter	aim	deg	aim after routing (the turret's target)
+68	shooter	aim_rate	deg/s	
+69	shooter	goal_x	in	
+70	shooter	goal_y	in	
+71	shooter	virtual_goal_x	in	goal - v T (SOTM)
+72	shooter	virtual_goal_y	in	
+73	shooter	turret_x	in	turret on the field
+74	shooter	turret_y	in	
+75	shooter	distance	in	turret to the (virtual) goal
+76	shooter	flywheel_target	ticks/s	what the aim asked for
+77	shooter	manual_velocity	ticks/s	tuner/auto override (NaN = none)
+78	shooter	shot_distance	in	still distance the flywheel speed is for
+79	shooter	shot_time	s	flight time used
+80	shooter	shot_miss	in	+ long / - short with the speed it's at
+81	shooter	will_score	0/1	miss gate
+82	shooter	swings		count: full-turn swings
+83	shooter	relocalizations		count
+84	blocker	clear	0/1	open: balls go to the flywheel
+85	blocker	position		servo (its state's)
+86	intake_motor	velocity	ticks/s	
+87	intake_motor	power		
+88	intake_motor	p		
+89	intake_motor	d		
+90	intake_motor	ff		
+91	fiarm	deployed	0/1	
+92	fiarm	left		servo (its state's)
+93	fiarm	right		servo (its state's)
+94	auto	time	s	since the routine started
+95	auto	shots		count
+96	auto	shot_timeouts		fed before the flywheel was up
+97	auto	feeding	0/1	

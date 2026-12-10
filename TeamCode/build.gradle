@@ -48,13 +48,13 @@ def tuningSdkDir = android.sdkDirectory
 tasks.register('pullTuningData') {
     group = 'tuning'
     def sets = [
-            [remote: '/sdcard/FIRST/data/TunerTeleOp', file: 'loop.csv', pattern: /\/TunerTeleOp\/(\d{8}-\d{6})\/loop\.csv (\d+)/, local: rootProject.file('tuning-data/sessions')],
-            [remote: '/sdcard/FIRST/data/TurretAutotune', file: 'result.csv', pattern: /\/TurretAutotune\/(\d{8}-\d{6}(?:-[a-z]+)?)\/result\.csv (\d+)/, local: rootProject.file('tuning-data/turret-autotune')],
-            [remote: '/sdcard/FIRST/data/DriveAutotune', file: 'result.csv', pattern: /\/DriveAutotune\/(\d{8}-\d{6})\/result\.csv (\d+)/, local: rootProject.file('tuning-data/drive-autotune')],
-            [remote: '/sdcard/FIRST/data/ShooterHyperTuning', file: 'gains.csv', pattern: /\/ShooterHyperTuning\/(\d{8}-\d{6})\/gains\.csv (\d+)/, local: rootProject.file('tuning-data/hypertuning')],
-            [remote: '/sdcard/FIRST/data/FlywheelAgent/agent', file: 'plant.properties', pattern: /\/FlywheelAgent\/agent\/(\d{8}-\d{6})\/plant\.properties (\d+)/, local: rootProject.file('tuning-data/flywheel-agent/agent')],
-            [remote: '/sdcard/FIRST/data/FlywheelAgent/human', file: 'plant.properties', pattern: /\/FlywheelAgent\/human\/(\d{8}-\d{6})\/plant\.properties (\d+)/, local: rootProject.file('tuning-data/flywheel-agent/human')],
-            [remote: '/sdcard/FIRST/data/RobotLog', file: 'frames.bin', pattern: /\/RobotLog\/(\d{8}-\d{6}-[A-Za-z0-9]+)\/frames\.bin (\d+)/, local: rootProject.file('tuning-data/robot-logs')]
+            [remote: '/sdcard/FIRST/data/TunerTeleOp', file: 'loop.csv', pattern: /\/TunerTeleOp\/(\d{8}-\d{6})\/loop\.csv (\d+)/, local: rootProject.file('logs/TunerTeleOp')],
+            [remote: '/sdcard/FIRST/data/TurretAutotune', file: 'result.csv', pattern: /\/TurretAutotune\/(\d{8}-\d{6}(?:-[a-z]+)?)\/result\.csv (\d+)/, local: rootProject.file('logs/TurretAutotune')],
+            [remote: '/sdcard/FIRST/data/DriveAutotune', file: 'result.csv', pattern: /\/DriveAutotune\/(\d{8}-\d{6})\/result\.csv (\d+)/, local: rootProject.file('logs/DriveAutotune')],
+            [remote: '/sdcard/FIRST/data/ShooterHyperTuning', file: 'gains.csv', pattern: /\/ShooterHyperTuning\/(\d{8}-\d{6})\/gains\.csv (\d+)/, local: rootProject.file('logs/ShooterHyperTuning')],
+            [remote: '/sdcard/FIRST/data/FlywheelAgent/agent', file: 'plant.properties', pattern: /\/FlywheelAgent\/agent\/(\d{8}-\d{6})\/plant\.properties (\d+)/, local: rootProject.file('logs/FlywheelAgent/agent')],
+            [remote: '/sdcard/FIRST/data/FlywheelAgent/human', file: 'plant.properties', pattern: /\/FlywheelAgent\/human\/(\d{8}-\d{6})\/plant\.properties (\d+)/, local: rootProject.file('logs/FlywheelAgent/human')],
+            [remote: '/sdcard/FIRST/data/RobotLog', file: 'frames.bin', pattern: /\/RobotLog\/(\d{8}-\d{6}-[A-Za-z0-9]+)\/frames\.bin (\d+)/, local: rootProject.file('logs/RobotLog')]
     ]
     doLast {
         def isWindows = System.getProperty('os.name').toLowerCase().contains('win')
@@ -97,6 +97,7 @@ tasks.register('pullTuningData') {
                 long remoteSize = m.group(2) as long
                 def local = new File(set.local, "${name}/${set.file}")
                 if (local.isFile() && local.length() == remoteSize) return
+                if (new File(local.path + ".gz").isFile() || new File(set.local, name).isDirectory()) return
                 if (run([adb.path, '-s', serial, 'pull', "${set.remote}/${name}", set.local.path], 120) != null) pulled++
                 else logger.warn("tuning: couldn't pull ${name}")
             }

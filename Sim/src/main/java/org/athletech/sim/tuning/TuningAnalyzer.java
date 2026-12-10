@@ -54,11 +54,11 @@ public final class TuningAnalyzer {
 
     public static void main(String[] args) throws IOException {
 
-        File sessionsDir = new File(args.length > 0 ? args[0] : "tuning-data/sessions");
+        File sessionsDir = new File(args.length > 0 ? args[0] : "logs/TunerTeleOp");
         File constantsFile = new File(args.length > 1 ? args[1] : "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Constants/TunedConstants.java");
         File reportFile = new File(args.length > 2 ? args[2] : "tuning-data/REPORT.md");
-        File autotuneDir = new File(args.length > 3 ? args[3] : "tuning-data/turret-autotune");
-        File driveDir = new File(args.length > 4 ? args[4] : "tuning-data/drive-autotune");
+        File autotuneDir = new File(args.length > 3 ? args[3] : "logs/TurretAutotune");
+        File driveDir = new File(args.length > 4 ? args[4] : "logs/DriveAutotune");
         File accepted = new File(args.length > 5 ? args[5] : "tuning-data/tune-loop/accepted.csv");
 
         List<Session> sessions = load(sessionsDir);

@@ -32,7 +32,7 @@ public final class FlywheelPlant {
         p.coastVolts = FlywheelConstants.FLYWHEEL_COAST_VOLTS;
         p.lag = FlywheelConstants.FLYWHEEL_OBSERVER_LAG;
         p.ballDrop = 95;
-        p.contactSeconds = FlywheelConstants.FLYWHEEL_CONTACT_SECONDS;
+        p.contactSeconds = 0.04;
         p.ballInterval = FlywheelConstants.FLYWHEEL_BALL_INTERVAL_SECONDS;
         p.firstContact = FlywheelConstants.FLYWHEEL_FIRST_CONTACT_SECONDS;
         return p;
@@ -49,7 +49,6 @@ public final class FlywheelPlant {
         flywheel.observer.accelPerVolt = accelPerVolt;
         flywheel.observer.coastVolts = coastVolts;
         flywheel.observer.lag = lag;
-        flywheel.observer.contactSeconds = contactSeconds;
     }
 
     public double get(String key) {

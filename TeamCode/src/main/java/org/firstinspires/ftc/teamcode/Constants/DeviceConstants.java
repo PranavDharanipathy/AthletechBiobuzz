@@ -10,7 +10,6 @@ public class DeviceConstants {
     public static String pinpointDeviceName = "pinpoint";
 
     public static String flywheelMotorDeviceName = "shooter";
-    public static String flywheelMotor2DeviceName = "shooter2";
     public static String leftIntakeMotorDeviceName = "leftintake";
     public static String rightIntakeMotorDeviceName = "rightintake";
 

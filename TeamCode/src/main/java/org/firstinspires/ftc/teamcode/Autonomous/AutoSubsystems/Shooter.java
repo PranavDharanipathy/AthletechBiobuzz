@@ -21,7 +21,7 @@ public final class Shooter implements Mechanism {
 
     public Shooter(HardwareMap hardwareMap, Drive drive) {
 
-        flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false), new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotor2DeviceName, false));
+        flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false));
         flywheel.initVoltageSensor(hardwareMap);
         flywheel.setVelocityPIDVSCoefficients(FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS);
         flywheel.reset();
@@ -74,7 +74,7 @@ public final class Shooter implements Mechanism {
     }
 
     public boolean isReady(double flywheelBand) {
-        return started && rampUp && turret.isOnTarget() && shooter.isAimSolutionUsable() && Math.abs(flywheel.getTargetVelocity() - flywheel.getBallSpeedIn(flywheel.firstContactSeconds)) <= flywheelBand;
+        return started && rampUp && turret.isOnTarget() && shooter.isAimSolutionUsable() && Math.abs(flywheel.getTargetVelocity() - flywheel.getCurrentVelocity()) <= flywheelBand;
     }
 
     public void stopNow() {

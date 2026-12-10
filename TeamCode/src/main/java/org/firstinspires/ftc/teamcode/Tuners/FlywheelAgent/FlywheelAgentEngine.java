@@ -5,8 +5,12 @@ import org.firstinspires.ftc.teamcode.Systems.Flywheel.FlywheelPIDVSCoefficients
 import org.firstinspires.ftc.teamcode.Utility.MathUtil;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 public final class FlywheelAgentEngine {
 
@@ -15,7 +19,7 @@ public final class FlywheelAgentEngine {
     }
 
     public enum Stage {
-        IDENTIFY, TUNE, READY_WAIT, SPIN, FIRE, REVIEW_WAIT, DONE
+        IDENTIFY, TUNE, READY_WAIT, SPIN, FIRE, SETTLE, REVIEW_WAIT, DONE
     }
 
     public enum Review {
@@ -25,37 +29,62 @@ public final class FlywheelAgentEngine {
     public static final double[][] IDENTIFY_PLAN = {{0.35, 1.6}, {0, 1.4}, {0.6, 1.6}, {0, 1.4}, {0.85, 1.6}, {0.5, 1.2}, {0.7, 1.2}, {0, 1.8}};
     private static final double TRIAL_SECONDS = 5.5;
     private static final String[] KNOBS = {"kp_far", "kp_close", "kd", "max_p"};
+    private static final String[] BURST_KNOBS = {"kp_close", "kd", "pre_kick", "burst_push"};
+    private static final double SETTLE_SECONDS = 1.5;
 
     public double shotVelocity, band = 25, maxSpeed, stepUp = 250, stepDown = 100;
-    public int ballsPerBurst = 3, tuneRounds = 3;
+    public int ballsPerBurst = 4, tuneRounds = 3;
     public double fireSeconds = 2.5, spinTimeout = 3;
     public boolean skipIdentify, skipTune;
+    //tuneSpeeds: step trials at each (null = the shot speed); burstTune: tune on real bursts like a person would; autoReview: review from the
+    //wheel's own ball speeds when nobody submits one within reviewGrace s, finish after goodToFinish GOODs or maxReviewBursts
+    public double[] tuneSpeeds;
+    public boolean burstTune, autoReview;
+    public int burstRepeats = 2, goodToFinish = 2, maxReviewBursts = 8;
+    public double reviewGrace = 3;
 
     public final FlywheelPlant plant;
     public final FlywheelIdentifier identifier = new FlywheelIdentifier();
     public final FlywheelPIDVSCoefficients gains;
-    public double targetOffset, preKickVolts, burstFeedShare, burstLiftShare, firstBallTrim;
+    public double targetOffset, preKickVolts, burstFeedShare, burstLiftShare;
 
     public Stage stage = Stage.IDENTIFY;
     public String status = "";
     public final List<String> history = new ArrayList<>();
     public Review selfReview = Review.NONE, lastHumanReview = Review.NONE;
     public int bursts;
-    public double[] ballErrors = new double[16], ballDrops = new double[16], ballAccels = new double[16];
+    public double[] ballErrors = new double[16], ballDrops = new double[16];
     public int balls;
     public double trialCost = Double.NaN, bestCost = Double.NaN;
+    public double burstCost = Double.NaN, burstBaseline = Double.NaN, burstBest = Double.NaN;
+    public boolean burstTuneDone;
+    public int reviewBursts, goodStreak;
+    public final BurstEvidence evidence = new BurstEvidence();
+    public String thinking = "";
+    public double spinSettle = 0.25;
+    private FlywheelDiagnosis.Hypothesis trial;
+    private double[] trialOld;
+    private Review trialReview = Review.NONE;
+    private double trialSeverity, lastUpdate = Double.NaN;
+    private int unclear;
+    private String pushing = "";
+    private final Map<Review, Set<String>> failed = new EnumMap<>(Review.class);
 
     private final Flywheel flywheel;
     private final Feeder feeder;
     private double stageStart = Double.NaN, lastStable = Double.NaN, lastContactTime;
-    private int planIndex, contactsAtFire, knobIndex, candidate, round;
+    private int planIndex, contactsAtFire, knobIndex, candidate, round, trialSpeed;
+    private double trialCostSum, settleOver, settleLast;
+    private int bKnob = -1, bCandidate, bRep;
+    private double bSum, bBase;
+    private boolean bUp;
     private boolean ready, cut, upFirst;
     private Review pending = Review.NONE;
     private double[] trialStats = new double[6];
     private double factor = 1.35, baseValue;
     private String lastChange = "";
-    private double lastChangeKnob = Double.NaN, offsetStep, trimStep;
-    private int offsetDirection, trimDirection;
+    private double lastChangeKnob = Double.NaN, offsetStep;
+    private int offsetDirection;
 
     public FlywheelAgentEngine(Flywheel flywheel, FlywheelPIDVSCoefficients start, FlywheelPlant plant, Feeder feeder, double shotVelocity) {
 
@@ -68,7 +97,6 @@ public final class FlywheelAgentEngine {
         preKickVolts = flywheel.preKickVolts;
         burstFeedShare = flywheel.burstFeedShare;
         burstLiftShare = flywheel.burstLiftShare;
-        firstBallTrim = flywheel.firstBallTrim;
     }
 
     public void ready() {
@@ -87,6 +115,8 @@ public final class FlywheelAgentEngine {
 
         if (Double.isNaN(stageStart)) begin(skipIdentify ? (skipTune ? Stage.READY_WAIT : Stage.TUNE) : Stage.IDENTIFY, now);
         double t = now - stageStart;
+        double dt = Double.isNaN(lastUpdate) ? 0 : now - lastUpdate;
+        lastUpdate = now;
         switch (stage) {
             case IDENTIFY:
                 identify(now, t);
@@ -96,13 +126,15 @@ public final class FlywheelAgentEngine {
                 break;
             case READY_WAIT:
                 hold(target(), false);
-                status = String.format(Locale.US, "burst %d: load %d balls, then READY. Target %.0f (offset %+.0f)", bursts + 1, ballsPerBurst, target(), targetOffset);
+                status = String.format(Locale.US, "%s burst %d: load %d balls, then READY. Target %.0f (offset %+.0f)", tuningBursts() ? "tuning" : "review", bursts + 1, ballsPerBurst, target(), targetOffset);
                 if (ready) begin(Stage.SPIN, now);
                 break;
             case SPIN:
                 hold(target(), false);
-                if (Math.abs(flywheel.getBallSpeed() - target()) > band * 0.6) lastStable = now;
-                if (now - lastStable >= 0.25 || t > spinTimeout) {
+                double spinError = flywheel.getCurrentVelocity() - target();
+                if (Math.abs(spinError) > band * 0.6) lastStable = now;
+                evidence.spin(spinError, Math.abs(spinError) <= band * 0.6);
+                if (now - lastStable >= spinSettle || t > spinTimeout) {
                     contactsAtFire = flywheel.getContacts();
                     balls = 0;
                     begin(Stage.FIRE, now);
@@ -111,14 +143,35 @@ public final class FlywheelAgentEngine {
                 break;
             case FIRE:
                 fire(now, t);
+                double[] terms = flywheel.getPIDVS();
+                evidence.fire(flywheel.getCurrentVelocity() - target(), dt, terms[0], gains.maxP, terms[1], flywheel.getPower(), gains.pSwitch, flywheel.getFilteredVolts());
+                break;
+            case SETTLE:
+                settle(now, t);
                 break;
             case REVIEW_WAIT:
                 hold(target(), false);
-                status = String.format(Locale.US, "burst %d done (%d balls). Self-review: %s. Pick REVIEW, then SUBMIT", bursts, balls, selfReview);
-                if (pending != Review.NONE) {
-                    adjust(pending);
+                status = String.format(Locale.US, "burst %d done (%d balls). Self-review: %s. %s", bursts, balls, selfReview, autoReview ? String.format(Locale.US, "Using it in %.0f s unless you SUBMIT a REVIEW", Math.max(0, reviewGrace - t)) : "Waiting for your review");
+                Review use = pending != Review.NONE ? pending : autoReview && t >= reviewGrace ? (selfReview == Review.NONE ? Review.GOOD : selfReview) : Review.NONE;
+                if (use != Review.NONE && tuningBursts()) {
+                    double penalty = use == Review.GOOD ? 0 : use == Review.EVERYTHING_INACCURATE ? 1 : 0.5;
+                    burstCost += penalty;
+                    note(String.format(Locale.US, "tuning burst %d review %s: cost %+.1f -> %.3f", bursts, use, penalty, burstCost));
                     pending = Review.NONE;
+                    burstStep();
                     begin(Stage.READY_WAIT, now);
+                }
+                else if (use != Review.NONE) {
+                    if (pending == Review.NONE) note("auto review: " + use + " (from the ball speeds " + errorsText() + ")");
+                    reviewed(use);
+                    pending = Review.NONE;
+                    reviewBursts++;
+                    goodStreak = use == Review.GOOD ? goodStreak + 1 : 0;
+                    if (goodStreak >= goodToFinish || (maxReviewBursts > 0 && reviewBursts >= maxReviewBursts)) {
+                        note(String.format(Locale.US, "done: %d review bursts, %d GOOD in a row. Final: %s", reviewBursts, goodStreak, gainsText()));
+                        begin(Stage.DONE, now);
+                    }
+                    else begin(Stage.READY_WAIT, now);
                 }
                 break;
             default:
@@ -132,6 +185,10 @@ public final class FlywheelAgentEngine {
 
         stage = s;
         stageStart = now;
+        if (s == Stage.SPIN) {
+            evidence.reset();
+            evidence.expected = ballsPerBurst;
+        }
         lastStable = now;
         if (s == Stage.IDENTIFY) {
             planIndex = 0;
@@ -164,7 +221,6 @@ public final class FlywheelAgentEngine {
         flywheel.preKickVolts = preKickVolts;
         flywheel.burstFeedShare = burstFeedShare;
         flywheel.burstLiftShare = burstLiftShare;
-        flywheel.firstBallTrim = firstBallTrim;
         plant.applyTo(flywheel);
     }
 
@@ -199,9 +255,17 @@ public final class FlywheelAgentEngine {
         status = String.format(Locale.US, "identifying %d/%d: power %.2f, %.0f ticks/s%s", k + 1, IDENTIFY_PLAN.length, power, flywheel.getRawVelocity(), cut ? " (cut: over max speed)" : "");
     }
 
+    private double trialSpeed() {
+        return tuneSpeeds == null || tuneSpeeds.length == 0 ? target() : tuneSpeeds[Math.min(trialSpeed, tuneSpeeds.length - 1)];
+    }
+
+    private int speedCount() {
+        return tuneSpeeds == null || tuneSpeeds.length == 0 ? 1 : tuneSpeeds.length;
+    }
+
     private double trialTarget(double t) {
 
-        double top = target();
+        double top = trialSpeed();
         if (t < 1.2) return top - stepUp;
         if (t < 3.0) return top;
         if (t < 4.0) return top + stepDown;
@@ -224,12 +288,19 @@ public final class FlywheelAgentEngine {
                 }
             }
             if (t >= 4.0 && Math.abs(e) > 15) trialStats[5] = t - 4.0;
-            status = String.format(Locale.US, "tuning round %d/%d, %s: %.0f -> %.0f", round + 1, tuneRounds, knobIndex < 0 ? "baseline" : KNOBS[knobIndex] + " = " + String.format(Locale.US, "%.4g", get(KNOBS[knobIndex])), flywheel.getCurrentVelocity(), target);
+            status = String.format(Locale.US, "tuning round %d/%d at %.0f, %s: %.0f -> %.0f", round + 1, tuneRounds, trialSpeed(), knobIndex < 0 ? "baseline" : KNOBS[knobIndex] + " = " + String.format(Locale.US, "%.4g", get(KNOBS[knobIndex])), flywheel.getCurrentVelocity(), target);
             return;
         }
         double rms = trialStats[4] > 0 ? Math.sqrt(trialStats[3] / trialStats[4]) : 0;
         double rise = Double.isNaN(trialStats[2]) ? 1.8 : trialStats[2];
-        trialCost = trialStats[1] + 0.5 * trialStats[5] + 0.3 * rise + trialStats[0] / 60 + rms / 10;
+        trialCostSum += trialStats[1] + 0.5 * trialStats[5] + 0.3 * rise + trialStats[0] / 60 + rms / 10;
+        if (++trialSpeed < speedCount()) {
+            resetTrial(now);
+            return;
+        }
+        trialCost = trialCostSum / speedCount();
+        trialCostSum = 0;
+        trialSpeed = 0;
         if (knobIndex < 0) {
             bestCost = trialCost;
             note(String.format(Locale.US, "baseline: settle %.2f s, overshoot %.0f, rise %.2f s, hold %.1f rms -> cost %.3f", trialStats[1], trialStats[0], rise, rms, trialCost));
@@ -292,6 +363,16 @@ public final class FlywheelAgentEngine {
 
     private double get(String k) {
 
+        if (k.equals("kv")) return gains.kv;
+        if (k.equals("ki_close")) return gains.kiClose;
+        if (k.equals("p_switch")) return gains.pSwitch;
+        if (k.equals("i_switch")) return gains.iSwitch;
+        if (k.equals("ki_smash")) return gains.kISmash;
+        if (k.equals("burst_lift")) return burstLiftShare;
+        if (k.equals("spin_settle")) return spinSettle;
+        if (k.equals("offset")) return targetOffset;
+        if (k.equals("pre_kick")) return preKickVolts;
+        if (k.equals("burst_push")) return burstFeedShare;
         if (k.equals("kp_far")) return gains.kpFar;
         if (k.equals("kp_close")) return gains.kpClose;
         if (k.equals("kd")) return gains.kd;
@@ -301,7 +382,17 @@ public final class FlywheelAgentEngine {
 
     private void set(String k, double v) {
 
-        if (k.equals("kp_far")) gains.kpFar = v;
+        if (k.equals("kv")) gains.kv = v;
+        else if (k.equals("ki_close")) gains.kiClose = MathUtil.clamp(v, 0, 0.05);
+        else if (k.equals("p_switch")) gains.pSwitch = MathUtil.clamp(v, 20, 400);
+        else if (k.equals("i_switch")) gains.iSwitch = MathUtil.clamp(v, 20, 400);
+        else if (k.equals("ki_smash")) gains.kISmash = MathUtil.clamp(v, 0, 1);
+        else if (k.equals("burst_lift")) burstLiftShare = MathUtil.clamp(v, 0, 0.7);
+        else if (k.equals("spin_settle")) spinSettle = MathUtil.clamp(v, 0.1, 1);
+        else if (k.equals("offset")) targetOffset = v;
+        else if (k.equals("pre_kick")) preKickVolts = MathUtil.clamp(v, 0, 1.5);
+        else if (k.equals("burst_push")) burstFeedShare = MathUtil.clamp(v, 0, 1.2);
+        else if (k.equals("kp_far")) gains.kpFar = v;
         else if (k.equals("kp_close")) gains.kpClose = v;
         else if (k.equals("kd")) gains.kd = Math.max(v, 1e-5);
         else if (k.equals("max_p")) gains.maxP = MathUtil.clamp(v, 2, 12);
@@ -313,8 +404,8 @@ public final class FlywheelAgentEngine {
         hold(target(), true);
         if (flywheel.getContacts() != contactsAtFire + balls && balls < ballErrors.length) {
             ballErrors[balls] = flywheel.lastContactSpeed - target();
+            evidence.ball(balls, ballErrors[balls]);
             ballDrops[balls] = flywheel.observer.ballDrop;
-            ballAccels[balls] = flywheel.lastContactAccel;
             balls = flywheel.getContacts() - contactsAtFire;
             lastContactTime = now;
         }
@@ -328,8 +419,103 @@ public final class FlywheelAgentEngine {
             plant.firstContact = flywheel.firstContactSeconds;
             selfReview = selfReview();
             note(String.format(Locale.US, "burst %d: %d balls, errors %s; self-review %s", bursts, balls, errorsText(), selfReview));
-            begin(Stage.REVIEW_WAIT, now);
+            settleOver = 0;
+            settleLast = 0;
+            begin(Stage.SETTLE, now);
         }
+    }
+
+    public boolean tuningBursts() {
+        return burstTune && !burstTuneDone;
+    }
+
+    private void settle(double now, double t) {
+
+        hold(target(), false);
+        double e = flywheel.getCurrentVelocity() - target();
+        evidence.settle(e, flywheel.getPIDVS()[1]);
+        settleOver = Math.max(settleOver, e);
+        if (Math.abs(e) > 15) settleLast = t;
+        status = String.format(Locale.US, "after the burst: %+.0f", e);
+        if (t < SETTLE_SECONDS) return;
+        double sq = 0;
+        for (int k = 0; k < balls; k++) sq += ballErrors[k] * ballErrors[k];
+        burstCost = (balls > 0 ? Math.sqrt(sq / balls) / band : 2) + Math.max(0, settleOver) / 60 + settleLast;
+        note(String.format(Locale.US, "burst %d cost %.3f (ball rms %.0f, overshoot after %.0f, settled %.2f s)", bursts, burstCost, balls > 0 ? Math.sqrt(sq / balls) : Double.NaN, settleOver, settleLast));
+        begin(Stage.REVIEW_WAIT, now);
+    }
+
+    private void burstStep() {
+
+        bSum += burstCost;
+        if (++bRep < burstRepeats) return;
+        double avg = bSum / bRep;
+        bSum = 0;
+        bRep = 0;
+        if (bKnob < 0) {
+            burstBaseline = burstBest = avg;
+            note(String.format(Locale.US, "burst tuning baseline: cost %.3f over %d bursts", avg, burstRepeats));
+            bKnob = 0;
+            startBurstKnob();
+            return;
+        }
+        String k = BURST_KNOBS[bKnob];
+        if (avg < 0.9 * burstBest) {
+            note(String.format(Locale.US, "%s %.4g on bursts: cost %.3f vs %.3f KEPT", k, get(k), avg, burstBest));
+            burstBest = avg;
+            nextBurstKnob();
+        }
+        else {
+            note(String.format(Locale.US, "%s %.4g on bursts: cost %.3f vs %.3f no", k, get(k), avg, burstBest));
+            if (bCandidate == 0 && burstCandidate(k, !bUp) != bBase) {
+                bCandidate = 1;
+                set(k, burstCandidate(k, !bUp));
+            }
+            else {
+                set(k, bBase);
+                nextBurstKnob();
+            }
+        }
+    }
+
+    private void nextBurstKnob() {
+
+        bKnob++;
+        if (bKnob >= BURST_KNOBS.length) {
+            burstTuneDone = true;
+            note(String.format(Locale.US, "burst tuning done: cost %.3f -> %.3f. Now %s", burstBaseline, burstBest, gainsText()));
+            return;
+        }
+        startBurstKnob();
+    }
+
+    private void startBurstKnob() {
+
+        String k = BURST_KNOBS[bKnob];
+        bBase = get(k);
+        bCandidate = 0;
+        double first = balls > 0 ? ballErrors[0] : 0, last = balls > 0 ? ballErrors[balls - 1] : 0;
+        boolean hot = first > band / 2, sag = balls > 1 && last < -band / 2, shaky = spread() > band;
+        if (k.equals("kp_close")) bUp = !hot;
+        else if (k.equals("kd")) bUp = shaky || !hot;
+        else if (k.equals("pre_kick")) bUp = !hot && sag;
+        else bUp = sag || !hot;
+        if (burstCandidate(k, bUp) == bBase) bUp = !bUp;
+        if (burstCandidate(k, bUp) == bBase) {
+            nextBurstKnob();
+            return;
+        }
+        note(String.format(Locale.US, "%s: trying %s first on bursts (first %+.0f, last %+.0f, spread %.0f)", k, bUp ? "up" : "down", first, last, spread()));
+        set(k, burstCandidate(k, bUp));
+    }
+
+    private double burstCandidate(String k, boolean up) {
+
+        double v = bBase;
+        if (k.equals("kp_close")) return v * (up ? 1.25 : 0.8);
+        if (k.equals("kd")) return Math.max(v, 1e-5) * (up ? 1.4 : 1 / 1.4);
+        if (k.equals("pre_kick")) return MathUtil.clamp(v + (up ? 0.3 : -0.3), 0, 1.5);
+        return MathUtil.clamp(v + (up ? 0.25 : -0.25), 0, 1.2);
     }
 
     public Review selfReview() {
@@ -356,76 +542,137 @@ public final class FlywheelAgentEngine {
         return Review.GOOD;
     }
 
-    private void adjust(Review human) {
+    private static boolean sag(Review r) {
+        return r == Review.TOO_LOW || r == Review.LAST_BALL_TOO_LOW || r == Review.FIRST_HIGH_AND_LAST_LOW;
+    }
 
-        double step = MathUtil.clamp(0.012 * shotVelocity, 10, 25);
-        Review self = selfReview;
-        double first = balls > 0 ? ballErrors[0] : 0, last = balls > 0 ? ballErrors[balls - 1] : 0;
-        boolean opposite = (human == Review.TOO_HIGH && lastHumanReview == Review.TOO_LOW) || (human == Review.TOO_LOW && lastHumanReview == Review.TOO_HIGH);
-        if (opposite && !lastChange.isEmpty() && !lastChange.equals("offset") && !lastChange.equals("trim")) {
-            note("you said the opposite of last burst: the last change (" + lastChange + ") went too far, taking half of it back");
-            undoHalf();
-        }
-        lastHumanReview = human;
-        String why;
-        switch (human) {
+    private double severity(Review r) {
+
+        BurstEvidence e = evidence;
+        if (sag(r) && e.sagDepth < -15) return Math.max(1, e.dipArea);
+        switch (r) {
             case TOO_HIGH:
-                if (self == Review.TOO_HIGH || self == Review.FIRST_BALL_TOO_HIGH) {
-                    why = "balls hit the wheel fast (" + errorsText() + "): the controller ran over, softening kp_close";
-                    change("kp_close", gains.kpClose * 0.85);
-                }
-                else {
-                    why = "speeds were on target (" + errorsText() + ") yet the balls flew high: the target is too high";
-                    changeOffset(-1, step);
-                }
-                break;
+                return Math.max(1, e.mean());
             case TOO_LOW:
-                if (self == Review.TOO_LOW || self == Review.LAST_BALL_TOO_LOW) {
-                    why = "balls hit the wheel slow (" + errorsText() + "): recovery is short, raising kp_far and the burst push";
-                    change("kp_far", gains.kpFar * 1.15);
-                    burstFeedShare = Math.min(1.2, burstFeedShare + 0.15);
-                }
-                else {
-                    why = "speeds were on target yet the balls fell short: the target is too low";
-                    changeOffset(1, step);
-                }
-                break;
+                return Math.max(1, -e.mean());
             case FIRST_BALL_TOO_HIGH:
-                if (first > band) {
-                    why = String.format(Locale.US, "the first ball met the wheel %.0f fast: lowering the pre-kick and first-ball trim", first);
-                    preKickVolts = Math.max(0, preKickVolts - 0.2);
-                }
-                else why = String.format(Locale.US, "the first ball met the wheel at %+.0f yet flew high: it flies hotter than the rest at the same speed", first);
-                changeTrim(-1, step);
-                break;
+                return Math.max(1, e.first());
             case LAST_BALL_TOO_LOW:
-                why = last < -band ? String.format(Locale.US, "the last ball met the wheel %.0f slow: more push through the burst", last) : "the last ball met the wheel on speed yet fell short: lifting the burst aim";
-                if (last < -band) burstFeedShare = Math.min(1.2, burstFeedShare + 0.2);
-                else burstLiftShare = Math.min(0.7, burstLiftShare + 0.1);
-                break;
+                return Math.max(1, -e.last());
             case FIRST_HIGH_AND_LAST_LOW:
-                why = String.format(Locale.US, "the burst sags from first (%+.0f) to last (%+.0f): trimming the first ball down and pushing harder through the burst", first, last);
-                changeTrim(-1, step * 0.5);
-                burstFeedShare = Math.min(1.2, burstFeedShare + 0.15);
-                break;
+                return Math.max(1, e.first() - e.last());
             case EVERYTHING_INACCURATE:
-                double spread = spread();
-                if (spread > band) {
-                    why = String.format(Locale.US, "the wheel itself scattered (%.0f ticks/s between balls): steadier holding, kd up", spread);
-                    change("kd", Math.max(gains.kd, 1e-5) * 1.25);
-                }
-                else why = String.format(Locale.US, "the wheel was steady (%.0f ticks/s between balls): the scatter isn't the flywheel (balls, hood, aim), nothing changed", spread);
-                break;
-            case GOOD:
-                why = "good burst: keeping everything";
-                lastChange = "";
-                break;
+                return Math.max(1, e.spread());
             default:
-                why = "no review";
-                break;
+                return 0;
         }
-        if (human != self && self != Review.NONE && human != Review.GOOD) note("note: you said " + human + ", the wheel's speeds say " + self);
-        note("burst " + bursts + " review " + human + ": " + why + ". Now " + gainsText());
+    }
+
+    private Set<String> failed(Review r) {
+
+        Set<String> s = failed.get(r);
+        if (s == null) {
+            s = new HashSet<>();
+            failed.put(r, s);
+        }
+        return s;
+    }
+
+    private boolean movesOffset(FlywheelDiagnosis.Hypothesis h) {
+
+        for (String k : h.knobs) if (k.equals("offset")) return true;
+        return false;
+    }
+
+    private void putBack(double share) {
+        for (int k = 0; k < trial.knobs.length; k++) set(trial.knobs[k], trialOld[k] + (1 - share) * (get(trial.knobs[k]) - trialOld[k]));
+    }
+
+    private void reviewed(Review r) {
+
+        lastHumanReview = r;
+        double sev = severity(r);
+        if (trial != null) {
+            boolean opposite = (r == Review.TOO_HIGH && trialReview == Review.TOO_LOW) || (r == Review.TOO_LOW && trialReview == Review.TOO_HIGH);
+            if (sag(r) && sag(trialReview) && r != trialReview) {
+                note(String.format(Locale.US, "%s -> %s is the same sag: judging %s on the dip area (%.0f -> %.0f)", trialReview, r, trial.id, trialSeverity, sev));
+                trialReview = r;
+            }
+            if (r == Review.GOOD) note("FIXED: " + trial.id + " (" + trial.change() + ") turned " + trialReview + " into GOOD: keeping it");
+            else if (opposite) {
+                putBack(0.5);
+                note(trial.id + " went too far (" + trialReview + " -> " + r + "): taking half of it back");
+            }
+            else if (r == trialReview && movesOffset(trial)) note("still " + r + " with the target moved: moving it further");
+            else if (r == trialReview && sev < 0.85 * trialSeverity) {
+                unclear = 0;
+                pushing = trial.id;
+                note(String.format(Locale.US, "%s helped (%s %.0f -> %.0f): keeping it and pushing it further", trial.id, r, trialSeverity, sev));
+            }
+            else if (r == trialReview && sev > 1.15 * trialSeverity) {
+                putBack(1);
+                failed(r).add(trial.id);
+                pushing = "";
+                unclear = 0;
+                note(String.format(Locale.US, "%s made it worse (%s %.0f -> %.0f): undone, trying the next cause", trial.id, r, trialSeverity, sev));
+            }
+            else if (r == trialReview && ++unclear < 3) {
+                pushing = trial.id;
+                note(String.format(Locale.US, "%s: no clear change yet (%s %.0f -> %.0f, one burst is noisy): keeping it and going one step further", trial.id, r, trialSeverity, sev));
+            }
+            else if (r == trialReview) {
+                failed(r).add(trial.id);
+                pushing = "";
+                unclear = 0;
+                note(String.format(Locale.US, "%s: 3 steps with no clear change: keeping where it is, trying the next cause", trial.id));
+            }
+            else note(trial.id + " turned " + trialReview + " into " + r + ": keeping it, now working on " + r);
+            trial = null;
+        }
+        if (r == Review.GOOD) {
+            failed.clear();
+            pushing = "";
+            unclear = 0;
+            thinking = "GOOD: keeping everything";
+            note("burst " + bursts + " GOOD. " + gainsText());
+            return;
+        }
+        List<FlywheelDiagnosis.Hypothesis> causes = FlywheelDiagnosis.diagnose(r, evidence, band, this::get);
+        StringBuilder considered = new StringBuilder();
+        FlywheelDiagnosis.Hypothesis pick = null, info = null;
+        for (FlywheelDiagnosis.Hypothesis h : causes) {
+            considered.append(considered.length() > 0 ? ", " : "").append(String.format(Locale.US, "%s %.1f", h.id, h.strength));
+            if (!h.actionable()) {
+                if (info == null) info = h;
+            }
+            else if (h.id.equals(pushing) && !failed(r).contains(h.id)) pick = h;
+            else if (pick == null && !failed(r).contains(h.id)) pick = h;
+        }
+        if (pick == null && !failed(r).isEmpty()) {
+            failed(r).clear();
+            note("tried every cause of " + r + " that fits: starting over from the strongest");
+            for (FlywheelDiagnosis.Hypothesis h : causes) if (h.actionable()) {
+                pick = h;
+                break;
+            }
+        }
+        note("burst " + bursts + " " + r + ". Wheel: " + evidence.describe() + ". Balls " + errorsText() + ". Causes: " + considered);
+        if (info != null) note("note: " + info.why);
+        if (pick == null) {
+            thinking = r + ": " + (info != null ? info.why : "nothing in the wheel explains it; nothing changed");
+            return;
+        }
+        trialOld = new double[pick.knobs.length];
+        for (int k = 0; k < pick.knobs.length; k++) trialOld[k] = get(pick.knobs[k]);
+        for (int k = 0; k < pick.knobs.length; k++) {
+            if (pick.knobs[k].equals("offset")) changeOffset((int) Math.signum(pick.values[k]), MathUtil.clamp(0.012 * shotVelocity, 10, 25));
+            else set(pick.knobs[k], pick.values[k]);
+        }
+        trial = pick;
+        trialReview = r;
+        trialSeverity = sev;
+        thinking = r + ": " + pick.why + " -> trying " + pick.change();
+        note("trying " + pick.id + ": " + pick.why + " -> " + pick.change());
         apply();
     }
 
@@ -437,13 +684,6 @@ public final class FlywheelAgentEngine {
         return Math.sqrt(var);
     }
 
-    private void change(String k, double v) {
-
-        lastChange = k;
-        lastChangeKnob = get(k);
-        set(k, v);
-    }
-
     private void changeOffset(int direction, double step) {
 
         offsetStep = nextStep(offsetStep, offsetDirection, direction, step);
@@ -453,28 +693,11 @@ public final class FlywheelAgentEngine {
         targetOffset += direction * offsetStep;
     }
 
-    private void changeTrim(int direction, double step) {
-
-        trimStep = nextStep(trimStep, trimDirection, direction, step);
-        trimDirection = direction;
-        lastChange = "trim";
-        lastChangeKnob = firstBallTrim;
-        firstBallTrim += direction * trimStep;
-    }
-
     private static double nextStep(double current, int lastDirection, int direction, double step) {
 
         if (!(current > 0)) return step;
         if (lastDirection == -direction) return Math.max(3, current * 0.5);
         return Math.min(2 * step, current * 1.25);
-    }
-
-    private void undoHalf() {
-
-        if (lastChange.equals("offset")) targetOffset = 0.5 * (targetOffset + lastChangeKnob);
-        else if (lastChange.equals("trim")) firstBallTrim = 0.5 * (firstBallTrim + lastChangeKnob);
-        else if (!lastChange.isEmpty()) set(lastChange, 0.5 * (get(lastChange) + lastChangeKnob));
-        lastChange = "";
     }
 
     public String errorsText() {
@@ -485,7 +708,7 @@ public final class FlywheelAgentEngine {
     }
 
     public String gainsText() {
-        return String.format(Locale.US, "kp_far %.4g, kp_close %.4g, kd %.4g, max_p %.3g, kv %.5f, ks %.3f, pre-kick %.2f V, burst push %.2f, burst lift %.2f, first-ball trim %+.0f, target offset %+.0f", gains.kpFar, gains.kpClose, gains.kd, gains.maxP, gains.kv, gains.ks, preKickVolts, burstFeedShare, burstLiftShare, firstBallTrim, targetOffset);
+        return String.format(Locale.US, "kp_far %.4g, kp_close %.4g, kd %.4g, max_p %.3g, kv %.5f, ks %.3f, pre-kick %.2f V, burst push %.2f, burst lift %.2f, target offset %+.0f", gains.kpFar, gains.kpClose, gains.kd, gains.maxP, gains.kv, gains.ks, preKickVolts, burstFeedShare, burstLiftShare, targetOffset);
     }
 
     private void note(String s) {

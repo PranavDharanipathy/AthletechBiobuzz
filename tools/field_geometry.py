@@ -73,7 +73,7 @@ class Flight:
     def __init__(self, angle_deg=None, exit_height=None, physics=None, table=True, **over):
         src = open(SHOOTER, encoding='utf-8').read()
         c = {k: constant(k, d, src) for k, d in (
-            ('SHOT_PHYSICS', True), ('SHOT_BALL_DIAMETER_INCHES', 2.8), ('SHOT_BALL_MASS_GRAMS', 20.0), ('SHOT_AIR_DENSITY', 1.2),
+            ('SHOT_PHYSICS', False), ('SHOT_BALL_DIAMETER_INCHES', 2.8), ('SHOT_BALL_MASS_GRAMS', 20.0), ('SHOT_AIR_DENSITY', 1.2),
             ('SHOT_DRAG_COEFF', 0.5), ('SHOT_LIFT_MAX', 0.35), ('SHOT_LIFT_SPIN_SCALE', 0.3), ('SHOT_SPIN_RATIO', 0.8), ('SHOT_SPIN_DECAY_SECONDS', 3.0))}
         c.update(over)
         a, rise = shot_constants()

@@ -1,0 +1,169 @@
+index	group	name	unit	what
+0	time	t	s	since the recorder started
+1	loop	loop_ms	ms	last loop (HardwareMonitor)
+2	loop	loop_avg_ms	ms	average loop so far
+3	power	battery_v	V	battery (sampled)
+4	power	current_a	A	all hubs (sampled)
+5	power	energy_wh	Wh	used so far
+6	loop	heap_mb	MB	Java heap in use
+7	gamepad1	left_x		stick
+8	gamepad1	left_y		stick (up is -)
+9	gamepad1	right_x		stick
+10	gamepad1	right_y		stick (up is -)
+11	gamepad1	left_trigger		0-1
+12	gamepad1	right_trigger		0-1
+13	gamepad1	a	0/1	
+14	gamepad1	b	0/1	
+15	gamepad1	x	0/1	
+16	gamepad1	y	0/1	
+17	gamepad1	dpad_up	0/1	
+18	gamepad1	dpad_down	0/1	
+19	gamepad1	dpad_left	0/1	
+20	gamepad1	dpad_right	0/1	
+21	gamepad1	left_bumper	0/1	
+22	gamepad1	right_bumper	0/1	
+23	gamepad1	back	0/1	
+24	gamepad1	options	0/1	start
+25	gamepad1	share	0/1	
+26	gamepad1	main	0/1	PS / guide
+27	gamepad1	left_stick_button	0/1	
+28	gamepad1	right_stick_button	0/1	
+29	gamepad2	left_x		stick
+30	gamepad2	left_y		stick (up is -)
+31	gamepad2	right_x		stick
+32	gamepad2	right_y		stick (up is -)
+33	gamepad2	left_trigger		0-1
+34	gamepad2	right_trigger		0-1
+35	gamepad2	a	0/1	
+36	gamepad2	b	0/1	
+37	gamepad2	x	0/1	
+38	gamepad2	y	0/1	
+39	gamepad2	dpad_up	0/1	
+40	gamepad2	dpad_down	0/1	
+41	gamepad2	dpad_left	0/1	
+42	gamepad2	dpad_right	0/1	
+43	gamepad2	left_bumper	0/1	
+44	gamepad2	right_bumper	0/1	
+45	gamepad2	back	0/1	
+46	gamepad2	options	0/1	start
+47	gamepad2	share	0/1	
+48	gamepad2	main	0/1	PS / guide
+49	gamepad2	left_stick_button	0/1	
+50	gamepad2	right_stick_button	0/1	
+51	pose	x	in	field (FieldConstants frame)
+52	pose	y	in	field
+53	pose	heading	deg	field, unwrapped as Pedro gives it
+54	pose	vx	in/s	field
+55	pose	vy	in/s	field
+56	pose	speed	in/s	
+57	pose	omega	deg/s	turn rate (+ = counterclockwise)
+58	turret	target	deg	where it's told to go
+59	turret	position	deg	encoder
+60	turret	reference	deg	the plan, a dead time back
+61	turret	error	deg	target - position
+62	turret	aim_error	deg	what the aim gate checks (smoothed)
+63	turret	velocity	deg/s	filtered
+64	turret	decode_pid_velocity	deg/s	DECODE position PID output
+65	turret	spin_cancel	deg/s	against the robot's spin
+66	turret	raw_velocity	deg/s	encoder
+67	turret	target_velocity	deg/s	feedforward rate (robot spin, aim motion)
+68	turret	reference_velocity	deg/s	
+69	turret	plan_velocity	deg/s	
+70	turret	power		servo power (-1..1)
+71	turret	volts	V	controller output
+72	turret	servo_left		
+73	turret	servo_right		
+74	turret	supply_v	V	what the volts are scaled against
+75	turret	p	V	
+76	turret	i	V	
+77	turret	d	V	
+78	turret	f	V	friction push / brake / kick
+79	turret	v	V	plan feedforward
+80	turret	lanyard	V	lanyard map
+81	turret	stuck_v	V	stuck push near the ends
+82	turret	kp	V/tick	
+83	turret	ki	V/tick/s	
+84	turret	kd	V/(tick/s)	
+85	turret	bandwidth	rad/s	after vibration rejection
+86	turret	vibration	deg	shake it measures
+87	turret	hold_scale		learned hold push share
+88	turret	kick_boost	V	learned extra on kicks
+89	turret	rate_noise	deg/s	target rate jitter it measured
+90	turret	resyncs		count: plan moved onto the turret
+91	turret	landings		count
+92	turret	landing	0/1	
+93	turret	on_target	0/1	aim gate
+94	turret	encoder_frozen	0/1	cut off for good this OpMode
+95	turret	loop_dt	s	its own update gap
+96	turret	filter_hz	Hz	velocity filter
+97	flywheel	target	ticks/s	
+98	flywheel	velocity	ticks/s	filtered
+99	flywheel	raw_velocity	ticks/s	
+100	flywheel	estimate	ticks/s	
+101	flywheel	error	ticks/s	
+102	flywheel	power		sent
+103	flywheel	volts	V	filtered supply
+104	flywheel	p		
+105	flywheel	v		
+106	flywheel	s		
+107	flywheel	load		
+108	flywheel	boost		
+109	flywheel	feed_boost_v	V	
+110	flywheel	feeding	0/1	
+111	flywheel	shots_seen		count
+112	flywheel	loop_dt	s	
+113	flywheel	filter_hz	Hz	
+114	intake_motor	velocity	ticks/s	
+115	intake_motor	power		
+116	intake_motor	p		
+117	intake_motor	d		
+118	intake_motor	ff		
+119	fiarm	deployed	0/1	
+120	fiarm	left		servo (its state's)
+121	fiarm	right		servo (its state's)
+122	shooter	on	0/1	flywheel toggle
+123	shooter	auto_aim	0/1	
+124	shooter	locked	0/1	turret held at 0 (gamepad 1 Y)
+125	shooter	aim_usable	0/1	inside the travel, not mid-swing
+126	shooter	close_cell	0/1	aiming at the CLOSE cell
+127	shooter	aim_raw	deg	aim before routing (-180..180)
+128	shooter	aim	deg	aim after routing (the turret's target)
+129	shooter	aim_rate	deg/s	
+130	shooter	goal_x	in	
+131	shooter	goal_y	in	
+132	shooter	virtual_goal_x	in	goal - v T (SOTM)
+133	shooter	virtual_goal_y	in	
+134	shooter	turret_x	in	turret on the field
+135	shooter	turret_y	in	
+136	shooter	distance	in	turret to the (virtual) goal
+137	shooter	flywheel_target	ticks/s	what the aim asked for
+138	shooter	manual_velocity	ticks/s	tuner/auto override (NaN = none)
+139	shooter	shot_distance	in	still distance the flywheel speed is for
+140	shooter	shot_time	s	flight time used
+141	shooter	shot_miss	in	+ long / - short with the speed it's at
+142	shooter	will_score	0/1	miss gate
+143	shooter	swings		count: full-turn swings
+144	shooter	relocalizations		count
+145	blocker	clear	0/1	open: balls go to the flywheel
+146	blocker	position		servo (its state's)
+147	blocker	flywheel_ready	0/1	shot gate
+148	blocker	aim_ready	0/1	aim gate
+149	intake	state		1 in, -1 reverse, 0 idle
+150	intake	target_velocity	ticks/s	its state's
+151	drive	holding	0/1	pose hold on and trusting its pose
+152	drive	cmd_forward		what it asked for (-1..1)
+153	drive	cmd_strafe		
+154	drive	cmd_turn		
+155	drive	wheel_lf		power sent
+156	drive	wheel_rf		
+157	drive	wheel_lb		
+158	drive	wheel_rb		
+159	drive	ref_x	in	pose hold reference
+160	drive	ref_y	in	
+161	drive	ref_heading	deg	
+162	drive	err_forward		hold error, forward axis
+163	drive	err_strafe		
+164	drive	err_turn		
+165	drive	power_forward		hold output
+166	drive	power_strafe		
+167	drive	power_turn		

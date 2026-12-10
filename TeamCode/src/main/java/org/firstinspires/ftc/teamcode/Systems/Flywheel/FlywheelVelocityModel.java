@@ -32,6 +32,7 @@ public class FlywheelVelocityModel {
         int n = Math.min(distances.size(), velocities.size());
         if (degree != requested || n != xs.length) return true;
         for (int i = 0; i < n; i++) {
+            //bit compare so NaN doesn't look changed
             if (Double.doubleToLongBits(distances.get(i)) != Double.doubleToLongBits(xs[i]) || Double.doubleToLongBits(velocities.get(i)) != Double.doubleToLongBits(ys[i])) return true;
         }
         return false;

@@ -1,0 +1,127 @@
+index	group	name	unit	what
+0	time	t	s	since the recorder started
+1	loop	loop_ms	ms	last loop (HardwareMonitor)
+2	loop	loop_avg_ms	ms	average loop so far
+3	power	battery_v	V	battery (sampled)
+4	power	current_a	A	all hubs (sampled)
+5	power	energy_wh	Wh	used so far
+6	loop	heap_mb	MB	Java heap in use
+7	blaze	open	0/1	started this OpMode
+8	blaze	running	0/1	
+9	blaze	ch_age_ms	ms	since Blaze's last Control Hub bulk update (NaN = not fed)
+10	blaze	eh_age_ms	ms	Expansion Hub
+11	blaze	ch_live	0/1	1 = this loop read Blaze's Control Hub data, 0 = stale so normal reads
+12	blaze	eh_live	0/1	
+13	blaze	ch_updates		Control Hub bulk updates so far
+14	blaze	eh_updates		
+15	blaze	pinpoint_updates		Pinpoint samples from Blaze so far
+16	blaze	pinpoint_used		loops that used Blaze's Pinpoint sample
+17	blaze	pinpoint_sdk_reads		loops that read the Pinpoint through the SDK instead
+18	gamepad1	left_x		stick
+19	gamepad1	left_y		stick (up is -)
+20	gamepad1	right_x		stick
+21	gamepad1	right_y		stick (up is -)
+22	gamepad1	left_trigger		0-1
+23	gamepad1	right_trigger		0-1
+24	gamepad1	a	0/1	
+25	gamepad1	b	0/1	
+26	gamepad1	x	0/1	
+27	gamepad1	y	0/1	
+28	gamepad1	dpad_up	0/1	
+29	gamepad1	dpad_down	0/1	
+30	gamepad1	dpad_left	0/1	
+31	gamepad1	dpad_right	0/1	
+32	gamepad1	left_bumper	0/1	
+33	gamepad1	right_bumper	0/1	
+34	gamepad1	back	0/1	
+35	gamepad1	options	0/1	start
+36	gamepad1	share	0/1	
+37	gamepad1	main	0/1	PS / guide
+38	gamepad1	left_stick_button	0/1	
+39	gamepad1	right_stick_button	0/1	
+40	gamepad2	left_x		stick
+41	gamepad2	left_y		stick (up is -)
+42	gamepad2	right_x		stick
+43	gamepad2	right_y		stick (up is -)
+44	gamepad2	left_trigger		0-1
+45	gamepad2	right_trigger		0-1
+46	gamepad2	a	0/1	
+47	gamepad2	b	0/1	
+48	gamepad2	x	0/1	
+49	gamepad2	y	0/1	
+50	gamepad2	dpad_up	0/1	
+51	gamepad2	dpad_down	0/1	
+52	gamepad2	dpad_left	0/1	
+53	gamepad2	dpad_right	0/1	
+54	gamepad2	left_bumper	0/1	
+55	gamepad2	right_bumper	0/1	
+56	gamepad2	back	0/1	
+57	gamepad2	options	0/1	start
+58	gamepad2	share	0/1	
+59	gamepad2	main	0/1	PS / guide
+60	gamepad2	left_stick_button	0/1	
+61	gamepad2	right_stick_button	0/1	
+62	pose	x	in	field (FieldConstants frame)
+63	pose	y	in	field
+64	pose	heading	deg	field, unwrapped as Pedro gives it
+65	pose	vx	in/s	field
+66	pose	vy	in/s	field
+67	pose	speed	in/s	
+68	pose	omega	deg/s	turn rate (+ = counterclockwise)
+69	pose	blaze_age_ms	ms	age of Blaze's Pinpoint sample (NaN = no Blaze)
+70	pose	blaze_sdk	0/1	1 = that sample was stale, read the SDK instead
+71	turret	target	deg	where it's told to go
+72	turret	position	deg	encoder
+73	turret	error	deg	target - position
+74	turret	aim_error	deg	what the aim gate checks (smoothed)
+75	turret	velocity	deg/s	filtered
+76	turret	raw_velocity	deg/s	encoder
+77	turret	target_velocity	deg/s	aim rate feedforward (turns against the robot's spin)
+78	turret	pid_velocity	deg/s	position PID output
+79	turret	power		servo power (-1..1)
+80	turret	volts	V	sent, after the limits
+81	turret	servo_left		
+82	turret	servo_right		
+83	turret	supply_v	V	what the volts are scaled against
+84	turret	p	V	
+85	turret	i	V	
+86	turret	d	V	
+87	turret	f	V	friction push + hold
+88	turret	v	V	aim rate feedforward
+89	turret	friction	V	friction push alone
+90	turret	hold	V	hold push alone
+91	turret	on_target	0/1	aim gate
+92	turret	encoder_frozen	0/1	cut off for good this OpMode
+93	turret	pulsing	0/1	holding with timed pushes (small error, still aim)
+94	turret	pulses_no_count		pushes in a row without an encoder count
+95	turret	loop_dt	s	its own update gap
+96	turret	filter_hz	Hz	velocity filter
+97	flywheel	target	ticks/s	
+98	flywheel	velocity	ticks/s	filtered
+99	flywheel	raw_velocity	ticks/s	
+100	flywheel	estimate	ticks/s	
+101	flywheel	error	ticks/s	
+102	flywheel	power		sent
+103	flywheel	volts	V	filtered supply
+104	flywheel	p		
+105	flywheel	v		
+106	flywheel	s		
+107	flywheel	load		
+108	flywheel	boost		
+109	flywheel	feed_boost_v	V	
+110	flywheel	feeding	0/1	
+111	flywheel	shots_seen		count
+112	flywheel	loop_dt	s	
+113	flywheel	filter_hz	Hz	
+114	intake_motor	velocity	ticks/s	
+115	intake_motor	power		
+116	intake_motor	p		
+117	intake_motor	d		
+118	intake_motor	ff		
+119	fiarm	deployed	0/1	
+120	fiarm	left		servo (its state's)
+121	fiarm	right		servo (its state's)
+122	autotune	target	deg	what the engine asks for
+123	autotune	volts	V	
+124	blocker	clear	0/1	open: balls go to the flywheel
+125	blocker	position		servo (its state's)

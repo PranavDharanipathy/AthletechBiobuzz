@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
+import org.firstinspires.ftc.teamcode.Constants.GeneralConstants;
 import org.firstinspires.ftc.teamcode.Constants.IntakeConstants;
 import org.firstinspires.ftc.teamcode.Utility.BetterGamepad;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredServo;
@@ -22,6 +23,7 @@ public class FIArm extends Subsystem {
     public FIArm(Servo servo) {
 
         isSubsystem = false;
+        servo.setDirection(IntakeConstants.FIARM_DIRECTION);
         this.servo = servo;
     }
 
@@ -38,14 +40,13 @@ public class FIArm extends Subsystem {
     }
 
     public enum FIArmState {
-        DEPLOY, RETRACT
+        DEPLOY, SHOOT, RETRACT
     }
 
     public static double position(FIArmState state) {
 
-        double deploy = IntakeConstants.FIARM_DEPLOY;
-        if (state == FIArmState.DEPLOY) return deploy;
-        return Math.max(0, Math.min(1, deploy + IntakeConstants.FIARM_RAISE_SERVO_DEGREES / IntakeConstants.FIARM_SERVO_RANGE_DEGREES));
+        if (state == FIArmState.DEPLOY) return IntakeConstants.FIARM_DEPLOY;
+        return state == FIArmState.SHOOT ? IntakeConstants.FIARM_SHOOT : IntakeConstants.FIARM_RETRACT;
     }
 
     private FIArmState state;
@@ -76,8 +77,14 @@ public class FIArm extends Subsystem {
         this.controller1 = controller1;
     }
 
+    public static FIArmState stateFor(BetterGamepad controller1) {
+
+        if (controller1.left_bumper()) return FIArmState.DEPLOY;
+        return controller1.left_trigger(GeneralConstants.TRIGGER_THRESHOLD) ? FIArmState.SHOOT : FIArmState.RETRACT;
+    }
+
     @Override
     public void update() {
-        setState(controller1.left_bumper() ? FIArmState.DEPLOY : FIArmState.RETRACT);
+        setState(stateFor(controller1));
     }
 }

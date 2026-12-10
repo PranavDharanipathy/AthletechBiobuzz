@@ -1,0 +1,41 @@
+key,value
+mode,stationary
+status,done
+message,done; values below
+ticks_per_degree,68.27
+voltage_compensation,true
+overshoot_pct,2.1
+settle_s,1.78
+small_step_error_deg,0.6
+hold_vibration_deg_s,11.0
+tracking_error_deg,4.712
+gain,11374.76
+time_constant,0.046
+kinetic_friction,1.011
+breakaway_friction,1.163
+dead_time,0.0361
+bandwidth,3.2
+damping,0.9
+integral_ratio,0.3
+friction_scale,1.0
+max_speed,26233.1
+start_delay,0.0828
+max_deceleration,71701.9
+max_acceleration,118455.8
+kp,2.8148452379231516E-4
+kd,0.0
+ki,2.7037869622784414E-4
+direction_sign,1.0
+fit_r2,0.8498
+rest_velocity_noise_deg_s,0.0
+speed_deg_s_per_volt,166.61
+warning,speed vs voltage isn't very linear (R^2 0.85); friction or binding changes with position?
+warning,no bandwidth passed every check; kept the closest (3.2 rad/s)
+history,model: 166.6 deg/s per V; lag 46.0 ms; dead time 120.0 ms; friction 1.01 / 1.16 V
+history,delay 36.0 ms while moving (braking); 83.0 ms from rest
+history,coasts down at 1050.0 deg/s^2 (it only brakes when reversed)
+history,top speed 384.0 deg/s (at least; still speeding up); speeds up at 1735.0 deg/s^2
+history,test w 4.93 K 11375 dead 36ms: over 8% settle 2.35s small 1.83 osc 2 hold 11.0 sine 5.72 (late 43ms)
+history,test w 3.20 K 11375 dead 36ms: over 2% settle 1.78s small 0.60 osc 2 hold 11.0 sine 4.71 (late 42ms)
+history,test w 3.97 K 11375 dead 36ms: over 6% settle 2.25s small 1.31 osc 1 hold 11.0 sine 6.88 (late 48ms)
+history,test w 4.42 K 11375 dead 36ms: over 9% settle 1.88s small 0.56 osc 4 hold 11.0 sine 7.00 (late 49ms)

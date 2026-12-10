@@ -1,0 +1,1849 @@
+id	kind	name	labels
+0	loop	loop	
+1	meta	temporal.watch_us	
+2	meta	temporal.dropped_records	
+3	meta	blaze.dropped_samples	
+4	blaze	blaze.bulk.control_hub	
+5	blaze	blaze.bulk.expansion_hub	
+6	blaze	blaze.pinpoint.x_raw	
+7	blaze	blaze.pinpoint.y_raw	
+8	blaze	blaze.pinpoint.heading_rad	
+9	blaze	blaze.pinpoint.vx_raw	
+10	blaze	blaze.pinpoint.vy_raw	
+11	blaze	blaze.pinpoint.omega_rad_s	
+12	phase	phase.init	
+13	write	blocker.setDirection	0=FORWARD|1=REVERSE
+14	write	shooter.setDirection	0=FORWARD|1=REVERSE
+15	write	shooter.setMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+16	write	lturret.setDirection	0=FORWARD|1=REVERSE
+17	write	rturret.setDirection	0=FORWARD|1=REVERSE
+18	read	turretEncoder.getMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+19	write	turretEncoder.setMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+20	write	lf.setZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+21	write	rf.setZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+22	write	lb.setZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+23	write	rb.setZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+24	write	rf.setDirection	0=FORWARD|1=REVERSE
+25	write	rb.setDirection	0=FORWARD|1=REVERSE
+26	var	sht.lastLoopTime	
+27	var	sht.nextSyncMark	
+28	var	sht.startTime	
+29	var	sht.fromAuto	0=false|1=true
+30	var	FieldConstants.BLUE_GOAL_CLOSE_X	
+31	var	FieldConstants.BLUE_GOAL_CLOSE_Y	
+32	var	FieldConstants.BLUE_GOAL_FAR_X	
+33	var	FieldConstants.BLUE_GOAL_FAR_Y	
+34	var	FieldConstants.FIELD_SIZE	
+35	var	FieldConstants.RED_GOAL_CLOSE_X	
+36	var	FieldConstants.RED_GOAL_CLOSE_Y	
+37	var	FieldConstants.RED_GOAL_FAR_X	
+38	var	FieldConstants.RED_GOAL_FAR_Y	
+39	var	FieldConstants.ROBOT_CENTER_TO_FRONT	
+40	var	FieldConstants.ROBOT_CENTER_TO_SIDE	
+41	var	GeneralConstants.BULK_CACHING_MODE	0=OFF|1=MANUAL|2=AUTO
+42	var	GeneralConstants.JOYSTICK_MINIMUM	
+43	var	GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME	
+44	var	GeneralConstants.TRIGGER_THRESHOLD	
+45	var	TunedConstants.DRIVE_FORWARD_BANDWIDTH	
+46	var	TunedConstants.DRIVE_FORWARD_KA	
+47	var	TunedConstants.DRIVE_FORWARD_KS	
+48	var	TunedConstants.DRIVE_FORWARD_KV	
+49	var	TunedConstants.DRIVE_FORWARD_MAX_ACCEL	
+50	var	TunedConstants.DRIVE_FORWARD_MAX_DECEL	
+51	var	TunedConstants.DRIVE_STRAFE_BANDWIDTH	
+52	var	TunedConstants.DRIVE_STRAFE_KA	
+53	var	TunedConstants.DRIVE_STRAFE_KS	
+54	var	TunedConstants.DRIVE_STRAFE_KV	
+55	var	TunedConstants.DRIVE_STRAFE_MAX_ACCEL	
+56	var	TunedConstants.DRIVE_STRAFE_MAX_DECEL	
+57	var	TunedConstants.DRIVE_TURN_BANDWIDTH	
+58	var	TunedConstants.DRIVE_TURN_KA	
+59	var	TunedConstants.DRIVE_TURN_KS	
+60	var	TunedConstants.DRIVE_TURN_KV	
+61	var	TunedConstants.DRIVE_TURN_MAX_ACCEL	
+62	var	TunedConstants.DRIVE_TURN_MAX_DECEL	
+63	var	TunedConstants.FLYWHEEL_FILTER_MAX_BANDWIDTH	
+64	var	TunedConstants.FLYWHEEL_FILTER_MIN_BANDWIDTH	
+65	var	TunedConstants.FLYWHEEL_FILTER_SCORE_MEMORY	
+66	var	TunedConstants.FLYWHEEL_FILTER_STALE_TIME	
+67	var	TunedConstants.FLYWHEEL_VIBRATION_RMS	
+68	var	TunedConstants.FLYWHEEL_VOLTAGE_FILTER_TAU	
+69	var	TunedConstants.FLYWHEEL_VOLTAGE_SAMPLE_PERIOD	
+70	var	TunedConstants.LOOP_TIME_MS	
+71	var	TunedConstants.LOOP_TIME_P95_MS	
+72	var	TunedConstants.SHOT_GATE_DWELL	
+73	var	TunedConstants.SHOT_GATE_ENTER_BAND	
+74	var	TunedConstants.SHOT_GATE_HOLD_BAND	
+75	var	TunedConstants.TURRET_BREAKAWAY_FRICTION	
+76	var	TunedConstants.TURRET_FILTER_MAX_BANDWIDTH	
+77	var	TunedConstants.TURRET_FILTER_MIN_BANDWIDTH	
+78	var	TunedConstants.TURRET_FILTER_SCORE_MEMORY	
+79	var	TunedConstants.TURRET_FILTER_STALE_TIME	
+80	var	TunedConstants.TURRET_FRICTION_DEADBAND_DEGREES	
+81	var	TunedConstants.TURRET_FRICTION_RAMP_DEGREES_PER_SECOND	
+82	var	TunedConstants.TURRET_GAIN	
+83	var	TunedConstants.TURRET_KD_CLOSE	
+84	var	TunedConstants.TURRET_KD_FAR	
+85	var	TunedConstants.TURRET_KINETIC_FRICTION	
+86	var	TunedConstants.TURRET_KI_CLOSE	
+87	var	TunedConstants.TURRET_KI_FAR	
+88	var	TunedConstants.TURRET_KP_CLOSE	
+89	var	TunedConstants.TURRET_KP_FAR	
+90	var	TunedConstants.TURRET_K_HOLD_VOLTS	
+91	var	TunedConstants.TURRET_MAX_I	
+92	var	TunedConstants.TURRET_PULSE_OVER_BREAKAWAY_VOLTS	
+93	var	TunedConstants.TURRET_PULSE_WAIT_SECONDS	
+94	var	TunedConstants.TURRET_PULSE_ZONE_DEGREES	
+95	var	TunedConstants.TURRET_RATE_FEEDFORWARD_SCALE	
+96	var	TunedConstants.TURRET_STRIBECK_DEGREES_PER_SECOND	
+97	var	TunedConstants.TURRET_VIBRATION_RMS	
+98	var	TunedConstants.TURRET_VOLTAGE_FILTER_TAU	
+99	var	TunedConstants.TURRET_VOLTAGE_SAMPLE_PERIOD	
+100	var	FlywheelConstants.FLYWHEEL_ACCEL_PER_VOLT	
+101	var	FlywheelConstants.FLYWHEEL_BALL_INTERVAL_SECONDS	
+102	var	FlywheelConstants.FLYWHEEL_FEED_BOOST_VOLTS	
+103	var	FlywheelConstants.FLYWHEEL_FIRST_CONTACT_SECONDS	
+104	var	FlywheelConstants.FLYWHEEL_LOAD_OBSERVER_TIME	
+105	var	FlywheelConstants.FLYWHEEL_MAX_LOAD_VOLTS	
+106	var	FlywheelConstants.FLYWHEEL_MOTOR_DIRECTION	0=FORWARD|1=REVERSE
+107	var	FlywheelConstants.FLYWHEEL_NOMINAL_VOLTS	
+108	var	FlywheelConstants.FLYWHEEL_PRE_KICK_HOLD	
+109	var	FlywheelConstants.FLYWHEEL_PRE_KICK_LEAD	
+110	var	FlywheelConstants.FLYWHEEL_PRE_KICK_VOLTS	
+111	var	FlywheelConstants.FLYWHEEL_SHOT_DETECT_DROP	
+112	var	FlywheelConstants.FLYWHEEL_SHOT_KICK_TIME	
+113	var	FlywheelConstants.FLYWHEEL_SHOT_KICK_VOLTS	
+114	var	FlywheelConstants.FLYWHEEL_STABILITY_MARGIN_OF_ERROR	
+115	var	FlywheelConstants.FLYWHEEL_TICKS_PER_REV	
+116	var	FlywheelConstants.FLYWHEEL_VELOCITY_MARGIN_OF_ERROR	
+117	var	FlywheelConstants.FLYWHEEL_VOLTAGE_FILTER_TAU	
+118	var	FlywheelConstants.FLYWHEEL_VOLTAGE_SAMPLE_PERIOD	
+119	var	FlywheelConstants.SHOT_GATE_DWELL	
+120	var	FlywheelConstants.SHOT_GATE_ENABLED	0=false|1=true
+121	var	FlywheelConstants.SHOT_GATE_ENTER_BAND_ABOVE	
+122	var	FlywheelConstants.SHOT_GATE_ENTER_BAND_BELOW	
+123	var	FlywheelConstants.SHOT_GATE_HOLD_BAND_ABOVE	
+124	var	FlywheelConstants.SHOT_GATE_HOLD_BAND_BELOW	
+125	var	FlywheelConstants.SHOT_GATE_MIN_OPEN	
+126	var	FlywheelConstants.SHOT_GATE_PULSE	
+127	var	ShooterConstants.CELL_SWITCH_BAND_INCHES	
+128	var	ShooterConstants.FAR_ZONE_CLOSE_ZONE_BARRIER	
+129	var	ShooterConstants.FLYWHEEL_DEFAULT_SHOOT_VELOCITY	
+130	var	ShooterConstants.FLYWHEEL_DISTANCE_FIT	0=false|1=true
+131	var	ShooterConstants.FLYWHEEL_FIT_DEGREE	
+132	var	ShooterConstants.FLYWHEEL_FIT_EXTRAPOLATE_INCHES	
+133	var	ShooterConstants.FLYWHEEL_SOTM_LEAD_SECONDS	
+134	var	ShooterConstants.GOAL_NUDGE_INCHES	
+135	var	ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES	
+136	var	ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES	
+137	var	ShooterConstants.SHOT_LAUNCH_ANGLE_DEGREES	
+138	var	ShooterConstants.SHOT_MISS_GATE	0=false|1=true
+139	var	ShooterConstants.SHOT_MISS_TOLERANCE_INCHES	
+140	var	ShooterConstants.SHOT_RISE_INCHES	
+141	var	ShooterConstants.SOTM_ACTUAL_SPEED_BAND	
+142	var	ShooterConstants.SOTM_ENABLED	0=false|1=true
+143	var	ShooterConstants.SOTM_TIME_SCALE	
+144	var	ShooterConstants.TURRET_AIM_DIRECTION	
+145	var	ShooterConstants.TURRET_AIM_LEAD_TIME	
+146	var	ShooterConstants.TURRET_HOME_POSITION_INCREMENT	
+147	var	ShooterConstants.TURRET_POSITIONAL_OFFSET	
+148	var	ShooterConstants.TURRET_SWING_MARGIN_DEGREES	
+149	var	ShooterConstants.TURRET_TICKS_PER_DEGREE	
+150	var	TurretConstants.TURRET_AIM_GATE_DWELL	
+151	var	TurretConstants.TURRET_AIM_GATE_ENABLED	0=false|1=true
+152	var	TurretConstants.TURRET_AIM_GATE_ENTER_DEGREES	
+153	var	TurretConstants.TURRET_AIM_GATE_HOLD_DEGREES	
+154	var	TurretConstants.TURRET_AIM_GATE_SMOOTHING	
+155	var	TurretConstants.TURRET_BREAKAWAY_FRICTION	
+156	var	TurretConstants.TURRET_D_FILTER	
+157	var	TurretConstants.TURRET_D_MAX_DEGREES	
+158	var	TurretConstants.TURRET_D_MIN_DEGREES	
+159	var	TurretConstants.TURRET_D_SWITCH_DEGREES	
+160	var	TurretConstants.TURRET_ENABLED	0=false|1=true
+161	var	TurretConstants.TURRET_ENCODER_DIRECTION	0=FORWARD|1=REVERSE
+162	var	TurretConstants.TURRET_END_DECEL_DEGREES_PER_S2	
+163	var	TurretConstants.TURRET_END_LAG_SECONDS	
+164	var	TurretConstants.TURRET_FRICTION_DEADBAND_DEGREES	
+165	var	TurretConstants.TURRET_FRICTION_FROM_VELOCITY	0=false|1=true
+166	var	TurretConstants.TURRET_FRICTION_LEARN_MAX_VOLTS	
+167	var	TurretConstants.TURRET_FRICTION_LEARN_STEP_VOLTS	
+168	var	TurretConstants.TURRET_FRICTION_RAMP_DEGREES_PER_SECOND	
+169	var	TurretConstants.TURRET_FRICTION_RELEASE_DEGREES	
+170	var	TurretConstants.TURRET_FROZEN_ENCODER_OVER_BREAKAWAY_VOLTS	
+171	var	TurretConstants.TURRET_FROZEN_ENCODER_SECONDS	
+172	var	TurretConstants.TURRET_GAIN	
+173	var	TurretConstants.TURRET_HARD_LIMIT_MARGIN_DEGREES	
+174	var	TurretConstants.TURRET_HOLD_DECAY_DEGREES	
+175	var	TurretConstants.TURRET_I_CLOSE_DEGREES	
+176	var	TurretConstants.TURRET_I_ZONE_DEGREES	
+177	var	TurretConstants.TURRET_KD_CLOSE	
+178	var	TurretConstants.TURRET_KD_FAR	
+179	var	TurretConstants.TURRET_KINETIC_FRICTION	
+180	var	TurretConstants.TURRET_KI_CLOSE	
+181	var	TurretConstants.TURRET_KI_FAR	
+182	var	TurretConstants.TURRET_KI_SMASH	
+183	var	TurretConstants.TURRET_KP_CLOSE	
+184	var	TurretConstants.TURRET_KP_FAR	
+185	var	TurretConstants.TURRET_K_HOLD_VOLTS	
+186	var	TurretConstants.TURRET_MAX_I	
+187	var	TurretConstants.TURRET_NOMINAL_VOLTS	
+188	var	TurretConstants.TURRET_PULSE_AIM_RATE_DEGREES_PER_SECOND	
+189	var	TurretConstants.TURRET_PULSE_DEAD_ENCODER_PUSHES	
+190	var	TurretConstants.TURRET_PULSE_ENABLED	0=false|1=true
+191	var	TurretConstants.TURRET_PULSE_ENTER_DEGREES_PER_SECOND	
+192	var	TurretConstants.TURRET_PULSE_MAX_SECONDS	
+193	var	TurretConstants.TURRET_PULSE_MIN_SECONDS	
+194	var	TurretConstants.TURRET_PULSE_OVER_BREAKAWAY_VOLTS	
+195	var	TurretConstants.TURRET_PULSE_SECONDS	
+196	var	TurretConstants.TURRET_PULSE_STILL_DEGREES_PER_SECOND	
+197	var	TurretConstants.TURRET_PULSE_WAIT_SECONDS	
+198	var	TurretConstants.TURRET_PULSE_ZONE_DEGREES	
+199	var	TurretConstants.TURRET_P_SWITCH_DEGREES	
+200	var	TurretConstants.TURRET_RATE_FEEDFORWARD_SCALE	
+201	var	TurretConstants.TURRET_SERVO_WAKE_SECONDS	
+202	var	TurretConstants.TURRET_STRIBECK_DEGREES_PER_SECOND	
+203	var	TurretConstants.TURRET_STRIBECK_FROM_MEASURED	0=false|1=true
+204	var	TurretConstants.TURRET_UNCOUNTED_OVER_BREAKAWAY_VOLTS	
+205	var	TurretConstants.TURRET_VELOCITY_FILTER	
+206	var	TurretConstants.TURRET_VOLTAGE_COMPENSATION	0=false|1=true
+207	var	TurretConstants.TURRET_VOLTAGE_FILTER_TAU	
+208	var	TurretConstants.TURRET_VOLTAGE_SAMPLE_PERIOD	
+209	var	BlockerConstants.BLOCKER_BLOCK_POSITION	
+210	var	BlockerConstants.BLOCKER_CLEAR_POSITION	
+211	var	BlockerConstants.BLOCKER_SERVO_DIRECTION	0=FORWARD|1=REVERSE
+212	var	IntakeConstants.INTAKE_MOTOR_DIRECTION	0=FORWARD|1=REVERSE
+213	var	IntakeConstants.INTAKE_VELOCITY	
+214	var	IntakeConstants.REVERSE_INTAKE_VELOCITY	
+215	var	DrivetrainConstants.AUTO_ARRIVE_DEGREES	
+216	var	DrivetrainConstants.AUTO_ARRIVE_INCHES	
+217	var	DrivetrainConstants.AUTO_STILL_DEGREES_PER_SECOND	
+218	var	DrivetrainConstants.AUTO_STILL_INCHES_PER_SECOND	
+219	var	DrivetrainConstants.AUTO_STILL_SECONDS	
+220	var	DrivetrainConstants.DRIVE_ACCEL_FRACTION	
+221	var	DrivetrainConstants.DRIVE_DAMPING	
+222	var	DrivetrainConstants.DRIVE_HOLD_ENABLED	0=false|1=true
+223	var	DrivetrainConstants.DRIVE_INTEGRAL_RATIO	
+224	var	DrivetrainConstants.DRIVE_LEASH_DEGREES	
+225	var	DrivetrainConstants.DRIVE_LEASH_INCHES	
+226	var	DrivetrainConstants.DRIVE_MAX_INTEGRAL_POWER	
+227	var	DrivetrainConstants.DRIVE_VOLTAGE_FILTER_TAU	
+228	var	DrivetrainConstants.DRIVE_VOLTAGE_SAMPLE_PERIOD	
+229	var	sht.blocker.isSubsystem	0=false|1=true
+230	var	sht.blocker.state	0=CLEAR|1=BLOCK
+231	var	sht.coefficients.iSwitch	
+232	var	sht.coefficients.kISmash	
+233	var	sht.coefficients.kISwitchTargetVelocity	
+234	var	sht.coefficients.kd	
+235	var	sht.coefficients.kiClose	
+236	var	sht.coefficients.kiFar	
+237	var	sht.coefficients.kpClose	
+238	var	sht.coefficients.kpFar	
+239	var	sht.coefficients.ks	
+240	var	sht.coefficients.ksSignWidth	
+241	var	sht.coefficients.kv	
+242	var	sht.coefficients.maxD	
+243	var	sht.coefficients.maxI	
+244	var	sht.coefficients.maxP	
+245	var	sht.coefficients.minD	
+246	var	sht.coefficients.minI	
+247	var	sht.coefficients.minP	
+248	var	sht.coefficients.pSwitch	
+249	var	sht.drivetrain.forwardRatio	
+250	var	sht.drivetrain.holdEnabled	0=false|1=true
+251	var	sht.drivetrain.holding	0=false|1=true
+252	var	sht.drivetrain.lastTime	
+253	var	sht.drivetrain.strafeRatio	
+254	var	sht.drivetrain.turnRatio	
+255	var	sht.eventRow[0]	
+256	var	sht.eventRow[1]	
+257	var	sht.eventRow[2]	
+258	var	sht.eventRow[3]	
+259	var	sht.eventRow[4]	
+260	var	sht.eventRow[5]	
+261	var	sht.eventRow[6]	
+262	var	sht.flywheelTuner.afterClose	
+263	var	sht.flywheelTuner.balls	
+264	var	sht.flywheelTuner.ballsInBurst	
+265	var	sht.flywheelTuner.belowTarget	
+266	var	sht.flywheelTuner.bursts	
+267	var	sht.flywheelTuner.dipEndRise	
+268	var	sht.flywheelTuner.dipSum	
+269	var	sht.flywheelTuner.dipWeight	
+270	var	sht.flywheelTuner.errorSq	
+271	var	sht.flywheelTuner.errorSum	
+272	var	sht.flywheelTuner.feedEnd	
+273	var	sht.flywheelTuner.historyCount	
+274	var	sht.flywheelTuner.historyNext	
+275	var	sht.flywheelTuner.inBurst	0=false|1=true
+276	var	sht.flywheelTuner.inDip	0=false|1=true
+277	var	sht.flywheelTuner.lastContact	
+278	var	sht.flywheelTuner.lastContactError	
+279	var	sht.flywheelTuner.lastContactSpeed	
+280	var	sht.flywheelTuner.lastContactTime	
+281	var	sht.flywheelTuner.lastFeedEnd	
+282	var	sht.flywheelTuner.lastOvershoot	
+283	var	sht.flywheelTuner.lastRecovery	
+284	var	sht.flywheelTuner.lastShotCost	
+285	var	sht.flywheelTuner.lastSteadyCost	
+286	var	sht.flywheelTuner.lastTarget	
+287	var	sht.flywheelTuner.lastVelocity	
+288	var	sht.flywheelTuner.laterBallWeight	
+289	var	sht.flywheelTuner.lookBack	
+290	var	sht.flywheelTuner.low	
+291	var	sht.flywheelTuner.minDip	
+292	var	sht.flywheelTuner.overshoot	
+293	var	sht.flywheelTuner.overshootWeight	
+294	var	sht.flywheelTuner.quietAfterFeed	
+295	var	sht.flywheelTuner.recoveredBand	
+296	var	sht.flywheelTuner.recoveredSince	
+297	var	sht.flywheelTuner.recoveredTime	
+298	var	sht.flywheelTuner.recovery	
+299	var	sht.flywheelTuner.recoveryWeight	
+300	var	sht.flywheelTuner.sameBall	
+301	var	sht.flywheelTuner.settleE2	
+302	var	sht.flywheelTuner.settleN	
+303	var	sht.flywheelTuner.settleStart	
+304	var	sht.flywheelTuner.settleWeight	
+305	var	sht.flywheelTuner.settleWindow	
+306	var	sht.flywheelTuner.staleSeconds	
+307	var	sht.flywheelTuner.steadyBand	
+308	var	sht.flywheelTuner.steadyN	
+309	var	sht.flywheelTuner.steadyStart	
+310	var	sht.flywheelTuner.steadyWindow	
+311	var	sht.flywheelTuner.sumE2	
+312	var	sht.flywheelTuner.sumJ2	
+313	var	sht.flywheelTuner.targetStep	
+314	var	sht.flywheelTuner.weightSum	
+315	var	sht.intake.isSubsystem	0=false|1=true
+316	var	sht.intake.state	0=INTAKE|1=REVERSE_INTAKE|2=IDLE
+317	var	sht.shooter.aimRateDegrees	
+318	var	sht.shooter.autoAim	0=false|1=true
+319	var	sht.shooter.cellChosen	0=false|1=true
+320	var	sht.shooter.closeCell	0=false|1=true
+321	var	sht.shooter.distanceToGoal	
+322	var	sht.shooter.flywheelTargetVelocity	
+323	var	sht.shooter.goal	0=RED|1=BLUE
+324	var	sht.shooter.manualFlywheelVelocity	
+325	var	sht.shooter.rawAimDegrees	
+326	var	sht.shooter.relocalizations	
+327	var	sht.shooter.shotDistance	
+328	var	sht.shooter.shotMissInches	
+329	var	sht.shooter.shotTime	
+330	var	sht.shooter.swings	
+331	var	sht.shooter.tt	
+332	var	sht.shooter.turretAimPosition	
+333	var	sht.shooter.turretAimVelocity	
+334	var	sht.shooter.turretLocked	0=false|1=true
+335	var	sht.shooter.turretRateScale	
+336	var	sht.shooter.turretStartPosition	
+337	var	sht.turretTuner.dir	
+338	var	sht.turretTuner.ext	
+339	var	sht.turretTuner.feedWeight	
+340	var	sht.turretTuner.holdErr	
+341	var	sht.turretTuner.holdFlips	
+342	var	sht.turretTuner.holdSince	
+343	var	sht.turretTuner.holdSwings	
+344	var	sht.turretTuner.holdTime	
+345	var	sht.turretTuner.holdWindow	
+346	var	sht.turretTuner.jump	
+347	var	sht.turretTuner.lastHoldCost	
+348	var	sht.turretTuner.lastPos	
+349	var	sht.turretTuner.lastTarget	
+350	var	sht.turretTuner.lastTrackCost	
+351	var	sht.turretTuner.lastVolts	
+352	var	sht.turretTuner.movingRate	
+353	var	sht.turretTuner.settle	
+354	var	sht.turretTuner.stillRate	
+355	var	sht.turretTuner.swing	
+356	var	sht.turretTuner.trackErr	
+357	var	sht.turretTuner.trackN	
+358	var	sht.turretTuner.trackTime	
+359	var	sht.turretTuner.trackWindow	
+360	var	sht.alliance.alliance	0=RED|1=BLUE
+361	var	sht.blocker@TeleOpBaseOpMode.isSubsystem	0=false|1=true
+362	var	sht.blocker@TeleOpBaseOpMode.state	0=CLEAR|1=BLOCK
+363	var	sht.controller1.aHasJustBeenPressed	0=false|1=true
+364	var	sht.controller1.bHasJustBeenPressed	0=false|1=true
+365	var	sht.controller1.backHasJustBeenPressed	0=false|1=true
+366	var	sht.controller1.circleHasJustBeenPressed	0=false|1=true
+367	var	sht.controller1.crossHasJustBeenPressed	0=false|1=true
+368	var	sht.controller1.curr_a	0=false|1=true
+369	var	sht.controller1.curr_b	0=false|1=true
+370	var	sht.controller1.curr_back	0=false|1=true
+371	var	sht.controller1.curr_circle	0=false|1=true
+372	var	sht.controller1.curr_cross	0=false|1=true
+373	var	sht.controller1.curr_dpad_down	0=false|1=true
+374	var	sht.controller1.curr_dpad_left	0=false|1=true
+375	var	sht.controller1.curr_dpad_right	0=false|1=true
+376	var	sht.controller1.curr_dpad_up	0=false|1=true
+377	var	sht.controller1.curr_left_bumper	0=false|1=true
+378	var	sht.controller1.curr_left_stick_button	0=false|1=true
+379	var	sht.controller1.curr_left_trigger	0=false|1=true
+380	var	sht.controller1.curr_main_button	0=false|1=true
+381	var	sht.controller1.curr_options	0=false|1=true
+382	var	sht.controller1.curr_right_bumper	0=false|1=true
+383	var	sht.controller1.curr_right_stick_button	0=false|1=true
+384	var	sht.controller1.curr_right_trigger	0=false|1=true
+385	var	sht.controller1.curr_share	0=false|1=true
+386	var	sht.controller1.curr_square	0=false|1=true
+387	var	sht.controller1.curr_triangle	0=false|1=true
+388	var	sht.controller1.curr_x	0=false|1=true
+389	var	sht.controller1.curr_y	0=false|1=true
+390	var	sht.controller1.dpad_downHasJustBeenPressed	0=false|1=true
+391	var	sht.controller1.dpad_leftHasJustBeenPressed	0=false|1=true
+392	var	sht.controller1.dpad_rightHasJustBeenPressed	0=false|1=true
+393	var	sht.controller1.dpad_upHasJustBeenPressed	0=false|1=true
+394	var	sht.controller1.left_bumperHasJustBeenPressed	0=false|1=true
+395	var	sht.controller1.left_stick_buttonHasJustBeenPressed	0=false|1=true
+396	var	sht.controller1.left_triggerHasJustBeenPressed	0=false|1=true
+397	var	sht.controller1.main_buttonHasJustBeenPressed	0=false|1=true
+398	var	sht.controller1.optionsHasJustBeenPressed	0=false|1=true
+399	var	sht.controller1.prev_a	0=false|1=true
+400	var	sht.controller1.prev_b	0=false|1=true
+401	var	sht.controller1.prev_back	0=false|1=true
+402	var	sht.controller1.prev_circle	0=false|1=true
+403	var	sht.controller1.prev_cross	0=false|1=true
+404	var	sht.controller1.prev_dpad_down	0=false|1=true
+405	var	sht.controller1.prev_dpad_left	0=false|1=true
+406	var	sht.controller1.prev_dpad_right	0=false|1=true
+407	var	sht.controller1.prev_dpad_up	0=false|1=true
+408	var	sht.controller1.prev_left_bumper	0=false|1=true
+409	var	sht.controller1.prev_left_stick_button	0=false|1=true
+410	var	sht.controller1.prev_left_trigger	0=false|1=true
+411	var	sht.controller1.prev_main_button	0=false|1=true
+412	var	sht.controller1.prev_options	0=false|1=true
+413	var	sht.controller1.prev_right_bumper	0=false|1=true
+414	var	sht.controller1.prev_right_stick_button	0=false|1=true
+415	var	sht.controller1.prev_right_trigger	0=false|1=true
+416	var	sht.controller1.prev_share	0=false|1=true
+417	var	sht.controller1.prev_square	0=false|1=true
+418	var	sht.controller1.prev_triangle	0=false|1=true
+419	var	sht.controller1.prev_x	0=false|1=true
+420	var	sht.controller1.prev_y	0=false|1=true
+421	var	sht.controller1.right_bumperHasJustBeenPressed	0=false|1=true
+422	var	sht.controller1.right_stick_buttonHasJustBeenPressed	0=false|1=true
+423	var	sht.controller1.right_triggerHasJustBeenPressed	0=false|1=true
+424	var	sht.controller1.shareHasJustBeenPressed	0=false|1=true
+425	var	sht.controller1.squareHasJustBeenPressed	0=false|1=true
+426	var	sht.controller1.triangleHasJustBeenPressed	0=false|1=true
+427	var	sht.controller1.xHasJustBeenPressed	0=false|1=true
+428	var	sht.controller1.yHasJustBeenPressed	0=false|1=true
+429	var	sht.controller2.aHasJustBeenPressed	0=false|1=true
+430	var	sht.controller2.bHasJustBeenPressed	0=false|1=true
+431	var	sht.controller2.backHasJustBeenPressed	0=false|1=true
+432	var	sht.controller2.circleHasJustBeenPressed	0=false|1=true
+433	var	sht.controller2.crossHasJustBeenPressed	0=false|1=true
+434	var	sht.controller2.curr_a	0=false|1=true
+435	var	sht.controller2.curr_b	0=false|1=true
+436	var	sht.controller2.curr_back	0=false|1=true
+437	var	sht.controller2.curr_circle	0=false|1=true
+438	var	sht.controller2.curr_cross	0=false|1=true
+439	var	sht.controller2.curr_dpad_down	0=false|1=true
+440	var	sht.controller2.curr_dpad_left	0=false|1=true
+441	var	sht.controller2.curr_dpad_right	0=false|1=true
+442	var	sht.controller2.curr_dpad_up	0=false|1=true
+443	var	sht.controller2.curr_left_bumper	0=false|1=true
+444	var	sht.controller2.curr_left_stick_button	0=false|1=true
+445	var	sht.controller2.curr_left_trigger	0=false|1=true
+446	var	sht.controller2.curr_main_button	0=false|1=true
+447	var	sht.controller2.curr_options	0=false|1=true
+448	var	sht.controller2.curr_right_bumper	0=false|1=true
+449	var	sht.controller2.curr_right_stick_button	0=false|1=true
+450	var	sht.controller2.curr_right_trigger	0=false|1=true
+451	var	sht.controller2.curr_share	0=false|1=true
+452	var	sht.controller2.curr_square	0=false|1=true
+453	var	sht.controller2.curr_triangle	0=false|1=true
+454	var	sht.controller2.curr_x	0=false|1=true
+455	var	sht.controller2.curr_y	0=false|1=true
+456	var	sht.controller2.dpad_downHasJustBeenPressed	0=false|1=true
+457	var	sht.controller2.dpad_leftHasJustBeenPressed	0=false|1=true
+458	var	sht.controller2.dpad_rightHasJustBeenPressed	0=false|1=true
+459	var	sht.controller2.dpad_upHasJustBeenPressed	0=false|1=true
+460	var	sht.controller2.left_bumperHasJustBeenPressed	0=false|1=true
+461	var	sht.controller2.left_stick_buttonHasJustBeenPressed	0=false|1=true
+462	var	sht.controller2.left_triggerHasJustBeenPressed	0=false|1=true
+463	var	sht.controller2.main_buttonHasJustBeenPressed	0=false|1=true
+464	var	sht.controller2.optionsHasJustBeenPressed	0=false|1=true
+465	var	sht.controller2.prev_a	0=false|1=true
+466	var	sht.controller2.prev_b	0=false|1=true
+467	var	sht.controller2.prev_back	0=false|1=true
+468	var	sht.controller2.prev_circle	0=false|1=true
+469	var	sht.controller2.prev_cross	0=false|1=true
+470	var	sht.controller2.prev_dpad_down	0=false|1=true
+471	var	sht.controller2.prev_dpad_left	0=false|1=true
+472	var	sht.controller2.prev_dpad_right	0=false|1=true
+473	var	sht.controller2.prev_dpad_up	0=false|1=true
+474	var	sht.controller2.prev_left_bumper	0=false|1=true
+475	var	sht.controller2.prev_left_stick_button	0=false|1=true
+476	var	sht.controller2.prev_left_trigger	0=false|1=true
+477	var	sht.controller2.prev_main_button	0=false|1=true
+478	var	sht.controller2.prev_options	0=false|1=true
+479	var	sht.controller2.prev_right_bumper	0=false|1=true
+480	var	sht.controller2.prev_right_stick_button	0=false|1=true
+481	var	sht.controller2.prev_right_trigger	0=false|1=true
+482	var	sht.controller2.prev_share	0=false|1=true
+483	var	sht.controller2.prev_square	0=false|1=true
+484	var	sht.controller2.prev_triangle	0=false|1=true
+485	var	sht.controller2.prev_x	0=false|1=true
+486	var	sht.controller2.prev_y	0=false|1=true
+487	var	sht.controller2.right_bumperHasJustBeenPressed	0=false|1=true
+488	var	sht.controller2.right_stick_buttonHasJustBeenPressed	0=false|1=true
+489	var	sht.controller2.right_triggerHasJustBeenPressed	0=false|1=true
+490	var	sht.controller2.shareHasJustBeenPressed	0=false|1=true
+491	var	sht.controller2.squareHasJustBeenPressed	0=false|1=true
+492	var	sht.controller2.triangleHasJustBeenPressed	0=false|1=true
+493	var	sht.controller2.xHasJustBeenPressed	0=false|1=true
+494	var	sht.controller2.yHasJustBeenPressed	0=false|1=true
+495	var	sht.fiArm.isSubsystem	0=false|1=true
+496	var	sht.fiArm.state	0=DEPLOY|1=RETRACT
+497	var	sht.flywheel.ballIntervalSeconds	
+498	var	sht.flywheel.boost	
+499	var	sht.flywheel.burstContacts	
+500	var	sht.flywheel.currentTime	
+501	var	sht.flywheel.currentVelocity	
+502	var	sht.flywheel.d	
+503	var	sht.flywheel.dt	
+504	var	sht.flywheel.error	
+505	var	sht.flywheel.expectedContact	
+506	var	sht.flywheel.feedBoostVolts	
+507	var	sht.flywheel.feedStart	
+508	var	sht.flywheel.feeding	0=false|1=true
+509	var	sht.flywheel.firstContactSeconds	
+510	var	sht.flywheel.firstTick	0=false|1=true
+511	var	sht.flywheel.i	
+512	var	sht.flywheel.isPIDEnabled	0=false|1=true
+513	var	sht.flywheel.kISmash	
+514	var	sht.flywheel.kd	
+515	var	sht.flywheel.ki	
+516	var	sht.flywheel.kickUntil	
+517	var	sht.flywheel.kp	
+518	var	sht.flywheel.ks	
+519	var	sht.flywheel.ksSignWidth	
+520	var	sht.flywheel.kv	
+521	var	sht.flywheel.lastContact	
+522	var	sht.flywheel.lastCurrentVelocity	
+523	var	sht.flywheel.lastSentVolts	
+524	var	sht.flywheel.load	
+525	var	sht.flywheel.maxD	
+526	var	sht.flywheel.maxI	
+527	var	sht.flywheel.maxP	
+528	var	sht.flywheel.minD	
+529	var	sht.flywheel.minI	
+530	var	sht.flywheel.minP	
+531	var	sht.flywheel.p	
+532	var	sht.flywheel.position	
+533	var	sht.flywheel.power	
+534	var	sht.flywheel.preKickHold	
+535	var	sht.flywheel.preKickLead	
+536	var	sht.flywheel.preKickVolts	
+537	var	sht.flywheel.prevError	
+538	var	sht.flywheel.prevTime	
+539	var	sht.flywheel.rawVelocity	
+540	var	sht.flywheel.s	
+541	var	sht.flywheel.shotDetectDrop	
+542	var	sht.flywheel.shotKickTime	
+543	var	sht.flywheel.shotKickVolts	
+544	var	sht.flywheel.shotsSeen	
+545	var	sht.flywheel.startTime	
+546	var	sht.flywheel.targetVelocity	
+547	var	sht.flywheel.v	
+548	var	sht.flywheel.velocityEstimate	
+549	var	sht.flywheel.wasFeedingTick	0=false|1=true
+550	var	sht.follower.mode	0=FOLLOW|1=HOLD|2=MANUAL|3=IDLE
+551	var	sht.follower.previousNanoTime	
+552	var	sht.follower.useHoldScaling	0=false|1=true
+553	var	sht.intake@TeleOpBaseOpMode.currTime	
+554	var	sht.intake@TeleOpBaseOpMode.currentVelocity	
+555	var	sht.intake@TeleOpBaseOpMode.d	
+556	var	sht.intake@TeleOpBaseOpMode.error	
+557	var	sht.intake@TeleOpBaseOpMode.ff	
+558	var	sht.intake@TeleOpBaseOpMode.firstTick	0=false|1=true
+559	var	sht.intake@TeleOpBaseOpMode.kd	
+560	var	sht.intake@TeleOpBaseOpMode.kff	
+561	var	sht.intake@TeleOpBaseOpMode.kp	
+562	var	sht.intake@TeleOpBaseOpMode.motorActivity	0=RUN|1=STOP
+563	var	sht.intake@TeleOpBaseOpMode.p	
+564	var	sht.intake@TeleOpBaseOpMode.prevError	
+565	var	sht.intake@TeleOpBaseOpMode.prevTime	
+566	var	sht.intake@TeleOpBaseOpMode.startTime	
+567	var	sht.intake@TeleOpBaseOpMode.targetVelocity	
+568	var	sht.left_back.commandedPower	
+569	var	sht.left_back.commandedPowerNs	
+570	var	sht.left_back.hasTargetPosition	0=false|1=true
+571	var	sht.left_back.lastDirection	0=FORWARD|1=REVERSE
+572	var	sht.left_back.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+573	var	sht.left_back.lastPower	
+574	var	sht.left_back.lastTargetPosition	
+575	var	sht.left_back.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+576	var	sht.left_back.observedCurrentAmps	
+577	var	sht.left_back.observedCurrentNs	
+578	var	sht.left_back.observedVelocity	
+579	var	sht.left_back.observedVelocityNs	
+580	var	sht.left_back.windingResistanceOhms	
+581	var	sht.left_front.commandedPower	
+582	var	sht.left_front.commandedPowerNs	
+583	var	sht.left_front.hasTargetPosition	0=false|1=true
+584	var	sht.left_front.lastDirection	0=FORWARD|1=REVERSE
+585	var	sht.left_front.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+586	var	sht.left_front.lastPower	
+587	var	sht.left_front.lastTargetPosition	
+588	var	sht.left_front.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+589	var	sht.left_front.observedCurrentAmps	
+590	var	sht.left_front.observedCurrentNs	
+591	var	sht.left_front.observedVelocity	
+592	var	sht.left_front.observedVelocityNs	
+593	var	sht.left_front.windingResistanceOhms	
+594	var	sht.recorder.dropped	
+595	var	sht.recorder.rows	
+596	var	sht.recorder.running	0=false|1=true
+597	var	sht.recorder.startNs	
+598	var	sht.recorder.started	0=false|1=true
+599	var	sht.right_back.commandedPower	
+600	var	sht.right_back.commandedPowerNs	
+601	var	sht.right_back.hasTargetPosition	0=false|1=true
+602	var	sht.right_back.lastDirection	0=FORWARD|1=REVERSE
+603	var	sht.right_back.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+604	var	sht.right_back.lastPower	
+605	var	sht.right_back.lastTargetPosition	
+606	var	sht.right_back.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+607	var	sht.right_back.observedCurrentAmps	
+608	var	sht.right_back.observedCurrentNs	
+609	var	sht.right_back.observedVelocity	
+610	var	sht.right_back.observedVelocityNs	
+611	var	sht.right_back.windingResistanceOhms	
+612	var	sht.right_front.commandedPower	
+613	var	sht.right_front.commandedPowerNs	
+614	var	sht.right_front.hasTargetPosition	0=false|1=true
+615	var	sht.right_front.lastDirection	0=FORWARD|1=REVERSE
+616	var	sht.right_front.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+617	var	sht.right_front.lastPower	
+618	var	sht.right_front.lastTargetPosition	
+619	var	sht.right_front.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+620	var	sht.right_front.observedCurrentAmps	
+621	var	sht.right_front.observedCurrentNs	
+622	var	sht.right_front.observedVelocity	
+623	var	sht.right_front.observedVelocityNs	
+624	var	sht.right_front.windingResistanceOhms	
+625	var	sht.tickRate.average	
+626	var	sht.tickRate.last	
+627	var	sht.tickRate.timePerTick	
+628	var	sht.tickRate.windowStart	
+629	var	sht.tickRate.worst	
+630	var	sht.turret.aimInsideSince	
+631	var	sht.turret.aimReady	0=false|1=true
+632	var	sht.turret.currTime	
+633	var	sht.turret.currentPosition	
+634	var	sht.turret.d	
+635	var	sht.turret.dt	
+636	var	sht.turret.encoderCounted	0=false|1=true
+637	var	sht.turret.encoderFrozen	0=false|1=true
+638	var	sht.turret.error	
+639	var	sht.turret.f	
+640	var	sht.turret.firstPosition	
+641	var	sht.turret.firstUpdate	
+642	var	sht.turret.frozenSince	
+643	var	sht.turret.i	
+644	var	sht.turret.initialError	
+645	var	sht.turret.lastCurrentPosition	
+646	var	sht.turret.lastTargetPosition	
+647	var	sht.turret.lastVolts	
+648	var	sht.turret.leftPower	
+649	var	sht.turret.p	
+650	var	sht.turret.power	
+651	var	sht.turret.prevTime	
+652	var	sht.turret.rawVelocity	
+653	var	sht.turret.rightPower	
+654	var	sht.turret.smoothPosition	
+655	var	sht.turret.startPosition	
+656	var	sht.turret.targetPosition	
+657	var	sht.turret.targetVelocity	
+658	var	sht.turret.v	
+659	var	sht.turret.velocity	
+660	var	sht.turret.voltageCompensationEnabled	0=false|1=true
+661	var	sht.turret.wasAwake	0=false|1=true
+662	var	FieldConstants.START_POSE.heading	
+663	var	FieldConstants.START_POSE.x	
+664	var	FieldConstants.START_POSE.y	
+665	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.iSwitch	
+666	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kISmash	
+667	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kISwitchTargetVelocity	
+668	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kd	
+669	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kiClose	
+670	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kiFar	
+671	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kpClose	
+672	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kpFar	
+673	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.ks	
+674	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.ksSignWidth	
+675	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kv	
+676	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.maxD	
+677	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.maxI	
+678	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.maxP	
+679	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.minD	
+680	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.minI	
+681	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.minP	
+682	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.pSwitch	
+683	var	IntakeConstants.FIARM_DEPLOY[0]	
+684	var	IntakeConstants.FIARM_DEPLOY[1]	
+685	var	IntakeConstants.FIARM_RETRACT[0]	
+686	var	IntakeConstants.FIARM_RETRACT[1]	
+687	var	IntakeConstants.INTAKE_PDF_COEFFICIENTS[0]	
+688	var	IntakeConstants.INTAKE_PDF_COEFFICIENTS[1]	
+689	var	IntakeConstants.INTAKE_PDF_COEFFICIENTS[2]	
+690	var	DrivetrainConstants.DRIVE_BANDWIDTH[0]	
+691	var	DrivetrainConstants.DRIVE_BANDWIDTH[1]	
+692	var	DrivetrainConstants.DRIVE_BANDWIDTH[2]	
+693	var	DrivetrainConstants.DRIVE_KA[0]	
+694	var	DrivetrainConstants.DRIVE_KA[1]	
+695	var	DrivetrainConstants.DRIVE_KA[2]	
+696	var	DrivetrainConstants.DRIVE_KS[0]	
+697	var	DrivetrainConstants.DRIVE_KS[1]	
+698	var	DrivetrainConstants.DRIVE_KS[2]	
+699	var	DrivetrainConstants.DRIVE_KV[0]	
+700	var	DrivetrainConstants.DRIVE_KV[1]	
+701	var	DrivetrainConstants.DRIVE_KV[2]	
+702	var	DrivetrainConstants.DRIVE_MAX_ACCEL[0]	
+703	var	DrivetrainConstants.DRIVE_MAX_ACCEL[1]	
+704	var	DrivetrainConstants.DRIVE_MAX_ACCEL[2]	
+705	var	DrivetrainConstants.DRIVE_MAX_DECEL[0]	
+706	var	DrivetrainConstants.DRIVE_MAX_DECEL[1]	
+707	var	DrivetrainConstants.DRIVE_MAX_DECEL[2]	
+708	var	sht.blocker.shotGate.dwell	
+709	var	sht.blocker.shotGate.enterBandAbove	
+710	var	sht.blocker.shotGate.enterBandBelow	
+711	var	sht.blocker.shotGate.holdBandAbove	
+712	var	sht.blocker.shotGate.holdBandBelow	
+713	var	sht.blocker.shotGate.inBandSince	
+714	var	sht.blocker.shotGate.minOpen	
+715	var	sht.blocker.shotGate.openedAt	
+716	var	sht.blocker.shotGate.pulse	
+717	var	sht.blocker.shotGate.ready	0=false|1=true
+718	var	sht.blocker.shotGate.wasFiring	0=false|1=true
+719	var	sht.drivetrain.command[0]	
+720	var	sht.drivetrain.command[1]	
+721	var	sht.drivetrain.command[2]	
+722	var	sht.drivetrain.controller.accelFraction	
+723	var	sht.drivetrain.controller.damping	
+724	var	sht.drivetrain.controller.integralRatio	
+725	var	sht.drivetrain.controller.jumpInches	
+726	var	sht.drivetrain.controller.jumpRadians	
+727	var	sht.drivetrain.controller.lastH	
+728	var	sht.drivetrain.controller.lastX	
+729	var	sht.drivetrain.controller.lastY	
+730	var	sht.drivetrain.controller.maxCorrection	
+731	var	sht.drivetrain.controller.nominalVolts	
+732	var	sht.drivetrain.controller.refH	
+733	var	sht.drivetrain.controller.refX	
+734	var	sht.drivetrain.controller.refY	
+735	var	sht.drivetrain.controller.started	0=false|1=true
+736	var	sht.drivetrain.voltage.filterTau	
+737	var	sht.drivetrain.voltage.filtered	
+738	var	sht.drivetrain.voltage.lastSampleTime	
+739	var	sht.drivetrain.voltage.lastValidSampleTime	
+740	var	sht.drivetrain.voltage.nominalVolts	
+741	var	sht.drivetrain.voltage.rejectedSamples	
+742	var	sht.drivetrain.voltage.samplePeriod	
+743	var	sht.drivetrain.wheels[0]	
+744	var	sht.drivetrain.wheels[1]	
+745	var	sht.drivetrain.wheels[2]	
+746	var	sht.drivetrain.wheels[3]	
+747	var	sht.flywheelTuner.historyTime[0]	
+748	var	sht.flywheelTuner.historyTime[1]	
+749	var	sht.flywheelTuner.historyTime[2]	
+750	var	sht.flywheelTuner.historyTime[3]	
+751	var	sht.flywheelTuner.historyTime[4]	
+752	var	sht.flywheelTuner.historyTime[5]	
+753	var	sht.flywheelTuner.historyTime[6]	
+754	var	sht.flywheelTuner.historyTime[7]	
+755	var	sht.flywheelTuner.historyTime[8]	
+756	var	sht.flywheelTuner.historyTime[9]	
+757	var	sht.flywheelTuner.historyTime[10]	
+758	var	sht.flywheelTuner.historyTime[11]	
+759	var	sht.flywheelTuner.historyTime[12]	
+760	var	sht.flywheelTuner.historyTime[13]	
+761	var	sht.flywheelTuner.historyTime[14]	
+762	var	sht.flywheelTuner.historyTime[15]	
+763	var	sht.flywheelTuner.historyTime[16]	
+764	var	sht.flywheelTuner.historyTime[17]	
+765	var	sht.flywheelTuner.historyTime[18]	
+766	var	sht.flywheelTuner.historyTime[19]	
+767	var	sht.flywheelTuner.historyTime[20]	
+768	var	sht.flywheelTuner.historyTime[21]	
+769	var	sht.flywheelTuner.historyTime[22]	
+770	var	sht.flywheelTuner.historyTime[23]	
+771	var	sht.flywheelTuner.historyTime[24]	
+772	var	sht.flywheelTuner.historyTime[25]	
+773	var	sht.flywheelTuner.historyTime[26]	
+774	var	sht.flywheelTuner.historyTime[27]	
+775	var	sht.flywheelTuner.historyTime[28]	
+776	var	sht.flywheelTuner.historyTime[29]	
+777	var	sht.flywheelTuner.historyTime[30]	
+778	var	sht.flywheelTuner.historyTime[31]	
+779	var	sht.flywheelTuner.historyTime[32]	
+780	var	sht.flywheelTuner.historyTime[33]	
+781	var	sht.flywheelTuner.historyTime[34]	
+782	var	sht.flywheelTuner.historyTime[35]	
+783	var	sht.flywheelTuner.historyTime[36]	
+784	var	sht.flywheelTuner.historyTime[37]	
+785	var	sht.flywheelTuner.historyTime[38]	
+786	var	sht.flywheelTuner.historyTime[39]	
+787	var	sht.flywheelTuner.historyVelocity[0]	
+788	var	sht.flywheelTuner.historyVelocity[1]	
+789	var	sht.flywheelTuner.historyVelocity[2]	
+790	var	sht.flywheelTuner.historyVelocity[3]	
+791	var	sht.flywheelTuner.historyVelocity[4]	
+792	var	sht.flywheelTuner.historyVelocity[5]	
+793	var	sht.flywheelTuner.historyVelocity[6]	
+794	var	sht.flywheelTuner.historyVelocity[7]	
+795	var	sht.flywheelTuner.historyVelocity[8]	
+796	var	sht.flywheelTuner.historyVelocity[9]	
+797	var	sht.flywheelTuner.historyVelocity[10]	
+798	var	sht.flywheelTuner.historyVelocity[11]	
+799	var	sht.flywheelTuner.historyVelocity[12]	
+800	var	sht.flywheelTuner.historyVelocity[13]	
+801	var	sht.flywheelTuner.historyVelocity[14]	
+802	var	sht.flywheelTuner.historyVelocity[15]	
+803	var	sht.flywheelTuner.historyVelocity[16]	
+804	var	sht.flywheelTuner.historyVelocity[17]	
+805	var	sht.flywheelTuner.historyVelocity[18]	
+806	var	sht.flywheelTuner.historyVelocity[19]	
+807	var	sht.flywheelTuner.historyVelocity[20]	
+808	var	sht.flywheelTuner.historyVelocity[21]	
+809	var	sht.flywheelTuner.historyVelocity[22]	
+810	var	sht.flywheelTuner.historyVelocity[23]	
+811	var	sht.flywheelTuner.historyVelocity[24]	
+812	var	sht.flywheelTuner.historyVelocity[25]	
+813	var	sht.flywheelTuner.historyVelocity[26]	
+814	var	sht.flywheelTuner.historyVelocity[27]	
+815	var	sht.flywheelTuner.historyVelocity[28]	
+816	var	sht.flywheelTuner.historyVelocity[29]	
+817	var	sht.flywheelTuner.historyVelocity[30]	
+818	var	sht.flywheelTuner.historyVelocity[31]	
+819	var	sht.flywheelTuner.historyVelocity[32]	
+820	var	sht.flywheelTuner.historyVelocity[33]	
+821	var	sht.flywheelTuner.historyVelocity[34]	
+822	var	sht.flywheelTuner.historyVelocity[35]	
+823	var	sht.flywheelTuner.historyVelocity[36]	
+824	var	sht.flywheelTuner.historyVelocity[37]	
+825	var	sht.flywheelTuner.historyVelocity[38]	
+826	var	sht.flywheelTuner.historyVelocity[39]	
+827	var	sht.flywheelTuner.shots.baseline	
+828	var	sht.flywheelTuner.shots.baselineSamples	
+829	var	sht.flywheelTuner.shots.confidence	
+830	var	sht.flywheelTuner.shots.firstBaseline	
+831	var	sht.flywheelTuner.shots.grow	
+832	var	sht.flywheelTuner.shots.index	
+833	var	sht.flywheelTuner.shots.keeps	
+834	var	sht.flywheelTuner.shots.lastSamples	
+835	var	sht.flywheelTuner.shots.margin	
+836	var	sht.flywheelTuner.shots.maxSamplesPerTrial	
+837	var	sht.flywheelTuner.shots.noiseWeight	
+838	var	sht.flywheelTuner.shots.phase	
+839	var	sht.flywheelTuner.shots.relativeVariance	
+840	var	sht.flywheelTuner.shots.samples	
+841	var	sht.flywheelTuner.shots.samplesPerTrial	
+842	var	sht.flywheelTuner.shots.saved	
+843	var	sht.flywheelTuner.shots.shrink	
+844	var	sht.flywheelTuner.shots.sum	
+845	var	sht.flywheelTuner.shots.sumSquares	
+846	var	sht.flywheelTuner.shots.trials	
+847	var	sht.flywheelTuner.stability.baseline	
+848	var	sht.flywheelTuner.stability.baselineSamples	
+849	var	sht.flywheelTuner.stability.confidence	
+850	var	sht.flywheelTuner.stability.firstBaseline	
+851	var	sht.flywheelTuner.stability.grow	
+852	var	sht.flywheelTuner.stability.index	
+853	var	sht.flywheelTuner.stability.keeps	
+854	var	sht.flywheelTuner.stability.lastSamples	
+855	var	sht.flywheelTuner.stability.margin	
+856	var	sht.flywheelTuner.stability.maxSamplesPerTrial	
+857	var	sht.flywheelTuner.stability.noiseWeight	
+858	var	sht.flywheelTuner.stability.phase	
+859	var	sht.flywheelTuner.stability.relativeVariance	
+860	var	sht.flywheelTuner.stability.samples	
+861	var	sht.flywheelTuner.stability.samplesPerTrial	
+862	var	sht.flywheelTuner.stability.saved	
+863	var	sht.flywheelTuner.stability.shrink	
+864	var	sht.flywheelTuner.stability.sum	
+865	var	sht.flywheelTuner.stability.sumSquares	
+866	var	sht.flywheelTuner.stability.trials	
+867	var	sht.intake.intake.isSubsystem	0=false|1=true
+868	var	sht.intake.intake.state	0=INTAKE|1=REVERSE_INTAKE|2=IDLE
+869	var	sht.shooter.shot.iterations	
+870	var	sht.shooter.shot.time	
+871	var	sht.shooter.turretRoute.lastSwing	
+872	var	sht.shooter.turretRoute.outsideSince	
+873	var	sht.shooter.turretRoute.swung	0=false|1=true
+874	var	sht.shooter.turretRoute.unwrapped	
+875	var	sht.turretTuner.hold.baseline	
+876	var	sht.turretTuner.hold.baselineSamples	
+877	var	sht.turretTuner.hold.confidence	
+878	var	sht.turretTuner.hold.firstBaseline	
+879	var	sht.turretTuner.hold.grow	
+880	var	sht.turretTuner.hold.index	
+881	var	sht.turretTuner.hold.keeps	
+882	var	sht.turretTuner.hold.lastSamples	
+883	var	sht.turretTuner.hold.margin	
+884	var	sht.turretTuner.hold.maxSamplesPerTrial	
+885	var	sht.turretTuner.hold.noiseWeight	
+886	var	sht.turretTuner.hold.phase	
+887	var	sht.turretTuner.hold.relativeVariance	
+888	var	sht.turretTuner.hold.samples	
+889	var	sht.turretTuner.hold.samplesPerTrial	
+890	var	sht.turretTuner.hold.saved	
+891	var	sht.turretTuner.hold.shrink	
+892	var	sht.turretTuner.hold.sum	
+893	var	sht.turretTuner.hold.sumSquares	
+894	var	sht.turretTuner.hold.trials	
+895	var	sht.turretTuner.track.baseline	
+896	var	sht.turretTuner.track.baselineSamples	
+897	var	sht.turretTuner.track.confidence	
+898	var	sht.turretTuner.track.firstBaseline	
+899	var	sht.turretTuner.track.grow	
+900	var	sht.turretTuner.track.index	
+901	var	sht.turretTuner.track.keeps	
+902	var	sht.turretTuner.track.lastSamples	
+903	var	sht.turretTuner.track.margin	
+904	var	sht.turretTuner.track.maxSamplesPerTrial	
+905	var	sht.turretTuner.track.noiseWeight	
+906	var	sht.turretTuner.track.phase	
+907	var	sht.turretTuner.track.relativeVariance	
+908	var	sht.turretTuner.track.samples	
+909	var	sht.turretTuner.track.samplesPerTrial	
+910	var	sht.turretTuner.track.saved	
+911	var	sht.turretTuner.track.shrink	
+912	var	sht.turretTuner.track.sum	
+913	var	sht.turretTuner.track.sumSquares	
+914	var	sht.turretTuner.track.trials	
+915	var	sht.blocker@TeleOpBaseOpMode.blocker.lastDirection	0=FORWARD|1=REVERSE
+916	var	sht.blocker@TeleOpBaseOpMode.blocker.lastPosition	
+917	var	sht.blocker@TeleOpBaseOpMode.blocker.lastPulseWidth	
+918	var	sht.fiArm.lFIArm.lastDirection	0=FORWARD|1=REVERSE
+919	var	sht.fiArm.lFIArm.lastPosition	
+920	var	sht.fiArm.lFIArm.lastPulseWidth	
+921	var	sht.fiArm.rFIArm.lastDirection	0=FORWARD|1=REVERSE
+922	var	sht.fiArm.rFIArm.lastPosition	
+923	var	sht.fiArm.rFIArm.lastPulseWidth	
+924	var	sht.flywheel.encoder.direction	0=FORWARD|1=REVERSE
+925	var	sht.flywheel.encoder.filterBandwidth	
+926	var	sht.flywheel.encoder.filterStarted	0=false|1=true
+927	var	sht.flywheel.encoder.filteredAcceleration	
+928	var	sht.flywheel.encoder.filteredVelocity	
+929	var	sht.flywheel.encoder.lastFilterTime	
+930	var	sht.flywheel.encoder.lastRawChangeTime	
+931	var	sht.flywheel.encoder.noiseVariance	
+932	var	sht.flywheel.encoder.offset	
+933	var	sht.flywheel.encoder.raw1	
+934	var	sht.flywheel.encoder.raw2	
+935	var	sht.flywheel.encoder.samplePeriod	
+936	var	sht.flywheel.encoder.scoreMemory	
+937	var	sht.flywheel.encoder.secondDifferenceCount	
+938	var	sht.flywheel.encoder.secondDifferenceIndex	
+939	var	sht.flywheel.encoder.smallestStep	
+940	var	sht.flywheel.encoder.staleTime	
+941	var	sht.flywheel.errorSum.hasLastY	0=false|1=true
+942	var	sht.flywheel.errorSum.lastY	
+943	var	sht.flywheel.errorSum.sum	
+944	var	sht.flywheel.flywheelMotor.lastTolerance	
+945	var	sht.flywheel.flywheelMotor.lastVelocity	
+946	var	sht.flywheel.flywheelMotor.lastVelocityUnit	0=DEGREES|1=RADIANS
+947	var	sht.flywheel.flywheelMotor.commandedPower	
+948	var	sht.flywheel.flywheelMotor.commandedPowerNs	
+949	var	sht.flywheel.flywheelMotor.hasTargetPosition	0=false|1=true
+950	var	sht.flywheel.flywheelMotor.lastDirection	0=FORWARD|1=REVERSE
+951	var	sht.flywheel.flywheelMotor.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+952	var	sht.flywheel.flywheelMotor.lastPower	
+953	var	sht.flywheel.flywheelMotor.lastTargetPosition	
+954	var	sht.flywheel.flywheelMotor.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+955	var	sht.flywheel.flywheelMotor.observedCurrentAmps	
+956	var	sht.flywheel.flywheelMotor.observedCurrentNs	
+957	var	sht.flywheel.flywheelMotor.observedVelocity	
+958	var	sht.flywheel.flywheelMotor.observedVelocityNs	
+959	var	sht.flywheel.flywheelMotor.windingResistanceOhms	
+960	var	sht.flywheel.voltageCompensator.filterTau	
+961	var	sht.flywheel.voltageCompensator.filtered	
+962	var	sht.flywheel.voltageCompensator.lastSampleTime	
+963	var	sht.flywheel.voltageCompensator.lastValidSampleTime	
+964	var	sht.flywheel.voltageCompensator.nominalVolts	
+965	var	sht.flywheel.voltageCompensator.rejectedSamples	
+966	var	sht.flywheel.voltageCompensator.samplePeriod	
+967	var	sht.follower.algorithm.busy	0=false|1=true
+968	var	sht.follower.algorithm.closestT	
+969	var	sht.follower.algorithm.coastClosestT	
+970	var	sht.follower.algorithm.curvature	
+971	var	sht.follower.algorithm.curveCompletion	
+972	var	sht.follower.algorithm.headingError	
+973	var	sht.follower.algorithm.isBraking	0=false|1=true
+974	var	sht.follower.algorithm.projectedClosestT	
+975	var	sht.follower.algorithm.remainingDistance	
+976	var	sht.follower.algorithm.resetTimer	0=false|1=true
+977	var	sht.follower.algorithm.tangentialSpeed	
+978	var	sht.follower.algorithm.targetVelocity	
+979	var	sht.follower.algorithm.translationalError	
+980	var	sht.follower.drivetrain.powerScale	
+981	var	sht.follower.holdEnd.hasValue	0=false|1=true
+982	var	sht.follower.localizer.globalDistanceUnit	0=m|1=cm|2=mm|3=in
+983	var	sht.follower.localizer.resetMode	0=RECALIBRATE_IMU|1=RESET_AND_RECALIBRATE_IMU|2=NONE
+984	var	sht.turret.controller.clock	
+985	var	sht.turret.controller.d	
+986	var	sht.turret.controller.dMax	
+987	var	sht.turret.controller.dMin	
+988	var	sht.turret.controller.dSwitch	
+989	var	sht.turret.controller.endDecel	
+990	var	sht.turret.controller.endLag	
+991	var	sht.turret.controller.f	
+992	var	sht.turret.controller.filteredDerivative	
+993	var	sht.turret.controller.first	0=false|1=true
+994	var	sht.turret.controller.frictionDeadband	
+995	var	sht.turret.controller.frictionFromVelocity	0=false|1=true
+996	var	sht.turret.controller.frictionRamp	
+997	var	sht.turret.controller.frictionRelease	
+998	var	sht.turret.controller.frictionTrim	
+999	var	sht.turret.controller.frictionTrimMax	
+1000	var	sht.turret.controller.frictionTrimStep	
+1001	var	sht.turret.controller.gain	
+1002	var	sht.turret.controller.held	0=false|1=true
+1003	var	sht.turret.controller.holdDecay	
+1004	var	sht.turret.controller.i	
+1005	var	sht.turret.controller.iCloseZone	
+1006	var	sht.turret.controller.iZone	
+1007	var	sht.turret.controller.integral	
+1008	var	sht.turret.controller.kCoulomb	
+1009	var	sht.turret.controller.kDFilter	
+1010	var	sht.turret.controller.kHold	
+1011	var	sht.turret.controller.kISmash	
+1012	var	sht.turret.controller.kStatic	
+1013	var	sht.turret.controller.kVelocityFilter	
+1014	var	sht.turret.controller.kdClose	
+1015	var	sht.turret.controller.kdFar	
+1016	var	sht.turret.controller.kiClose	
+1017	var	sht.turret.controller.kiFar	
+1018	var	sht.turret.controller.kpClose	
+1019	var	sht.turret.controller.kpFar	
+1020	var	sht.turret.controller.lastPosition	
+1021	var	sht.turret.controller.maxI	
+1022	var	sht.turret.controller.measuredVelocity	
+1023	var	sht.turret.controller.minI	
+1024	var	sht.turret.controller.p	
+1025	var	sht.turret.controller.pSwitch	
+1026	var	sht.turret.controller.positionalVelocity	
+1027	var	sht.turret.controller.prevError	
+1028	var	sht.turret.controller.pulseAimRate	
+1029	var	sht.turret.controller.pulseEnabled	0=false|1=true
+1030	var	sht.turret.controller.pulseEnterVelocity	
+1031	var	sht.turret.controller.pulseError	
+1032	var	sht.turret.controller.pulseFrom	
+1033	var	sht.turret.controller.pulseLength	
+1034	var	sht.turret.controller.pulseMax	
+1035	var	sht.turret.controller.pulseMin	
+1036	var	sht.turret.controller.pulseOn	0=false|1=true
+1037	var	sht.turret.controller.pulseOverBreakaway	
+1038	var	sht.turret.controller.pulseSeconds	
+1039	var	sht.turret.controller.pulseSign	
+1040	var	sht.turret.controller.pulseStillVelocity	
+1041	var	sht.turret.controller.pulseUntil	
+1042	var	sht.turret.controller.pulseWait	
+1043	var	sht.turret.controller.pulseZone	
+1044	var	sht.turret.controller.pulsed	0=false|1=true
+1045	var	sht.turret.controller.pulsesWithoutCounts	
+1046	var	sht.turret.controller.pulsing	0=false|1=true
+1047	var	sht.turret.controller.s	
+1048	var	sht.turret.controller.stribeckFromMeasured	0=false|1=true
+1049	var	sht.turret.controller.stribeckVelocity	
+1050	var	sht.turret.controller.tpd	
+1051	var	sht.turret.controller.travelMax	
+1052	var	sht.turret.controller.travelMin	
+1053	var	sht.turret.controller.v	
+1054	var	sht.turret.controller.waitUntil	
+1055	var	sht.turret.encoder.direction	0=FORWARD|1=REVERSE
+1056	var	sht.turret.encoder.filterBandwidth	
+1057	var	sht.turret.encoder.filterStarted	0=false|1=true
+1058	var	sht.turret.encoder.filteredAcceleration	
+1059	var	sht.turret.encoder.filteredVelocity	
+1060	var	sht.turret.encoder.lastFilterTime	
+1061	var	sht.turret.encoder.lastRawChangeTime	
+1062	var	sht.turret.encoder.noiseVariance	
+1063	var	sht.turret.encoder.offset	
+1064	var	sht.turret.encoder.raw1	
+1065	var	sht.turret.encoder.raw2	
+1066	var	sht.turret.encoder.samplePeriod	
+1067	var	sht.turret.encoder.scoreMemory	
+1068	var	sht.turret.encoder.secondDifferenceCount	
+1069	var	sht.turret.encoder.secondDifferenceIndex	
+1070	var	sht.turret.encoder.smallestStep	
+1071	var	sht.turret.encoder.staleTime	
+1072	var	sht.turret.leftTurretBase.lastDirection	0=FORWARD|1=REVERSE
+1073	var	sht.turret.leftTurretBase.lastPower	
+1074	var	sht.turret.leftTurretBase.lastPulseWidth	
+1075	var	sht.turret.rightTurretBase.lastDirection	0=FORWARD|1=REVERSE
+1076	var	sht.turret.rightTurretBase.lastPower	
+1077	var	sht.turret.rightTurretBase.lastPulseWidth	
+1078	var	sht.turret.voltageCompensator.filterTau	
+1079	var	sht.turret.voltageCompensator.filtered	
+1080	var	sht.turret.voltageCompensator.lastSampleTime	
+1081	var	sht.turret.voltageCompensator.lastValidSampleTime	
+1082	var	sht.turret.voltageCompensator.nominalVolts	
+1083	var	sht.turret.voltageCompensator.rejectedSamples	
+1084	var	sht.turret.voltageCompensator.samplePeriod	
+1085	var	DrivetrainConstants.driveConfig.backLeftDirection.hasValue	0=false|1=true
+1086	var	DrivetrainConstants.driveConfig.backLeftName.hasValue	0=false|1=true
+1087	var	DrivetrainConstants.driveConfig.backRightDirection.hasValue	0=false|1=true
+1088	var	DrivetrainConstants.driveConfig.backRightName.hasValue	0=false|1=true
+1089	var	DrivetrainConstants.driveConfig.frontLeftDirection.hasValue	0=false|1=true
+1090	var	DrivetrainConstants.driveConfig.frontLeftName.hasValue	0=false|1=true
+1091	var	DrivetrainConstants.driveConfig.frontRightDirection.hasValue	0=false|1=true
+1092	var	DrivetrainConstants.driveConfig.frontRightName.hasValue	0=false|1=true
+1093	var	DrivetrainConstants.driveConfig.manualBrakeMode.hasValue	0=false|1=true
+1094	var	DrivetrainConstants.driveConfig.powerThreshold.hasValue	0=false|1=true
+1095	var	DrivetrainConstants.foresightConfig.brake.hasValue	0=false|1=true
+1096	var	DrivetrainConstants.foresightConfig.brakeAggression.hasValue	0=false|1=true
+1097	var	DrivetrainConstants.foresightConfig.brakeAtEnd.hasValue	0=false|1=true
+1098	var	DrivetrainConstants.foresightConfig.coast.hasValue	0=false|1=true
+1099	var	DrivetrainConstants.foresightConfig.coastDownToVelocity.hasValue	0=false|1=true
+1100	var	DrivetrainConstants.foresightConfig.cosineScale.hasValue	0=false|1=true
+1101	var	DrivetrainConstants.foresightConfig.forwardTranslational.hasValue	0=false|1=true
+1102	var	DrivetrainConstants.foresightConfig.headingBrakeCoefficients.hasValue	0=false|1=true
+1103	var	DrivetrainConstants.foresightConfig.headingConstraint.hasValue	0=false|1=true
+1104	var	DrivetrainConstants.foresightConfig.headingDeviationTolerance.hasValue	0=false|1=true
+1105	var	DrivetrainConstants.foresightConfig.headingDriveRatio.hasValue	0=false|1=true
+1106	var	DrivetrainConstants.foresightConfig.headingFeedback.hasValue	0=false|1=true
+1107	var	DrivetrainConstants.foresightConfig.headingStaticFF.hasValue	0=false|1=true
+1108	var	DrivetrainConstants.foresightConfig.holdPointHeadingScaling.hasValue	0=false|1=true
+1109	var	DrivetrainConstants.foresightConfig.holdPointTranslationalScaling.hasValue	0=false|1=true
+1110	var	DrivetrainConstants.foresightConfig.linearBrakeCoefficients.hasValue	0=false|1=true
+1111	var	DrivetrainConstants.foresightConfig.maxAccelerationConstraint.hasValue	0=false|1=true
+1112	var	DrivetrainConstants.foresightConfig.maxAchievableForwardVelocity.hasValue	0=false|1=true
+1113	var	DrivetrainConstants.foresightConfig.maxAchievableStrafeVelocity.hasValue	0=false|1=true
+1114	var	DrivetrainConstants.foresightConfig.maxBrakingPower.hasValue	0=false|1=true
+1115	var	DrivetrainConstants.foresightConfig.maxDecelerationConstraint.hasValue	0=false|1=true
+1116	var	DrivetrainConstants.foresightConfig.maxDecelerationScale.hasValue	0=false|1=true
+1117	var	DrivetrainConstants.foresightConfig.maxPathSpeed.hasValue	0=false|1=true
+1118	var	DrivetrainConstants.foresightConfig.maxVelocityConstraint.hasValue	0=false|1=true
+1119	var	DrivetrainConstants.foresightConfig.minCorrectionDistance.hasValue	0=false|1=true
+1120	var	DrivetrainConstants.foresightConfig.naturalForwardDeceleration.hasValue	0=false|1=true
+1121	var	DrivetrainConstants.foresightConfig.naturalStrafeDeceleration.hasValue	0=false|1=true
+1122	var	DrivetrainConstants.foresightConfig.parametricTConstraint.hasValue	0=false|1=true
+1123	var	DrivetrainConstants.foresightConfig.pathSkip.hasValue	0=false|1=true
+1124	var	DrivetrainConstants.foresightConfig.quadraticBrakeCoefficients.hasValue	0=false|1=true
+1125	var	DrivetrainConstants.foresightConfig.strafeTranslational.hasValue	0=false|1=true
+1126	var	DrivetrainConstants.foresightConfig.timeoutConstraint.hasValue	0=false|1=true
+1127	var	DrivetrainConstants.foresightConfig.translationalConstraint.hasValue	0=false|1=true
+1128	var	DrivetrainConstants.foresightConfig.translationalDeviationTolerance.hasValue	0=false|1=true
+1129	var	DrivetrainConstants.foresightConfig.velocityConstraint.hasValue	0=false|1=true
+1130	var	DrivetrainConstants.localizerConfig.encoderResolutionUnit.hasValue	0=false|1=true
+1131	var	DrivetrainConstants.localizerConfig.globalDistanceUnit.hasValue	0=false|1=true
+1132	var	DrivetrainConstants.localizerConfig.name.hasValue	0=false|1=true
+1133	var	DrivetrainConstants.localizerConfig.offsetUnits.hasValue	0=false|1=true
+1134	var	DrivetrainConstants.localizerConfig.podType.hasValue	0=false|1=true
+1135	var	DrivetrainConstants.localizerConfig.resetMode.hasValue	0=false|1=true
+1136	var	DrivetrainConstants.localizerConfig.ticksPerUnit.hasValue	0=false|1=true
+1137	var	DrivetrainConstants.localizerConfig.xPodDirection.hasValue	0=false|1=true
+1138	var	DrivetrainConstants.localizerConfig.xPodOffset.hasValue	0=false|1=true
+1139	var	DrivetrainConstants.localizerConfig.yPodDirection.hasValue	0=false|1=true
+1140	var	DrivetrainConstants.localizerConfig.yPodOffset.hasValue	0=false|1=true
+1141	var	sht.drivetrain.controller.bandwidth[0]	
+1142	var	sht.drivetrain.controller.bandwidth[1]	
+1143	var	sht.drivetrain.controller.bandwidth[2]	
+1144	var	sht.drivetrain.controller.error[0]	
+1145	var	sht.drivetrain.controller.error[1]	
+1146	var	sht.drivetrain.controller.error[2]	
+1147	var	sht.drivetrain.controller.feedback[0]	
+1148	var	sht.drivetrain.controller.feedback[1]	
+1149	var	sht.drivetrain.controller.feedback[2]	
+1150	var	sht.drivetrain.controller.feedforward[0]	
+1151	var	sht.drivetrain.controller.feedforward[1]	
+1152	var	sht.drivetrain.controller.feedforward[2]	
+1153	var	sht.drivetrain.controller.integral[0]	
+1154	var	sht.drivetrain.controller.integral[1]	
+1155	var	sht.drivetrain.controller.integral[2]	
+1156	var	sht.drivetrain.controller.kA[0]	
+1157	var	sht.drivetrain.controller.kA[1]	
+1158	var	sht.drivetrain.controller.kA[2]	
+1159	var	sht.drivetrain.controller.kD[0]	
+1160	var	sht.drivetrain.controller.kD[1]	
+1161	var	sht.drivetrain.controller.kD[2]	
+1162	var	sht.drivetrain.controller.kI[0]	
+1163	var	sht.drivetrain.controller.kI[1]	
+1164	var	sht.drivetrain.controller.kI[2]	
+1165	var	sht.drivetrain.controller.kP[0]	
+1166	var	sht.drivetrain.controller.kP[1]	
+1167	var	sht.drivetrain.controller.kP[2]	
+1168	var	sht.drivetrain.controller.kS[0]	
+1169	var	sht.drivetrain.controller.kS[1]	
+1170	var	sht.drivetrain.controller.kS[2]	
+1171	var	sht.drivetrain.controller.kV[0]	
+1172	var	sht.drivetrain.controller.kV[1]	
+1173	var	sht.drivetrain.controller.kV[2]	
+1174	var	sht.drivetrain.controller.lastRefV[0]	
+1175	var	sht.drivetrain.controller.lastRefV[1]	
+1176	var	sht.drivetrain.controller.lastRefV[2]	
+1177	var	sht.drivetrain.controller.leash[0]	
+1178	var	sht.drivetrain.controller.leash[1]	
+1179	var	sht.drivetrain.controller.leash[2]	
+1180	var	sht.drivetrain.controller.maxAccel[0]	
+1181	var	sht.drivetrain.controller.maxAccel[1]	
+1182	var	sht.drivetrain.controller.maxAccel[2]	
+1183	var	sht.drivetrain.controller.maxDecel[0]	
+1184	var	sht.drivetrain.controller.maxDecel[1]	
+1185	var	sht.drivetrain.controller.maxDecel[2]	
+1186	var	sht.drivetrain.controller.maxIntegral[0]	
+1187	var	sht.drivetrain.controller.maxIntegral[1]	
+1188	var	sht.drivetrain.controller.maxIntegral[2]	
+1189	var	sht.drivetrain.controller.power[0]	
+1190	var	sht.drivetrain.controller.power[1]	
+1191	var	sht.drivetrain.controller.power[2]	
+1192	var	sht.drivetrain.controller.refRobot[0]	
+1193	var	sht.drivetrain.controller.refRobot[1]	
+1194	var	sht.drivetrain.controller.refRobot[2]	
+1195	var	sht.drivetrain.controller.refV[0]	
+1196	var	sht.drivetrain.controller.refV[1]	
+1197	var	sht.drivetrain.controller.refV[2]	
+1198	var	sht.drivetrain.controller.slowing[0]	0=false|1=true
+1199	var	sht.drivetrain.controller.slowing[1]	0=false|1=true
+1200	var	sht.drivetrain.controller.slowing[2]	0=false|1=true
+1201	var	sht.drivetrain.controller.velocityError[0]	
+1202	var	sht.drivetrain.controller.velocityError[1]	
+1203	var	sht.drivetrain.controller.velocityError[2]	
+1204	var	sht.flywheelTuner.shots.last.baseline	
+1205	var	sht.flywheelTuner.shots.last.cost	
+1206	var	sht.flywheelTuner.shots.last.from	
+1207	var	sht.flywheelTuner.shots.last.kept	0=false|1=true
+1208	var	sht.flywheelTuner.shots.last.to	
+1209	var	sht.flywheelTuner.stability.last.baseline	
+1210	var	sht.flywheelTuner.stability.last.cost	
+1211	var	sht.flywheelTuner.stability.last.from	
+1212	var	sht.flywheelTuner.stability.last.kept	0=false|1=true
+1213	var	sht.flywheelTuner.stability.last.to	
+1214	var	sht.shooter.shot.model.degree	
+1215	var	sht.shooter.shot.model.fits	
+1216	var	sht.shooter.shot.model.maxX	
+1217	var	sht.shooter.shot.model.mean	
+1218	var	sht.shooter.shot.model.minX	
+1219	var	sht.shooter.shot.model.requested	
+1220	var	sht.shooter.shot.model.rms	
+1221	var	sht.shooter.shot.model.scale	
+1222	var	sht.shooter.shot.model.valid	0=false|1=true
+1223	var	sht.turretTuner.hold.last.baseline	
+1224	var	sht.turretTuner.hold.last.cost	
+1225	var	sht.turretTuner.hold.last.from	
+1226	var	sht.turretTuner.hold.last.kept	0=false|1=true
+1227	var	sht.turretTuner.hold.last.to	
+1228	var	sht.turretTuner.track.last.baseline	
+1229	var	sht.turretTuner.track.last.cost	
+1230	var	sht.turretTuner.track.last.from	
+1231	var	sht.turretTuner.track.last.kept	0=false|1=true
+1232	var	sht.turretTuner.track.last.to	
+1233	var	sht.flywheel.encoder.filterAcceleration[0]	
+1234	var	sht.flywheel.encoder.filterAcceleration[1]	
+1235	var	sht.flywheel.encoder.filterAcceleration[2]	
+1236	var	sht.flywheel.encoder.filterAcceleration[3]	
+1237	var	sht.flywheel.encoder.filterAcceleration[4]	
+1238	var	sht.flywheel.encoder.filterAcceleration[5]	
+1239	var	sht.flywheel.encoder.filterAcceleration[6]	
+1240	var	sht.flywheel.encoder.filterBandwidths[0]	
+1241	var	sht.flywheel.encoder.filterBandwidths[1]	
+1242	var	sht.flywheel.encoder.filterBandwidths[2]	
+1243	var	sht.flywheel.encoder.filterBandwidths[3]	
+1244	var	sht.flywheel.encoder.filterBandwidths[4]	
+1245	var	sht.flywheel.encoder.filterBandwidths[5]	
+1246	var	sht.flywheel.encoder.filterBandwidths[6]	
+1247	var	sht.flywheel.encoder.filterVelocity[0]	
+1248	var	sht.flywheel.encoder.filterVelocity[1]	
+1249	var	sht.flywheel.encoder.filterVelocity[2]	
+1250	var	sht.flywheel.encoder.filterVelocity[3]	
+1251	var	sht.flywheel.encoder.filterVelocity[4]	
+1252	var	sht.flywheel.encoder.filterVelocity[5]	
+1253	var	sht.flywheel.encoder.filterVelocity[6]	
+1254	var	sht.flywheel.encoder.p00[0]	
+1255	var	sht.flywheel.encoder.p00[1]	
+1256	var	sht.flywheel.encoder.p00[2]	
+1257	var	sht.flywheel.encoder.p00[3]	
+1258	var	sht.flywheel.encoder.p00[4]	
+1259	var	sht.flywheel.encoder.p00[5]	
+1260	var	sht.flywheel.encoder.p00[6]	
+1261	var	sht.flywheel.encoder.p01[0]	
+1262	var	sht.flywheel.encoder.p01[1]	
+1263	var	sht.flywheel.encoder.p01[2]	
+1264	var	sht.flywheel.encoder.p01[3]	
+1265	var	sht.flywheel.encoder.p01[4]	
+1266	var	sht.flywheel.encoder.p01[5]	
+1267	var	sht.flywheel.encoder.p01[6]	
+1268	var	sht.flywheel.encoder.p11[0]	
+1269	var	sht.flywheel.encoder.p11[1]	
+1270	var	sht.flywheel.encoder.p11[2]	
+1271	var	sht.flywheel.encoder.p11[3]	
+1272	var	sht.flywheel.encoder.p11[4]	
+1273	var	sht.flywheel.encoder.p11[5]	
+1274	var	sht.flywheel.encoder.p11[6]	
+1275	var	sht.flywheel.encoder.score[0]	
+1276	var	sht.flywheel.encoder.score[1]	
+1277	var	sht.flywheel.encoder.score[2]	
+1278	var	sht.flywheel.encoder.score[3]	
+1279	var	sht.flywheel.encoder.score[4]	
+1280	var	sht.flywheel.encoder.score[5]	
+1281	var	sht.flywheel.encoder.score[6]	
+1282	var	sht.flywheel.encoder.secondDifferences[0]	
+1283	var	sht.flywheel.encoder.secondDifferences[1]	
+1284	var	sht.flywheel.encoder.secondDifferences[2]	
+1285	var	sht.flywheel.encoder.secondDifferences[3]	
+1286	var	sht.flywheel.encoder.secondDifferences[4]	
+1287	var	sht.flywheel.encoder.secondDifferences[5]	
+1288	var	sht.flywheel.encoder.secondDifferences[6]	
+1289	var	sht.flywheel.encoder.secondDifferences[7]	
+1290	var	sht.flywheel.encoder.secondDifferences[8]	
+1291	var	sht.flywheel.encoder.secondDifferences[9]	
+1292	var	sht.flywheel.encoder.secondDifferences[10]	
+1293	var	sht.flywheel.encoder.secondDifferences[11]	
+1294	var	sht.flywheel.encoder.secondDifferences[12]	
+1295	var	sht.flywheel.encoder.secondDifferences[13]	
+1296	var	sht.flywheel.encoder.secondDifferences[14]	
+1297	var	sht.flywheel.encoder.secondDifferences[15]	
+1298	var	sht.flywheel.encoder.secondDifferences[16]	
+1299	var	sht.flywheel.encoder.secondDifferences[17]	
+1300	var	sht.flywheel.encoder.secondDifferences[18]	
+1301	var	sht.flywheel.encoder.secondDifferences[19]	
+1302	var	sht.flywheel.encoder.secondDifferences[20]	
+1303	var	sht.flywheel.encoder.secondDifferences[21]	
+1304	var	sht.flywheel.encoder.secondDifferences[22]	
+1305	var	sht.flywheel.encoder.secondDifferences[23]	
+1306	var	sht.flywheel.encoder.secondDifferences[24]	
+1307	var	sht.flywheel.encoder.secondDifferences[25]	
+1308	var	sht.flywheel.encoder.secondDifferences[26]	
+1309	var	sht.flywheel.encoder.secondDifferences[27]	
+1310	var	sht.flywheel.encoder.secondDifferences[28]	
+1311	var	sht.flywheel.encoder.secondDifferences[29]	
+1312	var	sht.flywheel.encoder.secondDifferences[30]	
+1313	var	sht.flywheel.encoder.secondDifferences[31]	
+1314	var	sht.flywheel.encoder.secondDifferences[32]	
+1315	var	sht.flywheel.encoder.secondDifferences[33]	
+1316	var	sht.flywheel.encoder.secondDifferences[34]	
+1317	var	sht.flywheel.encoder.secondDifferences[35]	
+1318	var	sht.flywheel.encoder.secondDifferences[36]	
+1319	var	sht.flywheel.encoder.secondDifferences[37]	
+1320	var	sht.flywheel.encoder.secondDifferences[38]	
+1321	var	sht.flywheel.encoder.secondDifferences[39]	
+1322	var	sht.flywheel.encoder.secondDifferences[40]	
+1323	var	sht.flywheel.encoder.secondDifferences[41]	
+1324	var	sht.flywheel.encoder.secondDifferences[42]	
+1325	var	sht.flywheel.encoder.secondDifferences[43]	
+1326	var	sht.flywheel.encoder.secondDifferences[44]	
+1327	var	sht.flywheel.encoder.secondDifferences[45]	
+1328	var	sht.flywheel.encoder.secondDifferences[46]	
+1329	var	sht.flywheel.encoder.secondDifferences[47]	
+1330	var	sht.flywheel.encoder.secondDifferences[48]	
+1331	var	sht.flywheel.encoder.secondDifferences[49]	
+1332	var	sht.flywheel.encoder.secondDifferences[50]	
+1333	var	sht.flywheel.encoder.secondDifferences[51]	
+1334	var	sht.flywheel.encoder.secondDifferences[52]	
+1335	var	sht.flywheel.encoder.secondDifferences[53]	
+1336	var	sht.flywheel.encoder.secondDifferences[54]	
+1337	var	sht.flywheel.encoder.secondDifferences[55]	
+1338	var	sht.flywheel.encoder.secondDifferences[56]	
+1339	var	sht.flywheel.encoder.secondDifferences[57]	
+1340	var	sht.flywheel.encoder.secondDifferences[58]	
+1341	var	sht.flywheel.encoder.secondDifferences[59]	
+1342	var	sht.flywheel.encoder.secondDifferences[60]	
+1343	var	sht.flywheel.encoder.secondDifferences[61]	
+1344	var	sht.flywheel.encoder.secondDifferences[62]	
+1345	var	sht.flywheel.encoder.secondDifferences[63]	
+1346	var	sht.flywheel.encoder.sortBuffer[0]	
+1347	var	sht.flywheel.encoder.sortBuffer[1]	
+1348	var	sht.flywheel.encoder.sortBuffer[2]	
+1349	var	sht.flywheel.encoder.sortBuffer[3]	
+1350	var	sht.flywheel.encoder.sortBuffer[4]	
+1351	var	sht.flywheel.encoder.sortBuffer[5]	
+1352	var	sht.flywheel.encoder.sortBuffer[6]	
+1353	var	sht.flywheel.encoder.sortBuffer[7]	
+1354	var	sht.flywheel.encoder.sortBuffer[8]	
+1355	var	sht.flywheel.encoder.sortBuffer[9]	
+1356	var	sht.flywheel.encoder.sortBuffer[10]	
+1357	var	sht.flywheel.encoder.sortBuffer[11]	
+1358	var	sht.flywheel.encoder.sortBuffer[12]	
+1359	var	sht.flywheel.encoder.sortBuffer[13]	
+1360	var	sht.flywheel.encoder.sortBuffer[14]	
+1361	var	sht.flywheel.encoder.sortBuffer[15]	
+1362	var	sht.flywheel.encoder.sortBuffer[16]	
+1363	var	sht.flywheel.encoder.sortBuffer[17]	
+1364	var	sht.flywheel.encoder.sortBuffer[18]	
+1365	var	sht.flywheel.encoder.sortBuffer[19]	
+1366	var	sht.flywheel.encoder.sortBuffer[20]	
+1367	var	sht.flywheel.encoder.sortBuffer[21]	
+1368	var	sht.flywheel.encoder.sortBuffer[22]	
+1369	var	sht.flywheel.encoder.sortBuffer[23]	
+1370	var	sht.flywheel.encoder.sortBuffer[24]	
+1371	var	sht.flywheel.encoder.sortBuffer[25]	
+1372	var	sht.flywheel.encoder.sortBuffer[26]	
+1373	var	sht.flywheel.encoder.sortBuffer[27]	
+1374	var	sht.flywheel.encoder.sortBuffer[28]	
+1375	var	sht.flywheel.encoder.sortBuffer[29]	
+1376	var	sht.flywheel.encoder.sortBuffer[30]	
+1377	var	sht.flywheel.encoder.sortBuffer[31]	
+1378	var	sht.flywheel.encoder.sortBuffer[32]	
+1379	var	sht.flywheel.encoder.sortBuffer[33]	
+1380	var	sht.flywheel.encoder.sortBuffer[34]	
+1381	var	sht.flywheel.encoder.sortBuffer[35]	
+1382	var	sht.flywheel.encoder.sortBuffer[36]	
+1383	var	sht.flywheel.encoder.sortBuffer[37]	
+1384	var	sht.flywheel.encoder.sortBuffer[38]	
+1385	var	sht.flywheel.encoder.sortBuffer[39]	
+1386	var	sht.flywheel.encoder.sortBuffer[40]	
+1387	var	sht.flywheel.encoder.sortBuffer[41]	
+1388	var	sht.flywheel.encoder.sortBuffer[42]	
+1389	var	sht.flywheel.encoder.sortBuffer[43]	
+1390	var	sht.flywheel.encoder.sortBuffer[44]	
+1391	var	sht.flywheel.encoder.sortBuffer[45]	
+1392	var	sht.flywheel.encoder.sortBuffer[46]	
+1393	var	sht.flywheel.encoder.sortBuffer[47]	
+1394	var	sht.flywheel.encoder.sortBuffer[48]	
+1395	var	sht.flywheel.encoder.sortBuffer[49]	
+1396	var	sht.flywheel.encoder.sortBuffer[50]	
+1397	var	sht.flywheel.encoder.sortBuffer[51]	
+1398	var	sht.flywheel.encoder.sortBuffer[52]	
+1399	var	sht.flywheel.encoder.sortBuffer[53]	
+1400	var	sht.flywheel.encoder.sortBuffer[54]	
+1401	var	sht.flywheel.encoder.sortBuffer[55]	
+1402	var	sht.flywheel.encoder.sortBuffer[56]	
+1403	var	sht.flywheel.encoder.sortBuffer[57]	
+1404	var	sht.flywheel.encoder.sortBuffer[58]	
+1405	var	sht.flywheel.encoder.sortBuffer[59]	
+1406	var	sht.flywheel.encoder.sortBuffer[60]	
+1407	var	sht.flywheel.encoder.sortBuffer[61]	
+1408	var	sht.flywheel.encoder.sortBuffer[62]	
+1409	var	sht.flywheel.encoder.sortBuffer[63]	
+1410	var	sht.flywheel.encoder.weight[0]	
+1411	var	sht.flywheel.encoder.weight[1]	
+1412	var	sht.flywheel.encoder.weight[2]	
+1413	var	sht.flywheel.encoder.weight[3]	
+1414	var	sht.flywheel.encoder.weight[4]	
+1415	var	sht.flywheel.encoder.weight[5]	
+1416	var	sht.flywheel.encoder.weight[6]	
+1417	var	sht.follower.algorithm.allocator.headingFeedforward	
+1418	var	sht.follower.algorithm.allocator.headingPower	
+1419	var	sht.follower.algorithm.naturalDeceleration.x	
+1420	var	sht.follower.algorithm.naturalDeceleration.y	
+1421	var	sht.follower.algorithm.timer.startTime	
+1422	var	sht.follower.drivetrain.drivePowers.forward	
+1423	var	sht.follower.drivetrain.drivePowers.strafe	
+1424	var	sht.follower.drivetrain.drivePowers.turn	
+1425	var	sht.follower.drivetrain.wheelPowers[0]	
+1426	var	sht.follower.drivetrain.wheelPowers[1]	
+1427	var	sht.follower.drivetrain.wheelPowers[2]	
+1428	var	sht.follower.drivetrain.wheelPowers[3]	
+1429	var	sht.follower.holdEnd.value	0=false|1=true
+1430	var	sht.turret.encoder.filterAcceleration[0]	
+1431	var	sht.turret.encoder.filterAcceleration[1]	
+1432	var	sht.turret.encoder.filterAcceleration[2]	
+1433	var	sht.turret.encoder.filterAcceleration[3]	
+1434	var	sht.turret.encoder.filterAcceleration[4]	
+1435	var	sht.turret.encoder.filterAcceleration[5]	
+1436	var	sht.turret.encoder.filterAcceleration[6]	
+1437	var	sht.turret.encoder.filterBandwidths[0]	
+1438	var	sht.turret.encoder.filterBandwidths[1]	
+1439	var	sht.turret.encoder.filterBandwidths[2]	
+1440	var	sht.turret.encoder.filterBandwidths[3]	
+1441	var	sht.turret.encoder.filterBandwidths[4]	
+1442	var	sht.turret.encoder.filterBandwidths[5]	
+1443	var	sht.turret.encoder.filterBandwidths[6]	
+1444	var	sht.turret.encoder.filterVelocity[0]	
+1445	var	sht.turret.encoder.filterVelocity[1]	
+1446	var	sht.turret.encoder.filterVelocity[2]	
+1447	var	sht.turret.encoder.filterVelocity[3]	
+1448	var	sht.turret.encoder.filterVelocity[4]	
+1449	var	sht.turret.encoder.filterVelocity[5]	
+1450	var	sht.turret.encoder.filterVelocity[6]	
+1451	var	sht.turret.encoder.motor.lastTolerance	
+1452	var	sht.turret.encoder.motor.lastVelocity	
+1453	var	sht.turret.encoder.motor.lastVelocityUnit	0=DEGREES|1=RADIANS
+1454	var	sht.turret.encoder.motor.commandedPower	
+1455	var	sht.turret.encoder.motor.commandedPowerNs	
+1456	var	sht.turret.encoder.motor.hasTargetPosition	0=false|1=true
+1457	var	sht.turret.encoder.motor.lastDirection	0=FORWARD|1=REVERSE
+1458	var	sht.turret.encoder.motor.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+1459	var	sht.turret.encoder.motor.lastPower	
+1460	var	sht.turret.encoder.motor.lastTargetPosition	
+1461	var	sht.turret.encoder.motor.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+1462	var	sht.turret.encoder.motor.observedCurrentAmps	
+1463	var	sht.turret.encoder.motor.observedCurrentNs	
+1464	var	sht.turret.encoder.motor.observedVelocity	
+1465	var	sht.turret.encoder.motor.observedVelocityNs	
+1466	var	sht.turret.encoder.motor.windingResistanceOhms	
+1467	var	sht.turret.encoder.p00[0]	
+1468	var	sht.turret.encoder.p00[1]	
+1469	var	sht.turret.encoder.p00[2]	
+1470	var	sht.turret.encoder.p00[3]	
+1471	var	sht.turret.encoder.p00[4]	
+1472	var	sht.turret.encoder.p00[5]	
+1473	var	sht.turret.encoder.p00[6]	
+1474	var	sht.turret.encoder.p01[0]	
+1475	var	sht.turret.encoder.p01[1]	
+1476	var	sht.turret.encoder.p01[2]	
+1477	var	sht.turret.encoder.p01[3]	
+1478	var	sht.turret.encoder.p01[4]	
+1479	var	sht.turret.encoder.p01[5]	
+1480	var	sht.turret.encoder.p01[6]	
+1481	var	sht.turret.encoder.p11[0]	
+1482	var	sht.turret.encoder.p11[1]	
+1483	var	sht.turret.encoder.p11[2]	
+1484	var	sht.turret.encoder.p11[3]	
+1485	var	sht.turret.encoder.p11[4]	
+1486	var	sht.turret.encoder.p11[5]	
+1487	var	sht.turret.encoder.p11[6]	
+1488	var	sht.turret.encoder.score[0]	
+1489	var	sht.turret.encoder.score[1]	
+1490	var	sht.turret.encoder.score[2]	
+1491	var	sht.turret.encoder.score[3]	
+1492	var	sht.turret.encoder.score[4]	
+1493	var	sht.turret.encoder.score[5]	
+1494	var	sht.turret.encoder.score[6]	
+1495	var	sht.turret.encoder.secondDifferences[0]	
+1496	var	sht.turret.encoder.secondDifferences[1]	
+1497	var	sht.turret.encoder.secondDifferences[2]	
+1498	var	sht.turret.encoder.secondDifferences[3]	
+1499	var	sht.turret.encoder.secondDifferences[4]	
+1500	var	sht.turret.encoder.secondDifferences[5]	
+1501	var	sht.turret.encoder.secondDifferences[6]	
+1502	var	sht.turret.encoder.secondDifferences[7]	
+1503	var	sht.turret.encoder.secondDifferences[8]	
+1504	var	sht.turret.encoder.secondDifferences[9]	
+1505	var	sht.turret.encoder.secondDifferences[10]	
+1506	var	sht.turret.encoder.secondDifferences[11]	
+1507	var	sht.turret.encoder.secondDifferences[12]	
+1508	var	sht.turret.encoder.secondDifferences[13]	
+1509	var	sht.turret.encoder.secondDifferences[14]	
+1510	var	sht.turret.encoder.secondDifferences[15]	
+1511	var	sht.turret.encoder.secondDifferences[16]	
+1512	var	sht.turret.encoder.secondDifferences[17]	
+1513	var	sht.turret.encoder.secondDifferences[18]	
+1514	var	sht.turret.encoder.secondDifferences[19]	
+1515	var	sht.turret.encoder.secondDifferences[20]	
+1516	var	sht.turret.encoder.secondDifferences[21]	
+1517	var	sht.turret.encoder.secondDifferences[22]	
+1518	var	sht.turret.encoder.secondDifferences[23]	
+1519	var	sht.turret.encoder.secondDifferences[24]	
+1520	var	sht.turret.encoder.secondDifferences[25]	
+1521	var	sht.turret.encoder.secondDifferences[26]	
+1522	var	sht.turret.encoder.secondDifferences[27]	
+1523	var	sht.turret.encoder.secondDifferences[28]	
+1524	var	sht.turret.encoder.secondDifferences[29]	
+1525	var	sht.turret.encoder.secondDifferences[30]	
+1526	var	sht.turret.encoder.secondDifferences[31]	
+1527	var	sht.turret.encoder.secondDifferences[32]	
+1528	var	sht.turret.encoder.secondDifferences[33]	
+1529	var	sht.turret.encoder.secondDifferences[34]	
+1530	var	sht.turret.encoder.secondDifferences[35]	
+1531	var	sht.turret.encoder.secondDifferences[36]	
+1532	var	sht.turret.encoder.secondDifferences[37]	
+1533	var	sht.turret.encoder.secondDifferences[38]	
+1534	var	sht.turret.encoder.secondDifferences[39]	
+1535	var	sht.turret.encoder.secondDifferences[40]	
+1536	var	sht.turret.encoder.secondDifferences[41]	
+1537	var	sht.turret.encoder.secondDifferences[42]	
+1538	var	sht.turret.encoder.secondDifferences[43]	
+1539	var	sht.turret.encoder.secondDifferences[44]	
+1540	var	sht.turret.encoder.secondDifferences[45]	
+1541	var	sht.turret.encoder.secondDifferences[46]	
+1542	var	sht.turret.encoder.secondDifferences[47]	
+1543	var	sht.turret.encoder.secondDifferences[48]	
+1544	var	sht.turret.encoder.secondDifferences[49]	
+1545	var	sht.turret.encoder.secondDifferences[50]	
+1546	var	sht.turret.encoder.secondDifferences[51]	
+1547	var	sht.turret.encoder.secondDifferences[52]	
+1548	var	sht.turret.encoder.secondDifferences[53]	
+1549	var	sht.turret.encoder.secondDifferences[54]	
+1550	var	sht.turret.encoder.secondDifferences[55]	
+1551	var	sht.turret.encoder.secondDifferences[56]	
+1552	var	sht.turret.encoder.secondDifferences[57]	
+1553	var	sht.turret.encoder.secondDifferences[58]	
+1554	var	sht.turret.encoder.secondDifferences[59]	
+1555	var	sht.turret.encoder.secondDifferences[60]	
+1556	var	sht.turret.encoder.secondDifferences[61]	
+1557	var	sht.turret.encoder.secondDifferences[62]	
+1558	var	sht.turret.encoder.secondDifferences[63]	
+1559	var	sht.turret.encoder.sortBuffer[0]	
+1560	var	sht.turret.encoder.sortBuffer[1]	
+1561	var	sht.turret.encoder.sortBuffer[2]	
+1562	var	sht.turret.encoder.sortBuffer[3]	
+1563	var	sht.turret.encoder.sortBuffer[4]	
+1564	var	sht.turret.encoder.sortBuffer[5]	
+1565	var	sht.turret.encoder.sortBuffer[6]	
+1566	var	sht.turret.encoder.sortBuffer[7]	
+1567	var	sht.turret.encoder.sortBuffer[8]	
+1568	var	sht.turret.encoder.sortBuffer[9]	
+1569	var	sht.turret.encoder.sortBuffer[10]	
+1570	var	sht.turret.encoder.sortBuffer[11]	
+1571	var	sht.turret.encoder.sortBuffer[12]	
+1572	var	sht.turret.encoder.sortBuffer[13]	
+1573	var	sht.turret.encoder.sortBuffer[14]	
+1574	var	sht.turret.encoder.sortBuffer[15]	
+1575	var	sht.turret.encoder.sortBuffer[16]	
+1576	var	sht.turret.encoder.sortBuffer[17]	
+1577	var	sht.turret.encoder.sortBuffer[18]	
+1578	var	sht.turret.encoder.sortBuffer[19]	
+1579	var	sht.turret.encoder.sortBuffer[20]	
+1580	var	sht.turret.encoder.sortBuffer[21]	
+1581	var	sht.turret.encoder.sortBuffer[22]	
+1582	var	sht.turret.encoder.sortBuffer[23]	
+1583	var	sht.turret.encoder.sortBuffer[24]	
+1584	var	sht.turret.encoder.sortBuffer[25]	
+1585	var	sht.turret.encoder.sortBuffer[26]	
+1586	var	sht.turret.encoder.sortBuffer[27]	
+1587	var	sht.turret.encoder.sortBuffer[28]	
+1588	var	sht.turret.encoder.sortBuffer[29]	
+1589	var	sht.turret.encoder.sortBuffer[30]	
+1590	var	sht.turret.encoder.sortBuffer[31]	
+1591	var	sht.turret.encoder.sortBuffer[32]	
+1592	var	sht.turret.encoder.sortBuffer[33]	
+1593	var	sht.turret.encoder.sortBuffer[34]	
+1594	var	sht.turret.encoder.sortBuffer[35]	
+1595	var	sht.turret.encoder.sortBuffer[36]	
+1596	var	sht.turret.encoder.sortBuffer[37]	
+1597	var	sht.turret.encoder.sortBuffer[38]	
+1598	var	sht.turret.encoder.sortBuffer[39]	
+1599	var	sht.turret.encoder.sortBuffer[40]	
+1600	var	sht.turret.encoder.sortBuffer[41]	
+1601	var	sht.turret.encoder.sortBuffer[42]	
+1602	var	sht.turret.encoder.sortBuffer[43]	
+1603	var	sht.turret.encoder.sortBuffer[44]	
+1604	var	sht.turret.encoder.sortBuffer[45]	
+1605	var	sht.turret.encoder.sortBuffer[46]	
+1606	var	sht.turret.encoder.sortBuffer[47]	
+1607	var	sht.turret.encoder.sortBuffer[48]	
+1608	var	sht.turret.encoder.sortBuffer[49]	
+1609	var	sht.turret.encoder.sortBuffer[50]	
+1610	var	sht.turret.encoder.sortBuffer[51]	
+1611	var	sht.turret.encoder.sortBuffer[52]	
+1612	var	sht.turret.encoder.sortBuffer[53]	
+1613	var	sht.turret.encoder.sortBuffer[54]	
+1614	var	sht.turret.encoder.sortBuffer[55]	
+1615	var	sht.turret.encoder.sortBuffer[56]	
+1616	var	sht.turret.encoder.sortBuffer[57]	
+1617	var	sht.turret.encoder.sortBuffer[58]	
+1618	var	sht.turret.encoder.sortBuffer[59]	
+1619	var	sht.turret.encoder.sortBuffer[60]	
+1620	var	sht.turret.encoder.sortBuffer[61]	
+1621	var	sht.turret.encoder.sortBuffer[62]	
+1622	var	sht.turret.encoder.sortBuffer[63]	
+1623	var	sht.turret.encoder.weight[0]	
+1624	var	sht.turret.encoder.weight[1]	
+1625	var	sht.turret.encoder.weight[2]	
+1626	var	sht.turret.encoder.weight[3]	
+1627	var	sht.turret.encoder.weight[4]	
+1628	var	sht.turret.encoder.weight[5]	
+1629	var	sht.turret.encoder.weight[6]	
+1630	var	DrivetrainConstants.driveConfig.manualBrakeMode.value	0=false|1=true
+1631	var	DrivetrainConstants.driveConfig.powerThreshold.value	
+1632	var	DrivetrainConstants.foresightConfig.brakeAggression.value	
+1633	var	DrivetrainConstants.foresightConfig.brakeAtEnd.value	0=false|1=true
+1634	var	DrivetrainConstants.foresightConfig.coastDownToVelocity.value	
+1635	var	DrivetrainConstants.foresightConfig.cosineScale.value	0=false|1=true
+1636	var	DrivetrainConstants.foresightConfig.headingBrakeCoefficients.value.x	
+1637	var	DrivetrainConstants.foresightConfig.headingBrakeCoefficients.value.y	
+1638	var	DrivetrainConstants.foresightConfig.headingConstraint.value	
+1639	var	DrivetrainConstants.foresightConfig.headingDeviationTolerance.value	
+1640	var	DrivetrainConstants.foresightConfig.headingDriveRatio.value	
+1641	var	DrivetrainConstants.foresightConfig.holdPointHeadingScaling.value	
+1642	var	DrivetrainConstants.foresightConfig.holdPointTranslationalScaling.value	
+1643	var	DrivetrainConstants.foresightConfig.linearBrakeCoefficients.value.cols	
+1644	var	DrivetrainConstants.foresightConfig.linearBrakeCoefficients.value.rows	
+1645	var	DrivetrainConstants.foresightConfig.maxAccelerationConstraint.value	
+1646	var	DrivetrainConstants.foresightConfig.maxAchievableForwardVelocity.value	
+1647	var	DrivetrainConstants.foresightConfig.maxAchievableStrafeVelocity.value	
+1648	var	DrivetrainConstants.foresightConfig.maxBrakingPower.value	
+1649	var	DrivetrainConstants.foresightConfig.maxDecelerationConstraint.value	
+1650	var	DrivetrainConstants.foresightConfig.maxDecelerationScale.value	
+1651	var	DrivetrainConstants.foresightConfig.maxPathSpeed.value	
+1652	var	DrivetrainConstants.foresightConfig.maxVelocityConstraint.value	
+1653	var	DrivetrainConstants.foresightConfig.minCorrectionDistance.value	
+1654	var	DrivetrainConstants.foresightConfig.naturalForwardDeceleration.value	
+1655	var	DrivetrainConstants.foresightConfig.naturalStrafeDeceleration.value	
+1656	var	DrivetrainConstants.foresightConfig.parametricTConstraint.value	
+1657	var	DrivetrainConstants.foresightConfig.pathSkip.value	0=false|1=true
+1658	var	DrivetrainConstants.foresightConfig.quadraticBrakeCoefficients.value.cols	
+1659	var	DrivetrainConstants.foresightConfig.quadraticBrakeCoefficients.value.rows	
+1660	var	DrivetrainConstants.foresightConfig.timeoutConstraint.value	
+1661	var	DrivetrainConstants.foresightConfig.translationalConstraint.value	
+1662	var	DrivetrainConstants.foresightConfig.translationalDeviationTolerance.value	
+1663	var	DrivetrainConstants.foresightConfig.velocityConstraint.value	
+1664	var	DrivetrainConstants.localizerConfig.xPodOffset.value	
+1665	var	DrivetrainConstants.localizerConfig.yPodOffset.value	
+1666	var	sht.shooter.shot.model.coeffs[0]	
+1667	var	sht.shooter.shot.model.coeffs[1]	
+1668	var	sht.shooter.shot.model.coeffs[2]	
+1669	var	sht.shooter.shot.model.coeffs[3]	
+1670	var	sht.follower.localizer.motionState.twist.omega	
+1671	var	sht.follower.localizer.motionState.twist.vx	
+1672	var	sht.follower.localizer.motionState.twist.vy	
+1673	var	sht.follower.localizer.motionState.velocity.omega	
+1674	var	sht.follower.localizer.motionState.velocity.vx	
+1675	var	sht.follower.localizer.motionState.velocity.vy	
+1676	var	DrivetrainConstants.foresightConfig.linearBrakeCoefficients.value.data[0]	
+1677	var	DrivetrainConstants.foresightConfig.linearBrakeCoefficients.value.data[1]	
+1678	var	DrivetrainConstants.foresightConfig.linearBrakeCoefficients.value.data[2]	
+1679	var	DrivetrainConstants.foresightConfig.linearBrakeCoefficients.value.data[3]	
+1680	var	DrivetrainConstants.foresightConfig.quadraticBrakeCoefficients.value.data[0]	
+1681	var	DrivetrainConstants.foresightConfig.quadraticBrakeCoefficients.value.data[1]	
+1682	var	DrivetrainConstants.foresightConfig.quadraticBrakeCoefficients.value.data[2]	
+1683	var	DrivetrainConstants.foresightConfig.quadraticBrakeCoefficients.value.data[3]	
+1684	phase	phase.init_done	
+1685	phase	phase.start	
+1686	write	shooter.setPower	
+1687	read	shooter.getCurrentPosition	
+1688	read	turretEncoder.getCurrentPosition	
+1689	phase	sync	
+1690	write	blocker.setPosition	
+1691	write	dropdownleft.setPosition	
+1692	write	dropdownright.setPosition	
+1693	read	shooter.getVelocity	
+1694	read	turretEncoder.getVelocity	
+1695	write	lturret.setPower	
+1696	write	rturret.setPower	
+1697	write	lf.setPower	
+1698	write	rf.setPower	
+1699	write	lb.setPower	
+1700	write	rb.setPower	
+1701	var	sht.gainsRow[0]	
+1702	var	sht.gainsRow[1]	
+1703	var	sht.gainsRow[2]	
+1704	var	sht.gainsRow[3]	
+1705	var	sht.gainsRow[4]	
+1706	var	sht.gainsRow[5]	
+1707	var	sht.gainsRow[6]	
+1708	var	sht.gainsRow[7]	
+1709	var	sht.gainsRow[8]	
+1710	var	sht.gainsRow[9]	
+1711	var	sht.gainsRow[10]	
+1712	var	sht.gainsRow[11]	
+1713	var	sht.gainsRow[12]	
+1714	var	sht.gainsRow[13]	
+1715	var	sht.gainsRow[14]	
+1716	var	sht.gainsRow[15]	
+1717	var	sht.gainsRow[16]	
+1718	var	sht.gainsRow[17]	
+1719	var	sht.gainsRow[18]	
+1720	var	sht.gainsRow[19]	
+1721	var	sht.loopRow[0]	
+1722	var	sht.loopRow[1]	
+1723	var	sht.loopRow[2]	
+1724	var	sht.loopRow[3]	
+1725	var	sht.loopRow[4]	
+1726	var	sht.loopRow[5]	
+1727	var	sht.loopRow[6]	
+1728	var	sht.loopRow[7]	
+1729	var	sht.loopRow[8]	
+1730	var	sht.loopRow[9]	
+1731	var	sht.loopRow[10]	
+1732	var	sht.loopRow[11]	
+1733	var	sht.loopRow[12]	
+1734	var	sht.loopRow[13]	
+1735	var	sht.loopRow[14]	
+1736	var	sht.loopRow[15]	
+1737	var	sht.loopRow[16]	
+1738	var	sht.loopRow[17]	
+1739	var	sht.loopRow[18]	
+1740	var	sht.loopRow[19]	
+1741	var	sht.loopRow[20]	
+1742	var	sht.loopRow[21]	
+1743	var	sht.loopRow[22]	
+1744	var	sht.loopRow[23]	
+1745	var	sht.loopRow[24]	
+1746	var	sht.loopRow[25]	
+1747	var	sht.loopRow[26]	
+1748	var	sht.loopRow[27]	
+1749	var	sht.loopRow[28]	
+1750	var	sht.loopRow[29]	
+1751	var	sht.loopRow[30]	
+1752	var	sht.loopRow[31]	
+1753	var	sht.loopRow[32]	
+1754	var	sht.loopRow[33]	
+1755	var	sht.loopRow[34]	
+1756	var	sht.loopRow[35]	
+1757	var	sht.loopRow[36]	
+1758	var	sht.loopRow[37]	
+1759	var	sht.loopRow[38]	
+1760	var	sht.shooter.currentRobotPose.heading	
+1761	var	sht.shooter.currentRobotPose.x	
+1762	var	sht.shooter.currentRobotPose.y	
+1763	var	sht.shooter.goalCoordinate.heading	
+1764	var	sht.shooter.goalCoordinate.x	
+1765	var	sht.shooter.goalCoordinate.y	
+1766	var	sht.shooter.turretPose.heading	
+1767	var	sht.shooter.turretPose.x	
+1768	var	sht.shooter.turretPose.y	
+1769	var	sht.shooter.virtualGoal.heading	
+1770	var	sht.shooter.virtualGoal.x	
+1771	var	sht.shooter.virtualGoal.y	
+1772	read	Control Hub.getCurrent	
+1773	read	Expansion Hub 2.getCurrent	
+1774	read	lf.getCurrent	
+1775	read	lf.getVelocity	
+1776	read	rf.getCurrent	
+1777	read	rf.getVelocity	
+1778	read	lb.getCurrent	
+1779	read	lb.getVelocity	
+1780	read	rb.getCurrent	
+1781	read	rb.getVelocity	
+1782	read	shooter.getCurrent	
+1783	read	turretEncoder.getCurrent	
+1784	read	Control Hub.getInputVoltage	
+1785	read	Control Hub.getAuxiliaryVoltage	
+1786	read	Control Hub.getI2cBusCurrent	
+1787	read	Control Hub.getGpioBusCurrent	
+1788	read	Control Hub.getTemperature	
+1789	read	Expansion Hub 2.getInputVoltage	
+1790	read	Expansion Hub 2.getAuxiliaryVoltage	
+1791	read	Expansion Hub 2.getI2cBusCurrent	
+1792	read	Expansion Hub 2.getGpioBusCurrent	
+1793	read	Expansion Hub 2.getTemperature	
+1794	phase	sync	
+1795	phase	sync	
+1796	phase	sync	
+1797	phase	sync	
+1798	phase	sync	
+1799	phase	sync	
+1800	phase	sync	
+1801	phase	sync	
+1802	phase	sync	
+1803	phase	sync	
+1804	phase	sync	
+1805	phase	sync	
+1806	phase	sync	
+1807	phase	sync	
+1808	phase	sync	
+1809	phase	sync	
+1810	phase	sync	
+1811	phase	sync	
+1812	phase	sync	
+1813	phase	sync	
+1814	phase	sync	
+1815	phase	sync	
+1816	phase	sync	
+1817	phase	sync	
+1818	phase	sync	
+1819	phase	sync	
+1820	phase	sync	
+1821	phase	sync	
+1822	phase	sync	
+1823	phase	sync	
+1824	phase	sync	
+1825	phase	sync	
+1826	phase	sync	
+1827	phase	sync	
+1828	phase	sync	
+1829	phase	sync	
+1830	phase	sync	
+1831	phase	sync	
+1832	phase	sync	
+1833	phase	sync	
+1834	phase	sync	
+1835	phase	sync	
+1836	phase	sync	
+1837	phase	sync	
+1838	phase	sync	
+1839	phase	sync	
+1840	phase	sync	
+1841	phase	sync	
+1842	phase	sync	
+1843	phase	sync	
+1844	phase	sync	
+1845	phase	sync	
+1846	phase	sync	
+1847	phase	phase.stop	

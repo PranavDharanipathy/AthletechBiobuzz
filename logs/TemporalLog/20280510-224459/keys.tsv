@@ -1,0 +1,1751 @@
+id	kind	name	labels
+0	loop	loop	
+1	meta	temporal.watch_us	
+2	meta	temporal.dropped_records	
+3	meta	blaze.dropped_samples	
+4	blaze	blaze.bulk.control_hub	
+5	blaze	blaze.bulk.expansion_hub	
+6	blaze	blaze.pinpoint.x_raw	
+7	blaze	blaze.pinpoint.y_raw	
+8	blaze	blaze.pinpoint.heading_rad	
+9	blaze	blaze.pinpoint.vx_raw	
+10	blaze	blaze.pinpoint.vy_raw	
+11	blaze	blaze.pinpoint.omega_rad_s	
+12	phase	phase.init	
+13	write	blocker.setDirection	0=FORWARD|1=REVERSE
+14	write	shooter.setDirection	0=FORWARD|1=REVERSE
+15	write	shooter.setMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+16	write	lturret.setDirection	0=FORWARD|1=REVERSE
+17	write	rturret.setDirection	0=FORWARD|1=REVERSE
+18	read	turretEncoder.getMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+19	write	turretEncoder.setMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+20	write	lf.setZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+21	write	rf.setZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+22	write	lb.setZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+23	write	rb.setZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+24	write	rf.setDirection	0=FORWARD|1=REVERSE
+25	write	rb.setDirection	0=FORWARD|1=REVERSE
+26	var	teleop.fromAuto	0=false|1=true
+27	var	FieldConstants.BLUE_GOAL_CLOSE_X	
+28	var	FieldConstants.BLUE_GOAL_CLOSE_Y	
+29	var	FieldConstants.BLUE_GOAL_FAR_X	
+30	var	FieldConstants.BLUE_GOAL_FAR_Y	
+31	var	FieldConstants.FIELD_SIZE	
+32	var	FieldConstants.RED_GOAL_CLOSE_X	
+33	var	FieldConstants.RED_GOAL_CLOSE_Y	
+34	var	FieldConstants.RED_GOAL_FAR_X	
+35	var	FieldConstants.RED_GOAL_FAR_Y	
+36	var	FieldConstants.ROBOT_CENTER_TO_FRONT	
+37	var	FieldConstants.ROBOT_CENTER_TO_SIDE	
+38	var	GeneralConstants.BULK_CACHING_MODE	0=OFF|1=MANUAL|2=AUTO
+39	var	GeneralConstants.JOYSTICK_MINIMUM	
+40	var	GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME	
+41	var	GeneralConstants.TRIGGER_THRESHOLD	
+42	var	DrivetrainConstants.DRIVE_ACCEL_FRACTION	
+43	var	DrivetrainConstants.DRIVE_DAMPING	
+44	var	DrivetrainConstants.DRIVE_HOLD_ENABLED	0=false|1=true
+45	var	DrivetrainConstants.DRIVE_INTEGRAL_RATIO	
+46	var	DrivetrainConstants.DRIVE_LEASH_DEGREES	
+47	var	DrivetrainConstants.DRIVE_LEASH_INCHES	
+48	var	DrivetrainConstants.DRIVE_MAX_INTEGRAL_POWER	
+49	var	DrivetrainConstants.DRIVE_VOLTAGE_FILTER_TAU	
+50	var	DrivetrainConstants.DRIVE_VOLTAGE_SAMPLE_PERIOD	
+51	var	TunedConstants.DRIVE_FORWARD_BANDWIDTH	
+52	var	TunedConstants.DRIVE_FORWARD_KA	
+53	var	TunedConstants.DRIVE_FORWARD_KS	
+54	var	TunedConstants.DRIVE_FORWARD_KV	
+55	var	TunedConstants.DRIVE_FORWARD_MAX_ACCEL	
+56	var	TunedConstants.DRIVE_FORWARD_MAX_DECEL	
+57	var	TunedConstants.DRIVE_STRAFE_BANDWIDTH	
+58	var	TunedConstants.DRIVE_STRAFE_KA	
+59	var	TunedConstants.DRIVE_STRAFE_KS	
+60	var	TunedConstants.DRIVE_STRAFE_KV	
+61	var	TunedConstants.DRIVE_STRAFE_MAX_ACCEL	
+62	var	TunedConstants.DRIVE_STRAFE_MAX_DECEL	
+63	var	TunedConstants.DRIVE_TURN_BANDWIDTH	
+64	var	TunedConstants.DRIVE_TURN_KA	
+65	var	TunedConstants.DRIVE_TURN_KS	
+66	var	TunedConstants.DRIVE_TURN_KV	
+67	var	TunedConstants.DRIVE_TURN_MAX_ACCEL	
+68	var	TunedConstants.DRIVE_TURN_MAX_DECEL	
+69	var	TunedConstants.FLYWHEEL_FILTER_MAX_BANDWIDTH	
+70	var	TunedConstants.FLYWHEEL_FILTER_MIN_BANDWIDTH	
+71	var	TunedConstants.FLYWHEEL_FILTER_SCORE_MEMORY	
+72	var	TunedConstants.FLYWHEEL_FILTER_STALE_TIME	
+73	var	TunedConstants.FLYWHEEL_VIBRATION_RMS	
+74	var	TunedConstants.FLYWHEEL_VOLTAGE_FILTER_TAU	
+75	var	TunedConstants.FLYWHEEL_VOLTAGE_SAMPLE_PERIOD	
+76	var	TunedConstants.LOOP_TIME_MS	
+77	var	TunedConstants.LOOP_TIME_P95_MS	
+78	var	TunedConstants.SHOT_GATE_DWELL	
+79	var	TunedConstants.SHOT_GATE_ENTER_BAND	
+80	var	TunedConstants.SHOT_GATE_HOLD_BAND	
+81	var	TunedConstants.TURRET_BANDWIDTH	
+82	var	TunedConstants.TURRET_BREAKAWAY_FRICTION	
+83	var	TunedConstants.TURRET_DAMPING	
+84	var	TunedConstants.TURRET_DEAD_TIME	
+85	var	TunedConstants.TURRET_FILTER_MAX_BANDWIDTH	
+86	var	TunedConstants.TURRET_FILTER_MIN_BANDWIDTH	
+87	var	TunedConstants.TURRET_FILTER_SCORE_MEMORY	
+88	var	TunedConstants.TURRET_FILTER_STALE_TIME	
+89	var	TunedConstants.TURRET_FRICTION_SCALE	
+90	var	TunedConstants.TURRET_GAIN	
+91	var	TunedConstants.TURRET_INTEGRAL_RATIO	
+92	var	TunedConstants.TURRET_KINETIC_FRICTION	
+93	var	TunedConstants.TURRET_MAX_ACCELERATION	
+94	var	TunedConstants.TURRET_MAX_DECELERATION	
+95	var	TunedConstants.TURRET_MAX_SPEED	
+96	var	TunedConstants.TURRET_SHAKE_BANDWIDTH	
+97	var	TunedConstants.TURRET_START_DELAY	
+98	var	TunedConstants.TURRET_TIME_CONSTANT	
+99	var	TunedConstants.TURRET_VIBRATION_RMS	
+100	var	TunedConstants.TURRET_VOLTAGE_FILTER_TAU	
+101	var	TunedConstants.TURRET_VOLTAGE_SAMPLE_PERIOD	
+102	var	FlywheelConstants.FLYWHEEL_ACCEL_PER_VOLT	
+103	var	FlywheelConstants.FLYWHEEL_FEED_BOOST_VOLTS	
+104	var	FlywheelConstants.FLYWHEEL_LOAD_OBSERVER_TIME	
+105	var	FlywheelConstants.FLYWHEEL_MAX_LOAD_VOLTS	
+106	var	FlywheelConstants.FLYWHEEL_MOTOR_DIRECTION	0=FORWARD|1=REVERSE
+107	var	FlywheelConstants.FLYWHEEL_NOMINAL_VOLTS	
+108	var	FlywheelConstants.FLYWHEEL_SHOT_DETECT_DROP	
+109	var	FlywheelConstants.FLYWHEEL_SHOT_KICK_TIME	
+110	var	FlywheelConstants.FLYWHEEL_SHOT_KICK_VOLTS	
+111	var	FlywheelConstants.FLYWHEEL_STABILITY_MARGIN_OF_ERROR	
+112	var	FlywheelConstants.FLYWHEEL_TICKS_PER_REV	
+113	var	FlywheelConstants.FLYWHEEL_VELOCITY_MARGIN_OF_ERROR	
+114	var	FlywheelConstants.FLYWHEEL_VOLTAGE_FILTER_TAU	
+115	var	FlywheelConstants.FLYWHEEL_VOLTAGE_SAMPLE_PERIOD	
+116	var	FlywheelConstants.SHOT_GATE_DWELL	
+117	var	FlywheelConstants.SHOT_GATE_ENABLED	0=false|1=true
+118	var	FlywheelConstants.SHOT_GATE_ENTER_BAND_ABOVE	
+119	var	FlywheelConstants.SHOT_GATE_ENTER_BAND_BELOW	
+120	var	FlywheelConstants.SHOT_GATE_HOLD_BAND_ABOVE	
+121	var	FlywheelConstants.SHOT_GATE_HOLD_BAND_BELOW	
+122	var	FlywheelConstants.SHOT_GATE_MIN_OPEN	
+123	var	FlywheelConstants.SHOT_GATE_PULSE	
+124	var	ShooterConstants.CELL_SWITCH_BAND_INCHES	
+125	var	ShooterConstants.FAR_ZONE_CLOSE_ZONE_BARRIER	
+126	var	ShooterConstants.FLYWHEEL_DEFAULT_SHOOT_VELOCITY	
+127	var	ShooterConstants.FLYWHEEL_DISTANCE_FIT	0=false|1=true
+128	var	ShooterConstants.FLYWHEEL_FIT_DEGREE	
+129	var	ShooterConstants.FLYWHEEL_FIT_EXTRAPOLATE_INCHES	
+130	var	ShooterConstants.FLYWHEEL_SOTM_LEAD_SECONDS	
+131	var	ShooterConstants.GOAL_NUDGE_INCHES	
+132	var	ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES	
+133	var	ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES	
+134	var	ShooterConstants.SHOT_LAUNCH_ANGLE_DEGREES	
+135	var	ShooterConstants.SHOT_MISS_GATE	0=false|1=true
+136	var	ShooterConstants.SHOT_MISS_TOLERANCE_INCHES	
+137	var	ShooterConstants.SHOT_RISE_INCHES	
+138	var	ShooterConstants.SOTM_ACTUAL_SPEED_BAND	
+139	var	ShooterConstants.SOTM_ENABLED	0=false|1=true
+140	var	ShooterConstants.SOTM_TIME_SCALE	
+141	var	ShooterConstants.TURRET_AIM_DIRECTION	
+142	var	ShooterConstants.TURRET_AIM_LEAD_TIME	
+143	var	ShooterConstants.TURRET_HOME_POSITION_INCREMENT	
+144	var	ShooterConstants.TURRET_POSITIONAL_OFFSET	
+145	var	ShooterConstants.TURRET_SWING_MARGIN_DEGREES	
+146	var	ShooterConstants.TURRET_TICKS_PER_DEGREE	
+147	var	TurretConstants.TURRET_ACCELERATION_FRACTION	
+148	var	TurretConstants.TURRET_AIM_GATE_DWELL	
+149	var	TurretConstants.TURRET_AIM_GATE_ENABLED	0=false|1=true
+150	var	TurretConstants.TURRET_AIM_GATE_ENTER_DEGREES	
+151	var	TurretConstants.TURRET_AIM_GATE_HOLD_DEGREES	
+152	var	TurretConstants.TURRET_AIM_GATE_SMOOTHING	
+153	var	TurretConstants.TURRET_BANDWIDTH	
+154	var	TurretConstants.TURRET_BRAKE_DEGREES	
+155	var	TurretConstants.TURRET_BRAKE_LEARNING	0=false|1=true
+156	var	TurretConstants.TURRET_BREAKAWAY_FRICTION	
+157	var	TurretConstants.TURRET_DAMPING	
+158	var	TurretConstants.TURRET_DEAD_TIME	
+159	var	TurretConstants.TURRET_DECODE_CONTROL	0=false|1=true
+160	var	TurretConstants.TURRET_DECODE_D_FILTER	
+161	var	TurretConstants.TURRET_DECODE_D_MAX_DEGREES	
+162	var	TurretConstants.TURRET_DECODE_D_MIN_DEGREES	
+163	var	TurretConstants.TURRET_DECODE_D_SWITCH_DEGREES	
+164	var	TurretConstants.TURRET_DECODE_FRICTION_DEADBAND_DEGREES	
+165	var	TurretConstants.TURRET_DECODE_FRICTION_FROM_VELOCITY	0=false|1=true
+166	var	TurretConstants.TURRET_DECODE_HOLD_DECAY_DEGREES	
+167	var	TurretConstants.TURRET_DECODE_I_CLOSE_DEGREES	
+168	var	TurretConstants.TURRET_DECODE_I_ZONE_DEGREES	
+169	var	TurretConstants.TURRET_DECODE_KD_CLOSE	
+170	var	TurretConstants.TURRET_DECODE_KD_FAR	
+171	var	TurretConstants.TURRET_DECODE_KI_CLOSE	
+172	var	TurretConstants.TURRET_DECODE_KI_FAR	
+173	var	TurretConstants.TURRET_DECODE_KI_SMASH	
+174	var	TurretConstants.TURRET_DECODE_KP_CLOSE	
+175	var	TurretConstants.TURRET_DECODE_KP_FAR	
+176	var	TurretConstants.TURRET_DECODE_K_HOLD_VOLTS	
+177	var	TurretConstants.TURRET_DECODE_MAX_I	
+178	var	TurretConstants.TURRET_DECODE_P_SWITCH_DEGREES	
+179	var	TurretConstants.TURRET_DECODE_STRIBECK_DEGREES_PER_SECOND	
+180	var	TurretConstants.TURRET_DECODE_STRIBECK_FROM_MEASURED	0=false|1=true
+181	var	TurretConstants.TURRET_DECODE_VELOCITY_FILTER	
+182	var	TurretConstants.TURRET_ENABLED	0=false|1=true
+183	var	TurretConstants.TURRET_ENCODER_DIRECTION	0=FORWARD|1=REVERSE
+184	var	TurretConstants.TURRET_FRICTION_RAMP_DEGREES	
+185	var	TurretConstants.TURRET_FRICTION_SCALE	
+186	var	TurretConstants.TURRET_FROZEN_ENCODER_SECONDS	
+187	var	TurretConstants.TURRET_FROZEN_ENCODER_VOLTS	
+188	var	TurretConstants.TURRET_GAIN	
+189	var	TurretConstants.TURRET_HARD_LIMIT_MARGIN_DEGREES	
+190	var	TurretConstants.TURRET_HOLD_TOLERANCE_DEGREES	
+191	var	TurretConstants.TURRET_INTEGRAL_RATIO	
+192	var	TurretConstants.TURRET_INTEGRAL_ZONE_DEGREES	
+193	var	TurretConstants.TURRET_KINETIC_FRICTION	
+194	var	TurretConstants.TURRET_LANDING_ENABLED	0=false|1=true
+195	var	TurretConstants.TURRET_LANYARDS_ENABLED	0=false|1=true
+196	var	TurretConstants.TURRET_LANYARD_BIN_DEGREES	
+197	var	TurretConstants.TURRET_LANYARD_LEARNING	0=false|1=true
+198	var	TurretConstants.TURRET_LANYARD_LEARN_BAND_DEGREES	
+199	var	TurretConstants.TURRET_LANYARD_LEARN_RATE	
+200	var	TurretConstants.TURRET_LANYARD_MAX_VOLTS	
+201	var	TurretConstants.TURRET_LANYARD_STUCK_BAND_DEGREES	
+202	var	TurretConstants.TURRET_LANYARD_SWEEP_DEGREES_PER_SECOND	
+203	var	TurretConstants.TURRET_LANYARD_SWEEP_DWELL	
+204	var	TurretConstants.TURRET_MAX_ACCELERATION	
+205	var	TurretConstants.TURRET_MAX_DECELERATION	
+206	var	TurretConstants.TURRET_MAX_INTEGRAL_VOLTS	
+207	var	TurretConstants.TURRET_MAX_SPEED	
+208	var	TurretConstants.TURRET_MAX_SPEED_FRACTION	
+209	var	TurretConstants.TURRET_MIN_BANDWIDTH	
+210	var	TurretConstants.TURRET_MIN_BANDWIDTH_FRACTION	
+211	var	TurretConstants.TURRET_MOVING_DEGREES_PER_SECOND	
+212	var	TurretConstants.TURRET_NOMINAL_VOLTS	
+213	var	TurretConstants.TURRET_RATE_FEEDFORWARD_SCALE	
+214	var	TurretConstants.TURRET_RESYNC_DEGREES	
+215	var	TurretConstants.TURRET_START_DELAY	
+216	var	TurretConstants.TURRET_STUCK_END_ZONE_DEGREES	
+217	var	TurretConstants.TURRET_STUCK_PUSH_MAX	
+218	var	TurretConstants.TURRET_STUCK_PUSH_RATE	
+219	var	TurretConstants.TURRET_TIME_CONSTANT	
+220	var	TurretConstants.TURRET_VIBRATION_DEADBAND_DEGREES	
+221	var	TurretConstants.TURRET_VIBRATION_REFERENCE_DEGREES	
+222	var	TurretConstants.TURRET_VIBRATION_REJECTION	0=false|1=true
+223	var	TurretConstants.TURRET_VOLTAGE_COMPENSATION	0=false|1=true
+224	var	TurretConstants.TURRET_VOLTAGE_FILTER_TAU	
+225	var	TurretConstants.TURRET_VOLTAGE_SAMPLE_PERIOD	
+226	var	IntakeConstants.INTAKE_MOTOR_DIRECTION	0=FORWARD|1=REVERSE
+227	var	IntakeConstants.INTAKE_VELOCITY	
+228	var	IntakeConstants.REVERSE_INTAKE_VELOCITY	
+229	var	BlockerConstants.BLOCKER_BLOCK_POSITION	
+230	var	BlockerConstants.BLOCKER_CLEAR_POSITION	
+231	var	BlockerConstants.BLOCKER_SERVO_DIRECTION	0=FORWARD|1=REVERSE
+232	var	BlazeConstants.BULK_CONTROL_HUB	0=false|1=true
+233	var	BlazeConstants.BULK_EXPANSION_HUB	0=false|1=true
+234	var	BlazeConstants.CONTROL_HUB_PACKETS	
+235	var	BlazeConstants.ENABLED	0=false|1=true
+236	var	BlazeConstants.MOTOR_ACCELERATION	0=false|1=true
+237	var	BlazeConstants.PINPOINT_ACCELERATION	0=false|1=true
+238	var	BlazeConstants.PINPOINT_RAW_MM	0=false|1=true
+239	var	BlazeConstants.PINPOINT_STALE_SECONDS	
+240	var	BlazeSession.BULK_STALE_NS	
+241	var	BlazeSession.CONTROL_HUB	
+242	var	BlazeSession.EXPANSION_HUB	
+243	var	BlazeSession.nextOwned	0=false|1=true
+244	var	BlazeSession.open	0=false|1=true
+245	var	BlazeSession.running	0=false|1=true
+246	var	teleop.blocker.isSubsystem	0=false|1=true
+247	var	teleop.blocker.state	0=CLEAR|1=BLOCK
+248	var	teleop.drivetrain.forwardRatio	
+249	var	teleop.drivetrain.holdEnabled	0=false|1=true
+250	var	teleop.drivetrain.holding	0=false|1=true
+251	var	teleop.drivetrain.lastTime	
+252	var	teleop.drivetrain.strafeRatio	
+253	var	teleop.drivetrain.turnRatio	
+254	var	teleop.intake.fiArmState	0=false|1=true
+255	var	teleop.intake.isSubsystem	0=false|1=true
+256	var	teleop.intake.state	0=INTAKE|1=REVERSE_INTAKE|2=IDLE
+257	var	teleop.shooter.aimRateDegrees	
+258	var	teleop.shooter.autoAim	0=false|1=true
+259	var	teleop.shooter.cellChosen	0=false|1=true
+260	var	teleop.shooter.closeCell	0=false|1=true
+261	var	teleop.shooter.distanceToGoal	
+262	var	teleop.shooter.flywheelTargetVelocity	
+263	var	teleop.shooter.goal	0=RED|1=BLUE
+264	var	teleop.shooter.manualFlywheelVelocity	
+265	var	teleop.shooter.rawAimDegrees	
+266	var	teleop.shooter.relocalizations	
+267	var	teleop.shooter.shooterToggle	0=false|1=true
+268	var	teleop.shooter.shotDistance	
+269	var	teleop.shooter.shotMissInches	
+270	var	teleop.shooter.shotTime	
+271	var	teleop.shooter.swings	
+272	var	teleop.shooter.tt	
+273	var	teleop.shooter.turretAimPosition	
+274	var	teleop.shooter.turretAimVelocity	
+275	var	teleop.shooter.turretLocked	0=false|1=true
+276	var	teleop.shooter.turretStartPosition	
+277	var	teleop.alliance.alliance	0=RED|1=BLUE
+278	var	teleop.blocker@TeleOpBaseOpMode.isSubsystem	0=false|1=true
+279	var	teleop.blocker@TeleOpBaseOpMode.state	0=CLEAR|1=BLOCK
+280	var	teleop.controller1.aHasJustBeenPressed	0=false|1=true
+281	var	teleop.controller1.bHasJustBeenPressed	0=false|1=true
+282	var	teleop.controller1.backHasJustBeenPressed	0=false|1=true
+283	var	teleop.controller1.circleHasJustBeenPressed	0=false|1=true
+284	var	teleop.controller1.crossHasJustBeenPressed	0=false|1=true
+285	var	teleop.controller1.curr_a	0=false|1=true
+286	var	teleop.controller1.curr_b	0=false|1=true
+287	var	teleop.controller1.curr_back	0=false|1=true
+288	var	teleop.controller1.curr_circle	0=false|1=true
+289	var	teleop.controller1.curr_cross	0=false|1=true
+290	var	teleop.controller1.curr_dpad_down	0=false|1=true
+291	var	teleop.controller1.curr_dpad_left	0=false|1=true
+292	var	teleop.controller1.curr_dpad_right	0=false|1=true
+293	var	teleop.controller1.curr_dpad_up	0=false|1=true
+294	var	teleop.controller1.curr_left_bumper	0=false|1=true
+295	var	teleop.controller1.curr_left_stick_button	0=false|1=true
+296	var	teleop.controller1.curr_left_trigger	0=false|1=true
+297	var	teleop.controller1.curr_main_button	0=false|1=true
+298	var	teleop.controller1.curr_options	0=false|1=true
+299	var	teleop.controller1.curr_right_bumper	0=false|1=true
+300	var	teleop.controller1.curr_right_stick_button	0=false|1=true
+301	var	teleop.controller1.curr_right_trigger	0=false|1=true
+302	var	teleop.controller1.curr_share	0=false|1=true
+303	var	teleop.controller1.curr_square	0=false|1=true
+304	var	teleop.controller1.curr_triangle	0=false|1=true
+305	var	teleop.controller1.curr_x	0=false|1=true
+306	var	teleop.controller1.curr_y	0=false|1=true
+307	var	teleop.controller1.dpad_downHasJustBeenPressed	0=false|1=true
+308	var	teleop.controller1.dpad_leftHasJustBeenPressed	0=false|1=true
+309	var	teleop.controller1.dpad_rightHasJustBeenPressed	0=false|1=true
+310	var	teleop.controller1.dpad_upHasJustBeenPressed	0=false|1=true
+311	var	teleop.controller1.left_bumperHasJustBeenPressed	0=false|1=true
+312	var	teleop.controller1.left_stick_buttonHasJustBeenPressed	0=false|1=true
+313	var	teleop.controller1.left_triggerHasJustBeenPressed	0=false|1=true
+314	var	teleop.controller1.main_buttonHasJustBeenPressed	0=false|1=true
+315	var	teleop.controller1.optionsHasJustBeenPressed	0=false|1=true
+316	var	teleop.controller1.prev_a	0=false|1=true
+317	var	teleop.controller1.prev_b	0=false|1=true
+318	var	teleop.controller1.prev_back	0=false|1=true
+319	var	teleop.controller1.prev_circle	0=false|1=true
+320	var	teleop.controller1.prev_cross	0=false|1=true
+321	var	teleop.controller1.prev_dpad_down	0=false|1=true
+322	var	teleop.controller1.prev_dpad_left	0=false|1=true
+323	var	teleop.controller1.prev_dpad_right	0=false|1=true
+324	var	teleop.controller1.prev_dpad_up	0=false|1=true
+325	var	teleop.controller1.prev_left_bumper	0=false|1=true
+326	var	teleop.controller1.prev_left_stick_button	0=false|1=true
+327	var	teleop.controller1.prev_left_trigger	0=false|1=true
+328	var	teleop.controller1.prev_main_button	0=false|1=true
+329	var	teleop.controller1.prev_options	0=false|1=true
+330	var	teleop.controller1.prev_right_bumper	0=false|1=true
+331	var	teleop.controller1.prev_right_stick_button	0=false|1=true
+332	var	teleop.controller1.prev_right_trigger	0=false|1=true
+333	var	teleop.controller1.prev_share	0=false|1=true
+334	var	teleop.controller1.prev_square	0=false|1=true
+335	var	teleop.controller1.prev_triangle	0=false|1=true
+336	var	teleop.controller1.prev_x	0=false|1=true
+337	var	teleop.controller1.prev_y	0=false|1=true
+338	var	teleop.controller1.right_bumperHasJustBeenPressed	0=false|1=true
+339	var	teleop.controller1.right_stick_buttonHasJustBeenPressed	0=false|1=true
+340	var	teleop.controller1.right_triggerHasJustBeenPressed	0=false|1=true
+341	var	teleop.controller1.shareHasJustBeenPressed	0=false|1=true
+342	var	teleop.controller1.squareHasJustBeenPressed	0=false|1=true
+343	var	teleop.controller1.triangleHasJustBeenPressed	0=false|1=true
+344	var	teleop.controller1.xHasJustBeenPressed	0=false|1=true
+345	var	teleop.controller1.yHasJustBeenPressed	0=false|1=true
+346	var	teleop.controller2.aHasJustBeenPressed	0=false|1=true
+347	var	teleop.controller2.bHasJustBeenPressed	0=false|1=true
+348	var	teleop.controller2.backHasJustBeenPressed	0=false|1=true
+349	var	teleop.controller2.circleHasJustBeenPressed	0=false|1=true
+350	var	teleop.controller2.crossHasJustBeenPressed	0=false|1=true
+351	var	teleop.controller2.curr_a	0=false|1=true
+352	var	teleop.controller2.curr_b	0=false|1=true
+353	var	teleop.controller2.curr_back	0=false|1=true
+354	var	teleop.controller2.curr_circle	0=false|1=true
+355	var	teleop.controller2.curr_cross	0=false|1=true
+356	var	teleop.controller2.curr_dpad_down	0=false|1=true
+357	var	teleop.controller2.curr_dpad_left	0=false|1=true
+358	var	teleop.controller2.curr_dpad_right	0=false|1=true
+359	var	teleop.controller2.curr_dpad_up	0=false|1=true
+360	var	teleop.controller2.curr_left_bumper	0=false|1=true
+361	var	teleop.controller2.curr_left_stick_button	0=false|1=true
+362	var	teleop.controller2.curr_left_trigger	0=false|1=true
+363	var	teleop.controller2.curr_main_button	0=false|1=true
+364	var	teleop.controller2.curr_options	0=false|1=true
+365	var	teleop.controller2.curr_right_bumper	0=false|1=true
+366	var	teleop.controller2.curr_right_stick_button	0=false|1=true
+367	var	teleop.controller2.curr_right_trigger	0=false|1=true
+368	var	teleop.controller2.curr_share	0=false|1=true
+369	var	teleop.controller2.curr_square	0=false|1=true
+370	var	teleop.controller2.curr_triangle	0=false|1=true
+371	var	teleop.controller2.curr_x	0=false|1=true
+372	var	teleop.controller2.curr_y	0=false|1=true
+373	var	teleop.controller2.dpad_downHasJustBeenPressed	0=false|1=true
+374	var	teleop.controller2.dpad_leftHasJustBeenPressed	0=false|1=true
+375	var	teleop.controller2.dpad_rightHasJustBeenPressed	0=false|1=true
+376	var	teleop.controller2.dpad_upHasJustBeenPressed	0=false|1=true
+377	var	teleop.controller2.left_bumperHasJustBeenPressed	0=false|1=true
+378	var	teleop.controller2.left_stick_buttonHasJustBeenPressed	0=false|1=true
+379	var	teleop.controller2.left_triggerHasJustBeenPressed	0=false|1=true
+380	var	teleop.controller2.main_buttonHasJustBeenPressed	0=false|1=true
+381	var	teleop.controller2.optionsHasJustBeenPressed	0=false|1=true
+382	var	teleop.controller2.prev_a	0=false|1=true
+383	var	teleop.controller2.prev_b	0=false|1=true
+384	var	teleop.controller2.prev_back	0=false|1=true
+385	var	teleop.controller2.prev_circle	0=false|1=true
+386	var	teleop.controller2.prev_cross	0=false|1=true
+387	var	teleop.controller2.prev_dpad_down	0=false|1=true
+388	var	teleop.controller2.prev_dpad_left	0=false|1=true
+389	var	teleop.controller2.prev_dpad_right	0=false|1=true
+390	var	teleop.controller2.prev_dpad_up	0=false|1=true
+391	var	teleop.controller2.prev_left_bumper	0=false|1=true
+392	var	teleop.controller2.prev_left_stick_button	0=false|1=true
+393	var	teleop.controller2.prev_left_trigger	0=false|1=true
+394	var	teleop.controller2.prev_main_button	0=false|1=true
+395	var	teleop.controller2.prev_options	0=false|1=true
+396	var	teleop.controller2.prev_right_bumper	0=false|1=true
+397	var	teleop.controller2.prev_right_stick_button	0=false|1=true
+398	var	teleop.controller2.prev_right_trigger	0=false|1=true
+399	var	teleop.controller2.prev_share	0=false|1=true
+400	var	teleop.controller2.prev_square	0=false|1=true
+401	var	teleop.controller2.prev_triangle	0=false|1=true
+402	var	teleop.controller2.prev_x	0=false|1=true
+403	var	teleop.controller2.prev_y	0=false|1=true
+404	var	teleop.controller2.right_bumperHasJustBeenPressed	0=false|1=true
+405	var	teleop.controller2.right_stick_buttonHasJustBeenPressed	0=false|1=true
+406	var	teleop.controller2.right_triggerHasJustBeenPressed	0=false|1=true
+407	var	teleop.controller2.shareHasJustBeenPressed	0=false|1=true
+408	var	teleop.controller2.squareHasJustBeenPressed	0=false|1=true
+409	var	teleop.controller2.triangleHasJustBeenPressed	0=false|1=true
+410	var	teleop.controller2.xHasJustBeenPressed	0=false|1=true
+411	var	teleop.controller2.yHasJustBeenPressed	0=false|1=true
+412	var	teleop.fiArm.deployed	0=false|1=true
+413	var	teleop.fiArm.isSubsystem	0=false|1=true
+414	var	teleop.fiArm.state	0=DEPLOY|1=RETRACT
+415	var	teleop.flywheel.boost	
+416	var	teleop.flywheel.currentTime	
+417	var	teleop.flywheel.currentVelocity	
+418	var	teleop.flywheel.d	
+419	var	teleop.flywheel.dt	
+420	var	teleop.flywheel.error	
+421	var	teleop.flywheel.feedBoostVolts	
+422	var	teleop.flywheel.feeding	0=false|1=true
+423	var	teleop.flywheel.firstTick	0=false|1=true
+424	var	teleop.flywheel.i	
+425	var	teleop.flywheel.isPIDEnabled	0=false|1=true
+426	var	teleop.flywheel.kISmash	
+427	var	teleop.flywheel.kd	
+428	var	teleop.flywheel.ki	
+429	var	teleop.flywheel.kickUntil	
+430	var	teleop.flywheel.kp	
+431	var	teleop.flywheel.ks	
+432	var	teleop.flywheel.ksSignWidth	
+433	var	teleop.flywheel.kv	
+434	var	teleop.flywheel.lastCurrentVelocity	
+435	var	teleop.flywheel.lastSentVolts	
+436	var	teleop.flywheel.load	
+437	var	teleop.flywheel.maxD	
+438	var	teleop.flywheel.maxI	
+439	var	teleop.flywheel.maxP	
+440	var	teleop.flywheel.minD	
+441	var	teleop.flywheel.minI	
+442	var	teleop.flywheel.minP	
+443	var	teleop.flywheel.p	
+444	var	teleop.flywheel.position	
+445	var	teleop.flywheel.power	
+446	var	teleop.flywheel.prevError	
+447	var	teleop.flywheel.prevTime	
+448	var	teleop.flywheel.rawVelocity	
+449	var	teleop.flywheel.s	
+450	var	teleop.flywheel.shotDetectDrop	
+451	var	teleop.flywheel.shotKickTime	
+452	var	teleop.flywheel.shotKickVolts	
+453	var	teleop.flywheel.shotsSeen	
+454	var	teleop.flywheel.startTime	
+455	var	teleop.flywheel.targetVelocity	
+456	var	teleop.flywheel.v	
+457	var	teleop.flywheel.velocityEstimate	
+458	var	teleop.follower.mode	0=FOLLOW|1=HOLD|2=MANUAL|3=IDLE
+459	var	teleop.follower.previousNanoTime	
+460	var	teleop.follower.useHoldScaling	0=false|1=true
+461	var	teleop.intake@TeleOpBaseOpMode.currTime	
+462	var	teleop.intake@TeleOpBaseOpMode.currentVelocity	
+463	var	teleop.intake@TeleOpBaseOpMode.d	
+464	var	teleop.intake@TeleOpBaseOpMode.error	
+465	var	teleop.intake@TeleOpBaseOpMode.ff	
+466	var	teleop.intake@TeleOpBaseOpMode.firstTick	0=false|1=true
+467	var	teleop.intake@TeleOpBaseOpMode.kd	
+468	var	teleop.intake@TeleOpBaseOpMode.kff	
+469	var	teleop.intake@TeleOpBaseOpMode.kp	
+470	var	teleop.intake@TeleOpBaseOpMode.motorActivity	0=RUN|1=STOP
+471	var	teleop.intake@TeleOpBaseOpMode.p	
+472	var	teleop.intake@TeleOpBaseOpMode.prevError	
+473	var	teleop.intake@TeleOpBaseOpMode.prevTime	
+474	var	teleop.intake@TeleOpBaseOpMode.startTime	
+475	var	teleop.intake@TeleOpBaseOpMode.targetVelocity	
+476	var	teleop.left_back.commandedPower	
+477	var	teleop.left_back.commandedPowerNs	
+478	var	teleop.left_back.hasTargetPosition	0=false|1=true
+479	var	teleop.left_back.lastDirection	0=FORWARD|1=REVERSE
+480	var	teleop.left_back.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+481	var	teleop.left_back.lastPower	
+482	var	teleop.left_back.lastTargetPosition	
+483	var	teleop.left_back.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+484	var	teleop.left_back.observedCurrentAmps	
+485	var	teleop.left_back.observedCurrentNs	
+486	var	teleop.left_back.observedVelocity	
+487	var	teleop.left_back.observedVelocityNs	
+488	var	teleop.left_back.windingResistanceOhms	
+489	var	teleop.left_front.commandedPower	
+490	var	teleop.left_front.commandedPowerNs	
+491	var	teleop.left_front.hasTargetPosition	0=false|1=true
+492	var	teleop.left_front.lastDirection	0=FORWARD|1=REVERSE
+493	var	teleop.left_front.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+494	var	teleop.left_front.lastPower	
+495	var	teleop.left_front.lastTargetPosition	
+496	var	teleop.left_front.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+497	var	teleop.left_front.observedCurrentAmps	
+498	var	teleop.left_front.observedCurrentNs	
+499	var	teleop.left_front.observedVelocity	
+500	var	teleop.left_front.observedVelocityNs	
+501	var	teleop.left_front.windingResistanceOhms	
+502	var	teleop.recorder.dropped	
+503	var	teleop.recorder.rows	
+504	var	teleop.recorder.running	0=false|1=true
+505	var	teleop.recorder.startNs	
+506	var	teleop.recorder.started	0=false|1=true
+507	var	teleop.right_back.commandedPower	
+508	var	teleop.right_back.commandedPowerNs	
+509	var	teleop.right_back.hasTargetPosition	0=false|1=true
+510	var	teleop.right_back.lastDirection	0=FORWARD|1=REVERSE
+511	var	teleop.right_back.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+512	var	teleop.right_back.lastPower	
+513	var	teleop.right_back.lastTargetPosition	
+514	var	teleop.right_back.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+515	var	teleop.right_back.observedCurrentAmps	
+516	var	teleop.right_back.observedCurrentNs	
+517	var	teleop.right_back.observedVelocity	
+518	var	teleop.right_back.observedVelocityNs	
+519	var	teleop.right_back.windingResistanceOhms	
+520	var	teleop.right_front.commandedPower	
+521	var	teleop.right_front.commandedPowerNs	
+522	var	teleop.right_front.hasTargetPosition	0=false|1=true
+523	var	teleop.right_front.lastDirection	0=FORWARD|1=REVERSE
+524	var	teleop.right_front.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+525	var	teleop.right_front.lastPower	
+526	var	teleop.right_front.lastTargetPosition	
+527	var	teleop.right_front.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+528	var	teleop.right_front.observedCurrentAmps	
+529	var	teleop.right_front.observedCurrentNs	
+530	var	teleop.right_front.observedVelocity	
+531	var	teleop.right_front.observedVelocityNs	
+532	var	teleop.right_front.windingResistanceOhms	
+533	var	teleop.turret.aimInsideSince	
+534	var	teleop.turret.aimReady	0=false|1=true
+535	var	teleop.turret.currTime	
+536	var	teleop.turret.currentPosition	
+537	var	teleop.turret.d	
+538	var	teleop.turret.dt	
+539	var	teleop.turret.encoderFrozen	0=false|1=true
+540	var	teleop.turret.error	
+541	var	teleop.turret.f	
+542	var	teleop.turret.forceLanyardLearning	0=false|1=true
+543	var	teleop.turret.frozenSince	
+544	var	teleop.turret.i	
+545	var	teleop.turret.initialError	
+546	var	teleop.turret.lastCurrentPosition	
+547	var	teleop.turret.lastTargetPosition	
+548	var	teleop.turret.lastVolts	
+549	var	teleop.turret.leftPower	
+550	var	teleop.turret.p	
+551	var	teleop.turret.power	
+552	var	teleop.turret.prevTime	
+553	var	teleop.turret.rawVelocity	
+554	var	teleop.turret.rightPower	
+555	var	teleop.turret.smoothPosition	
+556	var	teleop.turret.startPosition	
+557	var	teleop.turret.targetPosition	
+558	var	teleop.turret.targetVelocity	
+559	var	teleop.turret.v	
+560	var	teleop.turret.velocity	
+561	var	teleop.turret.voltageCompensationEnabled	0=false|1=true
+562	var	FieldConstants.START_POSE.heading	
+563	var	FieldConstants.START_POSE.x	
+564	var	FieldConstants.START_POSE.y	
+565	var	DrivetrainConstants.DRIVE_BANDWIDTH[0]	
+566	var	DrivetrainConstants.DRIVE_BANDWIDTH[1]	
+567	var	DrivetrainConstants.DRIVE_BANDWIDTH[2]	
+568	var	DrivetrainConstants.DRIVE_KA[0]	
+569	var	DrivetrainConstants.DRIVE_KA[1]	
+570	var	DrivetrainConstants.DRIVE_KA[2]	
+571	var	DrivetrainConstants.DRIVE_KS[0]	
+572	var	DrivetrainConstants.DRIVE_KS[1]	
+573	var	DrivetrainConstants.DRIVE_KS[2]	
+574	var	DrivetrainConstants.DRIVE_KV[0]	
+575	var	DrivetrainConstants.DRIVE_KV[1]	
+576	var	DrivetrainConstants.DRIVE_KV[2]	
+577	var	DrivetrainConstants.DRIVE_MAX_ACCEL[0]	
+578	var	DrivetrainConstants.DRIVE_MAX_ACCEL[1]	
+579	var	DrivetrainConstants.DRIVE_MAX_ACCEL[2]	
+580	var	DrivetrainConstants.DRIVE_MAX_DECEL[0]	
+581	var	DrivetrainConstants.DRIVE_MAX_DECEL[1]	
+582	var	DrivetrainConstants.DRIVE_MAX_DECEL[2]	
+583	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.iSwitch	
+584	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kISmash	
+585	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kISwitchTargetVelocity	
+586	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kd	
+587	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kiClose	
+588	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kiFar	
+589	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kpClose	
+590	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kpFar	
+591	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.ks	
+592	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.ksSignWidth	
+593	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kv	
+594	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.maxD	
+595	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.maxI	
+596	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.maxP	
+597	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.minD	
+598	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.minI	
+599	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.minP	
+600	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.pSwitch	
+601	var	IntakeConstants.FIARM_DEPLOY[0]	
+602	var	IntakeConstants.FIARM_DEPLOY[1]	
+603	var	IntakeConstants.FIARM_RETRACT[0]	
+604	var	IntakeConstants.FIARM_RETRACT[1]	
+605	var	IntakeConstants.INTAKE_PDF_COEFFICIENTS[0]	
+606	var	IntakeConstants.INTAKE_PDF_COEFFICIENTS[1]	
+607	var	IntakeConstants.INTAKE_PDF_COEFFICIENTS[2]	
+608	var	teleop.blocker.shotGate.dwell	
+609	var	teleop.blocker.shotGate.enterBandAbove	
+610	var	teleop.blocker.shotGate.enterBandBelow	
+611	var	teleop.blocker.shotGate.holdBandAbove	
+612	var	teleop.blocker.shotGate.holdBandBelow	
+613	var	teleop.blocker.shotGate.inBandSince	
+614	var	teleop.blocker.shotGate.minOpen	
+615	var	teleop.blocker.shotGate.openedAt	
+616	var	teleop.blocker.shotGate.pulse	
+617	var	teleop.blocker.shotGate.ready	0=false|1=true
+618	var	teleop.blocker.shotGate.wasFiring	0=false|1=true
+619	var	teleop.drivetrain.command[0]	
+620	var	teleop.drivetrain.command[1]	
+621	var	teleop.drivetrain.command[2]	
+622	var	teleop.drivetrain.controller.accelFraction	
+623	var	teleop.drivetrain.controller.damping	
+624	var	teleop.drivetrain.controller.integralRatio	
+625	var	teleop.drivetrain.controller.jumpInches	
+626	var	teleop.drivetrain.controller.jumpRadians	
+627	var	teleop.drivetrain.controller.lastH	
+628	var	teleop.drivetrain.controller.lastX	
+629	var	teleop.drivetrain.controller.lastY	
+630	var	teleop.drivetrain.controller.maxCorrection	
+631	var	teleop.drivetrain.controller.nominalVolts	
+632	var	teleop.drivetrain.controller.refH	
+633	var	teleop.drivetrain.controller.refX	
+634	var	teleop.drivetrain.controller.refY	
+635	var	teleop.drivetrain.controller.started	0=false|1=true
+636	var	teleop.drivetrain.voltage.filterTau	
+637	var	teleop.drivetrain.voltage.filtered	
+638	var	teleop.drivetrain.voltage.lastSampleTime	
+639	var	teleop.drivetrain.voltage.lastValidSampleTime	
+640	var	teleop.drivetrain.voltage.nominalVolts	
+641	var	teleop.drivetrain.voltage.rejectedSamples	
+642	var	teleop.drivetrain.voltage.samplePeriod	
+643	var	teleop.drivetrain.wheels[0]	
+644	var	teleop.drivetrain.wheels[1]	
+645	var	teleop.drivetrain.wheels[2]	
+646	var	teleop.drivetrain.wheels[3]	
+647	var	teleop.intake.intake.fiArmState	0=false|1=true
+648	var	teleop.intake.intake.isSubsystem	0=false|1=true
+649	var	teleop.intake.intake.state	0=INTAKE|1=REVERSE_INTAKE|2=IDLE
+650	var	teleop.shooter.shot.iterations	
+651	var	teleop.shooter.shot.time	
+652	var	teleop.shooter.turretRoute.lastSwing	
+653	var	teleop.shooter.turretRoute.outsideSince	
+654	var	teleop.shooter.turretRoute.swung	0=false|1=true
+655	var	teleop.shooter.turretRoute.unwrapped	
+656	var	teleop.blocker@TeleOpBaseOpMode.blocker.lastDirection	0=FORWARD|1=REVERSE
+657	var	teleop.blocker@TeleOpBaseOpMode.blocker.lastPosition	
+658	var	teleop.blocker@TeleOpBaseOpMode.blocker.lastPulseWidth	
+659	var	teleop.fiArm.lFIArm.lastDirection	0=FORWARD|1=REVERSE
+660	var	teleop.fiArm.lFIArm.lastPosition	
+661	var	teleop.fiArm.lFIArm.lastPulseWidth	
+662	var	teleop.fiArm.rFIArm.lastDirection	0=FORWARD|1=REVERSE
+663	var	teleop.fiArm.rFIArm.lastPosition	
+664	var	teleop.fiArm.rFIArm.lastPulseWidth	
+665	var	teleop.flywheel.encoder.direction	0=FORWARD|1=REVERSE
+666	var	teleop.flywheel.encoder.filterBandwidth	
+667	var	teleop.flywheel.encoder.filterStarted	0=false|1=true
+668	var	teleop.flywheel.encoder.filteredAcceleration	
+669	var	teleop.flywheel.encoder.filteredVelocity	
+670	var	teleop.flywheel.encoder.lastFilterTime	
+671	var	teleop.flywheel.encoder.lastRawChangeTime	
+672	var	teleop.flywheel.encoder.noiseVariance	
+673	var	teleop.flywheel.encoder.offset	
+674	var	teleop.flywheel.encoder.raw1	
+675	var	teleop.flywheel.encoder.raw2	
+676	var	teleop.flywheel.encoder.samplePeriod	
+677	var	teleop.flywheel.encoder.scoreMemory	
+678	var	teleop.flywheel.encoder.secondDifferenceCount	
+679	var	teleop.flywheel.encoder.secondDifferenceIndex	
+680	var	teleop.flywheel.encoder.smallestStep	
+681	var	teleop.flywheel.encoder.staleTime	
+682	var	teleop.flywheel.errorSum.hasLastY	0=false|1=true
+683	var	teleop.flywheel.errorSum.lastY	
+684	var	teleop.flywheel.errorSum.sum	
+685	var	teleop.flywheel.flywheelMotor.lastTolerance	
+686	var	teleop.flywheel.flywheelMotor.lastVelocity	
+687	var	teleop.flywheel.flywheelMotor.lastVelocityUnit	0=DEGREES|1=RADIANS
+688	var	teleop.flywheel.flywheelMotor.commandedPower	
+689	var	teleop.flywheel.flywheelMotor.commandedPowerNs	
+690	var	teleop.flywheel.flywheelMotor.hasTargetPosition	0=false|1=true
+691	var	teleop.flywheel.flywheelMotor.lastDirection	0=FORWARD|1=REVERSE
+692	var	teleop.flywheel.flywheelMotor.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+693	var	teleop.flywheel.flywheelMotor.lastPower	
+694	var	teleop.flywheel.flywheelMotor.lastTargetPosition	
+695	var	teleop.flywheel.flywheelMotor.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+696	var	teleop.flywheel.flywheelMotor.observedCurrentAmps	
+697	var	teleop.flywheel.flywheelMotor.observedCurrentNs	
+698	var	teleop.flywheel.flywheelMotor.observedVelocity	
+699	var	teleop.flywheel.flywheelMotor.observedVelocityNs	
+700	var	teleop.flywheel.flywheelMotor.windingResistanceOhms	
+701	var	teleop.flywheel.voltageCompensator.filterTau	
+702	var	teleop.flywheel.voltageCompensator.filtered	
+703	var	teleop.flywheel.voltageCompensator.lastSampleTime	
+704	var	teleop.flywheel.voltageCompensator.lastValidSampleTime	
+705	var	teleop.flywheel.voltageCompensator.nominalVolts	
+706	var	teleop.flywheel.voltageCompensator.rejectedSamples	
+707	var	teleop.flywheel.voltageCompensator.samplePeriod	
+708	var	teleop.follower.algorithm.busy	0=false|1=true
+709	var	teleop.follower.algorithm.closestT	
+710	var	teleop.follower.algorithm.coastClosestT	
+711	var	teleop.follower.algorithm.curvature	
+712	var	teleop.follower.algorithm.curveCompletion	
+713	var	teleop.follower.algorithm.headingError	
+714	var	teleop.follower.algorithm.isBraking	0=false|1=true
+715	var	teleop.follower.algorithm.projectedClosestT	
+716	var	teleop.follower.algorithm.remainingDistance	
+717	var	teleop.follower.algorithm.resetTimer	0=false|1=true
+718	var	teleop.follower.algorithm.tangentialSpeed	
+719	var	teleop.follower.algorithm.targetVelocity	
+720	var	teleop.follower.algorithm.translationalError	
+721	var	teleop.follower.drivetrain.powerScale	
+722	var	teleop.follower.holdEnd.hasValue	0=false|1=true
+723	var	teleop.follower.localizer.globalDistanceUnit	0=m|1=cm|2=mm|3=in
+724	var	teleop.follower.localizer.resetMode	0=RECALIBRATE_IMU|1=RESET_AND_RECALIBRATE_IMU|2=NONE
+725	var	teleop.turret.controller.accelerationFraction	
+726	var	teleop.turret.controller.bandwidth	
+727	var	teleop.turret.controller.biasLearnRate	
+728	var	teleop.turret.controller.brakeBand	
+729	var	teleop.turret.controller.brakeLearnRate	
+730	var	teleop.turret.controller.brakeLearning	0=false|1=true
+731	var	teleop.turret.controller.brakeScale	
+732	var	teleop.turret.controller.breakawayFriction	
+733	var	teleop.turret.controller.d	
+734	var	teleop.turret.controller.damping	
+735	var	teleop.turret.controller.deadTime	
+736	var	teleop.turret.controller.decelerationFraction	
+737	var	teleop.turret.controller.effectiveBandwidth	
+738	var	teleop.turret.controller.f	
+739	var	teleop.turret.controller.frictionErrorWidth	
+740	var	teleop.turret.controller.frictionScale	
+741	var	teleop.turret.controller.gain	
+742	var	teleop.turret.controller.historyCount	
+743	var	teleop.turret.controller.historyNewest	
+744	var	teleop.turret.controller.holdRecoverTime	
+745	var	teleop.turret.controller.holdScale	
+746	var	teleop.turret.controller.holdTolerance	
+747	var	teleop.turret.controller.i	
+748	var	teleop.turret.controller.integral	
+749	var	teleop.turret.controller.integralRatio	
+750	var	teleop.turret.controller.integralZone	
+751	var	teleop.turret.controller.kd	
+752	var	teleop.turret.controller.ki	
+753	var	teleop.turret.controller.kickBoost	
+754	var	teleop.turret.controller.kickLoops	
+755	var	teleop.turret.controller.kickUntil	
+756	var	teleop.turret.controller.kineticFriction	
+757	var	teleop.turret.controller.kp	
+758	var	teleop.turret.controller.landing	0=false|1=true
+759	var	teleop.turret.controller.landingAimRate	
+760	var	teleop.turret.controller.landingBias	
+761	var	teleop.turret.controller.landingDir	
+762	var	teleop.turret.controller.landingEnabled	0=false|1=true
+763	var	teleop.turret.controller.landingEntry	
+764	var	teleop.turret.controller.landingEntrySpeed	
+765	var	teleop.turret.controller.landingExitDistance	
+766	var	teleop.turret.controller.landingExitSpeed	
+767	var	teleop.turret.controller.landingHorizon	
+768	var	teleop.turret.controller.landingMinDistance	
+769	var	teleop.turret.controller.landingMinSpeed	
+770	var	teleop.turret.controller.landingStart	
+771	var	teleop.turret.controller.landingStep	
+772	var	teleop.turret.controller.landingTarget	
+773	var	teleop.turret.controller.landingVolts	
+774	var	teleop.turret.controller.landings	
+775	var	teleop.turret.controller.lanyard	
+776	var	teleop.turret.controller.lanyardAverageTime	
+777	var	teleop.turret.controller.lanyardHome	
+778	var	teleop.turret.controller.lanyardLearnBand	
+779	var	teleop.turret.controller.lanyardLearnRate	
+780	var	teleop.turret.controller.lanyardLearning	0=false|1=true
+781	var	teleop.turret.controller.lanyardMaxVolts	
+782	var	teleop.turret.controller.lanyardStuckBand	
+783	var	teleop.turret.controller.lanyardTicksPerDegree	
+784	var	teleop.turret.controller.lastAway	
+785	var	teleop.turret.controller.lastError	
+786	var	teleop.turret.controller.lastError2	
+787	var	teleop.turret.controller.lastGap	
+788	var	teleop.turret.controller.lastHoldError	
+789	var	teleop.turret.controller.lastKick	
+790	var	teleop.turret.controller.lastLandingOvershoot	
+791	var	teleop.turret.controller.lastLandingTime	
+792	var	teleop.turret.controller.lastPosition	
+793	var	teleop.turret.controller.lastRate	
+794	var	teleop.turret.controller.lastRate2	
+795	var	teleop.turret.controller.lastTargetVelocity	
+796	var	teleop.turret.controller.learnDegrees	
+797	var	teleop.turret.controller.learnDirection	
+798	var	teleop.turret.controller.learnLast	
+799	var	teleop.turret.controller.learnResidual	
+800	var	teleop.turret.controller.learnTime	
+801	var	teleop.turret.controller.loopTime	
+802	var	teleop.turret.controller.maxAcceleration	
+803	var	teleop.turret.controller.maxBrakeScale	
+804	var	teleop.turret.controller.maxDeceleration	
+805	var	teleop.turret.controller.maxIntegralVolts	
+806	var	teleop.turret.controller.maxLandingBias	
+807	var	teleop.turret.controller.maxSpeed	
+808	var	teleop.turret.controller.maxVelocityFraction	
+809	var	teleop.turret.controller.minBrakeScale	
+810	var	teleop.turret.controller.minHoldScale	
+811	var	teleop.turret.controller.minimumBandwidth	
+812	var	teleop.turret.controller.minimumBandwidthFraction	
+813	var	teleop.turret.controller.movedSinceKick	0=false|1=true
+814	var	teleop.turret.controller.movingVelocity	
+815	var	teleop.turret.controller.overpushFactor	
+816	var	teleop.turret.controller.overpushMargin	
+817	var	teleop.turret.controller.overshootCut	
+818	var	teleop.turret.controller.p	
+819	var	teleop.turret.controller.plan	
+820	var	teleop.turret.controller.planStartFactor	
+821	var	teleop.turret.controller.planVelocity	
+822	var	teleop.turret.controller.planWasMoving	0=false|1=true
+823	var	teleop.turret.controller.predictedSlowing	
+824	var	teleop.turret.controller.rateDeadband	
+825	var	teleop.turret.controller.rateDeadbandFloor	
+826	var	teleop.turret.controller.rateNoise	
+827	var	teleop.turret.controller.rateNoiseBand	
+828	var	teleop.turret.controller.rateNoiseTime	
+829	var	teleop.turret.controller.reference	
+830	var	teleop.turret.controller.referenceRate	
+831	var	teleop.turret.controller.referenceVelocity	
+832	var	teleop.turret.controller.resyncBand	
+833	var	teleop.turret.controller.resyncStopsAtTarget	0=false|1=true
+834	var	teleop.turret.controller.resyncs	
+835	var	teleop.turret.controller.sentVolts	
+836	var	teleop.turret.controller.startDelay	
+837	var	teleop.turret.controller.started	0=false|1=true
+838	var	teleop.turret.controller.stuckEndZone	
+839	var	teleop.turret.controller.stuckMax	
+840	var	teleop.turret.controller.stuckRate	
+841	var	teleop.turret.controller.stuckRelease	
+842	var	teleop.turret.controller.stuckSince	
+843	var	teleop.turret.controller.stuckVolts	
+844	var	teleop.turret.controller.stuckVoltsLimit	
+845	var	teleop.turret.controller.stuckWait	
+846	var	teleop.turret.controller.targetAcceleration	
+847	var	teleop.turret.controller.time	
+848	var	teleop.turret.controller.timeConstant	
+849	var	teleop.turret.controller.travelMax	
+850	var	teleop.turret.controller.travelMin	
+851	var	teleop.turret.controller.updates	
+852	var	teleop.turret.controller.v	
+853	var	teleop.turret.controller.vibration	
+854	var	teleop.turret.controller.vibrationDeadband	
+855	var	teleop.turret.controller.vibrationReference	
+856	var	teleop.turret.controller.vibrationRejection	0=false|1=true
+857	var	teleop.turret.controller.vibrationSquare	
+858	var	teleop.turret.controller.volts	
+859	var	teleop.turret.controller.watchingRest	0=false|1=true
+860	var	teleop.turret.decode.d	
+861	var	teleop.turret.decode.dMax	
+862	var	teleop.turret.decode.dMin	
+863	var	teleop.turret.decode.dSwitch	
+864	var	teleop.turret.decode.f	
+865	var	teleop.turret.decode.filteredDerivative	
+866	var	teleop.turret.decode.first	0=false|1=true
+867	var	teleop.turret.decode.frictionDeadband	
+868	var	teleop.turret.decode.frictionFromVelocity	0=false|1=true
+869	var	teleop.turret.decode.gain	
+870	var	teleop.turret.decode.holdDecay	
+871	var	teleop.turret.decode.i	
+872	var	teleop.turret.decode.iCloseZone	
+873	var	teleop.turret.decode.iZone	
+874	var	teleop.turret.decode.integral	
+875	var	teleop.turret.decode.kCoulomb	
+876	var	teleop.turret.decode.kDFilter	
+877	var	teleop.turret.decode.kHold	
+878	var	teleop.turret.decode.kISmash	
+879	var	teleop.turret.decode.kStatic	
+880	var	teleop.turret.decode.kVelocityFilter	
+881	var	teleop.turret.decode.kdClose	
+882	var	teleop.turret.decode.kdFar	
+883	var	teleop.turret.decode.kiClose	
+884	var	teleop.turret.decode.kiFar	
+885	var	teleop.turret.decode.kpClose	
+886	var	teleop.turret.decode.kpFar	
+887	var	teleop.turret.decode.lastPosition	
+888	var	teleop.turret.decode.maxI	
+889	var	teleop.turret.decode.measuredVelocity	
+890	var	teleop.turret.decode.minI	
+891	var	teleop.turret.decode.p	
+892	var	teleop.turret.decode.pSwitch	
+893	var	teleop.turret.decode.positionalVelocity	
+894	var	teleop.turret.decode.prevError	
+895	var	teleop.turret.decode.s	
+896	var	teleop.turret.decode.stribeckFromMeasured	0=false|1=true
+897	var	teleop.turret.decode.stribeckVelocity	
+898	var	teleop.turret.decode.v	
+899	var	teleop.turret.encoder.direction	0=FORWARD|1=REVERSE
+900	var	teleop.turret.encoder.filterBandwidth	
+901	var	teleop.turret.encoder.filterStarted	0=false|1=true
+902	var	teleop.turret.encoder.filteredAcceleration	
+903	var	teleop.turret.encoder.filteredVelocity	
+904	var	teleop.turret.encoder.lastFilterTime	
+905	var	teleop.turret.encoder.lastRawChangeTime	
+906	var	teleop.turret.encoder.noiseVariance	
+907	var	teleop.turret.encoder.offset	
+908	var	teleop.turret.encoder.raw1	
+909	var	teleop.turret.encoder.raw2	
+910	var	teleop.turret.encoder.samplePeriod	
+911	var	teleop.turret.encoder.scoreMemory	
+912	var	teleop.turret.encoder.secondDifferenceCount	
+913	var	teleop.turret.encoder.secondDifferenceIndex	
+914	var	teleop.turret.encoder.smallestStep	
+915	var	teleop.turret.encoder.staleTime	
+916	var	teleop.turret.leftTurretBase.lastDirection	0=FORWARD|1=REVERSE
+917	var	teleop.turret.leftTurretBase.lastPower	
+918	var	teleop.turret.leftTurretBase.lastPulseWidth	
+919	var	teleop.turret.rightTurretBase.lastDirection	0=FORWARD|1=REVERSE
+920	var	teleop.turret.rightTurretBase.lastPower	
+921	var	teleop.turret.rightTurretBase.lastPulseWidth	
+922	var	teleop.turret.voltageCompensator.filterTau	
+923	var	teleop.turret.voltageCompensator.filtered	
+924	var	teleop.turret.voltageCompensator.lastSampleTime	
+925	var	teleop.turret.voltageCompensator.lastValidSampleTime	
+926	var	teleop.turret.voltageCompensator.nominalVolts	
+927	var	teleop.turret.voltageCompensator.rejectedSamples	
+928	var	teleop.turret.voltageCompensator.samplePeriod	
+929	var	DrivetrainConstants.driveConfig.backLeftDirection.hasValue	0=false|1=true
+930	var	DrivetrainConstants.driveConfig.backLeftName.hasValue	0=false|1=true
+931	var	DrivetrainConstants.driveConfig.backRightDirection.hasValue	0=false|1=true
+932	var	DrivetrainConstants.driveConfig.backRightName.hasValue	0=false|1=true
+933	var	DrivetrainConstants.driveConfig.frontLeftDirection.hasValue	0=false|1=true
+934	var	DrivetrainConstants.driveConfig.frontLeftName.hasValue	0=false|1=true
+935	var	DrivetrainConstants.driveConfig.frontRightDirection.hasValue	0=false|1=true
+936	var	DrivetrainConstants.driveConfig.frontRightName.hasValue	0=false|1=true
+937	var	DrivetrainConstants.driveConfig.manualBrakeMode.hasValue	0=false|1=true
+938	var	DrivetrainConstants.driveConfig.powerThreshold.hasValue	0=false|1=true
+939	var	DrivetrainConstants.foresightConfig.brake.hasValue	0=false|1=true
+940	var	DrivetrainConstants.foresightConfig.brakeAggression.hasValue	0=false|1=true
+941	var	DrivetrainConstants.foresightConfig.brakeAtEnd.hasValue	0=false|1=true
+942	var	DrivetrainConstants.foresightConfig.coast.hasValue	0=false|1=true
+943	var	DrivetrainConstants.foresightConfig.coastDownToVelocity.hasValue	0=false|1=true
+944	var	DrivetrainConstants.foresightConfig.cosineScale.hasValue	0=false|1=true
+945	var	DrivetrainConstants.foresightConfig.forwardTranslational.hasValue	0=false|1=true
+946	var	DrivetrainConstants.foresightConfig.headingBrakeCoefficients.hasValue	0=false|1=true
+947	var	DrivetrainConstants.foresightConfig.headingConstraint.hasValue	0=false|1=true
+948	var	DrivetrainConstants.foresightConfig.headingDeviationTolerance.hasValue	0=false|1=true
+949	var	DrivetrainConstants.foresightConfig.headingDriveRatio.hasValue	0=false|1=true
+950	var	DrivetrainConstants.foresightConfig.headingFeedback.hasValue	0=false|1=true
+951	var	DrivetrainConstants.foresightConfig.headingStaticFF.hasValue	0=false|1=true
+952	var	DrivetrainConstants.foresightConfig.holdPointHeadingScaling.hasValue	0=false|1=true
+953	var	DrivetrainConstants.foresightConfig.holdPointTranslationalScaling.hasValue	0=false|1=true
+954	var	DrivetrainConstants.foresightConfig.linearBrakeCoefficients.hasValue	0=false|1=true
+955	var	DrivetrainConstants.foresightConfig.maxAccelerationConstraint.hasValue	0=false|1=true
+956	var	DrivetrainConstants.foresightConfig.maxAchievableForwardVelocity.hasValue	0=false|1=true
+957	var	DrivetrainConstants.foresightConfig.maxAchievableStrafeVelocity.hasValue	0=false|1=true
+958	var	DrivetrainConstants.foresightConfig.maxBrakingPower.hasValue	0=false|1=true
+959	var	DrivetrainConstants.foresightConfig.maxDecelerationConstraint.hasValue	0=false|1=true
+960	var	DrivetrainConstants.foresightConfig.maxDecelerationScale.hasValue	0=false|1=true
+961	var	DrivetrainConstants.foresightConfig.maxPathSpeed.hasValue	0=false|1=true
+962	var	DrivetrainConstants.foresightConfig.maxVelocityConstraint.hasValue	0=false|1=true
+963	var	DrivetrainConstants.foresightConfig.minCorrectionDistance.hasValue	0=false|1=true
+964	var	DrivetrainConstants.foresightConfig.naturalForwardDeceleration.hasValue	0=false|1=true
+965	var	DrivetrainConstants.foresightConfig.naturalStrafeDeceleration.hasValue	0=false|1=true
+966	var	DrivetrainConstants.foresightConfig.parametricTConstraint.hasValue	0=false|1=true
+967	var	DrivetrainConstants.foresightConfig.pathSkip.hasValue	0=false|1=true
+968	var	DrivetrainConstants.foresightConfig.quadraticBrakeCoefficients.hasValue	0=false|1=true
+969	var	DrivetrainConstants.foresightConfig.strafeTranslational.hasValue	0=false|1=true
+970	var	DrivetrainConstants.foresightConfig.timeoutConstraint.hasValue	0=false|1=true
+971	var	DrivetrainConstants.foresightConfig.translationalConstraint.hasValue	0=false|1=true
+972	var	DrivetrainConstants.foresightConfig.translationalDeviationTolerance.hasValue	0=false|1=true
+973	var	DrivetrainConstants.foresightConfig.velocityConstraint.hasValue	0=false|1=true
+974	var	DrivetrainConstants.localizerConfig.encoderResolutionUnit.hasValue	0=false|1=true
+975	var	DrivetrainConstants.localizerConfig.globalDistanceUnit.hasValue	0=false|1=true
+976	var	DrivetrainConstants.localizerConfig.name.hasValue	0=false|1=true
+977	var	DrivetrainConstants.localizerConfig.offsetUnits.hasValue	0=false|1=true
+978	var	DrivetrainConstants.localizerConfig.podType.hasValue	0=false|1=true
+979	var	DrivetrainConstants.localizerConfig.resetMode.hasValue	0=false|1=true
+980	var	DrivetrainConstants.localizerConfig.ticksPerUnit.hasValue	0=false|1=true
+981	var	DrivetrainConstants.localizerConfig.xPodDirection.hasValue	0=false|1=true
+982	var	DrivetrainConstants.localizerConfig.xPodOffset.hasValue	0=false|1=true
+983	var	DrivetrainConstants.localizerConfig.yPodDirection.hasValue	0=false|1=true
+984	var	DrivetrainConstants.localizerConfig.yPodOffset.hasValue	0=false|1=true
+985	var	teleop.drivetrain.controller.bandwidth[0]	
+986	var	teleop.drivetrain.controller.bandwidth[1]	
+987	var	teleop.drivetrain.controller.bandwidth[2]	
+988	var	teleop.drivetrain.controller.error[0]	
+989	var	teleop.drivetrain.controller.error[1]	
+990	var	teleop.drivetrain.controller.error[2]	
+991	var	teleop.drivetrain.controller.feedback[0]	
+992	var	teleop.drivetrain.controller.feedback[1]	
+993	var	teleop.drivetrain.controller.feedback[2]	
+994	var	teleop.drivetrain.controller.feedforward[0]	
+995	var	teleop.drivetrain.controller.feedforward[1]	
+996	var	teleop.drivetrain.controller.feedforward[2]	
+997	var	teleop.drivetrain.controller.integral[0]	
+998	var	teleop.drivetrain.controller.integral[1]	
+999	var	teleop.drivetrain.controller.integral[2]	
+1000	var	teleop.drivetrain.controller.kA[0]	
+1001	var	teleop.drivetrain.controller.kA[1]	
+1002	var	teleop.drivetrain.controller.kA[2]	
+1003	var	teleop.drivetrain.controller.kD[0]	
+1004	var	teleop.drivetrain.controller.kD[1]	
+1005	var	teleop.drivetrain.controller.kD[2]	
+1006	var	teleop.drivetrain.controller.kI[0]	
+1007	var	teleop.drivetrain.controller.kI[1]	
+1008	var	teleop.drivetrain.controller.kI[2]	
+1009	var	teleop.drivetrain.controller.kP[0]	
+1010	var	teleop.drivetrain.controller.kP[1]	
+1011	var	teleop.drivetrain.controller.kP[2]	
+1012	var	teleop.drivetrain.controller.kS[0]	
+1013	var	teleop.drivetrain.controller.kS[1]	
+1014	var	teleop.drivetrain.controller.kS[2]	
+1015	var	teleop.drivetrain.controller.kV[0]	
+1016	var	teleop.drivetrain.controller.kV[1]	
+1017	var	teleop.drivetrain.controller.kV[2]	
+1018	var	teleop.drivetrain.controller.lastRefV[0]	
+1019	var	teleop.drivetrain.controller.lastRefV[1]	
+1020	var	teleop.drivetrain.controller.lastRefV[2]	
+1021	var	teleop.drivetrain.controller.leash[0]	
+1022	var	teleop.drivetrain.controller.leash[1]	
+1023	var	teleop.drivetrain.controller.leash[2]	
+1024	var	teleop.drivetrain.controller.maxAccel[0]	
+1025	var	teleop.drivetrain.controller.maxAccel[1]	
+1026	var	teleop.drivetrain.controller.maxAccel[2]	
+1027	var	teleop.drivetrain.controller.maxDecel[0]	
+1028	var	teleop.drivetrain.controller.maxDecel[1]	
+1029	var	teleop.drivetrain.controller.maxDecel[2]	
+1030	var	teleop.drivetrain.controller.maxIntegral[0]	
+1031	var	teleop.drivetrain.controller.maxIntegral[1]	
+1032	var	teleop.drivetrain.controller.maxIntegral[2]	
+1033	var	teleop.drivetrain.controller.power[0]	
+1034	var	teleop.drivetrain.controller.power[1]	
+1035	var	teleop.drivetrain.controller.power[2]	
+1036	var	teleop.drivetrain.controller.refRobot[0]	
+1037	var	teleop.drivetrain.controller.refRobot[1]	
+1038	var	teleop.drivetrain.controller.refRobot[2]	
+1039	var	teleop.drivetrain.controller.refV[0]	
+1040	var	teleop.drivetrain.controller.refV[1]	
+1041	var	teleop.drivetrain.controller.refV[2]	
+1042	var	teleop.drivetrain.controller.slowing[0]	0=false|1=true
+1043	var	teleop.drivetrain.controller.slowing[1]	0=false|1=true
+1044	var	teleop.drivetrain.controller.slowing[2]	0=false|1=true
+1045	var	teleop.drivetrain.controller.velocityError[0]	
+1046	var	teleop.drivetrain.controller.velocityError[1]	
+1047	var	teleop.drivetrain.controller.velocityError[2]	
+1048	var	teleop.shooter.shot.model.degree	
+1049	var	teleop.shooter.shot.model.fits	
+1050	var	teleop.shooter.shot.model.maxX	
+1051	var	teleop.shooter.shot.model.mean	
+1052	var	teleop.shooter.shot.model.minX	
+1053	var	teleop.shooter.shot.model.requested	
+1054	var	teleop.shooter.shot.model.rms	
+1055	var	teleop.shooter.shot.model.scale	
+1056	var	teleop.shooter.shot.model.valid	0=false|1=true
+1057	var	teleop.flywheel.encoder.filterAcceleration[0]	
+1058	var	teleop.flywheel.encoder.filterAcceleration[1]	
+1059	var	teleop.flywheel.encoder.filterAcceleration[2]	
+1060	var	teleop.flywheel.encoder.filterAcceleration[3]	
+1061	var	teleop.flywheel.encoder.filterAcceleration[4]	
+1062	var	teleop.flywheel.encoder.filterAcceleration[5]	
+1063	var	teleop.flywheel.encoder.filterAcceleration[6]	
+1064	var	teleop.flywheel.encoder.filterBandwidths[0]	
+1065	var	teleop.flywheel.encoder.filterBandwidths[1]	
+1066	var	teleop.flywheel.encoder.filterBandwidths[2]	
+1067	var	teleop.flywheel.encoder.filterBandwidths[3]	
+1068	var	teleop.flywheel.encoder.filterBandwidths[4]	
+1069	var	teleop.flywheel.encoder.filterBandwidths[5]	
+1070	var	teleop.flywheel.encoder.filterBandwidths[6]	
+1071	var	teleop.flywheel.encoder.filterVelocity[0]	
+1072	var	teleop.flywheel.encoder.filterVelocity[1]	
+1073	var	teleop.flywheel.encoder.filterVelocity[2]	
+1074	var	teleop.flywheel.encoder.filterVelocity[3]	
+1075	var	teleop.flywheel.encoder.filterVelocity[4]	
+1076	var	teleop.flywheel.encoder.filterVelocity[5]	
+1077	var	teleop.flywheel.encoder.filterVelocity[6]	
+1078	var	teleop.flywheel.encoder.p00[0]	
+1079	var	teleop.flywheel.encoder.p00[1]	
+1080	var	teleop.flywheel.encoder.p00[2]	
+1081	var	teleop.flywheel.encoder.p00[3]	
+1082	var	teleop.flywheel.encoder.p00[4]	
+1083	var	teleop.flywheel.encoder.p00[5]	
+1084	var	teleop.flywheel.encoder.p00[6]	
+1085	var	teleop.flywheel.encoder.p01[0]	
+1086	var	teleop.flywheel.encoder.p01[1]	
+1087	var	teleop.flywheel.encoder.p01[2]	
+1088	var	teleop.flywheel.encoder.p01[3]	
+1089	var	teleop.flywheel.encoder.p01[4]	
+1090	var	teleop.flywheel.encoder.p01[5]	
+1091	var	teleop.flywheel.encoder.p01[6]	
+1092	var	teleop.flywheel.encoder.p11[0]	
+1093	var	teleop.flywheel.encoder.p11[1]	
+1094	var	teleop.flywheel.encoder.p11[2]	
+1095	var	teleop.flywheel.encoder.p11[3]	
+1096	var	teleop.flywheel.encoder.p11[4]	
+1097	var	teleop.flywheel.encoder.p11[5]	
+1098	var	teleop.flywheel.encoder.p11[6]	
+1099	var	teleop.flywheel.encoder.score[0]	
+1100	var	teleop.flywheel.encoder.score[1]	
+1101	var	teleop.flywheel.encoder.score[2]	
+1102	var	teleop.flywheel.encoder.score[3]	
+1103	var	teleop.flywheel.encoder.score[4]	
+1104	var	teleop.flywheel.encoder.score[5]	
+1105	var	teleop.flywheel.encoder.score[6]	
+1106	var	teleop.flywheel.encoder.secondDifferences[0]	
+1107	var	teleop.flywheel.encoder.secondDifferences[1]	
+1108	var	teleop.flywheel.encoder.secondDifferences[2]	
+1109	var	teleop.flywheel.encoder.secondDifferences[3]	
+1110	var	teleop.flywheel.encoder.secondDifferences[4]	
+1111	var	teleop.flywheel.encoder.secondDifferences[5]	
+1112	var	teleop.flywheel.encoder.secondDifferences[6]	
+1113	var	teleop.flywheel.encoder.secondDifferences[7]	
+1114	var	teleop.flywheel.encoder.secondDifferences[8]	
+1115	var	teleop.flywheel.encoder.secondDifferences[9]	
+1116	var	teleop.flywheel.encoder.secondDifferences[10]	
+1117	var	teleop.flywheel.encoder.secondDifferences[11]	
+1118	var	teleop.flywheel.encoder.secondDifferences[12]	
+1119	var	teleop.flywheel.encoder.secondDifferences[13]	
+1120	var	teleop.flywheel.encoder.secondDifferences[14]	
+1121	var	teleop.flywheel.encoder.secondDifferences[15]	
+1122	var	teleop.flywheel.encoder.secondDifferences[16]	
+1123	var	teleop.flywheel.encoder.secondDifferences[17]	
+1124	var	teleop.flywheel.encoder.secondDifferences[18]	
+1125	var	teleop.flywheel.encoder.secondDifferences[19]	
+1126	var	teleop.flywheel.encoder.secondDifferences[20]	
+1127	var	teleop.flywheel.encoder.secondDifferences[21]	
+1128	var	teleop.flywheel.encoder.secondDifferences[22]	
+1129	var	teleop.flywheel.encoder.secondDifferences[23]	
+1130	var	teleop.flywheel.encoder.secondDifferences[24]	
+1131	var	teleop.flywheel.encoder.secondDifferences[25]	
+1132	var	teleop.flywheel.encoder.secondDifferences[26]	
+1133	var	teleop.flywheel.encoder.secondDifferences[27]	
+1134	var	teleop.flywheel.encoder.secondDifferences[28]	
+1135	var	teleop.flywheel.encoder.secondDifferences[29]	
+1136	var	teleop.flywheel.encoder.secondDifferences[30]	
+1137	var	teleop.flywheel.encoder.secondDifferences[31]	
+1138	var	teleop.flywheel.encoder.secondDifferences[32]	
+1139	var	teleop.flywheel.encoder.secondDifferences[33]	
+1140	var	teleop.flywheel.encoder.secondDifferences[34]	
+1141	var	teleop.flywheel.encoder.secondDifferences[35]	
+1142	var	teleop.flywheel.encoder.secondDifferences[36]	
+1143	var	teleop.flywheel.encoder.secondDifferences[37]	
+1144	var	teleop.flywheel.encoder.secondDifferences[38]	
+1145	var	teleop.flywheel.encoder.secondDifferences[39]	
+1146	var	teleop.flywheel.encoder.secondDifferences[40]	
+1147	var	teleop.flywheel.encoder.secondDifferences[41]	
+1148	var	teleop.flywheel.encoder.secondDifferences[42]	
+1149	var	teleop.flywheel.encoder.secondDifferences[43]	
+1150	var	teleop.flywheel.encoder.secondDifferences[44]	
+1151	var	teleop.flywheel.encoder.secondDifferences[45]	
+1152	var	teleop.flywheel.encoder.secondDifferences[46]	
+1153	var	teleop.flywheel.encoder.secondDifferences[47]	
+1154	var	teleop.flywheel.encoder.secondDifferences[48]	
+1155	var	teleop.flywheel.encoder.secondDifferences[49]	
+1156	var	teleop.flywheel.encoder.secondDifferences[50]	
+1157	var	teleop.flywheel.encoder.secondDifferences[51]	
+1158	var	teleop.flywheel.encoder.secondDifferences[52]	
+1159	var	teleop.flywheel.encoder.secondDifferences[53]	
+1160	var	teleop.flywheel.encoder.secondDifferences[54]	
+1161	var	teleop.flywheel.encoder.secondDifferences[55]	
+1162	var	teleop.flywheel.encoder.secondDifferences[56]	
+1163	var	teleop.flywheel.encoder.secondDifferences[57]	
+1164	var	teleop.flywheel.encoder.secondDifferences[58]	
+1165	var	teleop.flywheel.encoder.secondDifferences[59]	
+1166	var	teleop.flywheel.encoder.secondDifferences[60]	
+1167	var	teleop.flywheel.encoder.secondDifferences[61]	
+1168	var	teleop.flywheel.encoder.secondDifferences[62]	
+1169	var	teleop.flywheel.encoder.secondDifferences[63]	
+1170	var	teleop.flywheel.encoder.sortBuffer[0]	
+1171	var	teleop.flywheel.encoder.sortBuffer[1]	
+1172	var	teleop.flywheel.encoder.sortBuffer[2]	
+1173	var	teleop.flywheel.encoder.sortBuffer[3]	
+1174	var	teleop.flywheel.encoder.sortBuffer[4]	
+1175	var	teleop.flywheel.encoder.sortBuffer[5]	
+1176	var	teleop.flywheel.encoder.sortBuffer[6]	
+1177	var	teleop.flywheel.encoder.sortBuffer[7]	
+1178	var	teleop.flywheel.encoder.sortBuffer[8]	
+1179	var	teleop.flywheel.encoder.sortBuffer[9]	
+1180	var	teleop.flywheel.encoder.sortBuffer[10]	
+1181	var	teleop.flywheel.encoder.sortBuffer[11]	
+1182	var	teleop.flywheel.encoder.sortBuffer[12]	
+1183	var	teleop.flywheel.encoder.sortBuffer[13]	
+1184	var	teleop.flywheel.encoder.sortBuffer[14]	
+1185	var	teleop.flywheel.encoder.sortBuffer[15]	
+1186	var	teleop.flywheel.encoder.sortBuffer[16]	
+1187	var	teleop.flywheel.encoder.sortBuffer[17]	
+1188	var	teleop.flywheel.encoder.sortBuffer[18]	
+1189	var	teleop.flywheel.encoder.sortBuffer[19]	
+1190	var	teleop.flywheel.encoder.sortBuffer[20]	
+1191	var	teleop.flywheel.encoder.sortBuffer[21]	
+1192	var	teleop.flywheel.encoder.sortBuffer[22]	
+1193	var	teleop.flywheel.encoder.sortBuffer[23]	
+1194	var	teleop.flywheel.encoder.sortBuffer[24]	
+1195	var	teleop.flywheel.encoder.sortBuffer[25]	
+1196	var	teleop.flywheel.encoder.sortBuffer[26]	
+1197	var	teleop.flywheel.encoder.sortBuffer[27]	
+1198	var	teleop.flywheel.encoder.sortBuffer[28]	
+1199	var	teleop.flywheel.encoder.sortBuffer[29]	
+1200	var	teleop.flywheel.encoder.sortBuffer[30]	
+1201	var	teleop.flywheel.encoder.sortBuffer[31]	
+1202	var	teleop.flywheel.encoder.sortBuffer[32]	
+1203	var	teleop.flywheel.encoder.sortBuffer[33]	
+1204	var	teleop.flywheel.encoder.sortBuffer[34]	
+1205	var	teleop.flywheel.encoder.sortBuffer[35]	
+1206	var	teleop.flywheel.encoder.sortBuffer[36]	
+1207	var	teleop.flywheel.encoder.sortBuffer[37]	
+1208	var	teleop.flywheel.encoder.sortBuffer[38]	
+1209	var	teleop.flywheel.encoder.sortBuffer[39]	
+1210	var	teleop.flywheel.encoder.sortBuffer[40]	
+1211	var	teleop.flywheel.encoder.sortBuffer[41]	
+1212	var	teleop.flywheel.encoder.sortBuffer[42]	
+1213	var	teleop.flywheel.encoder.sortBuffer[43]	
+1214	var	teleop.flywheel.encoder.sortBuffer[44]	
+1215	var	teleop.flywheel.encoder.sortBuffer[45]	
+1216	var	teleop.flywheel.encoder.sortBuffer[46]	
+1217	var	teleop.flywheel.encoder.sortBuffer[47]	
+1218	var	teleop.flywheel.encoder.sortBuffer[48]	
+1219	var	teleop.flywheel.encoder.sortBuffer[49]	
+1220	var	teleop.flywheel.encoder.sortBuffer[50]	
+1221	var	teleop.flywheel.encoder.sortBuffer[51]	
+1222	var	teleop.flywheel.encoder.sortBuffer[52]	
+1223	var	teleop.flywheel.encoder.sortBuffer[53]	
+1224	var	teleop.flywheel.encoder.sortBuffer[54]	
+1225	var	teleop.flywheel.encoder.sortBuffer[55]	
+1226	var	teleop.flywheel.encoder.sortBuffer[56]	
+1227	var	teleop.flywheel.encoder.sortBuffer[57]	
+1228	var	teleop.flywheel.encoder.sortBuffer[58]	
+1229	var	teleop.flywheel.encoder.sortBuffer[59]	
+1230	var	teleop.flywheel.encoder.sortBuffer[60]	
+1231	var	teleop.flywheel.encoder.sortBuffer[61]	
+1232	var	teleop.flywheel.encoder.sortBuffer[62]	
+1233	var	teleop.flywheel.encoder.sortBuffer[63]	
+1234	var	teleop.flywheel.encoder.weight[0]	
+1235	var	teleop.flywheel.encoder.weight[1]	
+1236	var	teleop.flywheel.encoder.weight[2]	
+1237	var	teleop.flywheel.encoder.weight[3]	
+1238	var	teleop.flywheel.encoder.weight[4]	
+1239	var	teleop.flywheel.encoder.weight[5]	
+1240	var	teleop.flywheel.encoder.weight[6]	
+1241	var	teleop.follower.algorithm.allocator.headingFeedforward	
+1242	var	teleop.follower.algorithm.allocator.headingPower	
+1243	var	teleop.follower.algorithm.naturalDeceleration.x	
+1244	var	teleop.follower.algorithm.naturalDeceleration.y	
+1245	var	teleop.follower.algorithm.timer.startTime	
+1246	var	teleop.follower.drivetrain.drivePowers.forward	
+1247	var	teleop.follower.drivetrain.drivePowers.strafe	
+1248	var	teleop.follower.drivetrain.drivePowers.turn	
+1249	var	teleop.follower.drivetrain.wheelPowers[0]	
+1250	var	teleop.follower.drivetrain.wheelPowers[1]	
+1251	var	teleop.follower.drivetrain.wheelPowers[2]	
+1252	var	teleop.follower.drivetrain.wheelPowers[3]	
+1253	var	teleop.follower.holdEnd.value	0=false|1=true
+1254	var	teleop.turret.controller.historyPosition[0]	
+1255	var	teleop.turret.controller.historyPosition[1]	
+1256	var	teleop.turret.controller.historyPosition[2]	
+1257	var	teleop.turret.controller.historyPosition[3]	
+1258	var	teleop.turret.controller.historyPosition[4]	
+1259	var	teleop.turret.controller.historyPosition[5]	
+1260	var	teleop.turret.controller.historyPosition[6]	
+1261	var	teleop.turret.controller.historyPosition[7]	
+1262	var	teleop.turret.controller.historyPosition[8]	
+1263	var	teleop.turret.controller.historyPosition[9]	
+1264	var	teleop.turret.controller.historyPosition[10]	
+1265	var	teleop.turret.controller.historyPosition[11]	
+1266	var	teleop.turret.controller.historyPosition[12]	
+1267	var	teleop.turret.controller.historyPosition[13]	
+1268	var	teleop.turret.controller.historyPosition[14]	
+1269	var	teleop.turret.controller.historyPosition[15]	
+1270	var	teleop.turret.controller.historyPosition[16]	
+1271	var	teleop.turret.controller.historyPosition[17]	
+1272	var	teleop.turret.controller.historyPosition[18]	
+1273	var	teleop.turret.controller.historyPosition[19]	
+1274	var	teleop.turret.controller.historyPosition[20]	
+1275	var	teleop.turret.controller.historyPosition[21]	
+1276	var	teleop.turret.controller.historyPosition[22]	
+1277	var	teleop.turret.controller.historyPosition[23]	
+1278	var	teleop.turret.controller.historyPosition[24]	
+1279	var	teleop.turret.controller.historyPosition[25]	
+1280	var	teleop.turret.controller.historyPosition[26]	
+1281	var	teleop.turret.controller.historyPosition[27]	
+1282	var	teleop.turret.controller.historyPosition[28]	
+1283	var	teleop.turret.controller.historyPosition[29]	
+1284	var	teleop.turret.controller.historyPosition[30]	
+1285	var	teleop.turret.controller.historyPosition[31]	
+1286	var	teleop.turret.controller.historyPosition[32]	
+1287	var	teleop.turret.controller.historyPosition[33]	
+1288	var	teleop.turret.controller.historyPosition[34]	
+1289	var	teleop.turret.controller.historyPosition[35]	
+1290	var	teleop.turret.controller.historyPosition[36]	
+1291	var	teleop.turret.controller.historyPosition[37]	
+1292	var	teleop.turret.controller.historyPosition[38]	
+1293	var	teleop.turret.controller.historyPosition[39]	
+1294	var	teleop.turret.controller.historyPosition[40]	
+1295	var	teleop.turret.controller.historyPosition[41]	
+1296	var	teleop.turret.controller.historyPosition[42]	
+1297	var	teleop.turret.controller.historyPosition[43]	
+1298	var	teleop.turret.controller.historyPosition[44]	
+1299	var	teleop.turret.controller.historyPosition[45]	
+1300	var	teleop.turret.controller.historyPosition[46]	
+1301	var	teleop.turret.controller.historyPosition[47]	
+1302	var	teleop.turret.controller.historyPosition[48]	
+1303	var	teleop.turret.controller.historyPosition[49]	
+1304	var	teleop.turret.controller.historyPosition[50]	
+1305	var	teleop.turret.controller.historyPosition[51]	
+1306	var	teleop.turret.controller.historyPosition[52]	
+1307	var	teleop.turret.controller.historyPosition[53]	
+1308	var	teleop.turret.controller.historyPosition[54]	
+1309	var	teleop.turret.controller.historyPosition[55]	
+1310	var	teleop.turret.controller.historyPosition[56]	
+1311	var	teleop.turret.controller.historyPosition[57]	
+1312	var	teleop.turret.controller.historyPosition[58]	
+1313	var	teleop.turret.controller.historyPosition[59]	
+1314	var	teleop.turret.controller.historyPosition[60]	
+1315	var	teleop.turret.controller.historyPosition[61]	
+1316	var	teleop.turret.controller.historyPosition[62]	
+1317	var	teleop.turret.controller.historyPosition[63]	
+1318	var	teleop.turret.controller.historyTime[0]	
+1319	var	teleop.turret.controller.historyTime[1]	
+1320	var	teleop.turret.controller.historyTime[2]	
+1321	var	teleop.turret.controller.historyTime[3]	
+1322	var	teleop.turret.controller.historyTime[4]	
+1323	var	teleop.turret.controller.historyTime[5]	
+1324	var	teleop.turret.controller.historyTime[6]	
+1325	var	teleop.turret.controller.historyTime[7]	
+1326	var	teleop.turret.controller.historyTime[8]	
+1327	var	teleop.turret.controller.historyTime[9]	
+1328	var	teleop.turret.controller.historyTime[10]	
+1329	var	teleop.turret.controller.historyTime[11]	
+1330	var	teleop.turret.controller.historyTime[12]	
+1331	var	teleop.turret.controller.historyTime[13]	
+1332	var	teleop.turret.controller.historyTime[14]	
+1333	var	teleop.turret.controller.historyTime[15]	
+1334	var	teleop.turret.controller.historyTime[16]	
+1335	var	teleop.turret.controller.historyTime[17]	
+1336	var	teleop.turret.controller.historyTime[18]	
+1337	var	teleop.turret.controller.historyTime[19]	
+1338	var	teleop.turret.controller.historyTime[20]	
+1339	var	teleop.turret.controller.historyTime[21]	
+1340	var	teleop.turret.controller.historyTime[22]	
+1341	var	teleop.turret.controller.historyTime[23]	
+1342	var	teleop.turret.controller.historyTime[24]	
+1343	var	teleop.turret.controller.historyTime[25]	
+1344	var	teleop.turret.controller.historyTime[26]	
+1345	var	teleop.turret.controller.historyTime[27]	
+1346	var	teleop.turret.controller.historyTime[28]	
+1347	var	teleop.turret.controller.historyTime[29]	
+1348	var	teleop.turret.controller.historyTime[30]	
+1349	var	teleop.turret.controller.historyTime[31]	
+1350	var	teleop.turret.controller.historyTime[32]	
+1351	var	teleop.turret.controller.historyTime[33]	
+1352	var	teleop.turret.controller.historyTime[34]	
+1353	var	teleop.turret.controller.historyTime[35]	
+1354	var	teleop.turret.controller.historyTime[36]	
+1355	var	teleop.turret.controller.historyTime[37]	
+1356	var	teleop.turret.controller.historyTime[38]	
+1357	var	teleop.turret.controller.historyTime[39]	
+1358	var	teleop.turret.controller.historyTime[40]	
+1359	var	teleop.turret.controller.historyTime[41]	
+1360	var	teleop.turret.controller.historyTime[42]	
+1361	var	teleop.turret.controller.historyTime[43]	
+1362	var	teleop.turret.controller.historyTime[44]	
+1363	var	teleop.turret.controller.historyTime[45]	
+1364	var	teleop.turret.controller.historyTime[46]	
+1365	var	teleop.turret.controller.historyTime[47]	
+1366	var	teleop.turret.controller.historyTime[48]	
+1367	var	teleop.turret.controller.historyTime[49]	
+1368	var	teleop.turret.controller.historyTime[50]	
+1369	var	teleop.turret.controller.historyTime[51]	
+1370	var	teleop.turret.controller.historyTime[52]	
+1371	var	teleop.turret.controller.historyTime[53]	
+1372	var	teleop.turret.controller.historyTime[54]	
+1373	var	teleop.turret.controller.historyTime[55]	
+1374	var	teleop.turret.controller.historyTime[56]	
+1375	var	teleop.turret.controller.historyTime[57]	
+1376	var	teleop.turret.controller.historyTime[58]	
+1377	var	teleop.turret.controller.historyTime[59]	
+1378	var	teleop.turret.controller.historyTime[60]	
+1379	var	teleop.turret.controller.historyTime[61]	
+1380	var	teleop.turret.controller.historyTime[62]	
+1381	var	teleop.turret.controller.historyTime[63]	
+1382	var	teleop.turret.controller.historyVelocity[0]	
+1383	var	teleop.turret.controller.historyVelocity[1]	
+1384	var	teleop.turret.controller.historyVelocity[2]	
+1385	var	teleop.turret.controller.historyVelocity[3]	
+1386	var	teleop.turret.controller.historyVelocity[4]	
+1387	var	teleop.turret.controller.historyVelocity[5]	
+1388	var	teleop.turret.controller.historyVelocity[6]	
+1389	var	teleop.turret.controller.historyVelocity[7]	
+1390	var	teleop.turret.controller.historyVelocity[8]	
+1391	var	teleop.turret.controller.historyVelocity[9]	
+1392	var	teleop.turret.controller.historyVelocity[10]	
+1393	var	teleop.turret.controller.historyVelocity[11]	
+1394	var	teleop.turret.controller.historyVelocity[12]	
+1395	var	teleop.turret.controller.historyVelocity[13]	
+1396	var	teleop.turret.controller.historyVelocity[14]	
+1397	var	teleop.turret.controller.historyVelocity[15]	
+1398	var	teleop.turret.controller.historyVelocity[16]	
+1399	var	teleop.turret.controller.historyVelocity[17]	
+1400	var	teleop.turret.controller.historyVelocity[18]	
+1401	var	teleop.turret.controller.historyVelocity[19]	
+1402	var	teleop.turret.controller.historyVelocity[20]	
+1403	var	teleop.turret.controller.historyVelocity[21]	
+1404	var	teleop.turret.controller.historyVelocity[22]	
+1405	var	teleop.turret.controller.historyVelocity[23]	
+1406	var	teleop.turret.controller.historyVelocity[24]	
+1407	var	teleop.turret.controller.historyVelocity[25]	
+1408	var	teleop.turret.controller.historyVelocity[26]	
+1409	var	teleop.turret.controller.historyVelocity[27]	
+1410	var	teleop.turret.controller.historyVelocity[28]	
+1411	var	teleop.turret.controller.historyVelocity[29]	
+1412	var	teleop.turret.controller.historyVelocity[30]	
+1413	var	teleop.turret.controller.historyVelocity[31]	
+1414	var	teleop.turret.controller.historyVelocity[32]	
+1415	var	teleop.turret.controller.historyVelocity[33]	
+1416	var	teleop.turret.controller.historyVelocity[34]	
+1417	var	teleop.turret.controller.historyVelocity[35]	
+1418	var	teleop.turret.controller.historyVelocity[36]	
+1419	var	teleop.turret.controller.historyVelocity[37]	
+1420	var	teleop.turret.controller.historyVelocity[38]	
+1421	var	teleop.turret.controller.historyVelocity[39]	
+1422	var	teleop.turret.controller.historyVelocity[40]	
+1423	var	teleop.turret.controller.historyVelocity[41]	
+1424	var	teleop.turret.controller.historyVelocity[42]	
+1425	var	teleop.turret.controller.historyVelocity[43]	
+1426	var	teleop.turret.controller.historyVelocity[44]	
+1427	var	teleop.turret.controller.historyVelocity[45]	
+1428	var	teleop.turret.controller.historyVelocity[46]	
+1429	var	teleop.turret.controller.historyVelocity[47]	
+1430	var	teleop.turret.controller.historyVelocity[48]	
+1431	var	teleop.turret.controller.historyVelocity[49]	
+1432	var	teleop.turret.controller.historyVelocity[50]	
+1433	var	teleop.turret.controller.historyVelocity[51]	
+1434	var	teleop.turret.controller.historyVelocity[52]	
+1435	var	teleop.turret.controller.historyVelocity[53]	
+1436	var	teleop.turret.controller.historyVelocity[54]	
+1437	var	teleop.turret.controller.historyVelocity[55]	
+1438	var	teleop.turret.controller.historyVelocity[56]	
+1439	var	teleop.turret.controller.historyVelocity[57]	
+1440	var	teleop.turret.controller.historyVelocity[58]	
+1441	var	teleop.turret.controller.historyVelocity[59]	
+1442	var	teleop.turret.controller.historyVelocity[60]	
+1443	var	teleop.turret.controller.historyVelocity[61]	
+1444	var	teleop.turret.controller.historyVelocity[62]	
+1445	var	teleop.turret.controller.historyVelocity[63]	
+1446	var	teleop.turret.encoder.filterAcceleration[0]	
+1447	var	teleop.turret.encoder.filterAcceleration[1]	
+1448	var	teleop.turret.encoder.filterAcceleration[2]	
+1449	var	teleop.turret.encoder.filterAcceleration[3]	
+1450	var	teleop.turret.encoder.filterAcceleration[4]	
+1451	var	teleop.turret.encoder.filterAcceleration[5]	
+1452	var	teleop.turret.encoder.filterAcceleration[6]	
+1453	var	teleop.turret.encoder.filterBandwidths[0]	
+1454	var	teleop.turret.encoder.filterBandwidths[1]	
+1455	var	teleop.turret.encoder.filterBandwidths[2]	
+1456	var	teleop.turret.encoder.filterBandwidths[3]	
+1457	var	teleop.turret.encoder.filterBandwidths[4]	
+1458	var	teleop.turret.encoder.filterBandwidths[5]	
+1459	var	teleop.turret.encoder.filterBandwidths[6]	
+1460	var	teleop.turret.encoder.filterVelocity[0]	
+1461	var	teleop.turret.encoder.filterVelocity[1]	
+1462	var	teleop.turret.encoder.filterVelocity[2]	
+1463	var	teleop.turret.encoder.filterVelocity[3]	
+1464	var	teleop.turret.encoder.filterVelocity[4]	
+1465	var	teleop.turret.encoder.filterVelocity[5]	
+1466	var	teleop.turret.encoder.filterVelocity[6]	
+1467	var	teleop.turret.encoder.motor.lastTolerance	
+1468	var	teleop.turret.encoder.motor.lastVelocity	
+1469	var	teleop.turret.encoder.motor.lastVelocityUnit	0=DEGREES|1=RADIANS
+1470	var	teleop.turret.encoder.motor.commandedPower	
+1471	var	teleop.turret.encoder.motor.commandedPowerNs	
+1472	var	teleop.turret.encoder.motor.hasTargetPosition	0=false|1=true
+1473	var	teleop.turret.encoder.motor.lastDirection	0=FORWARD|1=REVERSE
+1474	var	teleop.turret.encoder.motor.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+1475	var	teleop.turret.encoder.motor.lastPower	
+1476	var	teleop.turret.encoder.motor.lastTargetPosition	
+1477	var	teleop.turret.encoder.motor.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+1478	var	teleop.turret.encoder.motor.observedCurrentAmps	
+1479	var	teleop.turret.encoder.motor.observedCurrentNs	
+1480	var	teleop.turret.encoder.motor.observedVelocity	
+1481	var	teleop.turret.encoder.motor.observedVelocityNs	
+1482	var	teleop.turret.encoder.motor.windingResistanceOhms	
+1483	var	teleop.turret.encoder.p00[0]	
+1484	var	teleop.turret.encoder.p00[1]	
+1485	var	teleop.turret.encoder.p00[2]	
+1486	var	teleop.turret.encoder.p00[3]	
+1487	var	teleop.turret.encoder.p00[4]	
+1488	var	teleop.turret.encoder.p00[5]	
+1489	var	teleop.turret.encoder.p00[6]	
+1490	var	teleop.turret.encoder.p01[0]	
+1491	var	teleop.turret.encoder.p01[1]	
+1492	var	teleop.turret.encoder.p01[2]	
+1493	var	teleop.turret.encoder.p01[3]	
+1494	var	teleop.turret.encoder.p01[4]	
+1495	var	teleop.turret.encoder.p01[5]	
+1496	var	teleop.turret.encoder.p01[6]	
+1497	var	teleop.turret.encoder.p11[0]	
+1498	var	teleop.turret.encoder.p11[1]	
+1499	var	teleop.turret.encoder.p11[2]	
+1500	var	teleop.turret.encoder.p11[3]	
+1501	var	teleop.turret.encoder.p11[4]	
+1502	var	teleop.turret.encoder.p11[5]	
+1503	var	teleop.turret.encoder.p11[6]	
+1504	var	teleop.turret.encoder.score[0]	
+1505	var	teleop.turret.encoder.score[1]	
+1506	var	teleop.turret.encoder.score[2]	
+1507	var	teleop.turret.encoder.score[3]	
+1508	var	teleop.turret.encoder.score[4]	
+1509	var	teleop.turret.encoder.score[5]	
+1510	var	teleop.turret.encoder.score[6]	
+1511	var	teleop.turret.encoder.secondDifferences[0]	
+1512	var	teleop.turret.encoder.secondDifferences[1]	
+1513	var	teleop.turret.encoder.secondDifferences[2]	
+1514	var	teleop.turret.encoder.secondDifferences[3]	
+1515	var	teleop.turret.encoder.secondDifferences[4]	
+1516	var	teleop.turret.encoder.secondDifferences[5]	
+1517	var	teleop.turret.encoder.secondDifferences[6]	
+1518	var	teleop.turret.encoder.secondDifferences[7]	
+1519	var	teleop.turret.encoder.secondDifferences[8]	
+1520	var	teleop.turret.encoder.secondDifferences[9]	
+1521	var	teleop.turret.encoder.secondDifferences[10]	
+1522	var	teleop.turret.encoder.secondDifferences[11]	
+1523	var	teleop.turret.encoder.secondDifferences[12]	
+1524	var	teleop.turret.encoder.secondDifferences[13]	
+1525	var	teleop.turret.encoder.secondDifferences[14]	
+1526	var	teleop.turret.encoder.secondDifferences[15]	
+1527	var	teleop.turret.encoder.secondDifferences[16]	
+1528	var	teleop.turret.encoder.secondDifferences[17]	
+1529	var	teleop.turret.encoder.secondDifferences[18]	
+1530	var	teleop.turret.encoder.secondDifferences[19]	
+1531	var	teleop.turret.encoder.secondDifferences[20]	
+1532	var	teleop.turret.encoder.secondDifferences[21]	
+1533	var	teleop.turret.encoder.secondDifferences[22]	
+1534	var	teleop.turret.encoder.secondDifferences[23]	
+1535	var	teleop.turret.encoder.secondDifferences[24]	
+1536	var	teleop.turret.encoder.secondDifferences[25]	
+1537	var	teleop.turret.encoder.secondDifferences[26]	
+1538	var	teleop.turret.encoder.secondDifferences[27]	
+1539	var	teleop.turret.encoder.secondDifferences[28]	
+1540	var	teleop.turret.encoder.secondDifferences[29]	
+1541	var	teleop.turret.encoder.secondDifferences[30]	
+1542	var	teleop.turret.encoder.secondDifferences[31]	
+1543	var	teleop.turret.encoder.secondDifferences[32]	
+1544	var	teleop.turret.encoder.secondDifferences[33]	
+1545	var	teleop.turret.encoder.secondDifferences[34]	
+1546	var	teleop.turret.encoder.secondDifferences[35]	
+1547	var	teleop.turret.encoder.secondDifferences[36]	
+1548	var	teleop.turret.encoder.secondDifferences[37]	
+1549	var	teleop.turret.encoder.secondDifferences[38]	
+1550	var	teleop.turret.encoder.secondDifferences[39]	
+1551	var	teleop.turret.encoder.secondDifferences[40]	
+1552	var	teleop.turret.encoder.secondDifferences[41]	
+1553	var	teleop.turret.encoder.secondDifferences[42]	
+1554	var	teleop.turret.encoder.secondDifferences[43]	
+1555	var	teleop.turret.encoder.secondDifferences[44]	
+1556	var	teleop.turret.encoder.secondDifferences[45]	
+1557	var	teleop.turret.encoder.secondDifferences[46]	
+1558	var	teleop.turret.encoder.secondDifferences[47]	
+1559	var	teleop.turret.encoder.secondDifferences[48]	
+1560	var	teleop.turret.encoder.secondDifferences[49]	
+1561	var	teleop.turret.encoder.secondDifferences[50]	
+1562	var	teleop.turret.encoder.secondDifferences[51]	
+1563	var	teleop.turret.encoder.secondDifferences[52]	
+1564	var	teleop.turret.encoder.secondDifferences[53]	
+1565	var	teleop.turret.encoder.secondDifferences[54]	
+1566	var	teleop.turret.encoder.secondDifferences[55]	
+1567	var	teleop.turret.encoder.secondDifferences[56]	
+1568	var	teleop.turret.encoder.secondDifferences[57]	
+1569	var	teleop.turret.encoder.secondDifferences[58]	
+1570	var	teleop.turret.encoder.secondDifferences[59]	
+1571	var	teleop.turret.encoder.secondDifferences[60]	
+1572	var	teleop.turret.encoder.secondDifferences[61]	
+1573	var	teleop.turret.encoder.secondDifferences[62]	
+1574	var	teleop.turret.encoder.secondDifferences[63]	
+1575	var	teleop.turret.encoder.sortBuffer[0]	
+1576	var	teleop.turret.encoder.sortBuffer[1]	
+1577	var	teleop.turret.encoder.sortBuffer[2]	
+1578	var	teleop.turret.encoder.sortBuffer[3]	
+1579	var	teleop.turret.encoder.sortBuffer[4]	
+1580	var	teleop.turret.encoder.sortBuffer[5]	
+1581	var	teleop.turret.encoder.sortBuffer[6]	
+1582	var	teleop.turret.encoder.sortBuffer[7]	
+1583	var	teleop.turret.encoder.sortBuffer[8]	
+1584	var	teleop.turret.encoder.sortBuffer[9]	
+1585	var	teleop.turret.encoder.sortBuffer[10]	
+1586	var	teleop.turret.encoder.sortBuffer[11]	
+1587	var	teleop.turret.encoder.sortBuffer[12]	
+1588	var	teleop.turret.encoder.sortBuffer[13]	
+1589	var	teleop.turret.encoder.sortBuffer[14]	
+1590	var	teleop.turret.encoder.sortBuffer[15]	
+1591	var	teleop.turret.encoder.sortBuffer[16]	
+1592	var	teleop.turret.encoder.sortBuffer[17]	
+1593	var	teleop.turret.encoder.sortBuffer[18]	
+1594	var	teleop.turret.encoder.sortBuffer[19]	
+1595	var	teleop.turret.encoder.sortBuffer[20]	
+1596	var	teleop.turret.encoder.sortBuffer[21]	
+1597	var	teleop.turret.encoder.sortBuffer[22]	
+1598	var	teleop.turret.encoder.sortBuffer[23]	
+1599	var	teleop.turret.encoder.sortBuffer[24]	
+1600	var	teleop.turret.encoder.sortBuffer[25]	
+1601	var	teleop.turret.encoder.sortBuffer[26]	
+1602	var	teleop.turret.encoder.sortBuffer[27]	
+1603	var	teleop.turret.encoder.sortBuffer[28]	
+1604	var	teleop.turret.encoder.sortBuffer[29]	
+1605	var	teleop.turret.encoder.sortBuffer[30]	
+1606	var	teleop.turret.encoder.sortBuffer[31]	
+1607	var	teleop.turret.encoder.sortBuffer[32]	
+1608	var	teleop.turret.encoder.sortBuffer[33]	
+1609	var	teleop.turret.encoder.sortBuffer[34]	
+1610	var	teleop.turret.encoder.sortBuffer[35]	
+1611	var	teleop.turret.encoder.sortBuffer[36]	
+1612	var	teleop.turret.encoder.sortBuffer[37]	
+1613	var	teleop.turret.encoder.sortBuffer[38]	
+1614	var	teleop.turret.encoder.sortBuffer[39]	
+1615	var	teleop.turret.encoder.sortBuffer[40]	
+1616	var	teleop.turret.encoder.sortBuffer[41]	
+1617	var	teleop.turret.encoder.sortBuffer[42]	
+1618	var	teleop.turret.encoder.sortBuffer[43]	
+1619	var	teleop.turret.encoder.sortBuffer[44]	
+1620	var	teleop.turret.encoder.sortBuffer[45]	
+1621	var	teleop.turret.encoder.sortBuffer[46]	
+1622	var	teleop.turret.encoder.sortBuffer[47]	
+1623	var	teleop.turret.encoder.sortBuffer[48]	
+1624	var	teleop.turret.encoder.sortBuffer[49]	
+1625	var	teleop.turret.encoder.sortBuffer[50]	
+1626	var	teleop.turret.encoder.sortBuffer[51]	
+1627	var	teleop.turret.encoder.sortBuffer[52]	
+1628	var	teleop.turret.encoder.sortBuffer[53]	
+1629	var	teleop.turret.encoder.sortBuffer[54]	
+1630	var	teleop.turret.encoder.sortBuffer[55]	
+1631	var	teleop.turret.encoder.sortBuffer[56]	
+1632	var	teleop.turret.encoder.sortBuffer[57]	
+1633	var	teleop.turret.encoder.sortBuffer[58]	
+1634	var	teleop.turret.encoder.sortBuffer[59]	
+1635	var	teleop.turret.encoder.sortBuffer[60]	
+1636	var	teleop.turret.encoder.sortBuffer[61]	
+1637	var	teleop.turret.encoder.sortBuffer[62]	
+1638	var	teleop.turret.encoder.sortBuffer[63]	
+1639	var	teleop.turret.encoder.weight[0]	
+1640	var	teleop.turret.encoder.weight[1]	
+1641	var	teleop.turret.encoder.weight[2]	
+1642	var	teleop.turret.encoder.weight[3]	
+1643	var	teleop.turret.encoder.weight[4]	
+1644	var	teleop.turret.encoder.weight[5]	
+1645	var	teleop.turret.encoder.weight[6]	
+1646	var	DrivetrainConstants.driveConfig.manualBrakeMode.value	0=false|1=true
+1647	var	DrivetrainConstants.driveConfig.powerThreshold.value	
+1648	var	DrivetrainConstants.foresightConfig.brakeAggression.value	
+1649	var	DrivetrainConstants.foresightConfig.brakeAtEnd.value	0=false|1=true
+1650	var	DrivetrainConstants.foresightConfig.coastDownToVelocity.value	
+1651	var	DrivetrainConstants.foresightConfig.cosineScale.value	0=false|1=true
+1652	var	DrivetrainConstants.foresightConfig.headingBrakeCoefficients.value.x	
+1653	var	DrivetrainConstants.foresightConfig.headingBrakeCoefficients.value.y	
+1654	var	DrivetrainConstants.foresightConfig.headingConstraint.value	
+1655	var	DrivetrainConstants.foresightConfig.headingDeviationTolerance.value	
+1656	var	DrivetrainConstants.foresightConfig.headingDriveRatio.value	
+1657	var	DrivetrainConstants.foresightConfig.holdPointHeadingScaling.value	
+1658	var	DrivetrainConstants.foresightConfig.holdPointTranslationalScaling.value	
+1659	var	DrivetrainConstants.foresightConfig.linearBrakeCoefficients.value.cols	
+1660	var	DrivetrainConstants.foresightConfig.linearBrakeCoefficients.value.rows	
+1661	var	DrivetrainConstants.foresightConfig.maxAccelerationConstraint.value	
+1662	var	DrivetrainConstants.foresightConfig.maxAchievableForwardVelocity.value	
+1663	var	DrivetrainConstants.foresightConfig.maxAchievableStrafeVelocity.value	
+1664	var	DrivetrainConstants.foresightConfig.maxBrakingPower.value	
+1665	var	DrivetrainConstants.foresightConfig.maxDecelerationConstraint.value	
+1666	var	DrivetrainConstants.foresightConfig.maxDecelerationScale.value	
+1667	var	DrivetrainConstants.foresightConfig.maxPathSpeed.value	
+1668	var	DrivetrainConstants.foresightConfig.maxVelocityConstraint.value	
+1669	var	DrivetrainConstants.foresightConfig.minCorrectionDistance.value	
+1670	var	DrivetrainConstants.foresightConfig.naturalForwardDeceleration.value	
+1671	var	DrivetrainConstants.foresightConfig.naturalStrafeDeceleration.value	
+1672	var	DrivetrainConstants.foresightConfig.parametricTConstraint.value	
+1673	var	DrivetrainConstants.foresightConfig.pathSkip.value	0=false|1=true
+1674	var	DrivetrainConstants.foresightConfig.quadraticBrakeCoefficients.value.cols	
+1675	var	DrivetrainConstants.foresightConfig.quadraticBrakeCoefficients.value.rows	
+1676	var	DrivetrainConstants.foresightConfig.timeoutConstraint.value	
+1677	var	DrivetrainConstants.foresightConfig.translationalConstraint.value	
+1678	var	DrivetrainConstants.foresightConfig.translationalDeviationTolerance.value	
+1679	var	DrivetrainConstants.foresightConfig.velocityConstraint.value	
+1680	var	DrivetrainConstants.localizerConfig.xPodOffset.value	
+1681	var	DrivetrainConstants.localizerConfig.yPodOffset.value	
+1682	var	teleop.shooter.shot.model.coeffs[0]	
+1683	var	teleop.shooter.shot.model.coeffs[1]	
+1684	var	teleop.shooter.shot.model.coeffs[2]	
+1685	var	teleop.shooter.shot.model.coeffs[3]	
+1686	var	teleop.follower.localizer.motionState.twist.omega	
+1687	var	teleop.follower.localizer.motionState.twist.vx	
+1688	var	teleop.follower.localizer.motionState.twist.vy	
+1689	var	teleop.follower.localizer.motionState.velocity.omega	
+1690	var	teleop.follower.localizer.motionState.velocity.vx	
+1691	var	teleop.follower.localizer.motionState.velocity.vy	
+1692	var	DrivetrainConstants.foresightConfig.linearBrakeCoefficients.value.data[0]	
+1693	var	DrivetrainConstants.foresightConfig.linearBrakeCoefficients.value.data[1]	
+1694	var	DrivetrainConstants.foresightConfig.linearBrakeCoefficients.value.data[2]	
+1695	var	DrivetrainConstants.foresightConfig.linearBrakeCoefficients.value.data[3]	
+1696	var	DrivetrainConstants.foresightConfig.quadraticBrakeCoefficients.value.data[0]	
+1697	var	DrivetrainConstants.foresightConfig.quadraticBrakeCoefficients.value.data[1]	
+1698	var	DrivetrainConstants.foresightConfig.quadraticBrakeCoefficients.value.data[2]	
+1699	var	DrivetrainConstants.foresightConfig.quadraticBrakeCoefficients.value.data[3]	
+1700	phase	phase.init_done	
+1701	phase	phase.start	
+1702	write	shooter.setPower	
+1703	read	shooter.getCurrentPosition	
+1704	read	turretEncoder.getCurrentPosition	
+1705	write	blocker.setPosition	
+1706	write	dropdownleft.setPosition	
+1707	write	dropdownright.setPosition	
+1708	read	shooter.getVelocity	
+1709	read	turretEncoder.getVelocity	
+1710	write	lturret.setPower	
+1711	write	rturret.setPower	
+1712	write	lf.setPower	
+1713	write	rf.setPower	
+1714	write	lb.setPower	
+1715	write	rb.setPower	
+1716	var	teleop.shooter.currentRobotPose.heading	
+1717	var	teleop.shooter.currentRobotPose.x	
+1718	var	teleop.shooter.currentRobotPose.y	
+1719	var	teleop.shooter.goalCoordinate.heading	
+1720	var	teleop.shooter.goalCoordinate.x	
+1721	var	teleop.shooter.goalCoordinate.y	
+1722	var	teleop.shooter.turretPose.heading	
+1723	var	teleop.shooter.turretPose.x	
+1724	var	teleop.shooter.turretPose.y	
+1725	var	teleop.shooter.virtualGoal.heading	
+1726	var	teleop.shooter.virtualGoal.x	
+1727	var	teleop.shooter.virtualGoal.y	
+1728	read	Expansion Hub 2.getCurrent	
+1729	read	Control Hub.getCurrent	
+1730	read	lf.getCurrent	
+1731	read	lf.getVelocity	
+1732	read	rf.getCurrent	
+1733	read	rf.getVelocity	
+1734	read	lb.getCurrent	
+1735	read	lb.getVelocity	
+1736	read	rb.getCurrent	
+1737	read	rb.getVelocity	
+1738	read	shooter.getCurrent	
+1739	read	turretEncoder.getCurrent	
+1740	read	Expansion Hub 2.getInputVoltage	
+1741	read	Expansion Hub 2.getAuxiliaryVoltage	
+1742	read	Expansion Hub 2.getI2cBusCurrent	
+1743	read	Expansion Hub 2.getGpioBusCurrent	
+1744	read	Expansion Hub 2.getTemperature	
+1745	read	Control Hub.getInputVoltage	
+1746	read	Control Hub.getAuxiliaryVoltage	
+1747	read	Control Hub.getI2cBusCurrent	
+1748	read	Control Hub.getGpioBusCurrent	
+1749	read	Control Hub.getTemperature	

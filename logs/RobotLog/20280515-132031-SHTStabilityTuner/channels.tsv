@@ -1,0 +1,185 @@
+index	group	name	unit	what
+0	time	t	s	since the recorder started
+1	loop	loop_ms	ms	last loop (HardwareMonitor)
+2	loop	loop_avg_ms	ms	average loop so far
+3	power	battery_v	V	battery (sampled)
+4	power	current_a	A	all hubs (sampled)
+5	power	energy_wh	Wh	used so far
+6	loop	heap_mb	MB	Java heap in use
+7	blaze	open	0/1	started this OpMode
+8	blaze	running	0/1	
+9	blaze	drives	0/1	the drive runs on Blaze's Pinpoint samples
+10	blaze	feeds_eh	0/1	flywheel, turret, intake run on Blaze's Expansion Hub reads
+11	blaze	drive_updates		drive callbacks so far
+12	blaze	mechanism_updates		mechanism callbacks so far
+13	gamepad1	left_x		stick
+14	gamepad1	left_y		stick (up is -)
+15	gamepad1	right_x		stick
+16	gamepad1	right_y		stick (up is -)
+17	gamepad1	left_trigger		0-1
+18	gamepad1	right_trigger		0-1
+19	gamepad1	a	0/1	
+20	gamepad1	b	0/1	
+21	gamepad1	x	0/1	
+22	gamepad1	y	0/1	
+23	gamepad1	dpad_up	0/1	
+24	gamepad1	dpad_down	0/1	
+25	gamepad1	dpad_left	0/1	
+26	gamepad1	dpad_right	0/1	
+27	gamepad1	left_bumper	0/1	
+28	gamepad1	right_bumper	0/1	
+29	gamepad1	back	0/1	
+30	gamepad1	options	0/1	start
+31	gamepad1	share	0/1	
+32	gamepad1	main	0/1	PS / guide
+33	gamepad1	left_stick_button	0/1	
+34	gamepad1	right_stick_button	0/1	
+35	gamepad2	left_x		stick
+36	gamepad2	left_y		stick (up is -)
+37	gamepad2	right_x		stick
+38	gamepad2	right_y		stick (up is -)
+39	gamepad2	left_trigger		0-1
+40	gamepad2	right_trigger		0-1
+41	gamepad2	a	0/1	
+42	gamepad2	b	0/1	
+43	gamepad2	x	0/1	
+44	gamepad2	y	0/1	
+45	gamepad2	dpad_up	0/1	
+46	gamepad2	dpad_down	0/1	
+47	gamepad2	dpad_left	0/1	
+48	gamepad2	dpad_right	0/1	
+49	gamepad2	left_bumper	0/1	
+50	gamepad2	right_bumper	0/1	
+51	gamepad2	back	0/1	
+52	gamepad2	options	0/1	start
+53	gamepad2	share	0/1	
+54	gamepad2	main	0/1	PS / guide
+55	gamepad2	left_stick_button	0/1	
+56	gamepad2	right_stick_button	0/1	
+57	pose	x	in	field (FieldConstants frame)
+58	pose	y	in	field
+59	pose	heading	deg	field, unwrapped as Pedro gives it
+60	pose	vx	in/s	field
+61	pose	vy	in/s	field
+62	pose	speed	in/s	
+63	pose	omega	deg/s	turn rate (+ = counterclockwise)
+64	turret	target	deg	where it's told to go
+65	turret	position	deg	encoder
+66	turret	error	deg	target - position
+67	turret	aim_error	deg	what the aim gate checks (smoothed)
+68	turret	velocity	deg/s	filtered
+69	turret	raw_velocity	deg/s	encoder
+70	turret	target_velocity	deg/s	aim rate feedforward (turns against the robot's spin)
+71	turret	pid_velocity	deg/s	position PID output
+72	turret	power		servo power (-1..1)
+73	turret	volts	V	sent, after the limits
+74	turret	servo_left		
+75	turret	servo_right		
+76	turret	supply_v	V	what the volts are scaled against
+77	turret	p	V	
+78	turret	i	V	
+79	turret	d	V	
+80	turret	f	V	friction push + hold
+81	turret	v	V	aim rate feedforward
+82	turret	friction	V	friction push alone
+83	turret	hold	V	hold push alone
+84	turret	on_target	0/1	aim gate
+85	turret	encoder_frozen	0/1	cut off for good this OpMode
+86	turret	pulsing	0/1	holding with timed pushes (small error, still aim)
+87	turret	pulses_no_count		pushes in a row without an encoder count
+88	turret	friction_trim	V	friction learned this match on top of the tuned breakaway
+89	turret	pulse_length	s	learned push length
+90	turret	loop_dt	s	its own update gap
+91	turret	filter_hz	Hz	velocity filter
+92	flywheel	target	ticks/s	
+93	flywheel	velocity	ticks/s	what the controller uses (observer or filtered)
+94	flywheel	filtered	ticks/s	encoder's adaptive filter
+95	flywheel	observer	ticks/s	FlywheelObserver: volts sent + hub reading, lag removed
+96	flywheel	observer_load	V	
+97	flywheel	observer_innovation	ticks/s	reading - model
+98	flywheel	contacts		balls the observer saw hit
+99	flywheel	contact_error	ticks/s	last ball's speed - target
+100	flywheel	contact_speed	ticks/s	last ball's speed when it hit
+101	flywheel	contact_ago	s	how long ago the last ball hit
+102	flywheel	ball_drop	ticks/s	speed a ball takes, learned
+103	flywheel	window_below	ticks/s	this shot's room slow (CellGeometry)
+104	flywheel	window_above	ticks/s	this shot's room fast
+105	flywheel	raw_velocity	ticks/s	
+106	flywheel	estimate	ticks/s	
+107	flywheel	error	ticks/s	
+108	flywheel	power		sent
+109	flywheel	volts	V	filtered supply
+110	flywheel	p		
+111	flywheel	v		
+112	flywheel	s		
+113	flywheel	load		
+114	flywheel	boost		
+115	flywheel	feed_boost_v	V	
+116	flywheel	feeding	0/1	
+117	flywheel	shots_seen		count
+118	flywheel	loop_dt	s	
+119	flywheel	filter_hz	Hz	
+120	intake_motor	velocity	ticks/s	
+121	intake_motor	power		
+122	intake_motor	p		
+123	intake_motor	d		
+124	intake_motor	ff		
+125	fiarm	deployed	0/1	
+126	fiarm	left		servo (its state's)
+127	fiarm	right		servo (its state's)
+128	sht	probe	ticks/s	added to the table's speed this burst
+129	shooter	on	0/1	flywheel on (always from START in TeleOp)
+130	shooter	auto_aim	0/1	
+131	shooter	locked	0/1	turret held at 0 (gamepad 1 Y)
+132	shooter	aim_usable	0/1	inside the travel, not mid-swing
+133	shooter	close_cell	0/1	aiming at the CLOSE cell
+134	shooter	aim_raw	deg	aim before routing (-180..180)
+135	shooter	aim	deg	aim after routing (the turret's target)
+136	shooter	aim_rate	deg/s	
+137	shooter	goal_x	in	
+138	shooter	goal_y	in	
+139	shooter	virtual_goal_x	in	goal - v T (SOTM)
+140	shooter	virtual_goal_y	in	
+141	shooter	turret_x	in	turret on the field
+142	shooter	turret_y	in	
+143	shooter	distance	in	turret to the (virtual) goal
+144	shooter	flywheel_target	ticks/s	what the aim asked for
+145	shooter	manual_velocity	ticks/s	tuner/auto override (NaN = none)
+146	shooter	shot_distance	in	still distance the flywheel speed is for
+147	shooter	shot_time	s	flight time used
+148	shooter	shot_miss	in	+ long / - short with the speed it's at
+149	shooter	will_score	0/1	miss gate
+150	shooter	approach	deg	off straight-on to the CELL
+151	shooter	window_slow		fraction slower than the aim-point speed that still goes in (drag-free)
+152	shooter	window_fast		fraction faster
+153	shooter	swings		count: full-turn swings
+154	shooter	relocalizations		count
+155	blocker	clear	0/1	open: balls go to the flywheel
+156	blocker	position		servo (its state's)
+157	blocker	flywheel_ready	0/1	shot gate
+158	blocker	aim_ready	0/1	aim gate
+159	blocker	feed_gate_on	0/1	FeedGate in charge
+160	blocker	feed_gate_predicted	ticks/s	wheel speed - target when the judged ball hits
+161	blocker	feed_gate_judged_in	s	
+162	blocker	feed_gate_holds		count
+163	blocker	feed_gate_held_s	s	trigger held, blocker kept shut
+164	blocker	feed_gate_starved		trigger presses it let no ball out of
+165	intake	state		1 in, -1 reverse, 0 idle
+166	intake	target_velocity	ticks/s	its state's
+167	drive	holding	0/1	pose hold on and trusting its pose
+168	drive	cmd_forward		what it asked for (-1..1)
+169	drive	cmd_strafe		
+170	drive	cmd_turn		
+171	drive	wheel_lf		power sent
+172	drive	wheel_rf		
+173	drive	wheel_lb		
+174	drive	wheel_rb		
+175	drive	ref_x	in	pose hold reference
+176	drive	ref_y	in	
+177	drive	ref_heading	deg	
+178	drive	err_forward		hold error, forward axis
+179	drive	err_strafe		
+180	drive	err_turn		
+181	drive	power_forward		hold output
+182	drive	power_strafe		
+183	drive	power_turn		

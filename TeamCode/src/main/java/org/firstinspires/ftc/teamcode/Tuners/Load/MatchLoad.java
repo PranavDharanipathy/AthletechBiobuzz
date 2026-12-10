@@ -15,12 +15,15 @@ import org.firstinspires.ftc.teamcode.Systems.Turret.TurretBase;
 import org.firstinspires.ftc.teamcode.TeleOp.TeleOpBaseOpMode;
 import org.firstinspires.ftc.teamcode.Systems.Intake.IntakeMotor;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
+import org.firstinspires.ftc.teamcode.Utility.Clock;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredServo;
+import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
 
 public final class MatchLoad {
 
@@ -36,7 +39,8 @@ public final class MatchLoad {
     private Blocker blocker;
     private FIArm fiArm;
     private Dropdown dropdown;
-    private boolean running, built;
+    private boolean built;
+    private final LoadSchedule schedule = new LoadSchedule();
 
     private MatchLoad() {}
 
@@ -100,10 +104,11 @@ public final class MatchLoad {
         built = true;
         if (loads(Part.FLYWHEEL)) parts.add(new FlywheelLoad(flywheel != null ? flywheel : newFlywheel(hardwareMap)));
         if (loads(Part.TURRET)) parts.add(new TurretLoad(turret != null ? turret : new TurretBase(hardwareMap)));
-        if (loads(Part.INTAKE)) parts.add(new IntakeLoad(intake != null ? intake : newIntake(hardwareMap)));
+        if (loads(Part.INTAKE)) parts.add(new IntakeLoad(intake != null ? intake : newIntake(hardwareMap), this::intakeOn));
         if (loads(Part.BLOCKER)) parts.add(new BlockerLoad(blocker != null ? blocker : new Blocker(new MonitoredServo(hardwareMap, DeviceConstants.blockerServoDeviceName, false))));
         if (loads(Part.FIARM)) parts.add(new FIArmLoad(fiArm != null ? fiArm : new FIArm(hardwareMap)));
-        if (loads(Part.DROPDOWN)) parts.add(new DropdownLoad(dropdown != null ? dropdown : new Dropdown(hardwareMap), loads(Part.INTAKE)));
+        final boolean intakeLoaded = loads(Part.INTAKE);
+        if (loads(Part.DROPDOWN)) parts.add(new DropdownLoad(dropdown != null ? dropdown : new Dropdown(hardwareMap), () -> intakeLoaded && intakeOn()));
         return this;
     }
 
@@ -112,39 +117,49 @@ public final class MatchLoad {
     }
 
     public boolean isRunning() {
-        return running;
+        return schedule.isRunning();
+    }
+
+    public boolean intakeOn() {
+        return schedule.intakeOn(Clock.seconds(), MatchLoadConstants.INTAKE_DUTY, MatchLoadConstants.INTAKE_CYCLE_SECONDS);
+    }
+
+    private void apply(LoadSchedule.Action action) {
+
+        if (action == LoadSchedule.Action.BEGIN) for (LoadPart p : parts) p.start();
+        else if (action == LoadSchedule.Action.END) for (LoadPart p : parts) p.stop();
     }
 
     public void start() {
-
-        if (!MatchLoadConstants.ENABLED || running) return;
-        running = true;
-        for (LoadPart p : parts) p.start();
+        apply(schedule.start(MatchLoadConstants.ENABLED, Clock.seconds()));
     }
 
     public void update() {
 
-        if (running && !MatchLoadConstants.ENABLED) stop();
-        if (!running) return;
+        apply(schedule.update(MatchLoadConstants.ENABLED, Clock.seconds()));
+        if (!schedule.isRunning()) return;
         for (LoadPart p : parts) p.update();
     }
 
     public void stop() {
-
-        if (!running) return;
-        running = false;
-        for (LoadPart p : parts) p.stop();
+        apply(schedule.stop());
     }
 
     public void toggle() {
+        apply(schedule.toggle(MatchLoadConstants.ENABLED, Clock.seconds()));
+    }
 
-        if (running) stop();
-        else start();
+    public void record(Recorder r) {
+
+        if (r == null) return;
+        r.flag("load", "running", "MatchLoad powering the parts the tuner doesn't own", schedule::isRunning);
+        r.flag("load", "intake_on", "intake duty cycle", this::intakeOn);
+        for (LoadPart p : parts) p.record(r);
     }
 
     public String describe() {
 
-        StringBuilder b = new StringBuilder(running ? "on: " : MatchLoadConstants.ENABLED ? "off: " : "DISABLED (MatchLoadConstants.ENABLED): ");
+        StringBuilder b = new StringBuilder(schedule.isRunning() ? "on: " : MatchLoadConstants.ENABLED ? "off: " : schedule.isWanted() ? "paused (MatchLoadConstants.ENABLED off): " : "DISABLED (MatchLoadConstants.ENABLED): ");
         for (int k = 0; k < parts.size(); k++) b.append(k > 0 ? ", " : "").append(parts.get(k).status());
         if (!owned.isEmpty()) b.append(" | tuning ").append(owned);
         return b.toString();
@@ -152,7 +167,7 @@ public final class MatchLoad {
 
     private static Flywheel newFlywheel(HardwareMap hardwareMap) {
 
-        Flywheel f = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false), new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotor2DeviceName, false));
+        Flywheel f = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false));
         f.initVoltageSensor(hardwareMap);
         f.setVelocityPIDVSCoefficients(FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS);
         return f;
@@ -189,6 +204,10 @@ public final class MatchLoad {
         public String status() {
             return String.format(Locale.US, "flywheel %.0f/%.0f", f.getCurrentVelocity(), MatchLoadConstants.FLYWHEEL_VELOCITY);
         }
+
+        public void record(Recorder r) {
+            r.channel("load", "flywheel_velocity", "ticks/s", "loaded flywheel", f::getCurrentVelocity);
+        }
     }
 
     static final class TurretLoad implements LoadPart {
@@ -215,31 +234,43 @@ public final class MatchLoad {
         public String status() {
             return String.format(Locale.US, "turret hold %.1f deg", t.getPosition() / ShooterConstants.TURRET_TICKS_PER_DEGREE);
         }
+
+        public void record(Recorder r) {
+            r.channel("load", "turret_deg", "deg", "loaded turret", () -> t.getPosition() / ShooterConstants.TURRET_TICKS_PER_DEGREE);
+        }
     }
 
     static final class IntakeLoad implements LoadPart {
 
         private final IntakeMotor m;
+        private final BooleanSupplier on;
 
-        IntakeLoad(IntakeMotor m) {
+        IntakeLoad(IntakeMotor m, BooleanSupplier on) {
+
             this.m = m;
+            this.on = on;
         }
 
         public void start() {}
 
         public void update() {
 
-            m.setVelocity(MatchLoadConstants.INTAKE_VELOCITY);
+            m.setVelocity(on.getAsBoolean() ? MatchLoadConstants.INTAKE_VELOCITY : 0);
             m.update();
         }
 
         public void stop() {
+
             m.setVelocity(0);
             m.update();
         }
 
         public String status() {
-            return String.format(Locale.US, "intake %.0f/%.0f", m.getVelocity(), MatchLoadConstants.INTAKE_VELOCITY);
+            return String.format(Locale.US, "intake %.0f/%.0f", m.getVelocity(), m.getTargetVelocity());
+        }
+
+        public void record(Recorder r) {
+            r.channel("load", "intake_velocity", "ticks/s", "loaded intake", m::getVelocity);
         }
     }
 
@@ -288,26 +319,28 @@ public final class MatchLoad {
     static final class DropdownLoad implements LoadPart {
 
         private final Dropdown d;
-        private final boolean down;
+        private final BooleanSupplier down;
 
-        DropdownLoad(Dropdown d, boolean down) {
+        DropdownLoad(Dropdown d, BooleanSupplier down) {
 
             this.d = d;
             this.down = down;
         }
 
         public void start() {
-            d.setState(down ? Dropdown.DropdownState.DOWN : Dropdown.DropdownState.UP);
+            update();
         }
 
-        public void update() {}
+        public void update() {
+            d.setState(down.getAsBoolean() ? Dropdown.DropdownState.DOWN : Dropdown.DropdownState.UP);
+        }
 
         public void stop() {
             d.setState(Dropdown.DropdownState.UP);
         }
 
         public String status() {
-            return down ? "dropdown down" : "dropdown up";
+            return d.getState() == Dropdown.DropdownState.DOWN ? "dropdown down" : "dropdown up";
         }
     }
 }

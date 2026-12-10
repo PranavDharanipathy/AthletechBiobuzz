@@ -118,7 +118,7 @@ public class Blocker extends Subsystem {
     public void update() {
 
         if (shotGate != null) {
-            shotGate.update(System.nanoTime() * 1e-9, flywheel.getTargetVelocity(), flywheel.getBallSpeed(), state == BlockerState.CLEAR);
+            shotGate.update(System.nanoTime() * 1e-9, flywheel.getTargetVelocity(), flywheel.getCurrentVelocity(), state == BlockerState.CLEAR);
             flywheel.setFeeding(state == BlockerState.CLEAR);
         }
 

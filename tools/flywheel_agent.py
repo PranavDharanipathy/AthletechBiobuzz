@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Flywheel Agent Tuner / Flywheel Human Tuner sessions -> the code.
+"""Flywheel Autotuner sessions (and old Agent / Human Tuner ones) -> the code.
 
   python -I tools/flywheel_agent.py list
   python -I tools/flywheel_agent.py show [SESSION]           model, result, decisions (default: newest agent session)
   python -I tools/flywheel_agent.py apply [SESSION] [--apply] write result.properties into FlywheelConstants / ShooterConstants
                                                              (dry run without --apply)
 
-Sessions are pulled by any build with the robot on adb into tuning-data/flywheel-agent/{agent,human}/<time>/.
+Sessions come off the robot into logs/FlywheelAgent/{agent,human}/<time>/ (tools/logs.py move, or any build).
 Steps: TeamCode/.../Tuners/FlywheelAgent/FLYWHEEL_AGENT.md
 """
 import argparse
@@ -21,14 +21,15 @@ sys.dont_write_bytecode = True
 import tune_loop  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
-LOCAL = os.path.join(ROOT, 'tuning-data', 'flywheel-agent')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import logdirs  # noqa: E402
+LOCAL = logdirs.FLYWHEEL_AGENT
 SHOOTER = os.path.join(tune_loop.CONSTANTS, 'ShooterConstants.java')
 KNOBS = dict(tune_loop.FLYWHEEL_KNOBS)
 KNOBS.update({
     'kv': ('coef', 5),
     'ks': ('coef', 6),
     'pre_kick': ('field', 'FLYWHEEL_PRE_KICK_VOLTS'),
-    'first_ball_trim': ('field', 'FLYWHEEL_FIRST_BALL_TRIM'),
     'coast_volts': ('field', 'FLYWHEEL_COAST_VOLTS'),
 })
 
@@ -47,7 +48,7 @@ def newest(name):
         sys.exit('no session like %r in %s' % (name, LOCAL))
     agent = sessions('agent')
     if not agent:
-        sys.exit('no agent sessions in %s: run Flywheel Agent Tuner, then build with the robot on adb' % LOCAL)
+        sys.exit('no agent sessions in %s: run the Flywheel Autotuner, then tools/logs.py move' % LOCAL)
     return os.path.join(LOCAL, 'agent', agent[-1])
 
 
@@ -87,7 +88,7 @@ def cmd_apply(a):
     d = newest(a.session)
     r = props(os.path.join(d, 'result.properties'))
     if not r:
-        sys.exit('no result.properties in %s (a Human Tuner session has no result: use show)' % d)
+        sys.exit('no result.properties in %s (an old Human Tuner session has no result: use show)' % d)
     src = open(tune_loop.FLYWHEEL, encoding='utf-8').read()
     done = []
     for key, value in r.items():

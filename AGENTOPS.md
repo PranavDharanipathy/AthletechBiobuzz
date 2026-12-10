@@ -53,14 +53,14 @@ Dashboard and commons-math — it needs network access to Maven Central and
   shoves itself while holding), with about 3 ft clear every way. Any stick or B stops it. The result goes into
   `TunedConstants.DRIVE_*` on the next build. Run it again after drivetrain changes or if the hold feels soft or twitchy.
 - **Shooter Hyper Tuner** (tuning group): play it like a match. Flywheel gains keep changing, and sessions land
-  in `tuning-data/hypertuning/` on build. Read `findings.md`, then follow `Tuners/ShooterHyperTuning/SYSTEM_EVOLUTION.md`.
+  in `logs/ShooterHyperTuning/` on build. Read `findings.md`, then follow `Tuners/ShooterHyperTuning/SYSTEM_EVOLUTION.md`.
   Never change a match default from one session.
 - **Temporal Log Red** (A_Match): the RED TeleOp with everything logged against time (every read/write with value and
   duration, every variable change, decisions).
   - **Read a session:**
     1. `python tools/temporal_log.py pull`
     2. Then `summary latest`, `decisions latest`, or `csv latest --grep flywheel -o out.csv` (see `--help`).
-  - Sessions are big (hundreds of KB/s) and go to `temporal-logs/`, which is git-ignored.
+  - Sessions are big (hundreds of KB/s) and go to `logs/TemporalLog/`, which is git-ignored.
   - Its `temporal.watch_us` record is the logging's own cost per loop.
 - **Limelight Lab** (live vision tuning; moves nothing): run the `Limelight Lab` OpMode
   (Diagnostics). While it runs, the hub forwards ports 5800-5809 to the Limelight, so a laptop

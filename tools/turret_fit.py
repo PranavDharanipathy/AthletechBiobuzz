@@ -6,6 +6,8 @@ real-match traces for the Sim's TurretTuning.
 import csv, glob, os, sys, json
 import numpy as np
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import logdirs  # noqa: E402
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tuning-data")
 TPD = 68.27
 
@@ -21,7 +23,7 @@ def load_csv(path):
 
 def runs():
     out = []
-    for d in sorted(glob.glob(os.path.join(ROOT, 'turret-autotune', '*'))):
+    for d in sorted(glob.glob(os.path.join(logdirs.TURRET_AUTOTUNE, '*'))):
         if os.path.exists(os.path.join(d, 'IGNORED')):
             continue
         c = load_csv(os.path.join(d, 'samples.csv'))
@@ -29,7 +31,7 @@ def runs():
             continue
         omega = c.get('omega', np.zeros_like(c['t']))
         out.append(dict(name=os.path.basename(d), t=c['t'], x=c['position'], v=c['velocity'], u=0.5 * (c['left_volts'] + c['right_volts']), omega=omega))
-    for d in glob.glob(os.path.join(ROOT, 'sessions', '*')):
+    for d in glob.glob(os.path.join(logdirs.TUNER_TELEOP, '*')):
         c = load_csv(os.path.join(d, 'loop.csv'))
         out.append(dict(name='sht-' + os.path.basename(d), t=c['t'], x=c['tu_pos'], v=c['tu_vel'], u=c['tu_power'] * c['tu_volts_comp'], omega=c['omega']))
     for d in glob.glob(os.path.join(ROOT, 'match-logs', '*')):
@@ -186,12 +188,12 @@ def export():
     out = os.path.join(ROOT, '..', 'Sim', 'out', 'turret-traces')
     os.makedirs(out, exist_ok=True)
     cols = [('time', 't'), ('loop', 'loop_ms'), ('pose', 'omega'), ('shooter', 'aim_raw'), ('shooter', 'auto_aim'), ('shooter', 'locked'), ('shooter', 'aim_rate')]
-    for d in sorted(glob.glob(os.path.join(ROOT, 'robot-logs', '*TeleOp'))):
+    for d in sorted(glob.glob(os.path.join(logdirs.RUNS, '*TeleOp'))):
         ch = [l.rstrip('\n').split('\t') for l in open(os.path.join(d, 'channels.tsv'))][1:]
         idx = {(c[1], c[2]): int(c[0]) for c in ch}
         if any(c not in idx for c in cols):
             continue
-        a = np.fromfile(os.path.join(d, 'frames.bin'), '<f8')
+        a = np.frombuffer(logdirs.read_bytes(os.path.join(d, 'frames.bin')), '<f8')
         a = a[:len(a) // len(ch) * len(ch)].reshape(-1, len(ch))
         if len(a) < 2000 or np.nanpercentile(np.abs(a[:, idx[('pose', 'omega')]]), 90) < 20:
             continue

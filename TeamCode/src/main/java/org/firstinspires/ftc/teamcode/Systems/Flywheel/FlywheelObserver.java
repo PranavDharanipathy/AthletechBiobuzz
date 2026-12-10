@@ -2,18 +2,22 @@ package org.firstinspires.ftc.teamcode.Systems.Flywheel;
 
 import org.firstinspires.ftc.teamcode.Utility.MathUtil;
 
+//the wheel's speed now, from the volts sent and the hub's reading. The hub's speed is a 50 ms average read a bit later, so it's
+//the speed about `lag` ago; the model carries it to now. The hub can't brake the wheel: with the power cut it only coasts down
+//(~100 ticks/s^2, 2028-05-15 logs), so the model never slows it faster than coastVolts' worth
 public final class FlywheelObserver {
 
     public double accelPerVolt, kv, ks, ksSignWidth = 35, coastVolts, lag, gain, loadGain, maxLoad = 1.5, contactDrop;
     public double sameBall = 0.12, reseedError = 150, reseedTime = 0.25;
+    //the reading that shows a ball is a 50 ms average, so the ball hit about this much before the time it stands for
     public double contactEarly = 0.02, contactWindow = 0.12;
+    //how much speed a ball takes, learned from every contact: what the model couldn't explain in the contactWindow after it
     public double ballDrop = 95;
+    //predictions speed it back up this much slower than the model: at full power the battery sags more than the reading shows
     public double predictScale = 0.85;
-    public double contactSeconds = 0.04;
-    private static final double ACCEL_SPAN = 0.03;
 
     public double velocity, load, innovation, lastPast;
-    public double contactTime = Double.NaN, contactSpeed = Double.NaN, contactWheelSpeed = Double.NaN, contactAccel = Double.NaN;
+    public double contactTime = Double.NaN, contactSpeed = Double.NaN;
     public int contacts, reseeds;
     private double dropSoFar = Double.NaN;
 
@@ -32,6 +36,7 @@ public final class FlywheelObserver {
         velocity = load = innovation = volts = 0;
     }
 
+    //what the motor gets from now to the next update
     public void setVolts(double volts) {
         this.volts = MathUtil.isFinite(volts) ? volts : 0;
     }
@@ -40,6 +45,7 @@ public final class FlywheelObserver {
         return volts;
     }
 
+    //feeding: a ball can hit now (blocker open, or just closed with balls still on the way)
     public double update(double now, double measured, boolean feeding) {
 
         if (!MathUtil.isFinite(measured)) return velocity;
@@ -59,19 +65,19 @@ public final class FlywheelObserver {
         innovation = measured - past;
         double correction;
         if (feeding && innovation < -contactDrop) {
+            //a ball takes speed at once: all of it is speed, none of it load
             correction = innovation;
             if (!(now - lag - contactTime <= sameBall)) {
                 learnDrop();
                 contacts++;
                 contactTime = now - lag - contactEarly;
-                contactWheelSpeed = at(contactTime);
-                contactAccel = (contactWheelSpeed - at(contactTime - ACCEL_SPAN)) / ACCEL_SPAN;
-                contactSpeed = contactWheelSpeed + 0.5 * contactSeconds * contactAccel;
+                contactSpeed = at(contactTime);
                 dropSoFar = 0;
             }
         }
         else {
             correction = gain * innovation;
+            //the rest of a ball isn't load either
             if (!(dropSoFar == dropSoFar)) load = MathUtil.clamp(load - loadGain * innovation, -maxLoad, maxLoad);
         }
         velocity += correction;
@@ -81,6 +87,7 @@ public final class FlywheelObserver {
             else learnDrop();
         }
 
+        //model badly off (encoder unplugged, a jam): start over from the reading
         if (Math.abs(innovation) > reseedError && !feeding) {
             if (Double.isNaN(divergedSince)) divergedSince = now;
             else if (now - divergedSince > reseedTime) {
@@ -104,11 +111,13 @@ public final class FlywheelObserver {
         return accelPerVolt * Math.max(net, -coastVolts);
     }
 
+    //speed after `seconds` if the controller (kp on the speed, feedforward, capped at maxVolts) does its job and a ball takes
+    //ballDrop at each of the first `balls` times in `hits` (seconds from now)
     public double predict(double target, double seconds, double kp, double maxVolts, double[] hits, int balls) {
 
-        double w = velocity, end = Math.max(0, seconds);
-        int steps = (int) Math.min(200, Math.ceil(end / STEP));
-        double h = steps > 0 ? end / steps : 0;
+        double w = velocity;
+        int steps = (int) Math.min(200, Math.ceil(Math.max(0, seconds) / STEP));
+        double h = steps > 0 ? seconds / steps : 0;
         double hold = kv * target + ks * MathUtil.smoothSign(target, ksSignWidth) + load;
         int next = 0;
         for (int k = 0; k < steps; k++) {
@@ -116,30 +125,11 @@ public final class FlywheelObserver {
                 w -= ballDrop;
                 next++;
             }
-            w += predictedAcceleration(w, hold, target, kp, maxVolts) * h;
+            double u = MathUtil.clamp(hold + kp * (target - w), 0, maxVolts);
+            double a = acceleration(w, u);
+            w += (a > 0 ? predictScale * a : a) * h;
         }
-        int n = contactSeconds > 0 ? (int) Math.ceil(contactSeconds / STEP) : 0;
-        if (n == 0) return w;
-        double hc = contactSeconds / n, sum = 0.5 * w;
-        for (int k = 0; k < n; k++) {
-            while (next < balls && hits[next] <= end + k * hc) {
-                w -= ballDrop;
-                next++;
-            }
-            w += predictedAcceleration(w, hold, target, kp, maxVolts) * hc;
-            sum += (k == n - 1 ? 0.5 : 1) * w;
-        }
-        return sum / n;
-    }
-
-    public double felt() {
-        return velocity + 0.5 * contactSeconds * acceleration(velocity, volts);
-    }
-
-    private double predictedAcceleration(double w, double hold, double target, double kp, double maxVolts) {
-
-        double a = acceleration(w, MathUtil.clamp(hold + kp * (target - w), 0, maxVolts));
-        return a > 0 ? predictScale * a : a;
+        return w;
     }
 
     private void seed(double now, double measured) {
@@ -161,6 +151,7 @@ public final class FlywheelObserver {
         count = Math.min(count + 1, HISTORY);
     }
 
+    //the estimate at time t, between stored updates
     private double at(double t) {
 
         int k = newest;

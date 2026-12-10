@@ -60,9 +60,35 @@ public final class Csv {
         }
     }
 
+    public static Path orGz(Path file) {
+        return Files.isRegularFile(file) ? file : file.resolveSibling(file.getFileName() + ".gz");
+    }
+
+    public static List<String> readLines(Path file) throws IOException {
+
+        Path p = orGz(file);
+        if (!p.toString().endsWith(".gz")) return Files.readAllLines(p, StandardCharsets.UTF_8);
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.util.zip.GZIPInputStream(Files.newInputStream(p)), StandardCharsets.UTF_8))) {
+            List<String> out = new ArrayList<>();
+            for (String line = r.readLine(); line != null; line = r.readLine()) out.add(line);
+            return out;
+        }
+    }
+
+    public static byte[] readBytes(Path file) throws IOException {
+
+        Path p = orGz(file);
+        if (!p.toString().endsWith(".gz")) return Files.readAllBytes(p);
+        try (java.io.InputStream in = new java.util.zip.GZIPInputStream(Files.newInputStream(p)); java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            byte[] buf = new byte[1 << 16];
+            for (int n = in.read(buf); n > 0; n = in.read(buf)) out.write(buf, 0, n);
+            return out.toByteArray();
+        }
+    }
+
     public static Table read(Path file) throws IOException {
 
-        List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+        List<String> lines = readLines(file);
         List<String> header = null;
         List<String[]> rows = new ArrayList<>();
         for (String line : lines) {

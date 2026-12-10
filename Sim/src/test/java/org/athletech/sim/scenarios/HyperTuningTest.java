@@ -157,8 +157,8 @@ public class HyperTuningTest {
     @Test
     public void flywheelTunerFindsTheBallsInARealMatchLog() throws Exception {
 
-        File run = new File("../tuning-data/robot-logs/20280513-230945-RedTeleOp");
-        Assume.assumeTrue(new File(run, "frames.bin").isFile());
+        File run = new File("../logs/RobotLog/20280513-230945-RedTeleOp");
+        Assume.assumeTrue(new File(run, "frames.bin").isFile() || new File(run, "frames.bin.gz").isFile());
         List<String> names = new ArrayList<>();
         List<String> lines = Files.readAllLines(new File(run, "channels.tsv").toPath(), StandardCharsets.UTF_8);
         for (String line : lines.subList(1, lines.size())) {
@@ -166,7 +166,7 @@ public class HyperTuningTest {
             names.add(p[1] + "." + p[2]);
         }
         int n = names.size(), time = names.indexOf("time.t"), target = names.indexOf("flywheel.target"), velocity = names.indexOf("flywheel.velocity"), clear = names.indexOf("blocker.clear");
-        ByteBuffer data = ByteBuffer.wrap(Files.readAllBytes(new File(run, "frames.bin").toPath())).order(ByteOrder.LITTLE_ENDIAN);
+        ByteBuffer data = ByteBuffer.wrap(org.athletech.sim.utility.Csv.readBytes(new File(run, "frames.bin").toPath())).order(ByteOrder.LITTLE_ENDIAN);
         HyperTune.FlywheelTune h = tuner();
         for (int row = 0; (row + 1) * n * 8 <= data.capacity(); row++) {
             int at = row * n * 8;

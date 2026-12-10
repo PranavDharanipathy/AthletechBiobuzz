@@ -108,13 +108,12 @@ public class Intake extends Subsystem {
             setState(IntakeState.IDLE);
         }
 
+        FIArm.FIArmState armState = FIArm.stateFor(controller1);
         Dropdown drop = ((Intake) intake).getDropdown();
-        if (drop != null) drop.setState(state == IntakeState.IDLE ? Dropdown.DropdownState.UP : Dropdown.DropdownState.DOWN);
+        if (drop != null) drop.setState(state == IntakeState.IDLE || armState == FIArm.FIArmState.DEPLOY ? Dropdown.DropdownState.UP : Dropdown.DropdownState.DOWN);
 
         FIArm arm = ((Intake) intake).getFIArm();
-        if (arm != null) {
-            arm.setState(controller1.left_bumper() ? FIArm.FIArmState.DEPLOY : FIArm.FIArmState.RETRACT);
-        }
+        if (arm != null) arm.setState(armState);
 
         ((IntakeMotor) ((Intake) intake).getIntake()).update();
     }

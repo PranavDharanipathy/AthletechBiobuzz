@@ -33,15 +33,11 @@ public class ShooterConstants {
     public static double TURRET_AIM_LEAD_TIME = 0;
 
     public static List<Double> FLYWHEEL_DISTANCES = new ArrayList<>(Arrays.asList(36.0, 42.0, 51.0, 53.0, 58.8));
-    public static List<Double> FLYWHEEL_VELOCITIES = new ArrayList<>(Arrays.asList(1450.0, 1450.0, 1460.0, 1485.0, 1520.0));
+    public static List<Double> FLYWHEEL_VELOCITIES = new ArrayList<>(Arrays.asList(1489.0, 1489.0, 1499.0, 1524.0, 1559.0));
     public static boolean SOTM_ENABLED = false;
-    public static double SHOT_LAUNCH_ANGLE_DEGREES = 72, SHOT_RISE_INCHES = 47.64;
+    public static List<Double> SHOT_TIMES_OF_FLIGHT = new ArrayList<>(Arrays.asList(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0));
+    public static double SHOT_LAUNCH_ANGLE_DEGREES = 72, SHOT_RISE_INCHES = 48.58;
     public static double SOTM_TIME_SCALE = 1;
-
-    public static boolean SHOT_PHYSICS = true;
-    public static double SHOT_BALL_DIAMETER_INCHES = 2.8, SHOT_BALL_MASS_GRAMS = 20;
-    public static double SHOT_AIR_DENSITY = 1.2, SHOT_DRAG_COEFF = 0.5;
-    public static double SHOT_LIFT_MAX = 0.35, SHOT_LIFT_SPIN_SCALE = 0.3, SHOT_SPIN_RATIO = 0.8, SHOT_SPIN_DECAY_SECONDS = 3;
     public static double FLYWHEEL_SOTM_LEAD_SECONDS = 0.15;
     public static double SOTM_ACTUAL_SPEED_BAND = 150;
     public static boolean SHOT_MISS_GATE = true;

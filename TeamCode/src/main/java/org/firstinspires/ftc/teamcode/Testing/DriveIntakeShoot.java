@@ -7,6 +7,9 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
 import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
+import org.firstinspires.ftc.teamcode.Constants.GeneralConstants;
+import org.firstinspires.ftc.teamcode.Constants.BlockerConstants;
+import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.teamcode.Systems.Intake.IntakeMotor;
 import org.firstinspires.ftc.teamcode.Systems.Drivetrain.plain.RobotCentricDrive;
 import org.firstinspires.ftc.teamcode.Utility.BetterGamepad;
@@ -16,8 +19,9 @@ public class DriveIntakeShoot extends OpMode {
 
     private RobotCentricDrive drive;
 
-    private DcMotor flywheel, flywheel2;
+    private DcMotor flywheel;
     private IntakeMotor intake;
+    private Servo blocker;
 
     private BetterGamepad controller1;
 
@@ -50,11 +54,12 @@ public class DriveIntakeShoot extends OpMode {
         );
 
         flywheel = hardwareMap.dcMotor.get(DeviceConstants.flywheelMotorDeviceName);
-        flywheel2 = hardwareMap.dcMotor.get(DeviceConstants.flywheelMotor2DeviceName);
         intake = new IntakeMotor(hardwareMap);
+        blocker = hardwareMap.servo.get(DeviceConstants.blockerServoDeviceName);
+        blocker.setDirection(BlockerConstants.BLOCKER_SERVO_DIRECTION);
+        blocker.setPosition(BlockerConstants.BLOCKER_BLOCK_POSITION);
 
         flywheel.setDirection(FlywheelConstants.FLYWHEEL_MOTOR_DIRECTION);
-        flywheel2.setDirection(FlywheelConstants.FLYWHEEL_MOTOR_2_DIRECTION);
 
     }
 
@@ -64,8 +69,12 @@ public class DriveIntakeShoot extends OpMode {
         controller1.getInformation();
 
         flywheel.setPower(0.66);
-        flywheel2.setPower(0.66);
         intake.setPower(1);
+        boolean shoot = controller1.left_trigger(GeneralConstants.TRIGGER_THRESHOLD);
+        blocker.setPosition(shoot ? BlockerConstants.BLOCKER_CLEAR_POSITION : BlockerConstants.BLOCKER_BLOCK_POSITION);
+        telemetry.addData("Left trigger", "%.2f", gamepad1.left_trigger);
+        telemetry.addData("Blocker", "%s, sent %.2f (port %d)", shoot ? "CLEAR" : "BLOCK", blocker.getPosition(), blocker.getPortNumber());
+        telemetry.update();
 
         drive.update();
 

@@ -174,15 +174,15 @@ public class Shooter extends Subsystem {
 
         double gx = goalSet ? goalCoordinate.x() - turretPose.x() : 0;
         double gy = goalSet ? goalCoordinate.y() - turretPose.y() : 0;
-        if (goalSet) shot.equivalentDistance(gx, gy, vx, vy);
-        ballSpeed = flywheel.getBallSpeed();
-        boolean near = Math.abs(ballSpeed - flywheelTargetVelocity) <= ShooterConstants.SOTM_ACTUAL_SPEED_BAND;
-        shotMissInches = goalSet && near ? shot.missInches(gx, gy, vx, vy, ballSpeed, ShooterConstants.FLYWHEEL_FIT_EXTRAPOLATE_INCHES) : Double.NaN;
+        double actual = flywheel.getCurrentVelocity();
+        boolean near = Math.abs(actual - flywheelTargetVelocity) <= ShooterConstants.SOTM_ACTUAL_SPEED_BAND;
+        shotMissInches = goalSet && near ? shot.missInches(gx, gy, vx, vy, actual, ShooterConstants.FLYWHEEL_FIT_EXTRAPOLATE_INCHES) : Double.NaN;
+        if (shotMissInches != shotMissInches) shot.equivalentDistance(gx, gy, vx, vy);
         shotTime = shot.time;
         double extrapolate = ShooterConstants.FLYWHEEL_FIT_EXTRAPOLATE_INCHES;
         boolean covered = FLYWHEEL_MODEL.isValid() && Math.abs(FLYWHEEL_MODEL.evaluate(FLYWHEEL_MODEL.maxDistance()) - FLYWHEEL_MODEL.evaluate(FLYWHEEL_MODEL.minDistance())) > 1 && shotDistance >= FLYWHEEL_MODEL.minDistance() - extrapolate && shotDistance <= FLYWHEEL_MODEL.maxDistance() + extrapolate;
         publishMiss(shotMissInches, covered);
-        virtualGoal = goalSet ? new Pose(turretPose.x() + shot.aimX, turretPose.y() + shot.aimY) : goalCoordinate;
+        virtualGoal = goalSet ? new Pose(goalCoordinate.x() - vx * shotTime, goalCoordinate.y() - vy * shotTime) : goalCoordinate;
         distanceToGoal = goalSet ? turretPose.distance(virtualGoal) : Double.NaN;
 
         if (rampUp) flywheel.setVelocity(flywheelTargetVelocity, false);
@@ -227,8 +227,7 @@ public class Shooter extends Subsystem {
         turret.update();
     }
 
-    public final ShotSolver shot = new ShotSolver(FLYWHEEL_MODEL);
-    public final CellGeometry cell = new CellGeometry(shot.flight);
+    public final CellGeometry cell = new CellGeometry();
 
     private void shotWindow(boolean goalSet) {
 
@@ -241,7 +240,8 @@ public class Shooter extends Subsystem {
     }
 
     private static final FlywheelVelocityModel FLYWHEEL_MODEL = new FlywheelVelocityModel();
-    public double shotDistance, shotTime, shotMissInches = Double.NaN, ballSpeed = Double.NaN;
+    private final ShotSolver shot = new ShotSolver(FLYWHEEL_MODEL);
+    public double shotDistance, shotTime, shotMissInches = Double.NaN;
 
     private static double lastMiss = Double.NaN;
     private static long lastMissNs = Long.MIN_VALUE / 2;

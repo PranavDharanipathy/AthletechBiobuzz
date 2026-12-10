@@ -183,9 +183,7 @@ public final class RobotRecording {
         r.channel("flywheel", "observer_innovation", "ticks/s", "reading - model", () -> f.observer.innovation);
         r.channel("flywheel", "contacts", "", "balls the observer saw hit", f::getContacts);
         r.channel("flywheel", "contact_error", "ticks/s", "last ball's speed - target", () -> f.lastContactError);
-        r.channel("flywheel", "contact_speed", "ticks/s", "what the last ball got: the wheel over its contact (acceleration included)", () -> f.lastContactSpeed);
-        r.channel("flywheel", "contact_wheel_speed", "ticks/s", "the wheel just before the last ball hit", () -> f.lastContactWheelSpeed);
-        r.channel("flywheel", "contact_accel", "ticks/s^2", "the wheel's acceleration just before the last ball hit", () -> f.lastContactAccel);
+        r.channel("flywheel", "contact_speed", "ticks/s", "last ball's speed when it hit", () -> f.lastContactSpeed);
         r.channel("flywheel", "contact_ago", "s", "how long ago the last ball hit", () -> Clock.seconds() - f.lastContactTime);
         r.channel("flywheel", "ball_drop", "ticks/s", "speed a ball takes, learned", () -> f.observer.ballDrop);
         r.channel("flywheel", "window_below", "ticks/s", "this shot's room slow (CellGeometry)", () -> f.windowBelow);
@@ -228,12 +226,8 @@ public final class RobotRecording {
         r.channel("shooter", "flywheel_target", "ticks/s", "what the aim asked for", () -> s.flywheelTargetVelocity);
         r.channel("shooter", "manual_velocity", "ticks/s", "tuner/auto override (NaN = none)", () -> s.manualFlywheelVelocity);
         r.channel("shooter", "shot_distance", "in", "still distance the flywheel speed is for", () -> s.shotDistance);
-        r.channel("shooter", "shot_time", "s", "flight time (BallFlight: drag, backspin lift)", () -> s.shotTime);
-        r.channel("shooter", "shot_miss", "in", "+ long / - short with the speed the next ball gets", () -> s.shotMissInches);
-        r.channel("shooter", "ball_speed", "ticks/s", "what the next ball gets from the wheel (lag, acceleration, contact)", () -> s.ballSpeed);
-        r.channel("shooter", "launch_speed", "in/s", "ball speed off the hood the shot needs (launcher frame)", () -> s.shot.launchSpeed);
-        r.channel("shooter", "launch_heading", "deg", "where the ball must leave toward (field), moving shots included", () -> Math.toDegrees(s.shot.heading));
-        r.flag("shooter", "shot_solved", "the moving-shot solve converged (else it aims as if still)", () -> s.shot.converged);
+        r.channel("shooter", "shot_time", "s", "flight time used", () -> s.shotTime);
+        r.channel("shooter", "shot_miss", "in", "+ long / - short with the speed it's at", () -> s.shotMissInches);
         r.flag("shooter", "will_score", "miss gate", Shooter::shotWillScore);
         r.channel("shooter", "approach", "deg", "off straight-on to the CELL", () -> s.cell.approachDegrees);
         r.channel("shooter", "window_slow", "", "fraction slower than the aim-point speed that still goes in (drag-free)", () -> s.cell.slow);
@@ -297,8 +291,7 @@ public final class RobotRecording {
 
         if (d == null) return;
         r.flag("dropdown", "down", "down while the intake runs", () -> d.getState() == Dropdown.DropdownState.DOWN);
-        r.channel("dropdown", "left", "", "servo", () -> Dropdown.position(d.getState(), Dropdown.LEFT));
-        r.channel("dropdown", "right", "", "servo", () -> Dropdown.position(d.getState(), Dropdown.RIGHT));
+        r.channel("dropdown", "servo", "", "both servos", () -> Dropdown.position(d.getState()));
     }
 
     public static void context(Recorder r, String opMode, String alliance, HardwareMap hardwareMap) {

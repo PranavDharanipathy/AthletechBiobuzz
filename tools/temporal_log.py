@@ -7,7 +7,7 @@
   python tools/temporal_log.py decisions SESSION [--grep REGEX] [--from S] [--to S]
   python tools/temporal_log.py keys     SESSION [--grep REGEX]
 
-SESSION is a session folder (events.bin + keys.tsv), or "latest" for the newest one in temporal-logs/.
+SESSION is a session folder (events.bin(.gz) + keys.tsv), or "latest" for the newest one in logs/TemporalLog/.
 csv columns: t_s, kind, name, value, label, duration_us, flag (cached read / redundant write).
 decisions = every change of a boolean or enum variable (shooter on, intake reverse, blocker open, turret route swing, ...),
 plus the phase marks, as "12.345 s  teleop.shooter.shooterToggle -> true".
@@ -23,7 +23,9 @@ import sys
 RECORD = struct.Struct("<qiid")
 FLAG = 1 << 30
 REMOTE = "/sdcard/FIRST/data/TemporalLog"
-LOCAL = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "temporal-logs")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import logdirs  # noqa: E402
+LOCAL = logdirs.TEMPORAL
 
 
 def adb():
@@ -37,7 +39,7 @@ def resolve(session):
         return session
     if not os.path.isdir(LOCAL):
         sys.exit("no temporal-logs/ yet: run pull first")
-    runs = sorted(d for d in os.listdir(LOCAL) if os.path.isfile(os.path.join(LOCAL, d, "events.bin")))
+    runs = sorted(d for d in os.listdir(LOCAL) if logdirs.exists(os.path.join(LOCAL, d, "events.bin")))
     if not runs:
         sys.exit("no sessions in temporal-logs/")
     return os.path.join(LOCAL, runs[-1])
@@ -64,8 +66,7 @@ def load_keys(session):
 def records(session):
     """every record as (t_s, key, aux, value), sorted by time (Blaze's background reads land a loop late in the file)"""
     out = []
-    with open(os.path.join(session, "events.bin"), "rb") as f:
-        data = f.read()
+    data = logdirs.read_bytes(os.path.join(session, "events.bin"))
     usable = len(data) - len(data) % RECORD.size
     for t, key, aux, value in RECORD.iter_unpack(data[:usable]):
         out.append((t * 1e-9, key, aux, value))
@@ -108,7 +109,7 @@ def cmd_pull(args):
     if listing.returncode != 0:
         sys.exit("adb couldn't list %s: %s" % (REMOTE, listing.stderr.strip()))
     for name in listing.stdout.split():
-        if os.path.exists(os.path.join(LOCAL, name, "events.bin")):
+        if logdirs.exists(os.path.join(LOCAL, name, "events.bin")):
             continue
         print("pulling", name)
         subprocess.run([adb(), "pull", REMOTE + "/" + name, os.path.join(LOCAL, name)], check=False)

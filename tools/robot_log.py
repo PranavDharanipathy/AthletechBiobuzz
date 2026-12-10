@@ -2,7 +2,7 @@
 """Read the robot's recordings (TeamCode Utility/Recording): /sdcard/FIRST/data/RobotLog/<time>-<OpMode>/
    frames.bin (float64 rows), channels.tsv (columns), events.tsv, meta.tsv.
 
-  python tools/robot_log.py pull                 copy every run off the robot (adb) into tuning-data/robot-logs
+  python tools/robot_log.py pull                 copy runs off the robot into logs/RobotLog (tools/logs.py move does every log)
   python tools/robot_log.py list                 runs here, newest last
   python tools/robot_log.py channels RUN         the columns
   python tools/robot_log.py events RUN           swings, relocalizations, toggles, status changes
@@ -21,7 +21,9 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LOCAL = os.path.join(ROOT, 'tuning-data', 'robot-logs')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import logdirs  # noqa: E402
+LOCAL = logdirs.RUNS
 REMOTE = '/sdcard/FIRST/data/RobotLog'
 
 
@@ -54,11 +56,10 @@ class Run:
                 self.channels.append((p[1] + '.' + p[2], p[3], p[4] if len(p) > 4 else ''))
         self.index = {c[0]: k for k, c in enumerate(self.channels)}
         data = array.array('d')
-        path = os.path.join(folder, 'frames.bin')
+        raw = logdirs.read_bytes(os.path.join(folder, 'frames.bin'))
         n = len(self.channels)
-        size = os.path.getsize(path) // 8 // n * n
-        with open(path, 'rb') as f:
-            data.fromfile(f, size)
+        size = len(raw) // 8 // n * n
+        data.frombytes(raw[:size * 8])
         if sys.byteorder != 'little':
             data.byteswap()
         self.data = data
@@ -112,7 +113,7 @@ def cmd_pull(_):
         sys.exit('adb: ' + out.stderr.strip())
     for name in out.stdout.split():
         if os.path.isfile(os.path.join(LOCAL, name, 'meta.tsv')):
-            local = os.path.getsize(os.path.join(LOCAL, name, 'frames.bin')) if os.path.isfile(os.path.join(LOCAL, name, 'frames.bin')) else -1
+            local = logdirs.size(os.path.join(LOCAL, name, 'frames.bin'))
             remote = subprocess.run([adb(), 'shell', 'stat', '-c', '%s', REMOTE + '/' + name + '/frames.bin'], capture_output=True, text=True).stdout.strip()
             if remote.isdigit() and int(remote) == local:
                 continue
@@ -123,6 +124,7 @@ def cmd_pull(_):
 def cmd_list(_):
     for r in sorted(os.listdir(LOCAL)) if os.path.isdir(LOCAL) else []:
         path = os.path.join(LOCAL, r, 'frames.bin')
+        path = path if os.path.isfile(path) else path + '.gz'
         print(r, '%.1f MB' % (os.path.getsize(path) / 1e6) if os.path.isfile(path) else '')
 
 

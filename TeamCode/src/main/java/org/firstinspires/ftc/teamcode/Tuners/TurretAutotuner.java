@@ -56,6 +56,7 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
         recorder.watch("autotune", "stage", () -> engine != null ? engine.getStage() : null);
         record(null, null, null, null);
         load = MatchLoad.tuning(MatchLoad.Part.TURRET).from(this).build(hardwareMap);
+        load.record(recorder);
         setUpLynxModule();
     }
 

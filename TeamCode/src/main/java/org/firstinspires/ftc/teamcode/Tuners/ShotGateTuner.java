@@ -324,7 +324,7 @@ public class ShotGateTuner extends TeleOpBaseOpMode {
         telemetry.addLine("Vibration (no shots):");
         telemetry.addData("RMS / peak to peak (ticks/s)", "%.1f / %.1f", vibrationRms, vibrationPeakToPeak);
         telemetry.addData("Frequency (Hz)", "%.1f", vibrationHz);
-        telemetry.addData("Wheel turns (rev/s)", "%.1f", TARGET_VELOCITY / FlywheelConstants.FLYWHEEL_TICKS_PER_REV / FlywheelConstants.FLYWHEEL_MOTOR_TO_WHEEL);
+        telemetry.addData("Flywheel turns (rev/s)", "%.1f", TARGET_VELOCITY / FlywheelConstants.FLYWHEEL_TICKS_PER_REV);
         telemetry.addData("Dip threshold used (ticks/s)", "%.0f", detector.getThreshold());
         telemetry.addLine();
 

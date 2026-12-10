@@ -74,11 +74,9 @@ val teamCodeSources = tasks.register<Sync>("copyTeamCodeSources") {
         include("org/firstinspires/ftc/teamcode/Constants/ShooterConstants.java")
         include("org/firstinspires/ftc/teamcode/Constants/TurretConstants.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/Flywheel.java")
-        include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelActuator.kt")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelPIDVSCoefficients.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelVelocityModel.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/ShotSolver.java")
-        include("org/firstinspires/ftc/teamcode/Systems/Flywheel/BallFlight.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/ShotGate.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelObserver.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FeedGate.java")
@@ -94,6 +92,9 @@ val teamCodeSources = tasks.register<Sync>("copyTeamCodeSources") {
         include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FlywheelPlant.java")
         include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FlywheelIdentifier.java")
         include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FlywheelAgentEngine.java")
+    include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/BurstEvidence.java")
+    include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FlywheelDiagnosis.java")
+    include("org/firstinspires/ftc/teamcode/Tuners/Load/LoadSchedule.java")
     }
     from(file("src/ftcStubs/java"))
     into(layout.buildDirectory.dir("generated/teamcode-src"))
@@ -111,11 +112,11 @@ tasks.register<JavaExec>("analyzeTuning") {
     mainClass.set("org.athletech.sim.tuning.TuningAnalyzer")
     workingDir = rootDir
     args(
-        "tuning-data/sessions",
+        "logs/TunerTeleOp",
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Constants/TunedConstants.java",
         "tuning-data/REPORT.md",
-        "tuning-data/turret-autotune",
-        "tuning-data/drive-autotune",
+        "logs/TurretAutotune",
+        "logs/DriveAutotune",
         "tuning-data/tune-loop/accepted.csv"
     )
 }
