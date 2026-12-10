@@ -1,0 +1,203 @@
+trying target_low: the balls met the wheel on speed (mean +0) yet fell short: the speed for this distance is too low -> offset up
+burst 2: 3 balls, errors -2 -120 -136; self-review TOO_LOW
+burst 2 cost 4.289 (ball rms 105, overshoot after 6, settled 0.00 s)
+still TOO_LOW with the target moved: moving it further
+burst 2 TOO_LOW. Wheel: bias before -0, spin overshoot 6, at open +2, sag to -187, beyond p_switch 11%, p clamped 11%, power maxed 15%, i 0.00->0.00 V, after +6 (1 flips), 12.8 V. Balls -2 -120 -136. Causes: push_low 2.2, kp_close_weak 1.6
+trying push_low: each ball takes speed faster than feedback returns it (-2 -> -136): push ahead through the burst -> burst_push -> 0.1824
+burst 3: 2 balls, errors +7 -104; self-review LAST_BALL_TOO_LOW
+burst 3 cost 3.170 (ball rms 74, overshoot after 13, settled 0.00 s)
+push_low turned TOO_LOW into LAST_BALL_TOO_LOW: keeping it, now working on LAST_BALL_TOO_LOW
+burst 3 LAST_BALL_TOO_LOW. Wheel: bias before -0, spin overshoot 5, at open +7, sag to -187, beyond p_switch 8%, p clamped 8%, power maxed 10%, i -0.00->-0.00 V, after +13 (4 flips), 12.8 V. Balls +7 -104. Causes: push_low 1.9, kp_close_weak 1.7, integral_absent 0.5
+trying push_low: each ball takes speed faster than feedback returns it (+7 -> -104): push ahead through the burst -> burst_push -> 0.3824
+burst 4: 2 balls, errors +1 -79; self-review LAST_BALL_TOO_LOW
+burst 4 cost 2.376 (ball rms 56, overshoot after 8, settled 0.00 s)
+push_low turned LAST_BALL_TOO_LOW into TOO_LOW: keeping it, now working on TOO_LOW
+burst 4 TOO_LOW. Wheel: bias before +2, spin overshoot 6, at open -0, sag to -187, beyond p_switch 9%, p clamped 9%, power maxed 14%, i -0.00->-0.00 V, after +8 (2 flips), 12.7 V. Balls +1 -79. Causes: push_low 1.6, kp_close_weak 1.1
+trying push_low: each ball takes speed faster than feedback returns it (+1 -> -79): push ahead through the burst -> burst_push -> 0.5199
+burst 5: 3 balls, errors -2 -55 +19; self-review EVERYTHING_INACCURATE
+burst 5 cost 1.462 (ball rms 34, overshoot after 6, settled 0.00 s)
+push_low turned TOO_LOW into LAST_BALL_TOO_LOW: keeping it, now working on LAST_BALL_TOO_LOW
+burst 5 LAST_BALL_TOO_LOW. Wheel: bias before -1, spin overshoot 6, at open -5, sag to -107, beyond p_switch 0%, p clamped 0%, power maxed 13%, i 0.00->0.00 V, after +6 (4 flips), 12.7 V. Balls -2 -55 +19. Causes: last_on_speed 1.0
+trying last_on_speed: the last ball met the wheel on speed (+19) yet fell short: lifting the burst's aim -> burst_lift -> 0.1000
+burst 6: 3 balls, errors +3 -81 -129; self-review LAST_BALL_TOO_LOW
+burst 6 cost 3.744 (ball rms 88, overshoot after 13, settled 0.00 s)
+last_on_speed made it worse (LAST_BALL_TOO_LOW 1 -> 129): undone, trying the next cause
+burst 6 LAST_BALL_TOO_LOW. Wheel: bias before +1, spin overshoot 6, at open -4, sag to -167, beyond p_switch 10%, p clamped 10%, power maxed 19%, i 0.00->-0.00 V, after +13 (4 flips), 12.7 V. Balls +3 -81 -129. Causes: push_low 2.2, kp_close_weak 2.0
+trying push_low: each ball takes speed faster than feedback returns it (+3 -> -129): push ahead through the burst -> burst_push -> 0.7199
+burst 7: 4 balls, errors +14 +22 +45 +15; self-review GOOD
+burst 7 cost 1.861 (ball rms 27, overshoot after 33, settled 0.24 s)
+push_low helped (LAST_BALL_TOO_LOW 129 -> 1): keeping it and pushing it further
+tried every cause of LAST_BALL_TOO_LOW that fits: starting over from the strongest
+burst 7 LAST_BALL_TOO_LOW. Wheel: bias before -0, spin overshoot 5, at open -0, sag to -47, beyond p_switch 0%, p clamped 0%, power maxed 12%, i -0.00->-0.00 V, after +33 (0 flips), 12.7 V. Balls +14 +22 +45 +15. Causes: last_on_speed 1.0
+trying last_on_speed: the last ball met the wheel on speed (+15) yet fell short: lifting the burst's aim -> burst_lift -> 0.1000
+burst 8: 3 balls, errors -5 +31 -73; self-review LAST_BALL_TOO_LOW
+burst 8 cost 1.984 (ball rms 46, overshoot after 8, settled 0.00 s)
+last_on_speed made it worse (LAST_BALL_TOO_LOW 1 -> 73): undone, trying the next cause
+burst 8 LAST_BALL_TOO_LOW. Wheel: bias before -3, spin overshoot 3, at open +2, sag to -127, beyond p_switch 2%, p clamped 3%, power maxed 18%, i 0.00->0.00 V, after +8 (1 flips), 12.6 V. Balls -5 +31 -73. Causes: kp_close_weak 1.4, push_low 1.4, integral_absent 0.5
+trying kp_close_weak: the wheel recovers too slowly between balls (sag 127): kp_close too weak -> kp_close -> 0.09739
+burst 9: 3 balls, errors -15 -24 -11; self-review GOOD
+burst 9 cost 0.833 (ball rms 18, overshoot after 7, settled 0.00 s)
+kp_close_weak turned LAST_BALL_TOO_LOW into FIRST_BALL_TOO_HIGH: keeping it, now working on FIRST_BALL_TOO_HIGH
+burst 9 FIRST_BALL_TOO_HIGH. Wheel: bias before +2, spin overshoot 6, at open -3, sag to -107, beyond p_switch 0%, p clamped 3%, power maxed 17%, i -0.00->0.00 V, after +7 (4 flips), 12.6 V. Balls -15 -24 -11. Causes: first_on_speed 0.5
+note: the first ball met the wheel on speed (-15) yet flew high and later balls have no room: it flies hotter at the same speed, and the v1 flywheel can't aim the first ball alone
+burst 10: 3 balls, errors -2 +10 -5; self-review GOOD
+burst 10 cost 0.430 (ball rms 6, overshoot after 10, settled 0.00 s)
+tried every cause of LAST_BALL_TOO_LOW that fits: starting over from the strongest
+burst 10 LAST_BALL_TOO_LOW. Wheel: bias before -1, spin overshoot 6, at open -0, sag to -147, beyond p_switch 2%, p clamped 6%, power maxed 17%, i -0.00->0.00 V, after +10 (3 flips), 12.6 V. Balls -2 +10 -5. Causes: last_on_speed 1.0
+trying last_on_speed: the last ball met the wheel on speed (-5) yet fell short: lifting the burst's aim -> burst_lift -> 0.1000
+burst 11: 3 balls, errors -1 -7 +14; self-review GOOD
+burst 11 cost 0.602 (ball rms 9, overshoot after 15, settled 0.00 s)
+last_on_speed turned LAST_BALL_TOO_LOW into FIRST_BALL_TOO_HIGH: keeping it, now working on FIRST_BALL_TOO_HIGH
+burst 11 FIRST_BALL_TOO_HIGH. Wheel: bias before +1, spin overshoot 6, at open -3, sag to -87, beyond p_switch 0%, p clamped 1%, power maxed 17%, i -0.00->0.00 V, after +15 (0 flips), 12.6 V. Balls -1 -7 +14. Causes: first_on_speed 0.5
+note: the first ball met the wheel on speed (-1) yet flew high and later balls have no room: it flies hotter at the same speed, and the v1 flywheel can't aim the first ball alone
+burst 12: 3 balls, errors +2 -122 -94; self-review LAST_BALL_TOO_LOW
+burst 12 cost 3.700 (ball rms 89, overshoot after 8, settled 0.00 s)
+burst 12 FIRST_BALL_TOO_HIGH. Wheel: bias before +1, spin overshoot 6, at open +6, sag to -187, beyond p_switch 13%, p clamped 17%, power maxed 22%, i -0.00->-0.00 V, after +8 (0 flips), 12.6 V. Balls +2 -122 -94. Causes: first_on_speed 0.5
+note: the first ball met the wheel on speed (+2) yet flew high and later balls have no room: it flies hotter at the same speed, and the v1 flywheel can't aim the first ball alone
+burst 13: 2 balls, errors +4 -104; self-review LAST_BALL_TOO_LOW
+burst 13 cost 3.195 (ball rms 74, overshoot after 15, settled 0.00 s)
+burst 13 LAST_BALL_TOO_LOW. Wheel: bias before +0, spin overshoot 7, at open +5, sag to -167, beyond p_switch 7%, p clamped 10%, power maxed 15%, i -0.00->-0.00 V, after +15 (4 flips), 12.5 V. Balls +4 -104. Causes: push_low 1.9, kp_close_weak 1.7, integral_absent 0.5
+trying push_low: each ball takes speed faster than feedback returns it (+4 -> -104): push ahead through the burst -> burst_push -> 0.9199
+burst 14: 2 balls, errors +2 -117; self-review LAST_BALL_TOO_LOW
+burst 14 cost 3.795 (ball rms 83, overshoot after 18, settled 0.18 s)
+FIXED: push_low (burst_push -> 0.9199) turned LAST_BALL_TOO_LOW into GOOD: keeping it
+burst 14 GOOD. kp_far 0.07882, kp_close 0.09739, kd 0.0003000, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 0.92, burst lift 0.10, target offset +17
+burst 15: 3 balls, errors -5 -134 +1; self-review TOO_LOW
+burst 15 cost 4.176 (ball rms 77, overshoot after 40, settled 0.42 s)
+burst 15 GOOD. kp_far 0.07882, kp_close 0.09739, kd 0.0003000, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 0.92, burst lift 0.10, target offset +17
+burst 16: 3 balls, errors -0 -128 -134; self-review TOO_LOW
+burst 16 cost 4.497 (ball rms 107, overshoot after 13, settled 0.00 s)
+burst 16 TOO_LOW. Wheel: bias before +0, spin overshoot 6, at open -4, sag to -187, beyond p_switch 12%, p clamped 15%, power maxed 19%, i 0.00->0.00 V, after +13 (0 flips), 12.6 V. Balls -0 -128 -134. Causes: weak_far_gain 3.0, push_low 2.2, kp_close_weak 1.6, p_switch_low 1.0
+trying weak_far_gain: the sag reached 187, past p_switch 110, for 12% of the burst, where the weaker kp_far (0.07882 < kp_close 0.09739) takes over -> kp_far -> 0.1119
+burst 17: 3 balls, errors -4 -98 -125; self-review TOO_LOW
+burst 17 cost 3.783 (ball rms 92, overshoot after 7, settled 0.00 s)
+weak_far_gain: no clear change yet (TOO_LOW 87 -> 76, one burst is noisy): keeping it and going one step further
+burst 17 TOO_LOW. Wheel: bias before -1, spin overshoot 4, at open +3, sag to -167, beyond p_switch 9%, p clamped 13%, power maxed 18%, i 0.00->0.00 V, after +7 (1 flips), 12.5 V. Balls -4 -98 -125. Causes: push_low 2.0, kp_close_weak 1.5
+trying push_low: each ball takes speed faster than feedback returns it (-4 -> -125): push ahead through the burst -> burst_push -> 1.093
+burst 18: 3 balls, errors -2 -110 +12; self-review TOO_LOW
+burst 18 cost 2.980 (ball rms 64, overshoot after 16, settled 0.17 s)
+push_low helped (TOO_LOW 76 -> 33): keeping it and pushing it further
+burst 18 TOO_LOW. Wheel: bias before +2, spin overshoot 6, at open -1, sag to -207, beyond p_switch 12%, p clamped 16%, power maxed 20%, i -0.00->0.00 V, after +16 (4 flips), 12.5 V. Balls -2 -110 +12. Causes: p_clamped 1.3, kp_close_weak 1.0, push_low 0.6
+trying push_low: each ball takes speed faster than feedback returns it (-2 -> +12): push ahead through the burst -> burst_push -> 1.200
+burst 19: 3 balls, errors -1 -103 +19; self-review TOO_LOW
+burst 19 cost 2.551 (ball rms 61, overshoot after 8, settled 0.00 s)
+push_low: no clear change yet (TOO_LOW 33 -> 28, one burst is noisy): keeping it and going one step further
+burst 19 TOO_LOW. Wheel: bias before -0, spin overshoot 4, at open -3, sag to -167, beyond p_switch 5%, p clamped 10%, power maxed 18%, i -0.00->0.00 V, after +8 (0 flips), 12.5 V. Balls -1 -103 +19. Causes: kp_close_weak 1.0, push_low 0.6, integral_absent 0.5
+trying push_low: each ball takes speed faster than feedback returns it (-1 -> +19): push ahead through the burst -> burst_push -> 1.200
+burst 20: 2 balls, errors -2 +14; self-review GOOD
+burst 20 cost 0.560 (ball rms 10, overshoot after 10, settled 0.00 s)
+push_low helped (TOO_LOW 28 -> 1): keeping it and pushing it further
+burst 20 TOO_LOW. Wheel: bias before -1, spin overshoot 3, at open +6, sag to -47, beyond p_switch 0%, p clamped 0%, power maxed 5%, i -0.00->0.00 V, after +10 (2 flips), 12.4 V. Balls -2 +14. Causes: target_low 2.0
+trying target_low: the balls met the wheel on speed (mean +6) yet fell short: the speed for this distance is too low -> offset up
+burst 21: 3 balls, errors -2 -111 -109; self-review TOO_LOW
+burst 21 cost 3.761 (ball rms 90, overshoot after 10, settled 0.00 s)
+target_low turned TOO_LOW into FIRST_HIGH_AND_LAST_LOW: keeping it, now working on FIRST_HIGH_AND_LAST_LOW
+burst 21 FIRST_HIGH_AND_LAST_LOW. Wheel: bias before +3, spin overshoot 11, at open +3, sag to -149, beyond p_switch 11%, p clamped 16%, power maxed 21%, i -0.00->0.00 V, after +10 (3 flips), 12.4 V. Balls -2 -111 -109. Causes: burst_sags 3.3, push_low 1.9, kp_close_weak 1.8, p_clamped 1.3, first_on_speed 0.5
+note: the first ball met the wheel on speed (-2) yet flew high and later balls have no room: it flies hotter at the same speed, and the v1 flywheel can't aim the first ball alone
+trying push_low: each ball takes speed faster than feedback returns it (-2 -> -109): push ahead through the burst -> burst_push -> 1.200
+burst 22: 2 balls, errors -9 -103; self-review TOO_LOW
+burst 22 cost 3.071 (ball rms 73, overshoot after 10, settled 0.00 s)
+push_low turned FIRST_HIGH_AND_LAST_LOW into TOO_LOW: keeping it, now working on TOO_LOW
+burst 22 TOO_LOW. Wheel: bias before -1, spin overshoot 6, at open -5, sag to -189, beyond p_switch 7%, p clamped 15%, power maxed 19%, i 0.00->-0.00 V, after +10 (2 flips), 12.4 V. Balls -9 -103. Causes: push_low 1.7, kp_close_weak 1.3
+trying push_low: each ball takes speed faster than feedback returns it (-9 -> -103): push ahead through the burst -> burst_push -> 1.200
+burst 23: 2 balls, errors -2 -111; self-review TOO_LOW
+burst 23 cost 3.369 (ball rms 79, overshoot after 14, settled 0.00 s)
+push_low turned TOO_LOW into EVERYTHING_INACCURATE: keeping it, now working on EVERYTHING_INACCURATE
+burst 23 EVERYTHING_INACCURATE. Wheel: bias before +0, spin overshoot 6, at open +2, sag to -229, beyond p_switch 14%, p clamped 16%, power maxed 21%, i 0.00->0.00 V, after +14 (0 flips), 12.5 V. Balls -2 -111. Causes: kp_close_weak 0.8
+trying kp_close_weak: deep sags (229) make every ball different: kp_close too weak -> kp_close -> 0.1120
+burst 24: 2 balls, errors -5 -136; self-review TOO_LOW
+burst 24 cost 4.082 (ball rms 97, overshoot after 13, settled 0.00 s)
+kp_close_weak turned EVERYTHING_INACCURATE into LAST_BALL_TOO_LOW: keeping it, now working on LAST_BALL_TOO_LOW
+burst 24 LAST_BALL_TOO_LOW. Wheel: bias before -3, spin overshoot 3, at open +2, sag to -209, beyond p_switch 8%, p clamped 13%, power maxed 16%, i 0.00->-0.00 V, after +13 (2 flips), 12.5 V. Balls -5 -136. Causes: push_low 2.2, kp_close_weak 2.1, integral_absent 0.5
+trying push_low: each ball takes speed faster than feedback returns it (-5 -> -136): push ahead through the burst -> burst_push -> 1.200
+burst 25: 3 balls, errors +6 -98 -175; self-review LAST_BALL_TOO_LOW
+burst 25 cost 4.798 (ball rms 116, overshoot after 10, settled 0.00 s)
+push_low turned LAST_BALL_TOO_LOW into TOO_LOW: keeping it, now working on TOO_LOW
+burst 25 TOO_LOW. Wheel: bias before -0, spin overshoot 5, at open -4, sag to -209, beyond p_switch 11%, p clamped 14%, power maxed 19%, i -0.00->0.00 V, after +10 (2 flips), 12.4 V. Balls +6 -98 -175. Causes: weak_far_gain 3.2, push_low 2.8, kp_close_weak 1.6, p_switch_low 1.0
+trying push_low: each ball takes speed faster than feedback returns it (+6 -> -175): push ahead through the burst -> burst_push -> 1.200
+burst 26: 3 balls, errors +1 -126 +15; self-review TOO_LOW
+burst 26 cost 3.506 (ball rms 73, overshoot after 25, settled 0.16 s)
+push_low turned TOO_LOW into LAST_BALL_TOO_LOW: keeping it, now working on LAST_BALL_TOO_LOW
+burst 26 LAST_BALL_TOO_LOW. Wheel: bias before -1, spin overshoot 5, at open +3, sag to -209, beyond p_switch 13%, p clamped 18%, power maxed 21%, i -0.00->-0.00 V, after +25 (4 flips), 12.5 V. Balls +1 -126 +15. Causes: last_on_speed 1.0
+trying last_on_speed: the last ball met the wheel on speed (+15) yet fell short: lifting the burst's aim -> burst_lift -> 0.2000
+burst 27: 3 balls, errors +3 -116 -137; self-review LAST_BALL_TOO_LOW
+burst 27 cost 4.300 (ball rms 104, overshoot after 10, settled 0.00 s)
+FIXED: last_on_speed (burst_lift -> 0.2000) turned LAST_BALL_TOO_LOW into GOOD: keeping it
+burst 27 GOOD. kp_far 0.1119, kp_close 0.1120, kd 0.0003000, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 1.20, burst lift 0.20, target offset +39
+burst 28: 2 balls, errors -3 -88; self-review TOO_LOW
+burst 28 cost 2.651 (ball rms 63, overshoot after 9, settled 0.00 s)
+burst 28 GOOD. kp_far 0.1119, kp_close 0.1120, kd 0.0003000, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 1.20, burst lift 0.20, target offset +39
+burst 29: 2 balls, errors +11 -116; self-review LAST_BALL_TOO_LOW
+burst 29 cost 3.449 (ball rms 82, overshoot after 10, settled 0.00 s)
+burst 29 GOOD. kp_far 0.1119, kp_close 0.1120, kd 0.0003000, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 1.20, burst lift 0.20, target offset +39
+burst 30: 3 balls, errors +2 +37 -78; self-review LAST_BALL_TOO_LOW
+burst 30 cost 3.864 (ball rms 50, overshoot after 22, settled 1.50 s)
+burst 30 FIRST_HIGH_AND_LAST_LOW. Wheel: bias before +2, spin overshoot 12, at open +10, sag to -189, beyond p_switch 8%, p clamped 14%, power maxed 21%, i -0.00->0.00 V, after +22 (8 flips), 12.4 V. Balls +2 +37 -78. Causes: burst_sags 2.8, push_low 1.6, kp_close_weak 1.5, first_on_speed 0.5, integral_absent 0.5
+note: the first ball met the wheel on speed (+2) yet flew high and later balls have no room: it flies hotter at the same speed, and the v1 flywheel can't aim the first ball alone
+trying burst_sags: the wheel falls from +2 at the first ball to -78 at the last: less kick at the start, more push through the burst -> pre_kick -> 0.000, burst_push -> 1.200
+burst 31: 4 balls, errors +18 -5 -39 -111; self-review LAST_BALL_TOO_LOW
+burst 31 cost 4.455 (ball rms 60, overshoot after 98, settled 0.42 s)
+FIXED: burst_sags (pre_kick -> 0.000, burst_push -> 1.200) turned FIRST_HIGH_AND_LAST_LOW into GOOD: keeping it
+burst 31 GOOD. kp_far 0.1119, kp_close 0.1120, kd 0.0003000, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 1.20, burst lift 0.20, target offset +39
+burst 32: 1 balls, errors +32; self-review TOO_HIGH
+burst 32 cost 1.675 (ball rms 32, overshoot after 15, settled 0.13 s)
+burst 32 EVERYTHING_INACCURATE. Wheel: bias before +1, spin overshoot 5, at open -4, sag to -109, beyond p_switch 0%, p clamped 6%, power maxed 16%, i -0.00->0.00 V, after +15 (0 flips), 12.4 V. Balls +32. Causes: not_flywheel 1.0
+note: the wheel was steady between balls (spread 0): the scatter is the balls, the feed or the aim, not the flywheel
+burst 33: 2 balls, errors +16 -61; self-review LAST_BALL_TOO_LOW
+burst 33 cost 1.950 (ball rms 44, overshoot after 11, settled 0.00 s)
+burst 33 TOO_LOW. Wheel: bias before +0, spin overshoot 5, at open +5, sag to -169, beyond p_switch 1%, p clamped 4%, power maxed 13%, i 0.00->0.00 V, after +11 (4 flips), 12.4 V. Balls +16 -61. Causes: push_low 1.5, kp_close_weak 0.9, integral_absent 0.5
+trying push_low: each ball takes speed faster than feedback returns it (+16 -> -61): push ahead through the burst -> burst_push -> 1.200
+burst 34: 2 balls, errors +11 -108; self-review LAST_BALL_TOO_LOW
+burst 34 cost 3.245 (ball rms 77, overshoot after 11, settled 0.00 s)
+FIXED: push_low (burst_push -> 1.200) turned TOO_LOW into GOOD: keeping it
+burst 34 GOOD. kp_far 0.1119, kp_close 0.1120, kd 0.0003000, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 1.20, burst lift 0.20, target offset +39
+burst 35: 2 balls, errors +10 -112; self-review LAST_BALL_TOO_LOW
+burst 35 cost 3.330 (ball rms 79, overshoot after 10, settled 0.00 s)
+burst 35 TOO_LOW. Wheel: bias before -0, spin overshoot 6, at open +2, sag to -189, beyond p_switch 10%, p clamped 13%, power maxed 21%, i 0.00->0.00 V, after +10 (5 flips), 12.4 V. Balls +10 -112. Causes: push_low 2.1, kp_close_weak 1.2
+trying push_low: each ball takes speed faster than feedback returns it (+10 -> -112): push ahead through the burst -> burst_push -> 1.200
+burst 36: 2 balls, errors +13 -100; self-review LAST_BALL_TOO_LOW
+burst 36 cost 3.255 (ball rms 72, overshoot after 15, settled 0.14 s)
+push_low: no clear change yet (TOO_LOW 51 -> 44, one burst is noisy): keeping it and going one step further
+burst 36 TOO_LOW. Wheel: bias before -3, spin overshoot 2, at open +2, sag to -189, beyond p_switch 10%, p clamped 15%, power maxed 20%, i 0.00->-0.00 V, after +15 (0 flips), 12.4 V. Balls +13 -100. Causes: push_low 2.0, p_clamped 1.3, kp_close_weak 1.1
+trying push_low: each ball takes speed faster than feedback returns it (+13 -> -100): push ahead through the burst -> burst_push -> 1.200
+burst 37: 3 balls, errors +4 -118 -38; self-review LAST_BALL_TOO_LOW
+burst 37 cost 3.080 (ball rms 72, overshoot after 12, settled 0.00 s)
+push_low turned TOO_LOW into LAST_BALL_TOO_LOW: keeping it, now working on LAST_BALL_TOO_LOW
+burst 37 LAST_BALL_TOO_LOW. Wheel: bias before -0, spin overshoot 4, at open -2, sag to -169, beyond p_switch 7%, p clamped 16%, power maxed 27%, i 0.00->0.00 V, after +12 (3 flips), 12.3 V. Balls +4 -118 -38. Causes: p_clamped 1.3, push_low 1.1, kp_close_weak 1.1
+trying push_low: each ball takes speed faster than feedback returns it (+4 -> -38): push ahead through the burst -> burst_push -> 1.200
+burst 38: 2 balls, errors +13 -133; self-review LAST_BALL_TOO_LOW
+burst 38 cost 4.193 (ball rms 94, overshoot after 15, settled 0.17 s)
+push_low turned LAST_BALL_TOO_LOW into TOO_LOW: keeping it, now working on TOO_LOW
+burst 38 TOO_LOW. Wheel: bias before +1, spin overshoot 9, at open +1, sag to -169, beyond p_switch 7%, p clamped 14%, power maxed 17%, i -0.00->-0.00 V, after +15 (2 flips), 12.4 V. Balls +13 -133. Causes: push_low 2.3, kp_close_weak 1.3, integral_absent 0.5
+trying push_low: each ball takes speed faster than feedback returns it (+13 -> -133): push ahead through the burst -> burst_push -> 1.200
+burst 39: 2 balls, errors +9 -94; self-review LAST_BALL_TOO_LOW
+burst 39 cost 2.829 (ball rms 67, overshoot after 10, settled 0.00 s)
+FIXED: push_low (burst_push -> 1.200) turned TOO_LOW into GOOD: keeping it
+burst 39 GOOD. kp_far 0.1119, kp_close 0.1120, kd 0.0003000, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 1.20, burst lift 0.20, target offset +39
+burst 40: 3 balls, errors +9 -89 -157; self-review LAST_BALL_TOO_LOW
+burst 40 cost 4.398 (ball rms 104, overshoot after 14, settled 0.00 s)
+burst 40 GOOD. kp_far 0.1119, kp_close 0.1120, kd 0.0003000, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 1.20, burst lift 0.20, target offset +39
+burst 41: 2 balls, errors +9 -69; self-review LAST_BALL_TOO_LOW
+burst 41 cost 2.528 (ball rms 49, overshoot after 24, settled 0.17 s)
+burst 41 GOOD. kp_far 0.1119, kp_close 0.1120, kd 0.0003000, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 1.20, burst lift 0.20, target offset +39
+burst 42: 2 balls, errors +17 -102; self-review LAST_BALL_TOO_LOW
+burst 42 cost 3.293 (ball rms 73, overshoot after 16, settled 0.08 s)
+burst 42 EVERYTHING_INACCURATE. Wheel: bias before -1, spin overshoot 5, at open +2, sag to -169, beyond p_switch 5%, p clamped 12%, power maxed 15%, i 0.00->-0.00 V, after +16 (4 flips), 12.4 V. Balls +17 -102. Causes: hunting 2.2, kp_close_weak 0.8
+trying hunting: after the burst the wheel swung across the target 4 times: it hunts, so more damping and a softer kp_close -> kd -> 0.0003900, kp_close -> 0.1008
+burst 43: 3 balls, errors -1 -104 -87; self-review TOO_LOW
+burst 43 cost 3.516 (ball rms 78, overshoot after 20, settled 0.06 s)
+FIXED: hunting (kd -> 0.0003900, kp_close -> 0.1008) turned EVERYTHING_INACCURATE into GOOD: keeping it
+burst 43 GOOD. kp_far 0.1119, kp_close 0.1008, kd 0.0003900, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 1.20, burst lift 0.20, target offset +39
+burst 44: 2 balls, errors -1 -123; self-review TOO_LOW
+burst 44 cost 3.714 (ball rms 87, overshoot after 15, settled 0.00 s)
+burst 44 GOOD. kp_far 0.1119, kp_close 0.1008, kd 0.0003900, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 1.20, burst lift 0.20, target offset +39
+burst 45: 2 balls, errors +8 -163; self-review LAST_BALL_TOO_LOW
+burst 45 cost 4.765 (ball rms 115, overshoot after 9, settled 0.00 s)
+burst 45 GOOD. kp_far 0.1119, kp_close 0.1008, kd 0.0003900, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 1.20, burst lift 0.20, target offset +39
+burst 46: 2 balls, errors +1 -149; self-review LAST_BALL_TOO_LOW
+burst 46 cost 4.385 (ball rms 105, overshoot after 11, settled 0.00 s)
+burst 46 GOOD. kp_far 0.1119, kp_close 0.1008, kd 0.0003900, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 1.20, burst lift 0.20, target offset +39
+done: 46 review bursts, 4 GOOD in a row. Final: kp_far 0.1119, kp_close 0.1008, kd 0.0003900, max_p 8.00, kv 0.00460, ks 0.213, pre-kick 0.00 V, burst push 1.20, burst lift 0.20, target offset +39
+stored model vs the wheel all session: 16.2 ticks/s rms quiet, 38.8 in bursts
+fitted from the whole session: accel 112/V, kv 0.00461, ks 0.01 V, coast 2.35 V, lag 0.005 s, ball drop 111, contact 0.040 s, gap 0.14 s (identified) (fit 18756 samples, accel residual 270 ticks/s^2 rms, 381 coasting)
+saved plant: accel 120/V, kv 0.00460, ks 0.21 V, coast 1.15 V, lag 0.000 s, ball drop 151, contact 0.040 s, gap 0.13 s (identified) (identified)

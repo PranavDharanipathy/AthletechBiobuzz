@@ -1,0 +1,57 @@
+index	group	name	unit	what
+0	time	t	s	since the recorder started
+1	loop	loop_ms	ms	last loop (HardwareMonitor)
+2	loop	loop_avg_ms	ms	average loop so far
+3	power	battery_v	V	battery (sampled)
+4	power	current_a	A	all hubs (sampled)
+5	power	energy_wh	Wh	used so far
+6	loop	heap_mb	MB	Java heap in use
+7	flywheel	target	ticks/s	
+8	flywheel	velocity	ticks/s	what the controller uses (observer or filtered)
+9	flywheel	filtered	ticks/s	encoder's adaptive filter
+10	flywheel	observer	ticks/s	FlywheelObserver: volts sent + hub reading, lag removed
+11	flywheel	observer_load	V	
+12	flywheel	observer_innovation	ticks/s	reading - model
+13	flywheel	contacts		balls the observer saw hit
+14	flywheel	contact_error	ticks/s	last ball's speed - target
+15	flywheel	contact_speed	ticks/s	last ball's speed when it hit
+16	flywheel	contact_ago	s	how long ago the last ball hit
+17	flywheel	ball_drop	ticks/s	speed a ball takes, learned
+18	flywheel	window_below	ticks/s	this shot's room slow (CellGeometry)
+19	flywheel	window_above	ticks/s	this shot's room fast
+20	flywheel	raw_velocity	ticks/s	
+21	flywheel	estimate	ticks/s	
+22	flywheel	error	ticks/s	
+23	flywheel	power		sent
+24	flywheel	volts	V	filtered supply
+25	flywheel	p		
+26	flywheel	v		
+27	flywheel	s		
+28	flywheel	load		
+29	flywheel	boost		
+30	flywheel	feed_boost_v	V	
+31	flywheel	feeding	0/1	
+32	flywheel	shots_seen		count
+33	flywheel	loop_dt	s	
+34	flywheel	filter_hz	Hz	
+35	intake_motor	velocity	ticks/s	leftintake encoder (rightintake not read)
+36	intake_motor	target	ticks/s	
+37	intake_motor	power		sent to both motors
+38	intake_motor	p		
+39	intake_motor	d		
+40	intake_motor	ff		
+41	dropdown	down	0/1	down while the intake runs
+42	dropdown	servo		both servos
+43	blocker	clear	0/1	open: balls go to the flywheel
+44	blocker	position		servo (its state's)
+45	load	running	0/1	MatchLoad powering the parts the tuner doesn't own
+46	load	intake_on	0/1	intake duty cycle
+47	load	turret_deg	deg	loaded turret
+48	agent	stage		FlywheelAgentEngine.Stage ordinal
+49	agent	target	ticks/s	shot velocity + offset
+50	agent	offset	ticks/s	
+51	agent	trial_cost		step trial
+52	agent	burst_cost		last burst
+53	agent	feeding	0/1	blocker open + intake on
+54	model	predicted	ticks/s	one loop ahead from the stored model
+55	model	residual	ticks/s	measured - predicted

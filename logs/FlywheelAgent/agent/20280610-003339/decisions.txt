@@ -1,0 +1,26 @@
+identified: accel 115/V, kv 0.00398, ks 0.45 V, coast 1.22 V, lag 0.000 s, ball drop 93, contact 0.040 s, gap 0.26 s (identified); feedforward kv/ks set from it
+baseline: settle 0.28 s, overshoot 7, rise 0.31 s, hold 5.5 rms -> cost 1.359
+kp_far 0.09261: cost 1.170 vs 1.359 KEPT
+kp_close 0.09720: cost 1.206 vs 1.170 no
+kp_close 0.05333: cost 1.351 vs 1.170 no
+kd 0.0004050: cost 1.219 vs 1.170 no
+kd 0.0002222: cost 1.152 vs 1.170 no
+max_p 10.80: cost 1.409 vs 1.170 no
+max_p 5.926: cost 1.269 vs 1.170 no
+kp_far 0.1088: cost 1.150 vs 1.170 no
+kp_far 0.07882: cost 1.213 vs 1.170 no
+kp_close 0.08460: cost 1.102 vs 1.170 KEPT
+kd 0.0003525: cost 1.153 vs 1.102 no
+kd 0.0002553: cost 1.159 vs 1.102 no
+max_p 9.400: cost 2.010 vs 1.102 no
+max_p 6.809: cost 1.825 vs 1.102 no
+plain tuning done, cost 1.102: kp_far 0.09261, kp_close 0.08460, kd 0.0003000, max_p 8.00, kv 0.00398, ks 0.454, pre-kick 0.00 V, burst push 0.00, burst lift 0.00, target offset +0
+burst 1: 2 balls, errors +2 -97; self-review LAST_BALL_TOO_LOW
+burst 1 cost 2.843 (ball rms 69, overshoot after 6, settled 0.00 s)
+burst 2: 0 balls, errors none; self-review NONE
+burst 2 cost 2.086 (ball rms NaN, overshoot after 5, settled 0.00 s)
+burst tuning baseline: cost 2.465 over 2 bursts
+kp_close: trying up first on bursts (first +0, last +0, spread 0)
+stored model vs the wheel all session: 16.2 ticks/s rms quiet, 18.9 in bursts
+fitted from the whole session: accel 99/V, kv 0.00467, ks 0.00 V, coast 1.97 V, lag 0.020 s, ball drop 146, contact 0.040 s, gap 0.28 s (identified) (fit 11462 samples, accel residual 266 ticks/s^2 rms, 184 coasting)
+saved plant: accel 115/V, kv 0.00398, ks 0.45 V, coast 1.22 V, lag 0.000 s, ball drop 146, contact 0.040 s, gap 0.28 s (identified) (identified)
