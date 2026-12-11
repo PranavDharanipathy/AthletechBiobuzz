@@ -17,6 +17,16 @@ Flywheel Agent Tuner, then a Human Tuner session, then `flywheel_fit.py compare`
 
 These notes keep history and evidence.
 
+**2026-12-11: Robot Gate** (tools/gate/GATE.md; Huxstr's FTC plan P1). Why: 58 commits with no check on push; names changed in 8
+commits, about 11 sign flips, 82 TeamCode tests deleted with no alarm (8bd52e9), a hand-kept 0.026 s against the generated 0.02 s.
+- CI and the pre-push hook run `tools/robot_gate.py`; `:Sim:analyzeTuning` is skipped there (`-x`), since it rewrites
+  TunedConstants.java from adb. Warn mode until the owner sets `block_from`.
+- `robot_config.json` is seeded from DeviceConstants with hubs and ports "unknown": pull the Control Hub's XML and fill them.
+- `tools/AutoPathGeometryCheck.java` stays broken (imports classes 08b6ee5 deleted): the gate's tools check lists it; retiring it
+  or porting it to the 6 current autos is Pranav's call (FTC plan S7 adds Sim path tests for them).
+- The `.claude/worktrees/fiarm-dropdown-split` gitlink (no .gitmodules) is out of the index; `.claude/worktrees/` is ignored.
+- TeamCode unit tests are back (`TeamCode/src/test`: TurretSafety, VoltageCompensator, ShotSolver; JUnit 4.13.2 test-only).
+
 **2026-12-10 (latest): Flywheel Autotuner grounded; the review loop below is gone** (Pranav: understand why the old tuner was
 inaccurate, what it thought vs what he reviewed, ground the whole system). Re-read of `20280610-011056` (45 reviewed bursts):
 - Self-review vs Pranav: 11/45 agree. 14 GOODs on bursts measured 90-160 slow; GOOD bursts measured *deeper* (-119 vs -96);

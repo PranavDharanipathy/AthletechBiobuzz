@@ -608,6 +608,11 @@ This applies to all project sources and configuration: `*.md` docs, `*.gradle` /
 profile, `Sim/data/robot_profile.db` (binary, tracked on purpose), and `Sim/data/templates/`.
 `Sim/out/` is ignored.
 
+**Robot Gate** ([tools/gate/GATE.md](./tools/gate/GATE.md)): every push and pull request runs `.github/workflows/robot-gate.yml`
+(compile, Sim and TeamCode tests, safety_lint, test_guard, names/signs/drift/tests/keys checks); the same locally with
+`python -I tools/robot_gate.py`, and before each push once `git config core.hooksPath tools/hooks` is set. Warn mode until
+`tools/gate/gate_config.json` `block_from`. A changed binding: `python -I tools/robot_gate.py keys --write` (docs/KEYBINDS.md).
+
 **Branches:** `main` is the working branch. `v2shooter` (pushed 2026-12-08) = `main` at `c1a70a1` (sudoxE V2: flywheel, shot
 physics, agent/human/intake tuners, match load, intake + dropdown + FIArm split) plus one `Testing/FlywheelTest.java` change
 (`b28ff93`) that is only on `v2shooter`. For now the robot uses the v1 flywheel; the v2 shooter work waits on `v2shooter`.
@@ -687,6 +692,7 @@ Every md and txt file, so none gets lost (generated; `context_check.py` flags it
   - [AUTO_REVIEW.md](./docs/AUTO_REVIEW.md)
   - [CODE_NOTES.md](./docs/CODE_NOTES.md)
   - [FIELD.md](./docs/FIELD.md)
+  - [KEYBINDS.md](./docs/KEYBINDS.md)
   - [POLLEN_SHOT_EXPERIMENT.md](./docs/POLLEN_SHOT_EXPERIMENT.md)
   - [SHOOTER_DESIGN.md](./docs/SHOOTER_DESIGN.md)
   - [TUNE_LOOP.md](./docs/TUNE_LOOP.md)
@@ -696,6 +702,8 @@ Every md and txt file, so none gets lost (generated; `context_check.py` flags it
   - [flywheel.md](./evolution/flywheel.md)
   - [robot.md](./evolution/robot.md)
   - [turret.md](./evolution/turret.md)
+- **tools/gate**
+  - [GATE.md](./tools/gate/GATE.md)
 - **tuning-data**
   - [REPORT.md](./tuning-data/REPORT.md)
 - **tuning-data/video-reviews**
