@@ -101,6 +101,7 @@ val teamCodeSources = tasks.register<Sync>("copyTeamCodeSources") {
     include("org/firstinspires/ftc/teamcode/Tuners/Load/LoadSchedule.java")
         include("org/firstinspires/ftc/teamcode/Tuners/Load/AimProfile.java")
         include("org/firstinspires/ftc/teamcode/Tuners/Load/MatchLoadMeter.java")
+        include("org/firstinspires/ftc/teamcode/Constants/Autos/*Constants.java")
     }
     from(file("src/ftcStubs/java"))
     into(layout.buildDirectory.dir("generated/teamcode-src"))

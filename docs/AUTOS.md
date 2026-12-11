@@ -97,3 +97,18 @@ The robot outline (front 9.72 in, side 7.64 in) was checked along every path aga
 - Is `SHOT_FEED_SECONDS` (4 s Preload + Park, 2 s 2 Tip Flowers) long enough to empty 4, and does the last ball clear before the blocker shuts (`SHOT_SETTLE_SECONDS`)?
 - Turret straight at INIT, as for every shooting OpMode.
 - Not yet run on the robot.
+
+## Auto Lab (Sim path checks, 2026-12-11)
+
+`Sim/.../scenarios/AutoPathTest` (with `Sim/.../field/AutoField`) drives every leg of the 6 autos from their own constants and fails
+when a leg leaves the field, enters the HIVE box (x 44-100, y 46-98) or hits a FLOWER it isn't sent to (a touch ends where the
+deployed roller meets its FLOWER), when an auto can't park with 2 s to spare at the measured drive (89.3 in/s, 150 / 170 in/s2), or
+when red stops being blue's mirror (half a turn about the field center, shifted by the FLOWERS' own CAD offsets) by 1 in or more.
+Sim only: not a robot run. What it found, kept as listed exceptions so a new one fails:
+- **2 Tip Flowers worst case 29.8 s:** both shots waiting out `SHOT_TIMEOUT_SECONDS` and both touches running to
+  `FLOWER_TOUCH_SECONDS` pass the 29.5 s limit, so it stops before the LOADING ZONE (no PARK). Expected: 16.7 s.
+- **Mirror:** the FLOWER poses mirror exactly; Park START is 2 in off its mirror (red y 64, blue y 78, mirror 80); each side's
+  curve controls are drawn on their own (10.8 to 18.9 in apart).
+- **Blue 2 Tip side FLOWER touch pose** sits 0.65 in past the wall line: safe only because the roller stalls on the FLOWER first.
+`python -I tools/run_review.py day <yyyymmdd>` reviews a day's match logs (turret error at each shot) and autos (how long the
+turret sat still after the routine).

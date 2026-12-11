@@ -17,6 +17,12 @@ Flywheel Agent Tuner, then a Human Tuner session, then `flywheel_fit.py compare`
 
 These notes keep history and evidence.
 
+**2026-12-11: Auto Lab** (docs/AUTOS.md "Auto Lab"). Sim path tests for the 6 autos (`AutoPathTest`, `AutoField`) and
+`tools/run_review.py`. Found: 2 Tip Flowers' worst case (both shot timeouts, both touch caps) is 29.8 s, past the 29.5 s limit;
+League Meet 1 (robot day 20280508): 6 of 10 auto-aimed shots left 1.2 to 4.6 deg off (the 11-07 note said 7; 2 more were 0.9),
+and 4 shooting autos left the turret still for 19 to 27 s after the routine (its fix: the turret homes and holds; the later Red Park
+Recordings show it holding 0.1 deg off). No robot code changed.
+
 **2026-12-11: Robot Gate** (tools/gate/GATE.md; Huxstr's FTC plan P1). Why: 58 commits with no check on push; names changed in 8
 commits, about 11 sign flips, 82 TeamCode tests deleted with no alarm (8bd52e9), a hand-kept 0.026 s against the generated 0.02 s.
 - CI and the pre-push hook run `tools/robot_gate.py`; `:Sim:analyzeTuning` is skipped there (`-x`), since it rewrites
