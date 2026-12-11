@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.Systems.Blocker;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel;
 import org.firstinspires.ftc.teamcode.Systems.Intake.Dropdown;
 import org.firstinspires.ftc.teamcode.Systems.Intake.IntakeMotor;
-import org.firstinspires.ftc.teamcode.Tuners.FlywheelAgent.FlywheelAgentEngine.Review;
+import org.firstinspires.ftc.teamcode.Tuners.FlywheelAgent.FlywheelAgentEngine.Counts;
 import org.firstinspires.ftc.teamcode.Tuners.Load.MatchLoad;
 import org.firstinspires.ftc.teamcode.Utility.BetterGamepad;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
@@ -35,13 +35,17 @@ public class FlywheelAutotuner extends OpMode {
     public static double SHOT_VELOCITY = ShooterConstants.FLYWHEEL_DEFAULT_SHOOT_VELOCITY;
     public static int BALLS = 4;
     public static boolean READY = false;
-    public static Review REVIEW = Review.NONE;
+    public static int COUNT_IN = 0, COUNT_SHORT = 0, COUNT_LONG = 0, COUNT_WIDE = 0;
     public static boolean SUBMIT = false;
-    public static boolean SKIP_IDENTIFY = false, SKIP_TUNE = false, SKIP_BURST_TUNE = true;
-    public static boolean AUTO_REVIEW = false;
-    public static int TUNE_ROUNDS = 2, BURST_REPEATS = 2, GOODS_TO_FINISH = 4;
-    public static double INTAKE_VELOCITY = IntakeConstants.INTAKE_VELOCITY;
+    public static boolean SKIP_IDENTIFY = false, SKIP_TUNE = false;
+    public static int TUNE_ROUNDS = 2, LEVEL_BURSTS = 2, VERIFY_BURSTS = 3;
     public static double BAND = 25;
+    //intake speed while shooting: FEED_TUNE searches down from here for the fastest that keeps every ball in BAND
+    //where FEED starts: the kept feed, or ~1000 while it's still full speed (2028-06-11: balls 0.1-0.15 s apart at 2300, 1294 still
+    //too close); it searches both ways from here
+    public static double FEED_VELOCITY = IntakeConstants.SHOOT_INTAKE_VELOCITY < IntakeConstants.INTAKE_VELOCITY ? IntakeConstants.SHOOT_INTAKE_VELOCITY : 1000;
+    public static boolean FEED_TUNE = true, LEVEL_TUNE = true;
+    public static double FEED_MIN = 500;
 
     private Flywheel flywheel;
     private IntakeMotor intake;
@@ -58,9 +62,9 @@ public class FlywheelAutotuner extends OpMode {
     private double lastFeed = Double.NEGATIVE_INFINITY;
     private String saved = "";
     private boolean details;
-    private int cursor;
-    private static final Review[] CHOICES = {Review.GOOD, Review.TOO_HIGH, Review.TOO_LOW, Review.FIRST_BALL_TOO_HIGH, Review.LAST_BALL_TOO_LOW, Review.FIRST_HIGH_AND_LAST_LOW, Review.EVERYTHING_INACCURATE};
-    private static final String[] LABELS = {"GOOD", "TOO HIGH", "TOO LOW", "FIRST BALL TOO HIGH", "LAST BALL TOO LOW", "FIRST HIGH + LAST LOW", "EVERYTHING INACCURATE"};
+    private int row;
+    private final int[] counts = new int[4];
+    private static final String[] ROWS = {"IN", "SHORT", "LONG", "WIDE (left/right)"};
     private static final String RULE = "----------------------------------------";
 
     @Override
@@ -79,6 +83,7 @@ public class FlywheelAutotuner extends OpMode {
         FlywheelPlant plant = FlywheelPlant.load(FlywheelSession.LATEST_PLANT);
         check = new FlywheelModelCheck(FlywheelPlant.load(FlywheelSession.LATEST_PLANT));
         engine = new FlywheelAgentEngine(flywheel, FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS, plant, open -> feeding = open, SHOT_VELOCITY);
+        engine.feedVelocity = FEED_VELOCITY;
         session = new FlywheelSession("FlywheelAutotuner", "agent", this);
         RobotRecording.flywheel(session.recorder, flywheel);
         RobotRecording.intakeMotor(session.recorder, intake);
@@ -86,18 +91,18 @@ public class FlywheelAutotuner extends OpMode {
         RobotRecording.blocker(session.recorder, blocker, false);
         load.record(session.recorder);
         session.recorder.channel("agent", "stage", "", "FlywheelAgentEngine.Stage ordinal", () -> engine.stage.ordinal());
+        session.recorder.channel("agent", "phase", "", "FEED 0, LEVEL 1, VERIFY 2, done -1", () -> engine.phase == null ? -1 : engine.phase.ordinal());
         session.recorder.channel("agent", "target", "ticks/s", "shot velocity + offset", engine::target);
         session.recorder.channel("agent", "offset", "ticks/s", "", () -> engine.targetOffset);
         session.recorder.channel("agent", "trial_cost", "", "step trial", () -> engine.trialCost);
-        session.recorder.channel("agent", "burst_cost", "", "last burst", () -> engine.burstCost);
         session.recorder.flag("agent", "feeding", "blocker open + intake on", () -> feeding);
+        session.recorder.channel("agent", "feed_velocity", "ticks/s", "intake speed while shooting", () -> engine.feedVelocity);
         session.recorder.watch("agent", "status", () -> engine.status);
-        session.recorder.watch("agent", "review", () -> engine.lastHumanReview + " / self " + engine.selfReview);
         session.recorder.channel("model", "predicted", "ticks/s", "one loop ahead from the stored model", () -> check.predicted);
         session.recorder.channel("model", "residual", "ticks/s", "measured - predicted", () -> check.residual);
         telemetry.addLine("FLYWHEEL AUTOTUNER. Clear of the flywheel; no balls until it asks.");
-        telemetry.addLine("1) identifies the wheel 2) tunes the PID on steps at every table speed 3) tunes on real bursts 4) shoots and reviews itself until GOOD.");
-        telemetry.addLine("When it asks: load " + BALLS + " balls, press A. After each review burst: DPAD to pick, Y to submit. X = details.");
+        telemetry.addLine("1) identifies the wheel 2) tunes the PID on steps 3) finds the fastest feed that keeps every ball on speed 4) sets the target from where your balls land 5) verifies.");
+        telemetry.addLine("When it asks: load " + BALLS + " balls, press A. Then count where they went: DPAD up/down row, left/right count, Y submit.");
         telemetry.addData("Model from", plant.describe());
         telemetry.update();
     }
@@ -111,11 +116,13 @@ public class FlywheelAutotuner extends OpMode {
         engine.ballsPerBurst = BALLS;
         engine.band = BAND;
         engine.tuneSpeeds = tableSpeeds();
-        engine.burstTune = !SKIP_BURST_TUNE;
-        engine.burstRepeats = BURST_REPEATS;
-        engine.autoReview = AUTO_REVIEW;
-        engine.maxReviewBursts = 0;
-        engine.goodToFinish = GOODS_TO_FINISH;
+        engine.feedTune = FEED_TUNE;
+        engine.feedMin = FEED_MIN;
+        engine.feedMax = IntakeConstants.INTAKE_VELOCITY;
+        engine.feedVelocity = FEED_VELOCITY;
+        engine.levelTune = LEVEL_TUNE;
+        engine.levelBursts = LEVEL_BURSTS;
+        engine.verifyBursts = VERIFY_BURSTS;
         load.start();
         session.mark("phase.start", 0);
     }
@@ -140,14 +147,7 @@ public class FlywheelAutotuner extends OpMode {
         engine.shotVelocity = SHOT_VELOCITY;
         engine.ballsPerBurst = BALLS;
         if (controller1.xHasJustBeenPressed) details = !details;
-        if (engine.stage == FlywheelAgentEngine.Stage.REVIEW_WAIT) {
-            if (controller1.dpad_upHasJustBeenPressed) cursor = (cursor + CHOICES.length - 1) % CHOICES.length;
-            if (controller1.dpad_downHasJustBeenPressed) cursor = (cursor + 1) % CHOICES.length;
-            if (controller1.yHasJustBeenPressed) {
-                session.mark("review", CHOICES[cursor].ordinal());
-                engine.review(CHOICES[cursor]);
-            }
-        }
+        if (engine.waitsForCounts()) countInput();
         if (READY || controller1.aHasJustBeenPressed) {
             engine.ready();
             READY = false;
@@ -155,38 +155,54 @@ public class FlywheelAutotuner extends OpMode {
         }
         if (SUBMIT) {
             SUBMIT = false;
-            if (REVIEW != Review.NONE) {
-                session.mark("review", REVIEW.ordinal());
-                engine.review(REVIEW);
-                REVIEW = Review.NONE;
-            }
+            submit(new Counts(COUNT_IN, COUNT_SHORT, COUNT_LONG, COUNT_WIDE));
+            COUNT_IN = COUNT_SHORT = COUNT_LONG = COUNT_WIDE = 0;
         }
         int before = engine.history.size();
         FlywheelAgentEngine.Stage stage = engine.stage;
         engine.update(Clock.seconds());
         blocker.setState(feeding ? Blocker.BlockerState.CLEAR : Blocker.BlockerState.BLOCK);
-        intake.setVelocity(feeding ? INTAKE_VELOCITY : 0);
+        intake.setVelocity(feeding ? engine.feedVelocity : 0);
         intake.update();
-        dropdown.setState(feeding ? Dropdown.DropdownState.DOWN : Dropdown.DropdownState.UP);
+        dropdown.setState(Dropdown.stateFor(false));
         load.update();
         double now = Clock.seconds(), sent = flywheel.getMotorPower() * flywheel.getFilteredVolts();
         if (feeding) lastFeed = now;
         boolean ballPossible = now - lastFeed <= FlywheelConstants.FLYWHEEL_CONTACT_AFTER_CLOSE;
         check.update(now, sent, flywheel.getRawVelocity(), ballPossible);
         sessionFit.add(now, sent, flywheel.getRawVelocity(), ballPossible);
-        if (engine.stage != stage) {
-            session.mark("stage." + engine.stage, engine.stage.ordinal());
-            if (engine.stage == FlywheelAgentEngine.Stage.REVIEW_WAIT) cursor = Math.max(0, indexOf(engine.selfReview));
-        }
+        if (engine.stage != stage) session.mark("stage." + engine.stage, engine.stage.ordinal());
         if (engine.history.size() != before) saved = session.save(engine.plant, engine.history, result());
         show();
         session.endLoop();
     }
 
+    //starts at zero every burst so nothing suggests an answer
+    private void countInput() {
+
+        if (controller1.dpad_upHasJustBeenPressed) row = (row + ROWS.length - 1) % ROWS.length;
+        if (controller1.dpad_downHasJustBeenPressed) row = (row + 1) % ROWS.length;
+        if (controller1.dpad_rightHasJustBeenPressed) counts[row] = Math.min(BALLS, counts[row] + 1);
+        if (controller1.dpad_leftHasJustBeenPressed) counts[row] = Math.max(0, counts[row] - 1);
+        if (controller1.yHasJustBeenPressed && counts[0] + counts[1] + counts[2] + counts[3] == BALLS) {
+            submit(new Counts(counts[0], counts[1], counts[2], counts[3]));
+            for (int k = 0; k < counts.length; k++) counts[k] = 0;
+            row = 0;
+        }
+    }
+
+    private void submit(Counts c) {
+
+        session.mark("review.in", c.in);
+        session.mark("review.short", c.shortBalls);
+        session.mark("review.long", c.longBalls);
+        session.mark("review.wide", c.wide);
+        engine.review(c);
+    }
+
     @Override
     public void stop() {
 
-        engine.review(Review.NONE);
         flywheel.runMotor(Flywheel.RunningMotor.ENABLE);
         flywheel.setVelocity(0, true);
         flywheel.update();
@@ -208,16 +224,11 @@ public class FlywheelAutotuner extends OpMode {
 
         StringBuilder b = new StringBuilder();
         b.append(String.format(Locale.US, "kp_far=%.6g%nkp_close=%.6g%nkd=%.6g%nmax_p=%.6g%nkv=%.6g%nks=%.6g%n", engine.gains.kpFar, engine.gains.kpClose, engine.gains.kd, engine.gains.maxP, engine.gains.kv, engine.gains.ks));
-        b.append(String.format(Locale.US, "pre_kick=%.6g%nburst_feed=%.6g%nburst_lift=%.6g%ntarget_offset=%.6g%nshot_velocity=%.6g%n", engine.preKickVolts, engine.burstFeedShare, engine.burstLiftShare, engine.targetOffset, engine.shotVelocity));
+        b.append(String.format(Locale.US, "target_offset=%.6g%nlevel_done=%s%nshot_velocity=%.6g%n", engine.targetOffset, engine.phase == null || engine.phase == FlywheelAgentEngine.Phase.VERIFY, engine.shotVelocity));
         b.append(String.format(Locale.US, "accel_per_volt=%.6g%ncoast_volts=%.6g%nobserver_lag=%.6g%nbursts=%d%nstage=%s%n", engine.plant.accelPerVolt, engine.plant.coastVolts, engine.plant.lag, engine.bursts, engine.stage));
-        b.append(String.format(Locale.US, "burst_cost_baseline=%.6g%nburst_cost_best=%.6g%n", engine.burstBaseline, engine.burstBest));
+        b.append(String.format(Locale.US, "trial_noise=%.6g%nfeed_velocity=%.6g%nfeed_tuned=%s%nburst_seconds=%.6g%n", engine.trialNoise, engine.feedVelocity, engine.feedTuneDone, engine.burstSeconds));
+        b.append(String.format(Locale.US, "verify_in=%d%nverify_balls=%d%nverify_short=%d%nverify_long=%d%nverify_wide=%d%n", engine.verifyIn, engine.verifyBalls, engine.verifyShort, engine.verifyLong, engine.verifyWide));
         return b.toString();
-    }
-
-    private static int indexOf(Review r) {
-
-        for (int k = 0; k < CHOICES.length; k++) if (CHOICES[k] == r) return k;
-        return -1;
     }
 
     private String action() {
@@ -228,13 +239,13 @@ public class FlywheelAutotuner extends OpMode {
             case TUNE:
                 return "Hands off: tuning on speed steps";
             case READY_WAIT:
-                return "Load " + engine.ballsPerBurst + " balls, then [A]";
+                return engine.tuningFeed() ? String.format(Locale.US, "FEED %.0f: load %d balls, then [A]", engine.feedVelocity, engine.ballsPerBurst) : String.format(Locale.US, "%s: load %d balls, then [A]", engine.phase, engine.ballsPerBurst);
             case SPIN:
             case FIRE:
             case SETTLE:
                 return "Shooting...";
             case REVIEW_WAIT:
-                return engine.tuningBursts() ? String.format(Locale.US, "REVIEW burst %d (tuning: your review scores it)", engine.bursts) : String.format(Locale.US, "REVIEW burst %d   GOOD in a row %d/%d", engine.bursts, engine.goodStreak, engine.goodToFinish);
+                return String.format(Locale.US, "COUNT burst %d (%s): where did the %d balls go?", engine.bursts, engine.phase, engine.ballsPerBurst);
             default:
                 return "Done. Stop the OpMode, then tell the agent";
         }
@@ -248,45 +259,39 @@ public class FlywheelAutotuner extends OpMode {
         }
         telemetry.addLine(String.format(Locale.US, "%-28s[X] details", "FLYWHEEL AUTOTUNER"));
         telemetry.addLine(RULE);
-        telemetry.addLine(String.format(Locale.US, "Stage   %s%s", engine.stage, engine.bursts > 0 ? "  (burst " + engine.bursts + ")" : ""));
-        telemetry.addLine(String.format(Locale.US, "Wheel   %.0f / %.0f ticks/s", flywheel.getCurrentVelocity(), flywheel.getTargetVelocity()));
-        if (engine.balls > 0) telemetry.addLine("Balls   " + engine.errorsText() + "  (speed error)");
+        telemetry.addLine(String.format(Locale.US, "Stage   %s%s", engine.stage, engine.phase != null && engine.stage != FlywheelAgentEngine.Stage.IDENTIFY && engine.stage != FlywheelAgentEngine.Stage.TUNE ? " / " + engine.phase : ""));
+        telemetry.addLine(String.format(Locale.US, "Wheel   %.0f / %.0f ticks/s   feed %.0f", flywheel.getCurrentVelocity(), flywheel.getTargetVelocity(), engine.feedVelocity));
+        if (intake.isEncoderDead()) telemetry.addLine("Intake encoder: NO COUNTS (leftintake cable), feed runs on feedforward only");
+        if (engine.balls > 0) telemetry.addLine("Wheel dips " + engine.balls + ": " + engine.errorsText() + " (info; your count decides)");
         telemetry.addLine(RULE);
         telemetry.addLine(action());
-        if (engine.stage == FlywheelAgentEngine.Stage.REVIEW_WAIT) showMenu();
+        if (engine.waitsForCounts()) showCounts();
         else telemetry.addLine(engine.status);
         if (!engine.thinking.isEmpty()) {
             telemetry.addLine(RULE);
-            telemetry.addLine("Thinking: " + engine.thinking);
+            telemetry.addLine(engine.thinking);
         }
         telemetry.update();
     }
 
-    private static final int WINDOW = 5;
+    private void showCounts() {
 
-    private void showMenu() {
-
-        int top = Math.max(0, Math.min(cursor - WINDOW / 2, CHOICES.length - WINDOW));
-        telemetry.addLine(top > 0 ? "     ^ more" : "");
-        for (int k = top; k < Math.min(CHOICES.length, top + WINDOW); k++) {
-            boolean on = k == cursor;
-            telemetry.addLine(String.format(Locale.US, " %s %-23s%s", on ? ">>" : "  ", on ? "[ " + LABELS[k] + " ]" : LABELS[k], CHOICES[k] == engine.selfReview ? " <- speeds" : ""));
-        }
-        telemetry.addLine(top + WINDOW < CHOICES.length ? "     v more" : "");
-        telemetry.addLine(String.format(Locale.US, "[%d/%d]  [DPAD] scroll   [Y] submit", cursor + 1, CHOICES.length));
+        int sum = counts[0] + counts[1] + counts[2] + counts[3];
+        for (int k = 0; k < ROWS.length; k++) telemetry.addLine(String.format(Locale.US, " %s %-18s < %d >", k == row ? ">>" : "  ", ROWS[k], counts[k]));
+        telemetry.addLine(sum == BALLS ? "[Y] submit" : String.format(Locale.US, "total %d of %d: [Y] once they add up", sum, BALLS));
     }
 
     private void showDetails() {
 
         telemetry.addLine(String.format(Locale.US, "%-28s[X] back", "DETAILS"));
         telemetry.addLine(RULE);
-        telemetry.addData("Stage", engine.stage);
+        telemetry.addData("Stage", engine.stage + " / " + engine.phase);
         telemetry.addLine(engine.status);
         telemetry.addData("Wheel", "%.0f -> %.0f", flywheel.getCurrentVelocity(), flywheel.getTargetVelocity());
         if (engine.balls > 0) telemetry.addData("Last burst errors", engine.errorsText());
-        telemetry.addData("Self-review", engine.selfReview);
         telemetry.addData("Model vs wheel", "rms %.1f quiet / %.1f bursts", check.quietRms, check.burstRms);
         telemetry.addData("Gains", engine.gainsText());
+        if (!engine.result.isEmpty()) telemetry.addData("Result", engine.result);
         int n = engine.history.size();
         for (int k = Math.max(0, n - 6); k < n; k++) telemetry.addLine(engine.history.get(k));
         telemetry.addData("Match load", load.describe());

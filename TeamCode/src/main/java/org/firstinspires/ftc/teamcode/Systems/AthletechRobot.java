@@ -144,11 +144,12 @@ public final class AthletechRobot implements NextRobot {
 
         this.autoName = autoName;
         handoff = true;
+        AutoHandoff.begin(autoName);
         if (recorder != null) recorder.event("auto", "START " + autoName);
     }
 
     private void recordHandoff() {
-        if (handoff) AutoHandoff.record(autoName, drive.pose());
+        if (handoff) AutoHandoff.record(drive.pose(), shooter != null ? shooter.turret : null);
     }
 
     public static void requireCell(Pose shotPose, boolean scoringSide, String name) {
@@ -189,7 +190,7 @@ public final class AthletechRobot implements NextRobot {
                             feedStart = now;
                             shotWaitingOn = "";
                             blocker.set(true);
-                            intake.setVelocity(IntakeConstants.INTAKE_VELOCITY);
+                            intake.setVelocity(IntakeConstants.SHOOT_INTAKE_VELOCITY);
                         }
                     }
                     else if (now - feedStart >= feed[0] + settleSeconds) {
@@ -268,7 +269,7 @@ public final class AthletechRobot implements NextRobot {
     public void showInit(String name, boolean shoots) {
 
         Telemetry.log(name);
-        Telemetry.log("Turret: start it within 45 deg of straight back.");
+        Telemetry.log("Turret: start it pointing straight forward (home).");
         if (shoots) Telemetry.log("4 POLLEN loaded.");
         Telemetry.log("Start pose", drive.pose());
         shooter.turret.readSensors();

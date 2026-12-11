@@ -7,7 +7,8 @@ public final class BluePreloadParkConstants {
 
     public static boolean FIRST_CELL_SCORING_SIDE = true;
 
-    public static double[] START = {84.75, 136.38, -90};
+    //back on the wall: the wall is 1.42 in inside 0 / 144 (field CAD 12-11) + 7.62 back
+    public static double[] START = {84.75, 134.96, -90};
     public static double[] PARK_CONTROLS = {130, 104, 114, 92};
     public static double[] PARK = {129, 36, 180};
 

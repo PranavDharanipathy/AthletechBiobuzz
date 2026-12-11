@@ -1,0 +1,62 @@
+index	group	name	unit	what
+0	time	t	s	since the recorder started
+1	loop	loop_ms	ms	last loop (HardwareMonitor)
+2	loop	loop_avg_ms	ms	average loop so far
+3	power	battery_v	V	battery (sampled)
+4	power	current_a	A	all hubs (sampled)
+5	power	energy_wh	Wh	used so far
+6	loop	heap_mb	MB	Java heap in use
+7	flywheel	target	ticks/s	
+8	flywheel	velocity	ticks/s	what the controller uses (observer or filtered)
+9	flywheel	filtered	ticks/s	encoder's adaptive filter
+10	flywheel	observer	ticks/s	FlywheelObserver: volts sent + hub reading, lag removed
+11	flywheel	observer_load	V	
+12	flywheel	observer_innovation	ticks/s	reading - model
+13	flywheel	contacts		balls the observer saw hit
+14	flywheel	contact_error	ticks/s	last ball's speed - target
+15	flywheel	contact_speed	ticks/s	what the last ball got: the wheel over its contact (acceleration included)
+16	flywheel	contact_wheel_speed	ticks/s	the wheel just before the last ball hit
+17	flywheel	contact_accel	ticks/s^2	the wheel's acceleration just before the last ball hit
+18	flywheel	contact_ago	s	how long ago the last ball hit
+19	flywheel	ball_drop	ticks/s	speed a ball takes, learned
+20	flywheel	window_below	ticks/s	this shot's room slow (CellGeometry)
+21	flywheel	window_above	ticks/s	this shot's room fast
+22	flywheel	raw_velocity	ticks/s	
+23	flywheel	estimate	ticks/s	
+24	flywheel	error	ticks/s	
+25	flywheel	power		sent
+26	flywheel	volts	V	filtered supply
+27	flywheel	p		
+28	flywheel	v		
+29	flywheel	s		
+30	flywheel	load		
+31	flywheel	boost		
+32	flywheel	feed_boost_v	V	
+33	flywheel	feeding	0/1	
+34	flywheel	shots_seen		count
+35	flywheel	loop_dt	s	
+36	flywheel	filter_hz	Hz	
+37	intake_motor	velocity	ticks/s	leftintake encoder (rightintake not read)
+38	intake_motor	target	ticks/s	
+39	intake_motor	power		sent to both motors
+40	intake_motor	p		
+41	intake_motor	d		
+42	intake_motor	ff		
+43	dropdown	down	0/1	down while the intake runs
+44	dropdown	servo		both servos
+45	blocker	clear	0/1	open: balls go to the flywheel
+46	blocker	position		servo (its state's)
+47	load	running	0/1	MatchLoad powering the parts the tuner doesn't own
+48	load	intake_on	0/1	intake duty cycle
+49	load	turret_deg	deg	loaded turret
+50	load	turret_aim_deg	deg	match-like aim the load drives the turret to
+51	load	turret_aim_rate	deg/s	its rate (fed forward)
+52	agent	stage		FlywheelAgentEngine.Stage ordinal
+53	agent	phase		FEED 0, LEVEL 1, VERIFY 2, done -1
+54	agent	target	ticks/s	shot velocity + offset
+55	agent	offset	ticks/s	
+56	agent	trial_cost		step trial
+57	agent	feeding	0/1	blocker open + intake on
+58	agent	feed_velocity	ticks/s	intake speed while shooting
+59	model	predicted	ticks/s	one loop ahead from the stored model
+60	model	residual	ticks/s	measured - predicted

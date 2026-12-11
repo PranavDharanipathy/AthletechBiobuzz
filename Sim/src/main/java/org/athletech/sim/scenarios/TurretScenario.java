@@ -95,34 +95,22 @@ public final class TurretScenario {
         return c;
     }
 
-    //TurretBase's limits: hard limit past the travel, dead-encoder cutoff (latches)
+    //TurretBase's own TurretSafety (no copy), at this scenario's ticks/deg, then the servo range
     static final class Limits {
 
-        double frozenSince = Double.NaN, lastVolts, lastPosition = Double.NaN, firstPosition = Double.NaN, firstTime = Double.NaN, tpd;
+        final org.firstinspires.ftc.teamcode.Systems.Turret.TurretSafety safety = new org.firstinspires.ftc.teamcode.Systems.Turret.TurretSafety();
         boolean frozen, counted;
         TurretController controller;
 
         Limits(double tpd) {
-            this.tpd = tpd;
+            safety.tpd = tpd;
         }
 
         double apply(double now, double volts, double position) {
 
-            double margin = TurretConstants.TURRET_HARD_LIMIT_MARGIN_DEGREES;
-            double deg = ShooterConstants.TURRET_AIM_DIRECTION * position / tpd, outward = ShooterConstants.TURRET_AIM_DIRECTION * volts;
-            if ((deg > ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES + margin && outward > 0) || (deg < ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES - margin && outward < 0)) volts = 0;
-            if (Double.isNaN(firstPosition)) firstPosition = position;
-            if (Double.isNaN(firstTime)) firstTime = now;
-            if (Math.abs(position - firstPosition) >= 3) counted = true;
-            boolean awake = now - firstTime >= TurretConstants.TURRET_SERVO_WAKE_SECONDS;
-            if (!awake || position != lastPosition || Math.abs(lastVolts) < TurretConstants.TURRET_BREAKAWAY_FRICTION + TurretConstants.TURRET_FROZEN_ENCODER_OVER_BREAKAWAY_VOLTS) frozenSince = Double.NaN;
-            else if (Double.isNaN(frozenSince)) frozenSince = now;
-            else if (now - frozenSince >= TurretConstants.TURRET_FROZEN_ENCODER_SECONDS) frozen = true;
-            if (awake && controller != null && controller.pulsesWithoutCounts >= TurretConstants.TURRET_PULSE_DEAD_ENCODER_PUSHES) frozen = true;
-            if (!counted) volts = Math.max(-(TurretConstants.TURRET_BREAKAWAY_FRICTION + TurretConstants.TURRET_UNCOUNTED_OVER_BREAKAWAY_VOLTS), Math.min((TurretConstants.TURRET_BREAKAWAY_FRICTION + TurretConstants.TURRET_UNCOUNTED_OVER_BREAKAWAY_VOLTS), volts));
-            if (frozen) volts = 0;
-            lastVolts = volts;
-            lastPosition = position;
+            volts = safety.apply(now, volts, position, controller != null ? controller.pulsesWithoutCounts : 0);
+            frozen = safety.frozen;
+            counted = safety.counted;
             return Math.max(-TurretConstants.TURRET_NOMINAL_VOLTS, Math.min(TurretConstants.TURRET_NOMINAL_VOLTS, volts));
         }
     }
@@ -207,7 +195,7 @@ public final class TurretScenario {
 
     static final class MatchSpin {
 
-        double maxTravelDeg, firstSwingDeg = Double.NaN, aimedFraction;
+        double maxTravelDeg, firstSwingDeg = Double.NaN, firstSwingEndDeg = Double.NaN, aimedFraction;
         int swings;
     }
 
@@ -233,7 +221,10 @@ public final class TurretScenario {
                 double aimRate = toAim * (headingRate(t) + (t < half ? spin : -spin));
                 double position = turret.encoderPosition();
                 double tt = route.update(aim, aimRate, position / s.tpd, min, max, ShooterConstants.TURRET_SWING_MARGIN_DEGREES, t);
-                if (route.hasSwung() && r.swings++ == 0) r.firstSwingDeg = Math.abs(position / s.tpd);
+                if (route.hasSwung() && r.swings++ == 0) {
+                    r.firstSwingDeg = Math.abs(position / s.tpd);
+                    r.firstSwingEndDeg = ShooterConstants.TURRET_AIM_DIRECTION * position > 0 ? ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES : -ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES;
+                }
                 double rate = route.isOutside(min, max) ? 0 : TurretConstants.TURRET_RATE_FEEDFORWARD_SCALE * aimRate * s.tpd;
                 double v = limits.apply(t, c.update(dt, tt * s.tpd, rate, position), position);
                 turret.command(t, v, v);

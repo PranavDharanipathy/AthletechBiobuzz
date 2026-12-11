@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Systems.Turret;
 
 import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -10,11 +11,12 @@ import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.Constants.TunedConstants;
 import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
-import org.firstinspires.ftc.teamcode.Utility.AnalogEncoder;
+import org.firstinspires.ftc.teamcode.Utility.Encoder;
 import org.firstinspires.ftc.teamcode.Utility.HubVoltage;
-import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredAnalogInput;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredCRServo;
+import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 import org.firstinspires.ftc.teamcode.Utility.MathUtil;
+import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
 import org.firstinspires.ftc.teamcode.Utility.VoltageCompensator;
 
 public class TurretBase {
@@ -22,7 +24,7 @@ public class TurretBase {
     private final CRServo leftTurretBase;
     private final CRServo rightTurretBase;
 
-    private final AnalogEncoder encoder;
+    private final Encoder encoder;
 
     private final TurretController controller = new TurretController();
 
@@ -63,11 +65,50 @@ public class TurretBase {
     }
 
     public TurretBase(HardwareMap hardwareMap) {
+
         this(hardwareMap, leftServo(hardwareMap));
+        homeFromAbsolute(hardwareMap);
+    }
+
+    //home from the encoder's analog output (if it's wired and calibrated) instead of "it points forward at INIT" by eye, which moved
+    //5-10 deg run to run (2028-06-10/11: the same cable-chain stop at -177..-187 deg)
+    private void homeFromAbsolute(HardwareMap hardwareMap) {
+
+        double front = TunedConstants.TURRET_ABSOLUTE_FRONT_VOLTS, sign = TunedConstants.TURRET_ABSOLUTE_SIGN;
+        AnalogInput analog = hardwareMap.tryGet(AnalogInput.class, TurretConstants.TURRET_ABSOLUTE_DEVICE_NAME);
+        if (analog == null) {
+            startedFrom = "home = where it pointed at INIT (no " + TurretConstants.TURRET_ABSOLUTE_DEVICE_NAME + " analog input)";
+            return;
+        }
+        if (front != front || sign == 0) { //exact ok: NaN test / unset
+            startedFrom = "home = where it pointed at INIT (absolute encoder wired, not calibrated: run the Turret Autotuner CALIBRATE)";
+            return;
+        }
+        double sum = 0;
+        int n = Math.max(1, TurretConstants.TURRET_ABSOLUTE_SAMPLES);
+        for (int k = 0; k < n; k++) sum += analog.getVoltage();
+        double deg = TurretAbsolute.turretDegrees(sum / n, analog.getMaxVoltage(), front, sign);
+        long ticks = Math.round(ShooterConstants.TURRET_AIM_DIRECTION * deg * ShooterConstants.TURRET_TICKS_PER_DEGREE);
+        encoder.setOffset(encoder.getOffset() + (int) ticks);
+        double now = encoder.getCurrentPosition();
+        lastCurrentPosition = currentPosition = lastTargetPosition = targetPosition = now;
+        absoluteHomeDegrees = deg;
+        startedFrom = String.format(java.util.Locale.US, "home from the absolute encoder: it pointed %+.1f deg from forward at INIT", deg);
+    }
+
+    private double absoluteHomeDegrees = Double.NaN;
+    private int lastRaw = Integer.MIN_VALUE, hubResets;
+
+    public int getHubResets() {
+        return hubResets;
+    }
+
+    public double getAbsoluteHomeDegrees() {
+        return absoluteHomeDegrees;
     }
 
     private TurretBase(HardwareMap hardwareMap, CRServo left) {
-        this(left, new MonitoredCRServo(hardwareMap, DeviceConstants.rightTurretCRServoDeviceName, false), new AnalogEncoder(new MonitoredAnalogInput(hardwareMap, DeviceConstants.turretEncoderDeviceName, false), TurretConstants.TURRET_ENCODER_TICKS_PER_REV, TurretConstants.TURRET_ANALOG_MIN_VOLTS, TurretConstants.TURRET_ANALOG_MAX_VOLTS, TurretConstants.TURRET_ANALOG_DEADBAND_TICKS), HubVoltage.forDevice(hardwareMap, left));
+        this(left, new MonitoredCRServo(hardwareMap, DeviceConstants.rightTurretCRServoDeviceName, false), new Encoder(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.turretEncoderDeviceName, false)), HubVoltage.forDevice(hardwareMap, left));
     }
 
     private static CRServo leftServo(HardwareMap hardwareMap) {
@@ -76,7 +117,7 @@ public class TurretBase {
         return new MonitoredCRServo(hardwareMap, DeviceConstants.leftTurretCRServoDeviceName, false);
     }
 
-    public TurretBase(CRServo left, CRServo right, AnalogEncoder angleEncoder, VoltageSensor voltageSensor) {
+    public TurretBase(CRServo left, CRServo right, Encoder angleEncoder, VoltageSensor voltageSensor) {
 
         leftTurretBase = java.util.Objects.requireNonNull(left, "left servo");
         rightTurretBase = java.util.Objects.requireNonNull(right, "right servo");
@@ -93,20 +134,49 @@ public class TurretBase {
 
         batteryVoltageSensor = java.util.Objects.requireNonNull(voltageSensor, "voltage sensor");
 
-        encoder.resetAbsolute(TurretConstants.TURRET_ANALOG_HOME_VOLTS);
+        encoder.zero(); //relative: home is where it points at INIT, so start it at home (straight forward)
         double now = encoder.getCurrentPosition();
         lastCurrentPosition = this.currentPosition = lastTargetPosition = targetPosition = Math.round(now);
         applyConstants();
     }
 
-    public double getEncoderVolts() {
-        return encoder.getVoltage();
+    public int getEncoderRaw() {
+        return encoder.getRawPosition();
+    }
+
+    public int getEncoderOffset() {
+        return encoder.getOffset();
+    }
+
+    //TeleOp after an auto: keep the auto's encoder offset, so the angle is right wherever the turret ended (quadrature is relative).
+    //Refused if the angle that gives is past the travel (a hub power cycle zeroed the count): then home = here, as without an auto
+    public String continueFrom(org.firstinspires.ftc.teamcode.Utility.HandoffState h) {
+
+        double margin = (TurretConstants.TURRET_HARD_LIMIT_MARGIN_DEGREES + 10) * ShooterConstants.TURRET_TICKS_PER_DEGREE;
+        double ticks = h.turretTicksNow(encoder.getRawPosition(), TurretConstants.TURRET_ENCODER_DIRECTION.getMultiplier(), controller.travelMin - margin, controller.travelMax + margin);
+        if (ticks != ticks) {
+            startedFrom = String.format(java.util.Locale.US, "home here (the auto's turret count gives an impossible angle: hub power cycled?)");
+            return startedFrom;
+        }
+        encoder.setOffset(h.turretOffset);
+        double now = encoder.getCurrentPosition();
+        lastCurrentPosition = currentPosition = lastTargetPosition = targetPosition = now;
+        safety.rebase();
+        controller.reset();
+        startedFrom = String.format(java.util.Locale.US, "from %s: %.1f deg (auto ended at %.1f)", h.auto, ShooterConstants.TURRET_AIM_DIRECTION * now / ShooterConstants.TURRET_TICKS_PER_DEGREE, ShooterConstants.TURRET_AIM_DIRECTION * h.turretTicks / ShooterConstants.TURRET_TICKS_PER_DEGREE);
+        return startedFrom;
+    }
+
+    private String startedFrom = "home = where it pointed at INIT";
+
+    public String getStartedFrom() {
+        return startedFrom;
     }
 
     public String encoderStatus() {
 
-        String s = String.format(java.util.Locale.US, "%.1f deg from straight back, %.3f V", ShooterConstants.TURRET_AIM_DIRECTION * currentPosition / ShooterConstants.TURRET_TICKS_PER_DEGREE, getEncoderVolts());
-        if (!encoderCounted) s += ", turn the turret by hand: this must change";
+        String s = String.format(java.util.Locale.US, "%.1f deg from home (straight forward), %d ticks; %s", ShooterConstants.TURRET_AIM_DIRECTION * currentPosition / ShooterConstants.TURRET_TICKS_PER_DEGREE, Math.round(currentPosition), startedFrom);
+        if (!safety.counted) s += ", turn the turret by hand: this must change";
         return s;
     }
 
@@ -128,7 +198,7 @@ public class TurretBase {
 
     public void setPosition(double position) {
 
-        if (targetPosition != position) {
+        if (targetPosition != position) { //exact ok: a command compared to a command
 
             lastTargetPosition = targetPosition;
             targetPosition = position;
@@ -176,41 +246,39 @@ public class TurretBase {
         f = controller.f + controller.s;
         v = controller.v - (controller.p + controller.i + controller.d) / controller.gain;
 
-        double tpd = ShooterConstants.TURRET_TICKS_PER_DEGREE;
-        double aimDegrees = ShooterConstants.TURRET_AIM_DIRECTION * currentPosition / tpd, outward = ShooterConstants.TURRET_AIM_DIRECTION * volts;
-        double margin = TurretConstants.TURRET_HARD_LIMIT_MARGIN_DEGREES;
-        if ((aimDegrees > ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES + margin && outward > 0) || (aimDegrees < ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES - margin && outward < 0)) volts = 0;
-
-        double nowSeconds = MathUtil.millisecondsToSeconds(currTime);
-        if (Math.abs(currentPosition - firstPosition) >= 3) encoderCounted = true;
-        if (Double.isNaN(firstUpdate)) firstUpdate = nowSeconds;
-        boolean awake = nowSeconds - firstUpdate >= TurretConstants.TURRET_SERVO_WAKE_SECONDS;
-        if (awake && !wasAwake) controller.reset();
-        wasAwake = awake;
-        if (!awake || currentPosition != lastCurrentPosition || Math.abs(lastVolts) < TurretConstants.TURRET_BREAKAWAY_FRICTION + TurretConstants.TURRET_FROZEN_ENCODER_OVER_BREAKAWAY_VOLTS) frozenSince = Double.NaN;
-        else if (Double.isNaN(frozenSince)) frozenSince = nowSeconds;
-        else if (nowSeconds - frozenSince >= TurretConstants.TURRET_FROZEN_ENCODER_SECONDS) encoderFrozen = true;
-        if (awake && controller.pulsesWithoutCounts >= TurretConstants.TURRET_PULSE_DEAD_ENCODER_PUSHES) encoderFrozen = true;
-        if (!encoderCounted) volts = MathUtil.clamp(volts, -(TurretConstants.TURRET_BREAKAWAY_FRICTION + TurretConstants.TURRET_UNCOUNTED_OVER_BREAKAWAY_VOLTS), (TurretConstants.TURRET_BREAKAWAY_FRICTION + TurretConstants.TURRET_UNCOUNTED_OVER_BREAKAWAY_VOLTS));
-        if (encoderFrozen) volts = 0;
-        lastVolts = volts;
+        int auto = safety.autoRearms;
+        volts = safety.apply(MathUtil.millisecondsToSeconds(currTime), volts, currentPosition, controller.pulsesWithoutCounts);
+        if (safety.justWoke) controller.reset();
+        if (safety.autoRearms != auto) {
+            controller.reset();
+            Recorder.note("turret", "re-armed itself (encoder counted while cut: a jam)", safety.autoRearms);
+        }
 
         setVolts(volts, volts);
     }
 
-    private double frozenSince = Double.NaN, lastVolts, firstPosition = Double.NaN, firstUpdate = Double.NaN;
-    private boolean encoderFrozen, encoderCounted, wasAwake;
+    private final TurretSafety safety = new TurretSafety();
 
     public boolean hasEncoderCounted() {
-        return encoderCounted;
+        return safety.counted;
     }
 
     public double getVolts() {
-        return lastVolts;
+        return safety.getLastVolts();
     }
 
     public boolean isEncoderFrozen() {
-        return encoderFrozen;
+        return safety.frozen;
+    }
+
+    public int getRearms() {
+        return safety.rearms + safety.autoRearms;
+    }
+
+    public void rearm() {
+
+        safety.rearm();
+        controller.reset();
     }
 
     public void readSensors() {
@@ -226,7 +294,17 @@ public class TurretBase {
 
         lastCurrentPosition = currentPosition;
         currentPosition = getCurrentPosition();
-        if (Double.isNaN(firstPosition)) firstPosition = currentPosition;
+        int raw = encoder.getRawPosition();
+        //a brownout resets the hub: after a loop stall its count reads ~0 (2028-06-11 01:07 / 01:12: +114 / +122 deg -> exactly 0 after
+        //a 0.3-0.6 s freeze, the flywheel to 0 with it). The turret didn't move in that stall: keep its angle
+        if (lastRaw != Integer.MIN_VALUE && dt > TurretConstants.TURRET_HUB_RESET_GAP_MS && Math.abs(raw) <= 2 && Math.abs(lastRaw) > 50) {
+            encoder.setOffset(encoder.getOffset() + (int) Math.round(lastCurrentPosition - currentPosition));
+            currentPosition = lastCurrentPosition;
+            hubResets++;
+            safety.rebase();
+            Recorder.note("turret", "hub reset (count zeroed after a stall): kept the angle", hubResets);
+        }
+        lastRaw = raw;
 
         rawVelocity = encoder.getInternalVelocity();
         velocity = encoder.updateFilteredVelocity(now, rawVelocity);

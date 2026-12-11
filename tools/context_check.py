@@ -26,15 +26,51 @@ WIP_TOKENS = {
     'blockerServoDeviceName': ['blockerServoDeviceName', 'Blocker('],
     'dropdownLeftServoDeviceName': ['Dropdown('], 'dropdownRightServoDeviceName': ['Dropdown('],
     'fiArmServoDeviceName': ['FIArm('],
+    'pinpointDeviceName': ['createFollower('],
+    'leftTurretCRServoDeviceName': ['new TurretBase('],
+    'rightTurretCRServoDeviceName': ['new TurretBase('],
+    'turretEncoderDeviceName': ['new TurretBase('],
 }
-# devices WIPTest leaves out on purpose, and why (change when the robot changes)
+# devices WIPTest leaves out on purpose: (why, check that must still hold). A skip whose check fails is an ERROR, so a skip can't
+# outlive its reason (MISTAKES.md M2: the turret's "not in WIPTest yet" stayed after it was tuned, and Pranav had to ask)
 WIP_SKIP = {
-    'pinpointDeviceName': 'robot-centric drive needs no localization',
-    'leftTurretCRServoDeviceName': 'turret not in WIPTest yet (Pranav 2026-12-09 list)',
-    'rightTurretCRServoDeviceName': 'turret not in WIPTest yet (Pranav 2026-12-09 list)',
-    'turretEncoderDeviceName': 'turret not in WIPTest yet (Pranav 2026-12-09 list)',
-    'limelightCameraDeviceName': 'vision not in WIPTest',
+    'limelightCameraDeviceName': ('vision not in WIPTest', lambda: not any('limelight' in read(f).lower() for f in code_files('Systems', 'TeleOp') if 'Vision/' not in f)),
 }
+WIP_REVIEW = 'WIPTEST_REVIEW.md'
+
+
+def code_files(*subs):
+    out = []
+    for sub in subs:
+        for d, _, files in os.walk(os.path.join(ROOT, TC, sub)):
+            out += [os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, '/') for f in files if f.endswith(('.java', '.kt'))]
+    return out
+
+
+def mechanism_diff_key(mech):
+    import hashlib
+    return hashlib.sha1(git('diff', 'HEAD', '--', *sorted(mech)).encode('utf-8', 'replace')).hexdigest()[:12]
+
+
+def wip_reviewed(key):
+    path = os.path.join(ROOT, WIP_REVIEW)
+    return os.path.isfile(path) and ('## ' + key) in read(WIP_REVIEW)
+
+
+def cmd_wip_reviewed(why):
+    changed = set(l[3:].strip().strip('"') for l in git('status', '--porcelain').splitlines())
+    mech = [c for c in changed if '/Systems/' in c or '/Constants/' in c]
+    if not mech:
+        sys.exit('no mechanism change to review')
+    if len(why.strip()) < 25:
+        sys.exit('say why WIPTest still matches the robot after these changes (one real sentence)')
+    key = mechanism_diff_key(mech)
+    path = os.path.join(ROOT, WIP_REVIEW)
+    head = '' if os.path.isfile(path) else '# WIPTEST_REVIEW.md\n\nMechanism changes that left WIPTest as it was, and why (CONTEXT.md duty 1; context_check reads this).\n'
+    with open(path, 'a', encoding='utf-8', newline='\n') as f:
+        f.write('%s\n## %s\n- %s\n- files: %s\n- why WIPTest still matches: %s\n' % (head, key, time.strftime('%Y-%m-%d'), ', '.join(sorted(os.path.basename(m) for m in mech)), why.strip()))
+    print('recorded %s in %s' % (key, WIP_REVIEW))
+    return 0
 
 
 def read(rel):
@@ -100,6 +136,8 @@ def unlearned(warns, errors):
 
 
 def check():
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     errors, warns = [], []
     mds = local_mds()
     unlearned(warns, errors)
@@ -136,10 +174,16 @@ def check():
     if os.path.exists(os.path.join(ROOT, WIP)):
         wip = read(WIP)
         for field in re.findall(r'public static String (\w+)\s*=', read(TC + '/Constants/DeviceConstants.java')):
+            driven = any(t in wip for t in WIP_TOKENS.get(field, [field]))
             if field in WIP_SKIP:
+                why, still = WIP_SKIP[field]
+                if driven:
+                    warns.append('WIPTest drives %s now: drop its WIP_SKIP entry' % field)
+                elif not still():
+                    errors.append('WIPTest skips %s ("%s") but that is no longer true: add it to WIPTest (CONTEXT.md duty 1)' % (field, why))
                 continue
-            if not any(t in wip for t in WIP_TOKENS.get(field, [field])):
-                warns.append('WIPTest does not drive %s: add it, or add it to WIP_SKIP with a reason' % field)
+            if not driven:
+                errors.append('WIPTest does not drive %s: add it (CONTEXT.md duty 1), or a WIP_SKIP entry with a reason AND a check that expires' % field)
     else:
         errors.append('missing ' + WIP)
     changed = set(l[3:].strip().strip('"') for l in git('status', '--porcelain').splitlines())
@@ -147,8 +191,20 @@ def check():
     if consts and 'REALITY.md' not in changed:
         warns.append('Constants changed (%s) but REALITY.md not: record any robot-measured value' % ', '.join(os.path.basename(c) for c in consts))
     mech = [c for c in changed if '/Systems/' in c or '/Constants/' in c]
-    if mech and WIP not in changed:
-        warns.append('mechanism code changed but WIPTest not: check it still matches the robot')
+    if mech:
+        newest = max(os.path.getmtime(os.path.join(ROOT, m)) for m in mech if os.path.isfile(os.path.join(ROOT, m))) if any(os.path.isfile(os.path.join(ROOT, m)) for m in mech) else 0
+        wip_after = os.path.isfile(os.path.join(ROOT, WIP)) and os.path.getmtime(os.path.join(ROOT, WIP)) >= newest
+        if not wip_after and not wip_reviewed(mechanism_diff_key(mech)):
+            errors.append('mechanism code changed after WIPTest (%s): update WIPTest to match the robot, or record why it still does: python -I tools/context_check.py wiptest-reviewed "<why>" (CONTEXT.md duty 1, MISTAKES.md M2)' % ', '.join(sorted(os.path.basename(m) for m in mech)[:6]))
+    import safety_lint  # MISTAKES.md: checks for mistakes that already happened once
+    errors += ['safety lint: ' + f for f in safety_lint.findings()]
+    import test_guard  # TESTING.md: weakened tests need a TEST_LEDGER.md entry
+    tg_errors, tg_warns = test_guard.judge(test_guard.check('HEAD', False))
+    errors += ['test guard: ' + e for e in tg_errors]
+    #pending approvals are the user's to clear, one line: N separate warnings buried the real ones (MISTAKES.md M3)
+    pending = len(tg_warns)
+    if pending:
+        print('note  %d TEST_LEDGER.md entries await the user\'s approval (tell them; agents never approve)' % pending)
     for e in errors:
         print('ERROR ' + e)
     for w in warns:
@@ -213,4 +269,4 @@ def route(path):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    sys.exit(route(a[1]) if a[:1] == ['route'] and len(a) > 1 else cmd_index() if a[:1] == ['index'] else check())
+    sys.exit(route(a[1]) if a[:1] == ['route'] and len(a) > 1 else cmd_index() if a[:1] == ['index'] else cmd_wip_reviewed(' '.join(a[1:])) if a[:1] == ['wiptest-reviewed'] else check())

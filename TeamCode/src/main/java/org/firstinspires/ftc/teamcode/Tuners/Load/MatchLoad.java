@@ -7,6 +7,7 @@ import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
 import org.firstinspires.ftc.teamcode.Constants.IntakeConstants;
 import org.firstinspires.ftc.teamcode.Constants.MatchLoadConstants;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
+import org.firstinspires.ftc.teamcode.Constants.TunedConstants;
 import org.firstinspires.ftc.teamcode.Systems.Blocker;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel;
 import org.firstinspires.ftc.teamcode.Systems.Intake.Dropdown;
@@ -213,17 +214,22 @@ public final class MatchLoad {
     static final class TurretLoad implements LoadPart {
 
         private final TurretBase t;
+        private final AimProfile aim = new AimProfile(1);
 
         TurretLoad(TurretBase t) {
             this.t = t;
         }
 
-        public void start() {}
+        public void start() {
+            aim.reset(Clock.seconds(), MatchLoadConstants.TURRET_HOLD_DEGREES);
+        }
 
         public void update() {
 
-            t.setPosition(MatchLoadConstants.TURRET_HOLD_DEGREES * ShooterConstants.TURRET_TICKS_PER_DEGREE);
-            t.setTargetVelocity(0);
+            double span = MatchLoadConstants.TURRET_MOVES && calibrated() ? MatchLoadConstants.TURRET_SPAN_DEGREES : 0;
+            aim.update(Clock.seconds(), MatchLoadConstants.TURRET_HOLD_DEGREES, span, MatchLoadConstants.TURRET_MOVE_SECONDS, MatchLoadConstants.TURRET_STILL_SECONDS, MatchLoadConstants.TURRET_RATE_MEDIAN, MatchLoadConstants.TURRET_RATE_SIGMA, MatchLoadConstants.TURRET_MAX_RATE);
+            t.setPosition(aim.angle() * ShooterConstants.TURRET_TICKS_PER_DEGREE);
+            t.setTargetVelocity(aim.rate() * ShooterConstants.TURRET_TICKS_PER_DEGREE);
             t.update();
         }
 
@@ -231,12 +237,21 @@ public final class MatchLoad {
             t.setVolts(0, 0);
         }
 
+        //a +-170 deg swing on an uncalibrated ticks/deg (4x off if the encoder CPR is per cycle) would wind the cable: hold until
+        //the Turret Autotuner's CALIBRATE has been pulled
+        static boolean calibrated() {
+            return !TunedConstants.TURRET_CALIBRATION.isEmpty();
+        }
+
         public String status() {
-            return String.format(Locale.US, "turret hold %.1f deg", t.getPosition() / ShooterConstants.TURRET_TICKS_PER_DEGREE);
+            return String.format(Locale.US, "turret %.0f -> %.0f deg%s", t.getPosition() / ShooterConstants.TURRET_TICKS_PER_DEGREE, aim.angle(), MatchLoadConstants.TURRET_MOVES && !calibrated() ? " (held: run the Turret Autotuner's CALIBRATE first)" : "");
         }
 
         public void record(Recorder r) {
+
             r.channel("load", "turret_deg", "deg", "loaded turret", () -> t.getPosition() / ShooterConstants.TURRET_TICKS_PER_DEGREE);
+            r.channel("load", "turret_aim_deg", "deg", "match-like aim the load drives the turret to", aim::angle);
+            r.channel("load", "turret_aim_rate", "deg/s", "its rate (fed forward)", aim::rate);
         }
     }
 
@@ -332,7 +347,7 @@ public final class MatchLoad {
         }
 
         public void update() {
-            d.setState(down.getAsBoolean() ? Dropdown.DropdownState.DOWN : Dropdown.DropdownState.UP);
+            d.setState(Dropdown.stateFor(false));
         }
 
         public void stop() {

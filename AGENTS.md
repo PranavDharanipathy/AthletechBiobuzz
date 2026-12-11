@@ -17,6 +17,16 @@ stored in the tracked `logs/` folder, moved off the robot with `tools/logs.py mo
 and tell the user its last line ("ALL LOGS LOADED ... Safe to unplug" or what failed).** All md/txt files: "Every doc in the
 repo" below. Check the docs with `python -I tools/context_check.py` before ending a turn; `route <file>` names a file's docs.
 
+**Agent mistakes are blocked, not just remembered: [MISTAKES.md](./MISTAKES.md).** Every mistake Pranav had to catch has an entry
+and a check in `tools/context_check.py` (WIPTest coverage that expires, mechanism change -> WIPTest, `tools/safety_lint.py`, test
+guard); the Claude Code Stop hook runs it and an ERROR means the turn can't end. Read it before robot-code or robot-data work.
+
+**Test integrity is a forced regulation: [TESTING.md](./TESTING.md).** Never weaken, skip, delete or re-fit a test to make it
+pass, never tune the Sim's world to suit the code, never report a pass that wasn't. Every weakened/removed/rewritten test needs a
+[TEST_LEDGER.md](./TEST_LEDGER.md) entry (`approved: pending`; only the user approves). `tools/test_guard.py` enforces it: the git
+pre-commit hook (`python -I tools/test_guard.py install-hook`), `context_check.py`, and the Claude Code Stop hook in
+`.claude/settings.json`. Never bypass them (`--no-verify` included).
+
 ## What this is
 
 `AthletechBiobuzzV1` is a **FIRST Tech Challenge (FTC)** robot project for the
@@ -47,6 +57,7 @@ Systems/           Robot subsystems (drive, mechanisms)
 TeleOp/            Driver-controlled OpModes
 Testing/           Throwaway / diagnostic OpModes
 Tuners/            PID / path / sensor tuning OpModes (pair with FTC Dashboard)
+  Load/            MatchLoad (match duty for tuners), AimProfile, MatchLoadMeter, MatchLoadTuner (see LOAD.md)
 Utility/           Shared helpers (MathUtil, BetterGamepad, RobotLogger, ...)
   Hardware/        Monitored* drop-in hardware wrappers (read caching + I/O stats)
   Monitoring/      HardwareMonitor: loop/power/hub/motor monitoring + on-robot database
@@ -234,6 +245,8 @@ and anything new in the CAD.
   See "Hypertuning and system evolution".
 - A tuner that drives only some mechanisms runs the rest at match duty with `Tuners/Load/MatchLoad`, so the battery sag and
   hub current match a match. See [LOAD.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/Load/LOAD.md).
+  The duty comes from real matches (intake 0.73 of 6.5 s, turret on a match-like aim profile, which moves only once the turret is
+  calibrated); the Match Load Tuner measures it and `tools/match_load.py apply` writes it. No separate load testers.
 - Robot code that needs the time reads `Utility/Clock.seconds()` (same as `System.nanoTime()` on the robot),
   so the code-in-the-loop sims can run it on sim time.
 
@@ -264,7 +277,7 @@ and fixed without the robot:
 Channels read cached state only (no hardware calls) and are fixed at the first loop; one low-priority thread writes. A new
 subsystem gets a method in `RobotRecording`; an OpMode adds its subsystems with `record(shooter, blocker, intake, drivetrain)`
 and its own numbers with `recorder.channel(...)` / `recorder.watch(...)` in init; anything can drop an event with
-`Recorder.note(...)`. Read runs with `python tools/robot_log.py` (pull, list, summary, events, meta, channels, csv); the build
+`Recorder.note(...)`. Read runs with `python tools/robot_log.py` (pull, list, summary, events, meta, channels, csv, aim-marks); the build
 also pulls them into `logs/RobotLog` (tracked, LOGS.md). TunerTeleOp differs only in also tuning live.
 
 **Match video review** (`tools/shot_video.py`, steps in [docs/VIDEO_SHOT_REVIEW.md](./docs/VIDEO_SHOT_REVIEW.md)): when the user
@@ -307,7 +320,8 @@ tuners), while the aim and the controller still run and are recorded, so the log
 
 **Controller** (`Systems/Turret/TurretController`, pure Java, the Sim runs it): a position PID (far/close kp and kd, zoned ki
 with smash, filtered d, hold feedforward) whose output is a speed (ticks/s), plus the aim rate from `Shooter` (which already turns
-against the robot's spin, scaled by `TURRET_RATE_FEEDFORWARD_SCALE`). There's no velocity loop under it: that speed goes out
+against the robot's spin, scaled by `TURRET_RATE_FEEDFORWARD_SCALE`), led by its change over `TURRET_FEED_LEAD_SECONDS` (0.12 s, the
+command delay; it halved turn-stop overshoot in the Sim on the log-fitted turret, `TurretTurnStopTest`). There's no velocity loop under it: that speed goes out
 through `TURRET_GAIN` (speed per volt) plus a friction feedforward:
 
 - signed by the commanded speed (`TURRET_FRICTION_FROM_VELOCITY`);
@@ -329,16 +343,25 @@ a regulated supply, so dividing by the battery only pushed harder as it sagged.
 It never heads for an end of the travel faster than it can still coast to a stop before it (`TURRET_END_DECEL_DEGREES_PER_S2`,
 `TURRET_END_LAG_SECONDS`). `TurretBase` adds the wiring hard limit (past the travel plus `TURRET_HARD_LIMIT_MARGIN_DEGREES` it
 only drives back) and the dead-encoder cutoff (`TURRET_FROZEN_ENCODER_*`: 0.5 V over breakaway for 0.3 s with no
-counts; an unplugged encoder once spun the turret round. Relative, because breakaway went 1.16 -> ~2.3 -> 1.18 V). The servos ignore commands for ~1.1 s after an OpMode starts (every
+counts, or 1 V over for 0.22 s: a strong push always counts within ~0.15 s; an unplugged encoder once spun the turret round.
+All of it is `Systems/Turret/TurretSafety`, which the Sim runs as is. Relative, because breakaway went 1.16 -> ~2.3 -> 1.18 V). The servos ignore commands for ~1.1 s after an OpMode starts (every
 log shows it), so the cutoff only counts after `TURRET_SERVO_WAKE_SECONDS` (counting from the start, it killed a working turret
 0.7 s in); until the encoder has counted once the push is capped at
-`TURRET_UNCOUNTED_OVER_BREAKAWAY_VOLTS` over breakaway. The cutoff latches for the OpMode and the Driver Station "Turret" line says so; "Turret encoder" shows its angle at INIT, so turn the turret by hand there.
+`TURRET_UNCOUNTED_OVER_BREAKAWAY_VOLTS` over breakaway. The cutoff latches (a jam and an unplugged encoder look the same) and the Driver Station "Turret" line says so; once the driver sees the turret free, **gamepad 1 Y re-arms it** (a still-jammed turret is cut again in 0.3 s); it also re-arms itself once the encoder counts 2° with nothing pushing (alive = it was a jam) and won't push back into the jam until 10° clear (`TURRET_AUTO_REARM_DEGREES`, `TURRET_JAM_*`); "Turret encoder" shows its angle at INIT, so turn the turret by hand there.
 
 **Turret Autotuner** (`Tuners/TurretAutotuner` + `TurretAutotuneEngine`, one OpMode, no hardware calls in the engine; sim-tested
-in `TurretAutotuneTest`): robot still, turret straight back at INIT. Stages:
+in `TurretAutotuneTest`): robot still, turret at home (straight forward) at INIT. Stages:
 
 1. after the servos wake (~1.1 s), a 4 V kick each way: no count is retried longer (0.15 / 0.22 / 0.3 s, alternating so a dead
-   encoder can't carry it far); still no count after all three, or counts the wrong way, = fault;
+   encoder can't carry it far); still no count after all three = fault. A first kick counting backwards = the encoder is reversed:
+   used reversed (result `calibrated_encoder_sign`), not a fault. Logs the delay to the first count (`delay_seconds`);
+1b. **CALIBRATE** (`CALIBRATE`, on; `TurretCalibrationTest`): you jog it (DPAD: a tap = a ~1 deg push, held = turns) to point
+   straight out the robot's LEFT side, A, RIGHT side, A, FRONT, A. Ticks/deg = span / 180; aim direction from the marks alone (front
+   between left and right = it passed the front); where it pointed at INIT is measured, and a turret not at
+   `TURRET_HOME_HEADING_DEGREES` stops it. Runs without `calibrated_home_heading` are never pulled. If ticks/deg (>2%), aim direction or encoder sign differ from the
+   code it stops (`status calibrated`): the build pull writes `TunedConstants.TURRET_TICKS_PER_DEGREE / TURRET_AIM_DIRECTION /
+   TURRET_ENCODER_SIGN` (which `ShooterConstants`/`TurretConstants` read), then run it again to tune. This runs before any big move,
+   so a 4x-wrong scale can't swing it past the cable;
 2. breakaway ramps;
 3. open-loop speed holds (speed per volt, sliding friction);
 4. `ROUNDS` of step-trial knob tuning scored on settle time, overshoot, final error, holding jitter and volt flips (shake);
@@ -356,38 +379,47 @@ pulls real-match aim traces into `Sim/out/turret-traces`, and `TURRET_TUNE=1 ./g
 replays them on the measured turret, a stickier one and the log-fitted one and searches the knobs. The ~120 ms from command to
 motion caps match tracking near 50% of loops within 2 deg; only less delay (faster loops) beats that.
 
-**Home is straight back** (sudoxE): turret 0 points behind the robot (`ShooterConstants.TURRET_HOME_HEADING_DEGREES = 180`, taken off the aim in `Shooter`).
-**The turret's angle comes from its encoder, not from where it started.**
-- The encoder is an ELC Encoder V2 (East Loop Components) in analog mode: 0-3.3 V over one shaft turn, factory zero at its
-  notch. It's on `turretEncoder`, an Analog Input.
+**Home is straight forward** (since 2026-12-10, cable chain re-centered on it; was straight back): turret 0 points out the robot's front (`ShooterConstants.TURRET_HOME_HEADING_DEGREES = 0`, taken off the aim in `Shooter`).
+**The turret's angle is relative: home is wherever it points at INIT**, unless the encoder's analog (absolute) output is wired as
+`turretAbsolute` and calibrated (CALIBRATE saves it, the build pull writes `TunedConstants.TURRET_ABSOLUTE_*`): then home is exact
+whatever the turret's angle at INIT (`TurretAbsolute`, it repeats every 90° of turret, so INIT only has to be within ±45°).
+- The encoder is an ELC Encoder V2 (East Loop Components) in **quadrature** mode (2026-12-10, analog dropped), on a free motor
+  port's encoder input. `turretEncoder` is set as a motor in the RC config on that port (no motor plugged in).
 - It sits on the 18T pinion shaft, and the 18T drives the 72T turret gear (1.75 mm teeth, 3.10 in apart, measured in CAD
-  2026-12-06). So it turns 4 times per turret turn, and its voltage gives the turret's angle within any 90° of turret.
-- At INIT, `TurretBase` takes the angle within ±45° of straight back that matches the voltage (`AnalogEncoder.resetAbsolute`,
-  `TURRET_ANALOG_HOME_VOLTS`, 0 when the notch is on its white mark with the turret straight back).
-  - So there is no turret homing, no start-position offset and no auto-to-TeleOp turret handoff.
-  - The one rule: **the turret starts within 45° of straight back**. Every auto ends with it homed, so TeleOp gets that.
-- While it runs, `AnalogEncoder` unwraps the reading into 4000 ticks per encoder turn (its quadrature CPR, 44.44 ticks/deg).
-  - The encoder must turn under half a turn between reads, which is 45° of turret. The turret travels **±200° from home** (20° past straight ahead each way) (`ShooterConstants.MIN/MAX_TURRET_POSITION_IN_DEGREES`)
+  2026-12-06). So it turns 4 times per turret turn: 4000 counts an encoder turn (`TURRET_ENCODER_TICKS_PER_REV`, datasheet CPR,
+  not checked on the robot), 44.44 ticks/deg.
+- At INIT, `TurretBase` zeroes the count in software (`Encoder.zero()`, no mode change): **autos and a TeleOp without an auto start
+  with the turret exactly straight forward (home).**
+  - **TeleOp after an auto continues the auto's count** (`AutoHandoff`, `TurretBase.continueFrom`): the hub keeps counting
+    quadrature across OpModes, so the auto's encoder offset + the raw count now = the true angle, wherever the turret ended or was
+    pushed. Refused (home = here) if that angle is past the travel (a hub power cycle zeroes the count).
+  - TeleOp **holds the turret home until the pose is known** (`ShooterConstants.TURRET_WAIT_FOR_POSE`): from the auto, or after a
+    relocalization. Aiming from `START_POSE` pointed it anywhere.
+- The turret travels **−175°…+200° from home** (the cable chain stops it at −177..−187°, measured 12-11) (`ShooterConstants.MIN/MAX_TURRET_POSITION_IN_DEGREES`)
 and the robot may spin forever. `TurretRoute` follows the aim round continuously. The match aim (`Shooter`) uses the whole ±200°
 and swings a full turn only once the aim is past an end (`TURRET_SWING_MARGIN_DEGREES`). An aim that jumps over 90° in one
 loop (a relocalization) is re-picked as the in-travel angle nearest the turret: following it round sent the turret to the far
 end and then a full turn back (~1 s lost, half the logged relocalizations).
-In the match TeleOps (`Shooter.update`), **gamepad 1 Y** toggles a turret lock: held still at home (0 deg, straight back) instead of aiming.
+In the match TeleOps (`Shooter.update`), **gamepad 1 Y** toggles a turret lock: held still at home (0 deg, straight forward) instead of aiming.
 The flywheel runs from START until the OpMode stops (no toggle). Intake, dropdown and FIArm are three mechanisms:
 - the **FIArm** (flower-intaking arm, 1 Speed Servo `flower`) is down (0.222) while **gamepad 1 left bumper** is held, at 0.6
-  while shooting (left trigger), else up (0.8);
-- the **dropdown** (2 Axon Minis, `dropdownleft` / `dropdownright`) is down whenever the intake runs, except UP while the FIArm is down;
+  while shooting (right trigger), else up (0.8);
+- the **dropdown** (2 Axon Minis, `dropdownleft` / `dropdownright`) is **always down**, UP only while the FIArm is down taking from a FLOWER (`Dropdown.stateFor`, Pranav 12-11);
 - the **intake** is 2 motors spinning opposite ways (`leftintake`, `rightintake`) in `IntakeMotor` (P + D + FF, encoder on `leftintake`); tune with the Intake Tuner.
+  While shooting (both triggers, auto `shoot`) it runs at `SHOOT_INTAKE_VELOCITY`, set by the Flywheel Autotuner's FEED stage so
+  balls come spaced enough for the one-motor wheel to recover between them.
 - See [Systems/Intake/INTAKE.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Intake/INTAKE.md). The autos
   follow the same rule.
 
 **WIPTest** (`Testing/WIPTest`, group testing) is **always** the plain TeleOp of whatever works on the robot right now. Any
 mechanism change (device, position, direction, button, a mechanism working or removed) updates it in the same turn, unasked
 (CONTEXT.md duty 1); devices it leaves out on purpose are `WIP_SKIP` in `tools/context_check.py`, with the reason. Now: robot-centric drive,
-intake on power, flywheel on its PIDVS controller (`Flywheel`, dashboard `FLYWHEEL_VELOCITY`, default the table's first speed;
-observer and feeding flag as in the match), blocker, dropdown, FIArm. Gamepad 1: right trigger intake,
-right bumper reverse, left trigger shoot (blocker open, FIArm 0.6), left bumper FIArm down (dropdown up). No PID, turret or
-logging.
+intake on speed control like the match (shooting at `SHOOT_INTAKE_VELOCITY`), flywheel on its PIDVS controller (`Flywheel`, dashboard `FLYWHEEL_VELOCITY`, default the table's first speed;
+observer and feeding flag as in the match), blocker, dropdown, FIArm, and the turret aiming through the match `Shooter` (Pinpoint
+pose; dashboard `ALLIANCE`; pose/turret from an auto if one just ran, else it holds home until relocalized). Gamepad 1: left
+trigger intake, right bumper reverse, right trigger shoot (blocker open, FIArm 0.6, intake at the shooting feed), left bumper FIArm
+down (dropdown up), **main button relocalizes**, Y locks the turret home (or re-arms it after a cutoff). Gamepad 2 **aim marks**:
+X / B trim the aim 0.5° left / right until it's dead on the goal, A records "on target here" (`robot_log.py aim-marks` fits them). Records a RobotLog like the match TeleOps. No drive PID.
 
 ## Drivetrain pose hold
 
@@ -426,13 +458,16 @@ one self-contained class in `Autonomous/Autos/` with its own `Constants/Autos/<A
 - **Goal:** the shooter aims at its own color's goal on the robot's half (the one in front). Preload + Park (1 tip) starts
   where 2 Tip Flowers does, in line with the upward CELL, and shoots the same first volley; both check their shot poses'
   halves at INIT.
-- **FIArm + dropdown:** every auto sends both up at INIT. `fiArm.deploy()` / `collect()` put the FIArm down with the dropdown up;
+- **FIArm + dropdown:** every auto starts with the FIArm up and the dropdown down. `fiArm.deploy()` / `collect()` put the FIArm down with the dropdown up;
   `robot.shoot` moves a raised FIArm to 0.6.
 - **Auto to TeleOp handoff** (`Utility/AutoHandoff`):
-  - Every auto (`robot.handOffAs(name)`) keeps the robot's pose in statics. `TeleOpBaseOpMode` starts the follower from it,
-    once.
-  - It's ignored if older than `AutoHandoff.MAX_AGE_SECONDS`.
-  - The turret needs no handoff: it reads its own angle (see Turret control).
+  - Every auto (`robot.handOffAs(name)`) keeps the robot's last believable pose and the turret's encoder offset
+    (`Utility/HandoffState`, pure, `HandoffTest`). `TeleOpBaseOpMode` starts the follower and the turret from them, once: no
+    relocalizing after an auto.
+  - A pose of exactly (0, 0, 0) (the Pinpoint after Stop) or one that jumps faster than the robot can drive is ignored. Before
+    2026-12-10 the Stop zero was handed over every time: TeleOp started in the field corner, so the turret aimed anywhere until a
+    relocalization (2028-05-15 logs).
+  - Ignored if older than `AutoHandoff.MAX_AGE_SECONDS`. The DS "Start" line and meta `start_from` say what was used.
 - **Paths that can't quite finish:** `Drive.follow` also counts a path done once it's at the end within `AUTO_ARRIVE_INCHES` /
   `AUTO_ARRIVE_DEGREES` and stopped for `AUTO_STILL_SECONDS` (`DrivetrainConstants`), noting it in the log. Before, a robot pressed into
   a wall or POLLEN sat until the 8 s path timeout, which faulted and stopped the whole auto.
@@ -441,8 +476,9 @@ one self-contained class in `Autonomous/Autos/` with its own `Constants/Autos/<A
 
 ## Flywheel control
 
-**v1 flywheel on `main`** (one motor, `shooter`): the flywheel classes are exactly commit `6b43323`. The two-motor flywheel
-(`FlywheelActuator`), ball physics (`BallFlight`) and contact acceleration (`getBallSpeed`) are on branch `v2shooter`.
+**v1 flywheel on `main`** (one motor, `shooter`, v1 gains and table from commit `6b43323`), with the `v2shooter` observer plant and
+shot predictor ported on 2026-12-10: contact acceleration (`FLYWHEEL_CONTACT_SECONDS`, `getBallSpeed`) and ball physics
+(`BallFlight`, `SHOT_PHYSICS`: drag, backspin, moving-shot solve). The two-motor flywheel (`FlywheelActuator`) stays on `v2shooter`.
 
 The wheel **can't be braked**: with the power cut it only coasts down (~100 ticks/s², 2028-05-15 logs). So any overshoot
 lasts ~0.4 s, and the old controller overshot +30..+55 after every ball (its filter lags and runs past the end of a
@@ -478,9 +514,10 @@ recovery). Second balls came in a median +21 fast and went long, slow ones went 
     At 0.30 s it would be 0.3%.
 - **Aim point:** the top middle of the opening's rectangle (7.61 in up the face, `FieldConstants` goals), not its middle.
   `docs/FIELD.md`.
-- **Flywheel Autotuner** (identify, step-tune at every table speed, tune on real bursts, shoot and review itself until GOOD;
-  you only load balls and press A) and **Flywheel Manual Tuner** (the old simple dashboard tuner), the wheel model, the 6 shot
-  reviews, the apply tool and the "is the PID right" review after a session:
+- **Flywheel Autotuner** (identify, step-tune past measured noise, find the fastest feed whose balls all go in (by your count), set the
+  target from your counts of where balls land, verify with a confidence range; you load balls, press A and count IN/SHORT/LONG/WIDE)
+  and **Flywheel Manual Tuner** (the old simple dashboard tuner), the wheel model, why the old review loop was wrong, the apply tool
+  and the "is the PID right" review after a session:
   [Tuners/FlywheelAgent/FLYWHEEL_AGENT.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FLYWHEEL_AGENT.md).
 - **How every flywheel/shot class works** (`Flywheel`, observer, `ShotSolver`, `CellGeometry`): [Systems/Flywheel/FLYWHEEL.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Flywheel/FLYWHEEL.md).
   Read it before touching that package.
@@ -613,6 +650,7 @@ Every md and txt file, so none gets lost (generated; `context_check.py` flags it
   - [LOGS.md](./LOGS.md)
   - [License](./License)
   - [MATCH_REVIEW.md](./MATCH_REVIEW.md)
+  - [MISTAKES.md](./MISTAKES.md)
   - [README.md](./README.md)
   - [REALITY.md](./REALITY.md)
   - [SIMS.md](./SIMS.md)
@@ -620,6 +658,9 @@ Every md and txt file, so none gets lost (generated; `context_check.py` flags it
 - **Sim**
   - [PROFILE.md](./Sim/PROFILE.md)
   - [README.md](./Sim/README.md)
+- **(root)**
+  - [TESTING.md](./TESTING.md)
+  - [TEST_LEDGER.md](./TEST_LEDGER.md)
 - **TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Autonomous**
   - [README.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Autonomous/README.md)
 - **TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Flywheel**
@@ -639,6 +680,8 @@ Every md and txt file, so none gets lost (generated; `context_check.py` flags it
   - [SYSTEM_EVOLUTION.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/ShooterHyperTuning/SYSTEM_EVOLUTION.md)
 - **TeamCode/src/main/res/raw**
   - [readme.md](./TeamCode/src/main/res/raw/readme.md)
+- **(root)**
+  - [WIPTEST_REVIEW.md](./WIPTEST_REVIEW.md)
 - **docs**
   - [AUTOS.md](./docs/AUTOS.md)
   - [AUTO_REVIEW.md](./docs/AUTO_REVIEW.md)

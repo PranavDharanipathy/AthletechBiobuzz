@@ -7,7 +7,8 @@ public final class BlueTwoTipGardenConstants {
 
     public static boolean FIRST_CELL_SCORING_SIDE = true;
 
-    public static double[] START = {84.75, 136.38, -90};
+    //back on the wall: the wall is 1.42 in inside 0 / 144 (field CAD 12-11) + 7.62 back
+    public static double[] START = {84.75, 134.96, -90};
     public static double[] ALLIANCE_FLOWER_CONTROLS = {100, 120, 108, 112};
     public static double[] ALLIANCE_FLOWER_STAGE = {121.03, 93.75, 0};
     public static double[] ALLIANCE_FLOWER_TOUCH = {129.01, 93.75, 0};

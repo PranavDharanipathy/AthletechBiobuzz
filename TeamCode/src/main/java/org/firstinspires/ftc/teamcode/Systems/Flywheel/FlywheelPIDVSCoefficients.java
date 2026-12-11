@@ -102,9 +102,9 @@ public class FlywheelPIDVSCoefficients {
 
     public double ki(double targetVelocity, double currentVelocity, DynamicTrapezoidalSum errorSum) {
 
-        if (kISwitchTargetVelocity == targetVelocity || Math.abs(targetVelocity - currentVelocity) < iSwitch) {
+        if (kISwitchTargetVelocity == targetVelocity || Math.abs(targetVelocity - currentVelocity) < iSwitch) { //exact ok: a command compared to a command
 
-            if (kISwitchTargetVelocity != targetVelocity) errorSum.setSum(0);
+            if (kISwitchTargetVelocity != targetVelocity) errorSum.setSum(0); //exact ok: a command compared to a command
 
             kISwitchTargetVelocity = targetVelocity;
             return kiClose;

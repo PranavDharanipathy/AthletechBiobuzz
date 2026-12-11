@@ -30,7 +30,7 @@ final class FlywheelBursts {
         double accel = 165, kv = 0.00475, ks = 0.42, coast = 0.7, readAgeMax = 0.012, rInternal = 0.035, rMotor = 0.3;
         double startVolts = 13.3, endVolts = 11.0, startLoad = -0.2, endLoad = -0.7, driveAmps = 25, drivePerSecond = 0.5;
         double ballDrop = 95, ballDropSpread = 15, ballSeconds = 0.025;
-        double contactSeconds = 0.04;
+        double contactSeconds = org.firstinspires.ftc.teamcode.Constants.FlywheelConstants.FLYWHEEL_CONTACT_SECONDS;
         double firstContact = 0.24, interval = 0.30, intervalSpread = 0.03, commit = 0.10;
         double loopMedian = 0.034, loopSpread = 0.35;
         //the CELL's room under / over the aim-point speed at exit gain 0.6 (docs/FIELD.md: 0.3-1 all fit the 2028-05-15 video)

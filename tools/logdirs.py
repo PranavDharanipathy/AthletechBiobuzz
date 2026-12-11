@@ -17,6 +17,7 @@ KINDS = {
     'DriveAutotune': 'Drivetrain Autotuner runs (result.csv) -> TunedConstants',
     'ShooterHyperTuning': 'SHT sessions (gains.csv, balls.csv, bursts.csv, findings.md); the robot resumes from the newest',
     'FlywheelAgent': 'Flywheel Autotuner sessions (agent/; old human/); the robot reads latest-plant.properties',
+    'MatchLoadTuner': 'Match Load Tuner sessions (result.properties, report.md) -> match_load.py apply -> MatchLoadConstants',
 }
 # things the robot reads back: copied, never deleted from the robot
 KEEP_NEWEST = {'ShooterHyperTuning'}
@@ -32,6 +33,7 @@ TURRET_AUTOTUNE = os.path.join(LOGS, 'TurretAutotune')
 DRIVE_AUTOTUNE = os.path.join(LOGS, 'DriveAutotune')
 SHT = os.path.join(LOGS, 'ShooterHyperTuning')
 FLYWHEEL_AGENT = os.path.join(LOGS, 'FlywheelAgent')
+MATCH_LOAD = os.path.join(LOGS, 'MatchLoadTuner')
 
 
 def exists(path):

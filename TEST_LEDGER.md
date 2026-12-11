@@ -1,0 +1,498 @@
+# TEST_LEDGER.md — every weakened, removed or rewritten test (TESTING.md)
+
+Keys are what `python -I tools/test_guard.py` prints. Agents write `approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelDiagnosisTest.java
+- date: 2026-12-10
+- change: file deleted (every symptom -> cause test, and `realSudoxEBurstIsOutOfPowerNotOnSpeed`, a real burst 35 replay).
+- why: `FlywheelDiagnosis`/`BurstEvidence` were removed: the per-burst diagnosis was shown wrong on the 2028-06-10 run
+  (DEV_NOTES 12-10 "grounded").
+- evidence: self-review agreed with Pranav 11/45; same wheel trace got opposite verdicts (bursts 34-38).
+- lost: the real burst 35 replay (the out-of-power finding now drives the FEED stage; no test replays that burst's data).
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::reviewsAreDiagnosedAndFixedUntilFourGood
+- date: 2026-12-10
+- change: @Test removed.
+- why: tested the removed diagnosis loop and the "4 GOOD in a row" stop.
+- evidence: DEV_NOTES 12-10 "grounded"; 4 GOOD in a row is likely by luck at ~46% GOOD.
+- lost: weak gains are no longer fixed from burst reviews; only step tuning fixes gains (`plainTuningFixesBadGains`).
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::autotunerTunesOnBurstsThenReviewsItselfAndFinishes
+- date: 2026-12-10
+- change: @Test removed.
+- why: burst tuning and auto review were removed.
+- evidence: burst knobs never changed the dip (F11, F15, F21).
+- replaced by: `june10RunIsFixed` (whole run finishes: feed, level, verify).
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::everyBurstWaitsForTheReview
+- date: 2026-12-10
+- change: @Test removed.
+- why: burst tuning removed. FEED bursts now deliberately don't wait (judged on the wheel).
+- evidence: FLYWHEEL_AGENT.md stages.
+- replaced by: `countsWaitAsLongAsItTakes` (LEVEL/VERIFY bursts wait for counts).
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::reviewBurstWaitsAsLongAsItTakes
+- date: 2026-12-10
+- change: @Test removed (renamed).
+- why: reviews became counts.
+- evidence: same assertions (still waiting after 2 min, exactly 1 burst) in `countsWaitAsLongAsItTakes`.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::reviewsBringTheBurstsIn
+- date: 2026-12-10
+- change: @Test removed.
+- why: replaced by `levelFindsTheTargetFromCounts`.
+- evidence: the new one checks more: offset within ±25 of +40 (same) and VERIFY >= 75% in, and the run finishes.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::plainTuningFixesBadGains
+- date: 2026-12-10
+- change: baseline in the assert is now `engine.baselineCost`; Sim time 200 -> 250 s.
+- why: TUNE now discards the from-rest trial and runs the baseline twice (3 extra 5.5 s trials).
+- evidence: stricter, not looser: the old baseline was the from-rest trial (3.754 in the Sim), the new is the mean of two
+  real trials (1.528, 1.440), so "< 0.8 x baseline" is ~2.5x harder; it still passes (1.132). Extra time = the extra trials.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::stepTuningCoversEveryTableSpeed
+- date: 2026-12-10
+- change: same as plainTuningFixesBadGains; Sim time 400 -> 500 s.
+- why: 3 extra trials at each of 2 speeds.
+- evidence: same as above (baseline without the from-rest trial is lower: harder to beat by 20%).
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::twoMotorWheelGetsReidentifiedAndRetuned
+- date: 2026-12-10
+- change: baseline -> `engine.baselineCost`; Sim time 240 -> 300 s.
+- why: same as above.
+- evidence: same as above.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::helper:human
+- date: 2026-12-10
+- change: the simulated person's 7-class burst review replaced by per-ball counts (`count`: IN/SHORT/LONG/WIDE), with
+  optional miscounts and wide balls.
+- why: the tuner now takes counts; a person can count where balls land but can't see ball order in a 0.2 s bunch.
+- evidence: DEV_NOTES 12-10 "grounded"; the new person model is harder (miscount, wide) and both are tested.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::helper:run#2
+- date: 2026-12-10
+- change: Sim loop: reviews -> counts; blocker-open edge detection rewritten (`wasOpen`); balls spaced by feed speed when
+  `feedFull` > 0.
+- why: new stages. The feed model (interval ∝ 1/feed) is an assumption, not robot data.
+- evidence: none from the robot yet for the feed model (evolution/flywheel.md open question).
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::helper:baselineCost
+- date: 2026-12-10
+- change: removed (parsed the baseline from the history text); the engine exposes `baselineCost`.
+- why: the baseline line's format changed.
+- evidence: the field is the value the engine compares against.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::helper:field:baseline
+- date: 2026-12-10
+- change: `Run.baseline` removed.
+- why: replaced by `engine.baselineCost`.
+- evidence: see helper:baselineCost.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::helper:field:firstGoodOffset
+- date: 2026-12-10
+- change: removed.
+- why: there is no GOOD review any more; tests read `engine.targetOffset` after LEVEL.
+- evidence: see reviewsBringTheBurstsIn.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::helper:field:lastReview
+- date: 2026-12-10
+- change: removed.
+- why: unused after the counts change.
+- evidence: no reader.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::helper:field:firstHot
+- date: 2026-12-10
+- change: removed: the "first ball flies hot at the same wheel speed" scenario is no longer simulated.
+- why: its only test (a hot first ball is called out, not chased) belonged to the removed diagnosis.
+- evidence: none.
+- lost: nothing now checks how LEVEL behaves if the first ball systematically flies differently. Candidate new test.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:contactSeconds
+- date: 2026-12-10
+- change: literal 0.04 -> `FlywheelConstants.FLYWHEEL_CONTACT_SECONDS` (also 0.04).
+- why: ported from `v2shooter` with the contact-acceleration observer.
+- evidence: same value today; but now the Sim's truth follows the code's constant, so changing the constant moves both.
+  Ground truth would be a measured contact time (video), not the constant.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBurstTest.java::cellGeometryMatchesTheTool
+- date: 2026-12-10
+- change: expected windows 0.054/0.039, 0.049/0.036, 0.060/0.031 (±0.002) -> 0.0576/0.0425, 0.0534/0.0399, 0.0700/0.0370
+  (±0.001), plus `aimSpeed` 216.90.
+- why: `CellGeometry` now flies the ball with drag and backspin (`BallFlight`, `SHOT_PHYSICS`).
+- evidence: independent: `tools/field_geometry.py` `window()` gives 0.0577/0.0424, 0.0534/0.0398, 0.0701/0.0369, v0 216.93
+  (run 2026-12-10). Tolerance tightened.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/ShotSolverTest.java::movingShotsLandOnTheGoal
+- date: 2026-12-10
+- change: @Test removed; ported `v2shooter`'s `movingShotsComeDownOnTheGoal` instead.
+- why: the solver now flies `BallFlight` (drag, lift) and solves speed + heading.
+- evidence: same 0.05 in landing tolerance, plus >= 150 solved cases. Weaker: it skips cases with no solution, and its range
+  is 36-70 in (the table's) instead of 56-96 in.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/ShotSolverTest.java::missMatchesWhereTheBallReallyLands
+- date: 2026-12-10
+- change: @Test removed; ported `missMatchesWhereTheBallReallyComesDown` and re-strengthened it.
+- why: physics solver.
+- evidence: along-line miss vs an independent `BallFlight` to 1e-6 (was 0.05 against a drag-free fly). The v2 port had
+  dropped the sideways check and loosened the at-speed miss to 0.1; restored here from measurements: sideways 0 at the right
+  speed and <= 21% of the miss off-speed (asserted <= 25% + 0.05; a moving robot shifts it, so "0 everywhere" is false
+  under physics), at-speed miss 0.00015 (asserted < 0.01, old 0.05).
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/ShotSolverTest.java::flywheelSpeedFollowsTheMotion
+- date: 2026-12-10
+- change: distance 75 -> 55 in; added a heading assert.
+- why: the table (D/V) the test uses changed to the v2 one; 55 in is inside the solvable range.
+- evidence: margins kept at the old 20/20/5 in (the v2 port had 10/10/2); measured 22.7 / 46.1 / 11.1 in at 55 in.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/ShotSolverTest.java::stillShotIsThePlainFit
+- date: 2026-12-10
+- change: 80 -> 50 in; miss tolerance 1e-6 -> 1e-4.
+- why: physics: the solver integrates the flight (RK4) instead of a closed form, so a still shot's miss isn't exactly 0.
+- evidence: measured 6.2e-5 in at 50 in (the v2 port had 0.01; tightened back to 1e-4).
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/ShotSolverTest.java::helper:field:D
+- date: 2026-12-10
+- change: test table distances replaced by `v2shooter`'s.
+- why: ported with the physics solver tests.
+- evidence: the table is test input, not an expected value; every test using it was re-checked (entries above).
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/ShotSolverTest.java::helper:field:V
+- date: 2026-12-10
+- change: test table speeds replaced by `v2shooter`'s.
+- why: as helper:field:D.
+- evidence: as helper:field:D.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/ShotSolverTest.java::helper:fly
+- date: 2026-12-10
+- change: removed (drag-free flight used to check landings).
+- why: the checks now fly an independent `BallFlight`.
+- evidence: `missMatchesWhereTheBallReallyComesDown`, `movingShotsComeDownOnTheGoal`.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/ShotSolverTest.java::helper:landingError
+- date: 2026-12-10
+- change: removed.
+- why: as helper:fly.
+- evidence: as helper:fly.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/ShotSolverTest.java::helper:setUp
+- date: 2026-12-10
+- change: also saves and sets `SHOT_PHYSICS`, lift and drag.
+- why: physics tests; `physicsOffIsTheOldDragFreeArc` covers physics off.
+- evidence: `restore` puts every saved constant back.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/ShotSolverTest.java::helper:restore
+- date: 2026-12-10
+- change: restores the extra constants setUp saved.
+- why: as helper:setUp.
+- evidence: as helper:setUp.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBurstTest.java::contactSpeedIsWhatTheBallGets
+- date: 2026-12-10
+- change: new test (not flagged by the guard) that sets `f.observer.lag = 0.035` inside the test.
+- why: the burst Sim's plant reads ~35 ms late (old robot); main's `FLYWHEEL_OBSERVER_LAG` is 0 (sudoxE fit ~0). With lag 0 the
+  observer dates only 26/99 balls; the test is about contact speed, not lag.
+- evidence: evolution F3 (old robot 0.023-0.035) vs F16 (sudoxE 0.000-0.005). The test does not check sudoxE's lag.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretTuning.java::helper:apply
+- date: 2026-12-10
+- change: `TurretTuning.Limits` no longer re-implements TurretBase's safety; it calls the new `Systems/Turret/TurretSafety` (the
+  class TurretBase itself now uses), then clamps to the servo range as before. Its own state fields went with the copy.
+- why: the Sim tested a hand copy of the safety logic (also copied in `TurretScenario`); a fix to the robot code could pass or fail
+  the Sim without the Sim testing it. Now there is one implementation.
+- evidence: same rules moved verbatim (hard limit, 0.3 s frozen cutoff, pulse cutoff, uncounted cap) plus one new rule in the
+  robot code (fast cutoff: >= breakaway + 1 V, no count for 0.22 s; logs: a push counts within 0.11-0.15 s). Effect on the
+  previously failing `TurretControllerTest.deadEncoderIsCaught` (no test edits): mid-match dead encoder at 117 deg ran 200 -> 140
+  deg (travel limit 180), from the start 124 -> 99 deg. All other turret tests pass unchanged.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretTuning.java::helper:field:firstPosition
+- date: 2026-12-10
+- change: `TurretTuning.Limits` no longer re-implements TurretBase's safety; it calls the new `Systems/Turret/TurretSafety` (the
+  class TurretBase itself now uses), then clamps to the servo range as before. Its own state fields went with the copy.
+- why: the Sim tested a hand copy of the safety logic (also copied in `TurretScenario`); a fix to the robot code could pass or fail
+  the Sim without the Sim testing it. Now there is one implementation.
+- evidence: same rules moved verbatim (hard limit, 0.3 s frozen cutoff, pulse cutoff, uncounted cap) plus one new rule in the
+  robot code (fast cutoff: >= breakaway + 1 V, no count for 0.22 s; logs: a push counts within 0.11-0.15 s). Effect on the
+  previously failing `TurretControllerTest.deadEncoderIsCaught` (no test edits): mid-match dead encoder at 117 deg ran 200 -> 140
+  deg (travel limit 180), from the start 124 -> 99 deg. All other turret tests pass unchanged.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretTuning.java::helper:field:firstTime
+- date: 2026-12-10
+- change: `TurretTuning.Limits` no longer re-implements TurretBase's safety; it calls the new `Systems/Turret/TurretSafety` (the
+  class TurretBase itself now uses), then clamps to the servo range as before. Its own state fields went with the copy.
+- why: the Sim tested a hand copy of the safety logic (also copied in `TurretScenario`); a fix to the robot code could pass or fail
+  the Sim without the Sim testing it. Now there is one implementation.
+- evidence: same rules moved verbatim (hard limit, 0.3 s frozen cutoff, pulse cutoff, uncounted cap) plus one new rule in the
+  robot code (fast cutoff: >= breakaway + 1 V, no count for 0.22 s; logs: a push counts within 0.11-0.15 s). Effect on the
+  previously failing `TurretControllerTest.deadEncoderIsCaught` (no test edits): mid-match dead encoder at 117 deg ran 200 -> 140
+  deg (travel limit 180), from the start 124 -> 99 deg. All other turret tests pass unchanged.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretTuning.java::helper:field:frozenSince
+- date: 2026-12-10
+- change: `TurretTuning.Limits` no longer re-implements TurretBase's safety; it calls the new `Systems/Turret/TurretSafety` (the
+  class TurretBase itself now uses), then clamps to the servo range as before. Its own state fields went with the copy.
+- why: the Sim tested a hand copy of the safety logic (also copied in `TurretScenario`); a fix to the robot code could pass or fail
+  the Sim without the Sim testing it. Now there is one implementation.
+- evidence: same rules moved verbatim (hard limit, 0.3 s frozen cutoff, pulse cutoff, uncounted cap) plus one new rule in the
+  robot code (fast cutoff: >= breakaway + 1 V, no count for 0.22 s; logs: a push counts within 0.11-0.15 s). Effect on the
+  previously failing `TurretControllerTest.deadEncoderIsCaught` (no test edits): mid-match dead encoder at 117 deg ran 200 -> 140
+  deg (travel limit 180), from the start 124 -> 99 deg. All other turret tests pass unchanged.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretTuning.java::helper:field:lastPosition
+- date: 2026-12-10
+- change: `TurretTuning.Limits` no longer re-implements TurretBase's safety; it calls the new `Systems/Turret/TurretSafety` (the
+  class TurretBase itself now uses), then clamps to the servo range as before. Its own state fields went with the copy.
+- why: the Sim tested a hand copy of the safety logic (also copied in `TurretScenario`); a fix to the robot code could pass or fail
+  the Sim without the Sim testing it. Now there is one implementation.
+- evidence: same rules moved verbatim (hard limit, 0.3 s frozen cutoff, pulse cutoff, uncounted cap) plus one new rule in the
+  robot code (fast cutoff: >= breakaway + 1 V, no count for 0.22 s; logs: a push counts within 0.11-0.15 s). Effect on the
+  previously failing `TurretControllerTest.deadEncoderIsCaught` (no test edits): mid-match dead encoder at 117 deg ran 200 -> 140
+  deg (travel limit 180), from the start 124 -> 99 deg. All other turret tests pass unchanged.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretTuning.java::helper:field:lastVolts
+- date: 2026-12-10
+- change: `TurretTuning.Limits` no longer re-implements TurretBase's safety; it calls the new `Systems/Turret/TurretSafety` (the
+  class TurretBase itself now uses), then clamps to the servo range as before. Its own state fields went with the copy.
+- why: the Sim tested a hand copy of the safety logic (also copied in `TurretScenario`); a fix to the robot code could pass or fail
+  the Sim without the Sim testing it. Now there is one implementation.
+- evidence: same rules moved verbatim (hard limit, 0.3 s frozen cutoff, pulse cutoff, uncounted cap) plus one new rule in the
+  robot code (fast cutoff: >= breakaway + 1 V, no count for 0.22 s; logs: a push counts within 0.11-0.15 s). Effect on the
+  previously failing `TurretControllerTest.deadEncoderIsCaught` (no test edits): mid-match dead encoder at 117 deg ran 200 -> 140
+  deg (travel limit 180), from the start 124 -> 99 deg. All other turret tests pass unchanged.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/MatchLoadMeterTest.java::turretHoldingAndTrackingAreScoredApart
+- date: 2026-12-10
+- change: new test (not flagged by the guard) whose expected values were set during development: track RMS
+  sqrt((2*9+0.1*0.25)/2.1) and off-target 95.2%, not the first-guess 3 / 100%.
+- why: the meter's 0.1 s rate window counts 0.1 s after the aim stops as tracking (by design, the same window the log
+  measurement uses), so the first guess was wrong, not the meter.
+- evidence: hand calculation in the test comment; the same window reproduces the Python log measurement (AimProfileTest).
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlants.java::helper:field:GAIN
+- date: 2026-12-10
+- change: the Sim turret (`TurretPlants`) is now sudoxE's measured turret: GAIN 125.7 deg/s/V x ticks/deg (was 11051.9 ticks/s/V),
+  KINETIC 0.89 / BREAKAWAY 0.89 V (was 0.98 / 1.04), START_DELAY 0.099 s (was 0.0828); MAX_SPEED / MAX_ACCELERATION /
+  COAST_DECELERATION are the old robot's, converted from its 68.27 ticks/deg into degrees then today's ticks/deg.
+- why: the plant was the old robot in its old ticks: at today's 44.44 ticks/deg it ran 249 deg/s per V, twice the real sudoxE
+  turret, so tests ran the robot's tuned gains on a turret twice as fast (CodeInTheLoopTest.matchAimNeverRunsPastTheTravel then
+  ran to 207.6 deg once the real gains were pulled).
+- evidence: Turret Autotuner 20280610-205838 (result.csv: gain 5585.04 ticks/s/V = 125.7 deg/s/V, kinetic 0.888, breakaway ramps
+  1.12/0.87/0.90/0.88 V, delay_seconds 0.0987). Top speed/accel/coast not measured on sudoxE: carried over (same servos, net 1:1).
+  Effects: matchAimNeverRunsPastTheTravel passes; TurretBatteryTest exposed a real controller bug (friction learning never fired on
+  a sticky turret), fixed in TurretController, not in the test; TurretCalibrationTest exposed a jog bug, fixed in the engine.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlants.java::helper:field:KINETIC
+- date: 2026-12-10
+- change: the Sim turret (`TurretPlants`) is now sudoxE's measured turret: GAIN 125.7 deg/s/V x ticks/deg (was 11051.9 ticks/s/V),
+  KINETIC 0.89 / BREAKAWAY 0.89 V (was 0.98 / 1.04), START_DELAY 0.099 s (was 0.0828); MAX_SPEED / MAX_ACCELERATION /
+  COAST_DECELERATION are the old robot's, converted from its 68.27 ticks/deg into degrees then today's ticks/deg.
+- why: the plant was the old robot in its old ticks: at today's 44.44 ticks/deg it ran 249 deg/s per V, twice the real sudoxE
+  turret, so tests ran the robot's tuned gains on a turret twice as fast (CodeInTheLoopTest.matchAimNeverRunsPastTheTravel then
+  ran to 207.6 deg once the real gains were pulled).
+- evidence: Turret Autotuner 20280610-205838 (result.csv: gain 5585.04 ticks/s/V = 125.7 deg/s/V, kinetic 0.888, breakaway ramps
+  1.12/0.87/0.90/0.88 V, delay_seconds 0.0987). Top speed/accel/coast not measured on sudoxE: carried over (same servos, net 1:1).
+  Effects: matchAimNeverRunsPastTheTravel passes; TurretBatteryTest exposed a real controller bug (friction learning never fired on
+  a sticky turret), fixed in TurretController, not in the test; TurretCalibrationTest exposed a jog bug, fixed in the engine.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlants.java::helper:field:BREAKAWAY
+- date: 2026-12-10
+- change: the Sim turret (`TurretPlants`) is now sudoxE's measured turret: GAIN 125.7 deg/s/V x ticks/deg (was 11051.9 ticks/s/V),
+  KINETIC 0.89 / BREAKAWAY 0.89 V (was 0.98 / 1.04), START_DELAY 0.099 s (was 0.0828); MAX_SPEED / MAX_ACCELERATION /
+  COAST_DECELERATION are the old robot's, converted from its 68.27 ticks/deg into degrees then today's ticks/deg.
+- why: the plant was the old robot in its old ticks: at today's 44.44 ticks/deg it ran 249 deg/s per V, twice the real sudoxE
+  turret, so tests ran the robot's tuned gains on a turret twice as fast (CodeInTheLoopTest.matchAimNeverRunsPastTheTravel then
+  ran to 207.6 deg once the real gains were pulled).
+- evidence: Turret Autotuner 20280610-205838 (result.csv: gain 5585.04 ticks/s/V = 125.7 deg/s/V, kinetic 0.888, breakaway ramps
+  1.12/0.87/0.90/0.88 V, delay_seconds 0.0987). Top speed/accel/coast not measured on sudoxE: carried over (same servos, net 1:1).
+  Effects: matchAimNeverRunsPastTheTravel passes; TurretBatteryTest exposed a real controller bug (friction learning never fired on
+  a sticky turret), fixed in TurretController, not in the test; TurretCalibrationTest exposed a jog bug, fixed in the engine.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlants.java::helper:field:MAX_SPEED
+- date: 2026-12-10
+- change: the Sim turret (`TurretPlants`) is now sudoxE's measured turret: GAIN 125.7 deg/s/V x ticks/deg (was 11051.9 ticks/s/V),
+  KINETIC 0.89 / BREAKAWAY 0.89 V (was 0.98 / 1.04), START_DELAY 0.099 s (was 0.0828); MAX_SPEED / MAX_ACCELERATION /
+  COAST_DECELERATION are the old robot's, converted from its 68.27 ticks/deg into degrees then today's ticks/deg.
+- why: the plant was the old robot in its old ticks: at today's 44.44 ticks/deg it ran 249 deg/s per V, twice the real sudoxE
+  turret, so tests ran the robot's tuned gains on a turret twice as fast (CodeInTheLoopTest.matchAimNeverRunsPastTheTravel then
+  ran to 207.6 deg once the real gains were pulled).
+- evidence: Turret Autotuner 20280610-205838 (result.csv: gain 5585.04 ticks/s/V = 125.7 deg/s/V, kinetic 0.888, breakaway ramps
+  1.12/0.87/0.90/0.88 V, delay_seconds 0.0987). Top speed/accel/coast not measured on sudoxE: carried over (same servos, net 1:1).
+  Effects: matchAimNeverRunsPastTheTravel passes; TurretBatteryTest exposed a real controller bug (friction learning never fired on
+  a sticky turret), fixed in TurretController, not in the test; TurretCalibrationTest exposed a jog bug, fixed in the engine.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlants.java::helper:field:MAX_ACCELERATION
+- date: 2026-12-10
+- change: the Sim turret (`TurretPlants`) is now sudoxE's measured turret: GAIN 125.7 deg/s/V x ticks/deg (was 11051.9 ticks/s/V),
+  KINETIC 0.89 / BREAKAWAY 0.89 V (was 0.98 / 1.04), START_DELAY 0.099 s (was 0.0828); MAX_SPEED / MAX_ACCELERATION /
+  COAST_DECELERATION are the old robot's, converted from its 68.27 ticks/deg into degrees then today's ticks/deg.
+- why: the plant was the old robot in its old ticks: at today's 44.44 ticks/deg it ran 249 deg/s per V, twice the real sudoxE
+  turret, so tests ran the robot's tuned gains on a turret twice as fast (CodeInTheLoopTest.matchAimNeverRunsPastTheTravel then
+  ran to 207.6 deg once the real gains were pulled).
+- evidence: Turret Autotuner 20280610-205838 (result.csv: gain 5585.04 ticks/s/V = 125.7 deg/s/V, kinetic 0.888, breakaway ramps
+  1.12/0.87/0.90/0.88 V, delay_seconds 0.0987). Top speed/accel/coast not measured on sudoxE: carried over (same servos, net 1:1).
+  Effects: matchAimNeverRunsPastTheTravel passes; TurretBatteryTest exposed a real controller bug (friction learning never fired on
+  a sticky turret), fixed in TurretController, not in the test; TurretCalibrationTest exposed a jog bug, fixed in the engine.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlants.java::helper:field:COAST_DECELERATION
+- date: 2026-12-10
+- change: the Sim turret (`TurretPlants`) is now sudoxE's measured turret: GAIN 125.7 deg/s/V x ticks/deg (was 11051.9 ticks/s/V),
+  KINETIC 0.89 / BREAKAWAY 0.89 V (was 0.98 / 1.04), START_DELAY 0.099 s (was 0.0828); MAX_SPEED / MAX_ACCELERATION /
+  COAST_DECELERATION are the old robot's, converted from its 68.27 ticks/deg into degrees then today's ticks/deg.
+- why: the plant was the old robot in its old ticks: at today's 44.44 ticks/deg it ran 249 deg/s per V, twice the real sudoxE
+  turret, so tests ran the robot's tuned gains on a turret twice as fast (CodeInTheLoopTest.matchAimNeverRunsPastTheTravel then
+  ran to 207.6 deg once the real gains were pulled).
+- evidence: Turret Autotuner 20280610-205838 (result.csv: gain 5585.04 ticks/s/V = 125.7 deg/s/V, kinetic 0.888, breakaway ramps
+  1.12/0.87/0.90/0.88 V, delay_seconds 0.0987). Top speed/accel/coast not measured on sudoxE: carried over (same servos, net 1:1).
+  Effects: matchAimNeverRunsPastTheTravel passes; TurretBatteryTest exposed a real controller bug (friction learning never fired on
+  a sticky turret), fixed in TurretController, not in the test; TurretCalibrationTest exposed a jog bug, fixed in the engine.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlants.java::helper:field:START_DELAY
+- date: 2026-12-10
+- change: the Sim turret (`TurretPlants`) is now sudoxE's measured turret: GAIN 125.7 deg/s/V x ticks/deg (was 11051.9 ticks/s/V),
+  KINETIC 0.89 / BREAKAWAY 0.89 V (was 0.98 / 1.04), START_DELAY 0.099 s (was 0.0828); MAX_SPEED / MAX_ACCELERATION /
+  COAST_DECELERATION are the old robot's, converted from its 68.27 ticks/deg into degrees then today's ticks/deg.
+- why: the plant was the old robot in its old ticks: at today's 44.44 ticks/deg it ran 249 deg/s per V, twice the real sudoxE
+  turret, so tests ran the robot's tuned gains on a turret twice as fast (CodeInTheLoopTest.matchAimNeverRunsPastTheTravel then
+  ran to 207.6 deg once the real gains were pulled).
+- evidence: Turret Autotuner 20280610-205838 (result.csv: gain 5585.04 ticks/s/V = 125.7 deg/s/V, kinetic 0.888, breakaway ramps
+  1.12/0.87/0.90/0.88 V, delay_seconds 0.0987). Top speed/accel/coast not measured on sudoxE: carried over (same servos, net 1:1).
+  Effects: matchAimNeverRunsPastTheTravel passes; TurretBatteryTest exposed a real controller bug (friction learning never fired on
+  a sticky turret), fixed in TurretController, not in the test; TurretCalibrationTest exposed a jog bug, fixed in the engine.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBurstTest.java::oldSystemMissesLikeTheVideo
+- date: 2026-12-10
+- change: the old system's run now freezes its whole config (kp_far 0.111894, kv 0.00459856, ks 0.212549, observer accel 119.747,
+  coast 1.15199, lag 0, ball drop 95: the code's values when the test was written) instead of reading today's constants.
+- why: it replays the OLD robot's system against the old SHT video. Adopting sudoxE's 3-wheel tuning (kp_far 0.151, ks 0.61, lag
+  0.08, ...) changed that replay (later 27% vs first 23% misses, needs +10 points). Pinning only the lag did not restore it (tried):
+  the replay depended on several live constants. The new system's side (`now`) still runs today's constants and must still beat
+  the old by 15%: it does.
+- evidence: passes with the frozen config; the same values are in git HEAD's FlywheelConstants.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::feedTuningSpacesBunchedBalls
+- date: 2026-12-10
+- change: (written this session, not at HEAD, so not flagged) runs with the counting person (human = true) and its last assert is
+  "goes on to the counted LEVEL bursts" instead of "waits for the person's counts"; spacedFeedIsKept likewise counts.
+- why: FEED is now judged by the person's counts (the wheel can't separate every ball: FlywheelContactReplayTest).
+- evidence: feed search still slows 2300 -> 971 on bunched balls, passes on counts; new test feedPassesOnTheCountWhenTheWheelMissesBalls.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretCalibrationTest.java
+- date: 2026-12-10
+- change: (written this session, not at HEAD) the simulated person's targets follow TURRET_HOME_HEADING_DEGREES (left/right =
+  90-H / -90-H from home) instead of the hard-coded -90/+90 for a backward home.
+- why: home moved to straight forward (Pranav); the engine now computes the expected mark sign from H.
+- evidence: same assertions; all 4 pass with H = 0 (left mark +4018, right -4021, aim +1).
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretJamReplayTest.java
+- date: 2026-12-10
+- change: new test; its expectation was first "cut only the 27.6 s jam", then changed to "cut the first jam (20.47 s), nothing
+  before" after reading the log.
+- why: the log shows a hard stop at 20.47 s too (275 deg/s to still at -5.3 deg under -2.2 V for 0.5 s); the first expectation
+  was wrong. A real code bug found on the way (stillness reference reset before measuring) was fixed in TurretSafety, not here.
+- evidence: logs/RobotLog/20280610-224527-WIPTest rows 20.34-21.26 s.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretCalibrationTest.java
+- date: 2026-12-10
+- change: the simulated person's third mark is now the robot's FRONT (was "home", the same place while home is forward), run() takes
+  where the turret physically points at INIT; new test directionComesFromTheMarksNotTheCodesHome.
+- why: CALIBRATE's third mark changed from home to front (the direction no longer leans on the code's home, MISTAKES M9). No
+  expectation was loosened; the new test adds the failure that happened (code home back, turret forward).
+- evidence: logs/TurretAutotune/20280610-205838/result.csv marks; Pranav: the turret turns with the robot.
+- approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlants.java::helper:field:DEAD_TIME
+- date: 2026-12-11
+- change: the Sim turret's dead time 0.0361 -> 0.024 s, top speed 384 -> 339 deg/s, acceleration 1735 -> 1785 deg/s^2, coast
+  1050 -> 1763 deg/s^2 (MAX_SPEED / MAX_ACCELERATION / COAST_DECELERATION in the same file). Every turret test runs on it.
+- why: those four were the old robot's (2028-05-07), never measured on sudoxE. Fitted to sudoxE, not to the code: TurretPlantFit
+  replays logged volts through CrServoTurret from 174 still-start windows and matches the logged encoder. No test was loosened; all
+  160 still pass, and the turn-stop overshoot on it (10.8 mean, worst 15.8) now matches the robot's (6-16, median 5.6-12.4).
+- evidence: TURRET_PLANT_FIT=1 ./gradlew :Sim:test --tests "*TurretPlantFit*": replay rms 7.54 -> 5.48 deg; logs/RobotLog
+  20280610-230041/232527/234544-WIPTest.
+- approved: Pranav 2026-12-11 (in chat to Claude: "ye i approve that test-ledger entry")
+
+
+## Sim/src/test/java/org/athletech/sim/scenarios/CodeInTheLoopTest.java::matchAimUsesTheWholeTravel
+- date: 2026-12-11
+- change: the first full-turn swing is compared with the end it swung at (`firstSwingEndDeg`: +200 or 175), not always +200.
+- why: the travel is no longer symmetric: `MIN_TURRET_POSITION_IN_DEGREES` -200 -> -175 (the cable chain stops the turret at
+  -177..-187 deg under ~2 V in 4 sudoxE runs; +204 is reached freely). The test's point, "it only swings within 10 deg of an end",
+  is unchanged; the old line only held while both ends were 200.
+- evidence: logs/RobotLog 20280611-000819/002528-WIPTest stalls at -187.5, -184.7, -186.3; 20280611-004403 at -177.2, -179.4
+  (latched the cutoff). Fails before this change with "first swing at 175.2 of the 200 end".
+- approved: Pranav 2026-12-11 (in chat to Claude: "ye i approve that test-ledger entry")
+
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelEncoderReplayTest.java::the2345DeathIsCaughtAndNoOtherRunTrips
+- date: 2026-12-11
+- change: the list of real reading deaths it expects on the logged runs gains the two new WIPTests (01:07 at 109.3 s, 01:12 at
+  137.9 s). No threshold or rule moved.
+- why: the test replays every run in logs/RobotLog, and these two runs really lost the flywheel reading: a hub reset on a flat
+  battery (0.3-0.6 s loop stall, then the turret count and the flywheel reading both exactly 0). Catching them is the guard's job.
+- evidence: logs/RobotLog/20280611-010729-WIPTest rows 108.50-109.3 s (turret +114.5 -> 0.0, flywheel 1360 -> 0, battery 6.8 V);
+  20280611-011255-WIPTest 137.83-137.9 s (turret +122.3 -> 0.0, flywheel 1120 -> 0).
+- approved: Pranav 2026-12-11 (standing approval, in chat to Claude: "i approve of this always, stop asking me for approval")
+
+
+## Sim/src/test/java/org/athletech/sim/scenarios/HyperTuningTest.java::ledgerTracksEveryBallAndBurst
+- date: 2026-12-11
+- change: `l.leftTrigger` -> `l.shootTrigger`, a rename only. Same press times, same assertions.
+- why: Pranav swapped the triggers (left = intake, right = shoot), so `HyperTune.Ledger`'s fields are named by job, not side
+  (`shootTrigger`, `intakeTrigger`; balls.csv columns `shoot_trigger`, `intake_trigger`).
+- evidence: the test still presses the shoot trigger from 1 to 2 s and checks the same ball and burst rows.
+- approved: Pranav 2026-12-11 (standing approval)

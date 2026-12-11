@@ -272,7 +272,7 @@ public class HyperTuningTest {
         int next = 0;
         for (double t = 0; t < 4; t += 0.02) {
             l.now = t;
-            l.leftTrigger = t >= 1 && t < 2 ? 1 : 0;
+            l.shootTrigger = t >= 1 && t < 2 ? 1 : 0;
             l.feeding = t >= 1.05 && t < 1.9;
             if (next < contacts.length && t >= contacts[next]) {
                 l.contacts++;

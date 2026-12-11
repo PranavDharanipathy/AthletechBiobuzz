@@ -22,7 +22,7 @@ public final class FIArm implements Mechanism {
     public void set(boolean deployed) {
 
         arm.setState(deployed ? org.firstinspires.ftc.teamcode.Systems.Intake.FIArm.FIArmState.DEPLOY : org.firstinspires.ftc.teamcode.Systems.Intake.FIArm.FIArmState.RETRACT);
-        dropdown.setState(Dropdown.DropdownState.UP);
+        dropdown.setState(Dropdown.stateFor(deployed));
     }
 
     public Command deploy() {

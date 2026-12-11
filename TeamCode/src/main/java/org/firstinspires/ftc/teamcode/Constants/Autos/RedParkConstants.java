@@ -5,7 +5,8 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public final class RedParkConstants {
 
-    public static double[] START = {7.62, 64, 0};
+    //back on the wall: the wall is 1.42 in inside 0 / 144 (field CAD 12-11) + 7.62 back
+    public static double[] START = {9.04, 64, 0};
     public static double[] PARK = {15, 108, 0};
 
     public static double AUTO_LIMIT_SECONDS = 29.5;

@@ -3,18 +3,19 @@ package org.athletech.sim.scenarios;
 import org.athletech.sim.robot.CrServoTurret;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 
-//the robot's turret: lag, dead time, start delay, torque limits from the STATIONARY run 2028-05-07; speed per volt and friction from the
-//Turret Autotuner 2028-05-12 (150 deg/s per V, 1.18 V, breakaway ramps 0.95-1.24 V). Not TurretConstants: the controller's belief can be wrong
+//sudoxE's turret, from its first full Turret Autotuner (2028-06-10 20:58): 125.7 deg/s per V, kinetic 0.89 V, breakaway ramps
+//1.12/0.87/0.90/0.88 V, first count 0.099 s after a push. Top speed, acceleration, coast and dead time fitted 2026-12-11
+//(TurretPlantFit) from 174 still-start windows of sudoxE WIPTests 23:00/23:25/23:45: replay rms 7.54 -> 5.48 deg. Before that
+//they were the old robot's (384 deg/s, 1735, coast 1050, 0.036 s). Not TurretConstants: the controller's belief can be wrong
 final class TurretPlants {
 
     private TurretPlants() {}
 
-    static final double TIME_CONSTANT = 0.046, DEAD_TIME = 0.0361, START_DELAY = 0.0828;
+    static final double TIME_CONSTANT = 0.046, DEAD_TIME = 0.024, START_DELAY = 0.099;
     //the servos ignore commands this long after an OpMode starts
     static final double SERVO_WAKE = TurretScenario.SERVO_WAKE;
-    static final double MAX_SPEED = 26233, MAX_ACCELERATION = 118456, COAST_DECELERATION = 71702;
-    //autotune 20280513-222052 (the one before it read 1.18 V friction, so it drifts)
-    static final double GAIN = 11051.9, KINETIC = 0.98, BREAKAWAY = 1.04;
+    static final double MAX_SPEED = 339 * ShooterConstants.TURRET_TICKS_PER_DEGREE, MAX_ACCELERATION = 1785 * ShooterConstants.TURRET_TICKS_PER_DEGREE, COAST_DECELERATION = 1763 * ShooterConstants.TURRET_TICKS_PER_DEGREE;
+    static final double GAIN = 125.7 * ShooterConstants.TURRET_TICKS_PER_DEGREE, KINETIC = 0.89, BREAKAWAY = 0.89;
 
     static CrServoTurret.Params params(double gainScale, double frictionScale) {
         return params(gainScale, frictionScale, frictionScale);

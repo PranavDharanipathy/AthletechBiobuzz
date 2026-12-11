@@ -1,1 +1,2 @@
 - 2026-12-10, 20280610-011056: kp_far=0.111894; kp_close=0.100795; kd=0.00039; max_p=8; kv=0.00459856; ks=0.212549; pre_kick=0; burst_feed=1.2; burst_lift=0.2; accel_per_volt=119.747; coast_volts=1.15199; observer_lag=0; FLYWHEEL_VELOCITIES [1450, 1450, 1460, 1485, 1520] -> [1489, 1489, 1499, 1524, 1559]
+- 2026-12-10, 20280610-220149: kp_far=0.151057; kp_close=0.100795; kd=0.00039; max_p=8; kv=0.00466279; ks=0.609756; accel_per_volt=111.648; coast_volts=1.0539; observer_lag=0.08

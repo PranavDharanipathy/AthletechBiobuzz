@@ -43,7 +43,7 @@ public class TurretManualTuner extends OpMode {
         load = MatchLoad.tuning(MatchLoad.Part.TURRET).with(turret).build(hardwareMap);
         controller1 = new BetterGamepad(gamepad1);
         TARGET_DEGREES = 0;
-        telemetry.addLine("Turret must point straight back when you INIT. dpad left/right = step, dpad down = center, A = sine on/off, B = match load (flywheel, intake, servos) on/off, on from START.");
+        telemetry.addLine("Turret must point straight forward when you INIT. dpad left/right = step, dpad down = center, A = sine on/off, B = match load (flywheel, intake, servos) on/off, on from START.");
         telemetry.addLine("Edit TurretConstants on the dashboard, it applies live.");
         telemetry.addData("match loop time (ms)", TunedConstants.LOOP_TIME_MS);
         telemetry.update();

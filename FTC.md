@@ -18,7 +18,7 @@ Versions and dependency rules: AGENTS.md "Toolchain" / "Key dependencies".
 | `leftintake` (encoder) `rightintake` | motors, opposite ways | intake |
 | `blocker` | servo (goBILDA Speed) | ball blocker linkage |
 | `lturret` `rturret` | CR servos (Axon Max) | turret |
-| `turretEncoder` | **Analog Input** (ELC Encoder V2, 0-3.3 V) | turret angle |
+| `turretEncoder` | **motor** on the free motor port (ELC Encoder V2 quadrature, no motor plugged in) | turret angle |
 | `dropdownleft` `dropdownright` | servos (Axon Mini) | intake dropdown |
 | `flower` | servo (goBILDA Speed) | FIArm (flower linkage) |
 | `ll` | Limelight 3A (USB Ethernet) | vision |

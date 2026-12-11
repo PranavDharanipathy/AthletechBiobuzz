@@ -240,6 +240,164 @@ def cmd_summary(a):
         s = [abs(fe[i]) for i in range(run.rows) if on[i] == 1 and finite(fe[i])]
         if s:
             print('flywheel while on: error median %.0f ticks/s, p90 %.0f' % (pct(s, .5), pct(s, .9)))
+    power_check(run)
+    odometry_check(run)
+    turret_turns(run, meta)
+    for enc, pw in (('intake_motor.velocity', 'intake_motor.power'), ('turret.position', 'turret.volts')):
+        if run.has(enc) and run.has(pw):
+            e, w = run.col(enc), run.col(pw)
+            pushed = [i for i in range(run.rows) if finite(w[i]) and abs(w[i]) > 0.3]
+            if len(pushed) > 50 and len(set(round(e[i], 3) for i in pushed if finite(e[i]))) <= 1:
+                print('ENCODER DEAD: %s never changed in %d pushed rows (%s): dead or never read (MISTAKES.md M10: check the OpMode reads it before blaming the sensor)' % (enc, len(pushed), pw))
+
+
+def power_check(run):
+    if not (run.has('power.battery_v') and run.has('time.t')):
+        return
+    t, v = run.col('time.t'), run.col('power.battery_v')
+    under7 = sum(t[i] - t[i - 1] for i in range(1, run.rows) if finite(v[i]) and 0 < v[i] < 7)
+    under9 = sum(t[i] - t[i - 1] for i in range(1, run.rows) if finite(v[i]) and 0 < v[i] < 9)
+    resets = []
+    if run.has('turret.position') and run.has('flywheel.raw_velocity'):
+        p, fw = run.col('turret.position'), run.col('flywheel.raw_velocity')
+        for i in range(1, run.rows):
+            if t[i] - t[i - 1] > 0.15 and finite(p[i]) and abs(p[i]) < 0.1 and abs(p[i - 1]) > 2:
+                resets.append('%.1f s' % t[i])
+    if under7 > 1 or resets:
+        print('POWER: battery under 9 V for %.0f s, under 7 V for %.0f s%s. Brownouts reset the hubs: charge/replace the battery, check the '
+              'main connector and switch' % (under9, under7, ('; hub reset (counts zeroed after a stall) at ' + ', '.join(resets)) if resets else ''))
+
+
+def odometry_check(run):
+    need = ('pose.vx', 'pose.vy', 'pose.omega', 'pose.heading', 'gamepad1.left_x', 'gamepad1.left_y')
+    if not all(run.has(n) for n in need):
+        return
+    vx, vy, om, hd, lx, ly = [run.col(n) for n in need]
+    fwd, left = [], []
+    for i in range(run.rows):
+        if all(finite(c[i]) for c in (vx, vy, om, hd, lx, ly)) and abs(om[i]) > 60 and abs(lx[i]) < 0.1 and abs(ly[i]) < 0.1:
+            h, w = math.radians(hd[i]), math.radians(om[i])
+            fwd.append((vx[i] * math.cos(h) + vy[i] * math.sin(h)) / w)
+            left.append((-vx[i] * math.sin(h) + vy[i] * math.cos(h)) / w)
+    if len(fwd) < 20:
+        return
+    f, l = pct(fwd, .5), pct(left, .5)
+    bad = max(abs(f), abs(l)) >= 2
+    print('odometry: turning in place reads %+.1f in/rad forward, %+.1f sideways (median of %d rows; 0 = right)%s' % (f, l, len(fwd), '' if not bad else
+          '. WRONG: about 2x a pod offset = that pod direction is reversed, else the offset is off by that much (MISTAKES M12)'))
+
+
+def turret_turns(run, meta):
+    need = ('time.t', 'pose.heading', 'pose.omega', 'turret.position', 'turret.target')
+    if not all(run.has(n) for n in need):
+        return
+    t, h, om, pos, tgt = [run.col(n) for n in need]
+    aim = float(meta.get('ShooterConstants.TURRET_AIM_DIRECTION', 1) or 1)
+    lines = []
+    i = 0
+    while i < run.rows:
+        if not (finite(om[i]) and abs(om[i]) > 60):
+            i += 1
+            continue
+        i0 = i
+        while i0 > 0 and finite(om[i0 - 1]) and abs(om[i0 - 1]) > 10:
+            i0 -= 1
+        i1 = i
+        while i1 < run.rows - 1 and finite(om[i1]) and abs(om[i1]) > 10:
+            i1 += 1
+        turn = h[i1] - h[i0]
+        if abs(turn) >= 20 and all(finite(x) for x in (pos[i0], pos[i1], tgt[i0], tgt[i1])):
+            sgn = 1 if turn > 0 else -1
+            j = i1
+            past = 0.0
+            while j < run.rows and t[j] - t[i1] <= 1.0:
+                if finite(pos[j]) and finite(tgt[j]):
+                    past = min(past, sgn * aim * (pos[j] - tgt[j]))
+                j += 1
+            end = j - 1
+            moved = aim * (pos[i1] - pos[i0])
+            wanted = aim * (tgt[i1] - tgt[i0])
+            lines.append((t[i0], turn, wanted, moved, past, aim * (pos[end] - tgt[end])))
+        i = i1 + 1
+    if not lines:
+        return
+    print('turret on robot turns (code frame; turret deg per robot deg: -1.00 = holds the goal; field drift = robot + turret):')
+    for t0, turn, wanted, moved, past, settle in [x for x in lines if abs(x[2]) > 5][:12]:
+        print('  %6.1f s  robot %+6.0f deg  turret asked %+6.0f, did %+6.0f (%+.2f/deg)  overshoot after stop %5.1f deg  off at +1 s %+5.1f' % (t0, turn, wanted, moved, moved / turn, -past, settle))
+    aiming = [x for x in lines if abs(x[2]) > 5]
+    if aiming:
+        o = sorted(-x[4] for x in aiming)
+        print('  overshoot after the robot stops (aiming turns): median %.1f deg, p90 %.1f, worst %.1f over %d turns' % (o[len(o) // 2], o[int(len(o) * .9)], o[-1], len(o)))
+    r = sorted(m / tu for _, tu, _, m, _, _ in (aiming or lines))
+    print('  median %+.2f turret deg per robot deg over %d turns. Only the code frame: a wrong aim sign, ticks/deg or Pinpoint heading scale' % (r[len(r) // 2], len(lines)))
+    print('  looks right here; check those against the robot (MISTAKES M11)')
+
+
+def cmd_interp(a):
+    """Flywheel Interpolation Tuner points (DPAD UP records, DPAD DOWN removes the last) as ShooterConstants lines, sorted."""
+    run = Run(find(a.run))
+    pts = []
+    for e in run.events():
+        if e[1] != 'interp':
+            continue
+        if e[2].startswith('point '):
+            pts.append((float(e[3]), float(e[2].split()[1])))
+        elif e[2] == 'removed last' and pts:
+            pts.pop()
+    if not pts:
+        print('no interpolation points in this run')
+        return
+    pts.sort()
+    for d, v in pts:
+        print('  %6.1f in -> %5.0f ticks/s' % (d, v))
+    print('FLYWHEEL_DISTANCES = new ArrayList<>(Arrays.asList(%s));' % ', '.join('%.1f' % d for d, _ in pts))
+    print('FLYWHEEL_VELOCITIES = new ArrayList<>(Arrays.asList(%s));' % ', '.join('%.1f' % v for _, v in pts))
+
+
+def cmd_aim_marks(a):
+    """WIPTest aim marks (gamepad 2 A = turret dead on the goal, after trimming with X/B): the trim at each mark is the aim error
+    there. Fits trim = offset + scale * turret angle + k * robot heading, and lists distance, so a constant (turret not forward at
+    INIT), a ratio (ticks/deg) and a pose/goal error (by place or heading) can be told apart."""
+    run = Run(find(a.run))
+    t = run.col('time.t')
+    names = ('pose.x', 'pose.y', 'pose.heading', 'turret.position', 'shooter.aim', 'shooter.distance', 'shooter.relocalizations', 'pose.speed')
+    cols = {n: run.col(n) for n in names if run.has(n)}
+    aim_dir = float(run.meta().get('ShooterConstants.TURRET_AIM_DIRECTION', 1) or 1)
+    marks = [(float(e[0]), float(e[3])) for e in run.events() if e[1] == 'aim' and e[2] == 'on target']
+    if not marks:
+        print('no aim marks in this run (WIPTest: gamepad 2 X/B trim, A marks)')
+        return
+    rows = []
+    print('   t s     x      y   heading  turret  dist  trim (deg, + = had to aim further left)')
+    for tm, trim in marks:
+        i = min(range(run.rows), key=lambda k: abs(t[k] - tm))
+        g = lambda n: cols[n][i] if n in cols else float('nan')
+        turret = aim_dir * g('turret.position')
+        rows.append((trim, turret, g('pose.heading'), g('shooter.distance')))
+        print('%6.1f %6.1f %6.1f %8.1f %7.1f %5.0f %+6.1f%s' % (tm, g('pose.x'), g('pose.y'), g('pose.heading'), turret, g('shooter.distance'), trim, '  (moving)' if g('pose.speed') > 2 else ''))
+    tr = [r[0] for r in rows]
+    print('trim: mean %+.2f deg, spread %.2f (sd) over %d marks' % (sum(tr) / len(tr), (sum((x - sum(tr) / len(tr)) ** 2 for x in tr) / len(tr)) ** 0.5, len(tr)))
+    if len(rows) >= 4:
+        X = [[1.0, r[1], math.sin(math.radians(r[2])), math.cos(math.radians(r[2]))] for r in rows]
+        n = len(X[0])
+        A = [[sum(X[k][i] * X[k][j] for k in range(len(X))) for j in range(n)] for i in range(n)]
+        b = [sum(X[k][i] * tr[k] for k in range(len(X))) for i in range(n)]
+        for i in range(n):
+            A[i][i] += 1e-6
+        for i in range(n):
+            piv = A[i][i]
+            for j in range(i + 1, n):
+                f = A[j][i] / piv
+                for k in range(i, n):
+                    A[j][k] -= f * A[i][k]
+                b[j] -= f * b[i]
+        c = [0.0] * n
+        for i in range(n - 1, -1, -1):
+            c[i] = (b[i] - sum(A[i][k] * c[k] for k in range(i + 1, n))) / A[i][i]
+        res = [tr[k] - sum(c[i] * X[k][i] for i in range(n)) for k in range(len(X))]
+        print('fit: offset %+.2f deg, %+.4f deg per turret deg (ticks/deg x %.4f), heading terms %+.2f sin %+.2f cos, residual sd %.2f deg' % (
+            c[0], c[1], 1 / (1 + c[1]) if abs(1 + c[1]) > 1e-9 else float('nan'), c[2], c[3], (sum(x * x for x in res) / len(res)) ** 0.5))
+        print('read it: big offset = turret not forward at INIT; scale = ticks/deg; heading terms = pose/goal error; residual = what is left')
 
 
 def main():
@@ -247,7 +405,7 @@ def main():
     sub = p.add_subparsers(dest='cmd', required=True)
     sub.add_parser('pull').set_defaults(f=cmd_pull)
     sub.add_parser('list').set_defaults(f=cmd_list)
-    for name, f in (('channels', cmd_channels), ('events', cmd_events), ('summary', cmd_summary)):
+    for name, f in (('channels', cmd_channels), ('events', cmd_events), ('summary', cmd_summary), ('aim-marks', cmd_aim_marks), ('interp', cmd_interp)):
         s = sub.add_parser(name)
         s.add_argument('run')
         s.set_defaults(f=f)

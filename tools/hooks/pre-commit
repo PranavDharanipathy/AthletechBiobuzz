@@ -1,0 +1,6 @@
+#!/bin/sh
+# TESTING.md: no commit with a weakened/removed test that has no TEST_LEDGER.md entry. Never bypass (--no-verify).
+cd "$(git rev-parse --show-toplevel)" || exit 1
+PY=python
+command -v python >/dev/null 2>&1 || PY=python3
+exec $PY -I tools/test_guard.py --staged

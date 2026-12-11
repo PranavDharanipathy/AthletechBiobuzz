@@ -118,11 +118,11 @@ public class Blocker extends Subsystem {
     public void update() {
 
         if (shotGate != null) {
-            shotGate.update(System.nanoTime() * 1e-9, flywheel.getTargetVelocity(), flywheel.getCurrentVelocity(), state == BlockerState.CLEAR);
+            shotGate.update(System.nanoTime() * 1e-9, flywheel.getTargetVelocity(), flywheel.getBallSpeed(), state == BlockerState.CLEAR);
             flywheel.setFeeding(state == BlockerState.CLEAR);
         }
 
-        boolean shoot = controller1.left_trigger(GeneralConstants.TRIGGER_THRESHOLD);
+        boolean shoot = controller1.right_trigger(GeneralConstants.TRIGGER_THRESHOLD);
         if (feedGateOn && flywheel != null) {
             feedGate.commit = FlywheelConstants.FEED_GATE_COMMIT;
             feedGate.early = FlywheelConstants.FEED_GATE_EARLY;

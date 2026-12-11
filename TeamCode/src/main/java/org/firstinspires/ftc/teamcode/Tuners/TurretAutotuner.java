@@ -4,12 +4,14 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.AnalogInput;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
 import org.firstinspires.ftc.teamcode.Systems.Alliance.Alliance;
+import org.firstinspires.ftc.teamcode.Systems.Turret.TurretAbsolute;
 import org.firstinspires.ftc.teamcode.TeleOp.TeleOpBaseOpMode;
 import org.firstinspires.ftc.teamcode.Tuners.Load.MatchLoad;
 import org.firstinspires.ftc.teamcode.Utility.CsvLogger;
@@ -31,6 +33,7 @@ import java.util.Map;
 public class TurretAutotuner extends TeleOpBaseOpMode {
 
     public static int ROUNDS = TurretAutotuneEngine.ROUNDS;
+    public static boolean CALIBRATE = true;
 
     private static final String[] COLUMNS = {"t", "stage", "target", "position", "volts", "available_volts", "p", "i", "d", "f", "s", "v"};
 
@@ -44,6 +47,8 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
     private double startTime, volts;
     private Telemetry telemetry;
     private MatchLoad load;
+    private AnalogInput absolute;
+    private final TurretAbsolute.Tracker absoluteTrack = new TurretAbsolute.Tracker();
 
     @Override
     public void init() {
@@ -56,6 +61,7 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
         recorder.watch("autotune", "stage", () -> engine != null ? engine.getStage() : null);
         record(null, null, null, null);
         load = MatchLoad.tuning(MatchLoad.Part.TURRET).from(this).build(hardwareMap);
+        absolute = hardwareMap.tryGet(AnalogInput.class, TurretConstants.TURRET_ABSOLUTE_DEVICE_NAME);
         load.record(recorder);
         setUpLynxModule();
     }
@@ -64,7 +70,8 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
     public void init_loop() {
 
         telemetry.addLine("TURRET AUTOTUNER");
-        telemetry.addLine("Turret straight back at INIT (that's 0). Robot still, hands and wires clear: it swings up to ~90 deg each way.");
+        telemetry.addLine("Turret straight forward at INIT (that's 0). Robot still, hands and wires clear: it swings up to ~90 deg each way.");
+        telemetry.addLine("First it twitches each way (encoder check), then CALIBRATE: DPAD left/right turns it, A marks: point it out the robot's LEFT side (A), RIGHT side (A), straight forward (A).");
         telemetry.addLine("Measures friction and speed per volt, tunes the gains with step moves, then runs a match course (ramps, wobble, nudges, holds) to tune out shake. About " + (5 + 5 * ROUNDS) + " minutes.");
         telemetry.addLine("B during the match course keeps what's tuned so far; B before it throws the run away.");
         telemetry.addData("Rounds (dashboard ROUNDS)", ROUNDS);
@@ -79,6 +86,9 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
         double[] knobs = {TurretConstants.TURRET_KP_FAR, TurretConstants.TURRET_KP_CLOSE, TurretConstants.TURRET_KI_FAR, TurretConstants.TURRET_KI_CLOSE, TurretConstants.TURRET_KD_FAR, TurretConstants.TURRET_KD_CLOSE, TurretConstants.TURRET_K_HOLD_VOLTS, TurretConstants.TURRET_FRICTION_DEADBAND_DEGREES, TurretConstants.TURRET_MAX_I, TurretConstants.TURRET_STRIBECK_DEGREES_PER_SECOND};
         engine = new TurretAutotuneEngine(ShooterConstants.TURRET_TICKS_PER_DEGREE, knobs, TurretConstants.TURRET_GAIN, TurretConstants.TURRET_KINETIC_FRICTION, TurretConstants.TURRET_BREAKAWAY_FRICTION);
         engine.rounds = Math.max(1, ROUNDS);
+        engine.calibrate = CALIBRATE;
+        engine.codeAimDirection = ShooterConstants.TURRET_AIM_DIRECTION;
+        engine.codeEncoderSign = TurretConstants.TURRET_ENCODER_DIRECTION.getMultiplier();
         String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date());
         folder = new File(new File(AppUtil.ROBOT_DATA_DIR, "TurretAutotune"), stamp);
         logger = new CsvLogger(new File(folder, "samples.csv"), COLUMNS);
@@ -89,6 +99,7 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
     private void stepTurret() {
 
         turret.readSensors();
+        if (absolute != null) absoluteTrack.update(absolute.getVoltage(), absolute.getMaxVoltage(), turret.getPosition());
         double now = System.nanoTime() * 1e-9 - startTime;
         if (!stopped) engine.update(now, turret.getPosition());
         volts = stopped ? 0 : engine.getVolts();
@@ -101,6 +112,7 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
         clearCacheOfLynxModule();
         controller1.getInformation();
         if (controller1.bHasJustBeenPressed && engine != null && !engine.keepEarly()) stopped = true;
+        engine.input(controller1.curr_dpad_right ? 1 : controller1.curr_dpad_left ? -1 : 0, controller1.aHasJustBeenPressed);
 
         stepTurret();
         double now = System.nanoTime() * 1e-9 - startTime;
@@ -116,7 +128,7 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
             stageNumber++;
         }
         log(now, volts);
-        if ((engine.isDone() || engine.isFaulted() || stopped) && !saved) save();
+        if ((engine.isDone() || engine.isFaulted() || engine.isCalibrationStop() || stopped) && !saved) save();
         if (saved) load.stop();
         show();
     }
@@ -154,6 +166,7 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
 
         telemetry.addData("Stage", engine.getStage());
         telemetry.addLine(stopped ? "STOPPED (B): not used" : engine.getStatus());
+        telemetry.addData("Absolute encoder", absolute == null ? "not wired (" + TurretConstants.TURRET_ABSOLUTE_DEVICE_NAME + " analog input): home by eye" : String.format(Locale.US, "%.3f V, %.0f samples", absolute.getVoltage(), absoluteTrack.samples()));
         telemetry.addData("Turret (deg)", "%.1f -> %.1f", (turret.getPosition()) / ShooterConstants.TURRET_TICKS_PER_DEGREE, engine.getTarget() / ShooterConstants.TURRET_TICKS_PER_DEGREE);
         List<String> history = engine.getHistory();
         for (int k = Math.max(0, history.size() - 8); k < history.size(); k++) telemetry.addLine(history.get(k));
@@ -163,6 +176,7 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
             for (Map.Entry<String, Double> e : engine.getResults().entrySet()) telemetry.addData(e.getKey(), "%.4g", e.getValue());
         }
         if (engine.isFaulted()) telemetry.addLine("FAULT: " + engine.getStatus());
+        if (engine.isCalibrationStop()) telemetry.addLine("Saved to " + folder.getPath() + ". Plug in and build: the pull writes the calibration into TunedConstants.");
         telemetry.addData("Match load", load.describe());
         telemetry.update();
     }
@@ -171,12 +185,21 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
 
         saved = true;
         StringBuilder b = new StringBuilder("key,value\n");
-        b.append("status,").append(engine.isDone() ? "done" : engine.isFaulted() ? "fault" : "stopped").append('\n');
+        b.append("status,").append(engine.isDone() ? "done" : engine.isCalibrationStop() ? "calibrated" : engine.isFaulted() ? "fault" : "stopped").append('\n');
         b.append("message,").append(engine.getStatus().replace(',', ';')).append('\n');
         b.append("ticks_per_degree,").append(ShooterConstants.TURRET_TICKS_PER_DEGREE).append('\n');
         b.append("rounds,").append(engine.rounds).append('\n');
-        if (engine.isDone()) {
-            for (Map.Entry<String, Double> e : engine.getResults().entrySet()) b.append(e.getKey()).append(',').append(e.getValue()).append('\n');
+        Map<String, Double> results = engine.getResults();
+        Double front = results.get("calibrated_front_ticks"), aim = results.get("calibrated_aim_direction");
+        if (absolute != null && front != null && aim != null && absoluteTrack.slope() == absoluteTrack.slope()) { //exact ok: NaN test
+            results.put("absolute_front_volts", absoluteTrack.frontVolts(front, absolute.getMaxVoltage()));
+            results.put("absolute_sign", Math.signum(absoluteTrack.slope()) * aim);
+            results.put("absolute_shaft_degrees_per_tick", absoluteTrack.slope());
+        }
+        //stopped (B) right after CALIBRATE still keeps the calibration: Pranav stops there
+        for (Map.Entry<String, Double> e : results.entrySet()) {
+            boolean calibration = e.getKey().startsWith("calibrated_") || e.getKey().startsWith("absolute_") || e.getKey().startsWith("home_");
+            if (engine.isDone() || engine.isCalibrationStop() || calibration) b.append(e.getKey()).append(',').append(e.getValue()).append('\n');
         }
         for (String h : engine.getHistory()) b.append("history,").append(h.replace(',', ';')).append('\n');
         folder.mkdirs();

@@ -1,7 +1,7 @@
 {
   "version": "2.0.0",
   "startPoint": {
-    "x": 9.72,
+    "x": 9.04,
     "y": 64,
     "headingDeg": 0,
     "locked": false

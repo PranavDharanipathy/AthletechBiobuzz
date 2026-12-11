@@ -48,6 +48,15 @@ public class Shooter extends Subsystem {
 
         this.controller1 = controller1;
         this.controller2 = controller2;
+        poseKnown = !ShooterConstants.TURRET_WAIT_FOR_POSE || org.firstinspires.ftc.teamcode.Utility.AutoHandoff.poseFresh();
+    }
+
+    //TeleOp without an auto starts at START_POSE, not where the robot is: aiming from there points the turret anywhere. So it holds
+    //home until the pose is real (handed from the auto, or relocalized)
+    private boolean poseKnown = true;
+
+    public boolean isPoseKnown() {
+        return poseKnown;
     }
 
 
@@ -117,11 +126,16 @@ public class Shooter extends Subsystem {
             autoAim = !autoAim;
             Recorder.note("driver", autoAim ? "auto aim on" : "auto aim off");
         }
-        if (controller1.yHasJustBeenPressed) {
+        if (controller1.yHasJustBeenPressed && turret.isEncoderFrozen()) {
+            //cut off (jam or encoder): Y re-arms it once the driver sees it free, instead of toggling the lock
+            turret.rearm();
+            Recorder.note("driver", "turret re-armed after a cutoff");
+        }
+        else if (controller1.yHasJustBeenPressed) {
             turretLocked = !turretLocked;
             Recorder.note("driver", turretLocked ? "turret locked at 0" : "turret aiming");
         }
-        updateMechanisms(true, autoAim && !turretLocked);
+        updateMechanisms(true, autoAim && !turretLocked && poseKnown);
     }
 
     public void provideComponents(Flywheel flywheel, TurretBase turret, Follower follower) {
@@ -174,15 +188,15 @@ public class Shooter extends Subsystem {
 
         double gx = goalSet ? goalCoordinate.x() - turretPose.x() : 0;
         double gy = goalSet ? goalCoordinate.y() - turretPose.y() : 0;
-        double actual = flywheel.getCurrentVelocity();
-        boolean near = Math.abs(actual - flywheelTargetVelocity) <= ShooterConstants.SOTM_ACTUAL_SPEED_BAND;
-        shotMissInches = goalSet && near ? shot.missInches(gx, gy, vx, vy, actual, ShooterConstants.FLYWHEEL_FIT_EXTRAPOLATE_INCHES) : Double.NaN;
-        if (shotMissInches != shotMissInches) shot.equivalentDistance(gx, gy, vx, vy);
+        if (goalSet) shot.equivalentDistance(gx, gy, vx, vy);
+        ballSpeed = flywheel.getBallSpeed();
+        boolean near = Math.abs(ballSpeed - flywheelTargetVelocity) <= ShooterConstants.SOTM_ACTUAL_SPEED_BAND;
+        shotMissInches = goalSet && near ? shot.missInches(gx, gy, vx, vy, ballSpeed, ShooterConstants.FLYWHEEL_FIT_EXTRAPOLATE_INCHES) : Double.NaN;
         shotTime = shot.time;
         double extrapolate = ShooterConstants.FLYWHEEL_FIT_EXTRAPOLATE_INCHES;
         boolean covered = FLYWHEEL_MODEL.isValid() && Math.abs(FLYWHEEL_MODEL.evaluate(FLYWHEEL_MODEL.maxDistance()) - FLYWHEEL_MODEL.evaluate(FLYWHEEL_MODEL.minDistance())) > 1 && shotDistance >= FLYWHEEL_MODEL.minDistance() - extrapolate && shotDistance <= FLYWHEEL_MODEL.maxDistance() + extrapolate;
         publishMiss(shotMissInches, covered);
-        virtualGoal = goalSet ? new Pose(goalCoordinate.x() - vx * shotTime, goalCoordinate.y() - vy * shotTime) : goalCoordinate;
+        virtualGoal = goalSet ? new Pose(turretPose.x() + shot.aimX, turretPose.y() + shot.aimY) : goalCoordinate;
         distanceToGoal = goalSet ? turretPose.distance(virtualGoal) : Double.NaN;
 
         if (rampUp) flywheel.setVelocity(flywheelTargetVelocity, false);
@@ -195,7 +209,7 @@ public class Shooter extends Subsystem {
 
             double angleToGoal = Math.toDegrees(Math.atan2(virtualGoal.y() - aimTurretPose.y(), virtualGoal.x() - aimTurretPose.x()));
 
-            double rawtt = MathUtil.normalizeAngleDeg(angleToGoal - Math.toDegrees(aimBotPose.heading()) - ShooterConstants.TURRET_HOME_HEADING_DEGREES);
+            double rawtt = MathUtil.normalizeAngleDeg(angleToGoal - Math.toDegrees(aimBotPose.heading()) - ShooterConstants.TURRET_HOME_HEADING_DEGREES + aimTrimDegrees);
             double turretNow = ShooterConstants.TURRET_AIM_DIRECTION * turret.getPosition() / ShooterConstants.TURRET_TICKS_PER_DEGREE;
             double aimRate = getTurretAimRate(aimBotPose, robotVelocity, virtualGoal);
             double min = ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES, max = ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES;
@@ -227,7 +241,8 @@ public class Shooter extends Subsystem {
         turret.update();
     }
 
-    public final CellGeometry cell = new CellGeometry();
+    public final ShotSolver shot = new ShotSolver(FLYWHEEL_MODEL);
+    public final CellGeometry cell = new CellGeometry(shot.flight);
 
     private void shotWindow(boolean goalSet) {
 
@@ -240,8 +255,7 @@ public class Shooter extends Subsystem {
     }
 
     private static final FlywheelVelocityModel FLYWHEEL_MODEL = new FlywheelVelocityModel();
-    private final ShotSolver shot = new ShotSolver(FLYWHEEL_MODEL);
-    public double shotDistance, shotTime, shotMissInches = Double.NaN;
+    public double shotDistance, shotTime, shotMissInches = Double.NaN, ballSpeed = Double.NaN;
 
     private static double lastMiss = Double.NaN;
     private static long lastMissNs = Long.MIN_VALUE / 2;
@@ -309,11 +323,15 @@ public class Shooter extends Subsystem {
         if (up != 0 || right != 0) goal.nudgeFromDriver(side, up * ShooterConstants.GOAL_NUDGE_INCHES, right * ShooterConstants.GOAL_NUDGE_INCHES);
     }
 
+    //+ = more counterclockwise (left). WIPTest's aim marks set it; the match never does
+    public double aimTrimDegrees;
+
     private int relocalizations;
 
     private void relocalization(Pose reZeroPose) {
 
         follower.setPose(reZeroPose);
+        poseKnown = true;
         relocalizations++;
         Recorder.note("driver", "relocalized", relocalizations);
         controller1.rumble(GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME);

@@ -50,10 +50,13 @@ public final class Flywheel {
         observer.loadGain = FlywheelConstants.FLYWHEEL_OBSERVER_LOAD_GAIN;
         observer.maxLoad = FlywheelConstants.FLYWHEEL_MAX_LOAD_VOLTS;
         observer.contactDrop = FlywheelConstants.FLYWHEEL_CONTACT_DROP;
+        observer.contactSeconds = FlywheelConstants.FLYWHEEL_CONTACT_SECONDS;
+        observer.ballDrop = FlywheelConstants.FLYWHEEL_BALL_DROP;
     }
 
     //always runs (ball contacts and logs come from it); the controller uses it instead of the filtered speed when on
     public final FlywheelObserver observer = new FlywheelObserver();
+    public final FlywheelEncoderCheck encoderCheck = new FlywheelEncoderCheck(FlywheelConstants.FLYWHEEL_DEAD_DROP, FlywheelConstants.FLYWHEEL_DEAD_STILL, FlywheelConstants.FLYWHEEL_DEAD_POWER, FlywheelConstants.FLYWHEEL_DEAD_SECONDS, FlywheelConstants.FLYWHEEL_DEAD_BACK, FlywheelConstants.FLYWHEEL_DEAD_BACK_SECONDS);
     public boolean useObserver = FlywheelConstants.FLYWHEEL_OBSERVER;
     //this shot's window, ticks/s under / over the target that still go in (Shooter, from CellGeometry)
     public double windowBelow = FlywheelConstants.FEED_GATE_DEFAULT_BELOW, windowAbove = FlywheelConstants.FEED_GATE_DEFAULT_ABOVE;
@@ -108,7 +111,8 @@ public final class Flywheel {
     private double feedEnd = Double.NEGATIVE_INFINITY, shutAt = Double.NEGATIVE_INFINITY;
     private boolean cleanStart = true;
     private int observerContacts;
-    public double lastContactTime = Double.NaN, lastContactSpeed = Double.NaN, lastContactError = Double.NaN;
+    public double lastContactTime = Double.NaN, lastContactSpeed = Double.NaN, lastContactError = Double.NaN, lastContactWheelSpeed = Double.NaN, lastContactAccel = Double.NaN;
+    private static final double[] NO_HITS = new double[0];
     private double kickUntil = -1;
     //while feeding it aims this share of the shot's fast-side window over the target: balls come ~0.17 s apart (2028-05-15 logs),
     //faster than it can see a ball and win the speed back, so every ball after the first hits it slow
@@ -179,7 +183,7 @@ public final class Flywheel {
 
     public void setVelocity(double velocity, boolean allowIntegralReset) {
 
-        if (allowIntegralReset && targetVelocity != velocity) {
+        if (allowIntegralReset && targetVelocity != velocity) { //exact ok: a command compared to a command
 
             resetIntegral();
         }
@@ -234,6 +238,8 @@ public final class Flywheel {
         if (contact) {
             lastContactTime = observer.contactTime;
             lastContactSpeed = observer.contactSpeed;
+            lastContactWheelSpeed = observer.contactWheelSpeed;
+            lastContactAccel = observer.contactAccel;
             lastContactError = observer.contactSpeed - targetVelocity;
         }
 
@@ -325,7 +331,9 @@ public final class Flywheel {
             if (flowing && !stopped) boost += burstFeedShare * observer.ballDrop / (Math.max(0.08, ballIntervalSeconds) * observer.accelPerVolt);
         }
 
-        power = voltageCompensator.toPower(p + i + d + v + s + load + boost);
+        boolean blind = FlywheelConstants.FLYWHEEL_ENCODER_CHECK && encoderCheck.update(now, rawVelocity, power, targetVelocity);
+        //no speed reading: the volts that hold the target, never the full push a "stopped" wheel gets
+        power = voltageCompensator.toPower(blind ? kv * targetVelocity + ks * Math.signum(targetVelocity) : p + i + d + v + s + load + boost);
         lastSentVolts = power * voltageCompensator.volts();
 
         if (targetVelocity == 0) power = 0;
@@ -396,6 +404,22 @@ public final class Flywheel {
     //speed `seconds` from now if the controller does its job and balls hit at the first `balls` of `hits`, for the feed gate
     public double predictVelocity(double seconds, double[] hits, int balls) {
         return observer.predict(aim != 0 ? aim : targetVelocity, seconds, kp, voltageCompensator.volts(), hits, balls);
+    }
+
+    //what the next ball gets from the wheel (due ball if feeding, else one touching now). Shot code uses this, not getCurrentVelocity
+    public double getBallSpeed() {
+
+        double now = Clock.seconds();
+        if (isFeeding() && expectedContact == expectedContact && expectedContact > now) return getBallSpeedIn(expectedContact - now);
+        return observer.felt();
+    }
+
+    public double getBallSpeedIn(double seconds) {
+        return seconds > 0 ? predictVelocity(seconds, NO_HITS, 0) : observer.felt();
+    }
+
+    public boolean isEncoderDead() {
+        return FlywheelConstants.FLYWHEEL_ENCODER_CHECK && encoderCheck.isDead();
     }
 
     public int getContacts() {

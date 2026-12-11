@@ -13,7 +13,7 @@ AGENTS.md is always loaded (CLAUDE.md imports it). Then read by task, smallest f
 | hardware, wiring, ports, hubs, servos, firmware | [FTC.md](./FTC.md), [REALITY.md](./REALITY.md) |
 | what the robot really is (vs CAD), measured values, bring-up | [REALITY.md](./REALITY.md) |
 | how a system really behaves, lessons, what worked/failed, before changing or tuning it | [EVOLUTION.md](./EVOLUTION.md) -> `evolution/<system>.md` |
-| sims, tests, models, real-vs-sim | [SIMS.md](./SIMS.md), [Sim/README.md](./Sim/README.md) |
+| sims, tests, models, real-vs-sim | [SIMS.md](./SIMS.md), [Sim/README.md](./Sim/README.md), [TESTING.md](./TESTING.md) (forced) |
 | build, deploy, run | [AGENTOPS.md](./AGENTOPS.md) |
 | flywheel / shots | `Systems/Flywheel/FLYWHEEL.md`, `Tuners/FlywheelAgent/FLYWHEEL_AGENT.md` |
 | intake, dropdown, FIArm | `Systems/Intake/INTAKE.md` |
@@ -50,7 +50,17 @@ folder, don't grow. `context_check.py` reports sizes.
 7. **Logs**: robot on adb (or the user says it's plugged in) -> `python -I tools/logs.py move`, then tell the user its last line
    word for word; then learn the new runs (duty 5).
 8. **Doc index**: a md/txt added, moved or deleted -> `python -I tools/context_check.py index`.
-9. Before ending: `python -I tools/context_check.py` and fix what it flags.
+9. **Tests** ([TESTING.md](./TESTING.md), forced): any test you weaken, delete or rewrite gets a [TEST_LEDGER.md](./TEST_LEDGER.md)
+   entry (`approved: pending`) and you tell the user; report exactly what ran and what failed (a "pre-existing" failure is run on
+   HEAD first). Never approve your own entry.
+10. **Mistakes** ([MISTAKES.md](./MISTAKES.md)): read it before robot-code or robot-data work. A claim about a robot log cites the
+   run and rows and is confirmed by a second, independent signal. A mistake Pranav catches gets an entry and a blocking check, same
+   turn.
+11. **WIPTest is checked, not remembered:** after any mechanism change, update WIPTest or run
+   `python -I tools/context_check.py wiptest-reviewed "<why it still matches>"`. A device WIPTest leaves out needs a `WIP_SKIP`
+   with a check that expires.
+12. Before ending: `python -I tools/context_check.py` (the Stop hook runs it too) and fix every ERROR; a warning you can't fix, tell
+   Pranav.
 
 ## Where a doc goes
 

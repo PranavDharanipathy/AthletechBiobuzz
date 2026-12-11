@@ -164,6 +164,8 @@ public final class RobotRecording {
         r.channel("turret", "hold", "V", "hold push alone", () -> c.f);
         r.flag("turret", "on_target", "aim gate", t::isOnTarget);
         r.flag("turret", "encoder_frozen", "cut off for good this OpMode", t::isEncoderFrozen);
+        r.channel("turret", "rearms", "", "times the driver re-armed it after a cutoff (gamepad 1 Y)", t::getRearms);
+        r.channel("turret", "hub_resets", "", "hub count resets (brownout) it rode through", t::getHubResets);
         r.channel("turret", "pulsing", "0/1", "holding with timed pushes (small error, still aim)", () -> c.pulsing ? 1 : 0);
         r.channel("turret", "pulses_no_count", "", "pushes in a row without an encoder count", () -> c.pulsesWithoutCounts);
         r.channel("turret", "friction_trim", "V", "friction learned this match on top of the tuned breakaway", () -> c.frictionTrim);
@@ -183,7 +185,9 @@ public final class RobotRecording {
         r.channel("flywheel", "observer_innovation", "ticks/s", "reading - model", () -> f.observer.innovation);
         r.channel("flywheel", "contacts", "", "balls the observer saw hit", f::getContacts);
         r.channel("flywheel", "contact_error", "ticks/s", "last ball's speed - target", () -> f.lastContactError);
-        r.channel("flywheel", "contact_speed", "ticks/s", "last ball's speed when it hit", () -> f.lastContactSpeed);
+        r.channel("flywheel", "contact_speed", "ticks/s", "what the last ball got: the wheel over its contact (acceleration included)", () -> f.lastContactSpeed);
+        r.channel("flywheel", "contact_wheel_speed", "ticks/s", "the wheel just before the last ball hit", () -> f.lastContactWheelSpeed);
+        r.channel("flywheel", "contact_accel", "ticks/s^2", "the wheel's acceleration just before the last ball hit", () -> f.lastContactAccel);
         r.channel("flywheel", "contact_ago", "s", "how long ago the last ball hit", () -> Clock.seconds() - f.lastContactTime);
         r.channel("flywheel", "ball_drop", "ticks/s", "speed a ball takes, learned", () -> f.observer.ballDrop);
         r.channel("flywheel", "window_below", "ticks/s", "this shot's room slow (CellGeometry)", () -> f.windowBelow);
@@ -192,8 +196,12 @@ public final class RobotRecording {
         r.channel("flywheel", "estimate", "ticks/s", "", f::getVelocityEstimate);
         r.channel("flywheel", "error", "ticks/s", "", f::getError);
         r.channel("flywheel", "power", "", "sent", f::getPower);
+        r.flag("flywheel", "encoder_dead", "reading died (fell to 0 faster than the wheel can, or 0 while pushed): feedforward only", f::isEncoderDead);
         r.channel("flywheel", "volts", "V", "filtered supply", f::getFilteredVolts);
         r.channel("flywheel", "p", "", "", () -> f.p);
+        r.channel("flywheel", "i", "", "", () -> f.i);
+        r.channel("flywheel", "d", "", "", () -> f.d);
+        r.channel("flywheel", "kp", "", "proportional gain in use (far or close zone)", () -> f.kp);
         r.channel("flywheel", "v", "", "", () -> f.v);
         r.channel("flywheel", "s", "", "", () -> f.s);
         r.channel("flywheel", "load", "", "", () -> f.load);
@@ -215,6 +223,7 @@ public final class RobotRecording {
         r.flag("shooter", "scoring_cell", "aiming at the HIVE's scoring-side CELL (0 = audience side)", s::isScoringSideCell);
         r.channel("shooter", "aim_raw", "deg", "aim before routing (-180..180)", () -> s.rawAimDegrees);
         r.channel("shooter", "aim", "deg", "aim after routing (the turret's target)", () -> s.tt);
+        r.channel("shooter", "aim_trim", "deg", "aim trim (+ = left), WIPTest aim marks", () -> s.aimTrimDegrees);
         r.channel("shooter", "aim_rate", "deg/s", "", () -> s.aimRateDegrees);
         r.channel("shooter", "goal_x", "in", "", () -> s.goalCoordinate != null ? s.goalCoordinate.x() : Double.NaN);
         r.channel("shooter", "goal_y", "in", "", () -> s.goalCoordinate != null ? s.goalCoordinate.y() : Double.NaN);
@@ -226,8 +235,12 @@ public final class RobotRecording {
         r.channel("shooter", "flywheel_target", "ticks/s", "what the aim asked for", () -> s.flywheelTargetVelocity);
         r.channel("shooter", "manual_velocity", "ticks/s", "tuner/auto override (NaN = none)", () -> s.manualFlywheelVelocity);
         r.channel("shooter", "shot_distance", "in", "still distance the flywheel speed is for", () -> s.shotDistance);
-        r.channel("shooter", "shot_time", "s", "flight time used", () -> s.shotTime);
-        r.channel("shooter", "shot_miss", "in", "+ long / - short with the speed it's at", () -> s.shotMissInches);
+        r.channel("shooter", "shot_time", "s", "flight time (BallFlight: drag, backspin lift)", () -> s.shotTime);
+        r.channel("shooter", "shot_miss", "in", "+ long / - short with the speed the next ball gets", () -> s.shotMissInches);
+        r.channel("shooter", "ball_speed", "ticks/s", "what the next ball gets from the wheel (lag, acceleration, contact)", () -> s.ballSpeed);
+        r.channel("shooter", "launch_speed", "in/s", "ball speed off the hood the shot needs (launcher frame)", () -> s.shot.launchSpeed);
+        r.channel("shooter", "launch_heading", "deg", "where the ball must leave toward (field), moving shots included", () -> Math.toDegrees(s.shot.heading));
+        r.flag("shooter", "shot_solved", "the moving-shot solve converged (else it aims as if still)", () -> s.shot.converged);
         r.flag("shooter", "will_score", "miss gate", Shooter::shotWillScore);
         r.channel("shooter", "approach", "deg", "off straight-on to the CELL", () -> s.cell.approachDegrees);
         r.channel("shooter", "window_slow", "", "fraction slower than the aim-point speed that still goes in (drag-free)", () -> s.cell.slow);
@@ -268,6 +281,7 @@ public final class RobotRecording {
         r.channel("intake_motor", "p", "", "", () -> m.p);
         r.channel("intake_motor", "d", "", "", () -> m.d);
         r.channel("intake_motor", "ff", "", "", () -> m.ff);
+        r.flag("intake_motor", "encoder_dead", "no counts while pushed: running feedforward only", m::isEncoderDead);
     }
 
     public static void veloMotor(Recorder r, String group, final GeneralVeloMotor m) {
@@ -290,7 +304,7 @@ public final class RobotRecording {
     public static void dropdown(Recorder r, final Dropdown d) {
 
         if (d == null) return;
-        r.flag("dropdown", "down", "down while the intake runs", () -> d.getState() == Dropdown.DropdownState.DOWN);
+        r.flag("dropdown", "down", "down except while the FIArm takes from a FLOWER", () -> d.getState() == Dropdown.DropdownState.DOWN);
         r.channel("dropdown", "servo", "", "both servos", () -> Dropdown.position(d.getState()));
     }
 

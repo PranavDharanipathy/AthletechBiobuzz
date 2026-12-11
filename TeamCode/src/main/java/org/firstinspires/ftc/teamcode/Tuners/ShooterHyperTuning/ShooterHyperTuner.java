@@ -285,8 +285,8 @@ public class ShooterHyperTuner extends TeleOpBaseOpMode {
 
         Pose pose = follower.pose();
         ledger.now = t;
-        ledger.leftTrigger = gamepad1.left_trigger;
-        ledger.rightTrigger = gamepad1.right_trigger;
+        ledger.shootTrigger = gamepad1.right_trigger;
+        ledger.intakeTrigger = gamepad1.left_trigger;
         ledger.feeding = flywheel.isFeeding();
         ledger.target = flywheel.getTargetVelocity();
         ledger.raw = flywheel.getRawVelocity();
@@ -312,7 +312,7 @@ public class ShooterHyperTuner extends TeleOpBaseOpMode {
 
     private void probe(double now) {
 
-        boolean burst = flywheel.isFeeding() || controller1.left_trigger(GeneralConstants.TRIGGER_THRESHOLD);
+        boolean burst = flywheel.isFeeding() || controller1.right_trigger(GeneralConstants.TRIGGER_THRESHOLD);
         if (burst) probeNext = Double.POSITIVE_INFINITY;
         else if (inBurst) probeNext = now + FlywheelConstants.FLYWHEEL_CONTACT_AFTER_CLOSE;
         inBurst = burst;

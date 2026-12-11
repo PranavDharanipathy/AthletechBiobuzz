@@ -1,0 +1,3862 @@
+{
+ "format": "HardwareMonitor\/1",
+ "session": {
+  "id": "20280611-004403_WIPTest",
+  "opMode": "WIPTest",
+  "start": "2028-06-11 00:44:03",
+  "startWallMs": 1844315043290,
+  "durationS": 154.9319,
+  "initS": 1.3575,
+  "runS": 153.5744,
+  "complete": true,
+  "lifecycleHook": true,
+  "updates": 3606
+ },
+ "loop": {
+  "count": 3605,
+  "avgMs": 42.5676,
+  "minMs": 25.0268,
+  "maxMs": 300.5765,
+  "stdMs": 10.1334,
+  "p50Ms": 40.625,
+  "p90Ms": 55.125,
+  "p95Ms": 59.375,
+  "p99Ms": 69.125,
+  "avgHz": 23.492,
+  "hwMsPerLoop": 21.7953,
+  "hwMsPerLoopMax": 269.3268,
+  "hwPctOfLoop": 51.2016,
+  "readsPerLoop": 7,
+  "writesPerLoop": 5.0227,
+  "cacheHitsPerLoop": 0
+ },
+ "power": {
+  "batteryV": {
+   "n": 366,
+   "avg": 10.7514,
+   "min": 8.206,
+   "max": 12.747,
+   "std": 0.9025,
+   "last": 11.882,
+   "start": 12.747,
+   "end": 11.882
+  },
+  "lowVoltageThresholdV": 9,
+  "lowVoltageEvents": 5,
+  "totalCurrentA": {
+   "n": 602,
+   "avg": 11.2663,
+   "min": 0.293,
+   "max": 30.817,
+   "std": 6.7566,
+   "last": 0.976
+  },
+  "totalPowerW": {
+   "n": 602,
+   "avg": 117.4025,
+   "min": 3.7349,
+   "max": 304.5988,
+   "std": 67.0093,
+   "last": 11.5968
+  },
+  "energyWh": 5.0751,
+  "chargeMah": 489.2979
+ },
+ "hubs": [
+  {
+   "name": "Control Hub",
+   "currentA": {
+    "n": 301,
+    "avg": 4.468,
+    "min": 0.089,
+    "max": 20.919,
+    "std": 5.1844,
+    "last": 0.293
+   },
+   "inputV": {
+    "n": 117,
+    "avg": 10.8185,
+    "min": 8.093,
+    "max": 12.603,
+    "std": 0.8911,
+    "last": 11.847
+   },
+   "auxV": {
+    "n": 117,
+    "avg": 5.0779,
+    "min": 5.049,
+    "max": 5.086,
+    "std": 0.0049,
+    "last": 5.08
+   },
+   "i2cA": {
+    "n": 117,
+    "avg": 0.0946,
+    "min": 0.08,
+    "max": 0.11,
+    "std": 0.006,
+    "last": 0.101
+   },
+   "gpioA": {
+    "n": 117,
+    "avg": 0.0172,
+    "min": 0.011,
+    "max": 0.032,
+    "std": 0.0045,
+    "last": 0.014
+   },
+   "tempC": {
+    "n": 117,
+    "avg": 33.1667,
+    "min": 32.4,
+    "max": 34.3,
+    "std": 0.5537,
+    "last": 34.3
+   },
+   "notRespondingSamples": 0,
+   "bulkCachingMode": "OFF"
+  },
+  {
+   "name": "Expansion Hub 2",
+   "currentA": {
+    "n": 301,
+    "avg": 6.7994,
+    "min": 0.187,
+    "max": 14.342,
+    "std": 4.0473,
+    "last": 0.683
+   },
+   "inputV": {
+    "n": 117,
+    "avg": 10.8423,
+    "min": 8.98,
+    "max": 12.668,
+    "std": 0.8751,
+    "last": 11.903
+   },
+   "auxV": {
+    "n": 117,
+    "avg": 5.1309,
+    "min": 5.102,
+    "max": 5.139,
+    "std": 0.0058,
+    "last": 5.13
+   },
+   "i2cA": {
+    "n": 117,
+    "avg": 0.0169,
+    "min": 0.011,
+    "max": 0.02,
+    "std": 0.0024,
+    "last": 0.014
+   },
+   "gpioA": {
+    "n": 116,
+    "avg": 0.0265,
+    "min": 0.02,
+    "max": 0.041,
+    "std": 0.0034,
+    "last": 0.026
+   },
+   "tempC": {
+    "n": 116,
+    "avg": 23.9052,
+    "min": 22.8,
+    "max": 25,
+    "std": 0.7,
+    "last": 24.9
+   },
+   "notRespondingSamples": 0,
+   "bulkCachingMode": "OFF"
+  }
+ ],
+ "motors": [
+  {
+   "name": "shooter",
+   "motorType": "GoBILDA 5202\/3\/4 series",
+   "currentA": {
+    "n": 308,
+    "avg": 0.812,
+    "min": 0.28,
+    "max": 6.838,
+    "std": 0.7484,
+    "last": 0.419
+   },
+   "velocityTps": {
+    "n": 688,
+    "avg": 1484.0407,
+    "min": 700,
+    "max": 1520,
+    "std": 46.7949,
+    "last": 1500
+   },
+   "bemfV": {
+    "n": 996,
+    "avg": 6.3919,
+    "min": 3.0151,
+    "max": 6.547,
+    "std": 0.2095,
+    "last": 6.4609
+   },
+   "bemfElectricalV": {
+    "n": 0,
+    "avg": null,
+    "min": null,
+    "max": null,
+    "std": null,
+    "last": null
+   },
+   "bemfToBattery": {
+    "n": 996,
+    "avg": 0.6004,
+    "min": 0.2365,
+    "max": 0.7873,
+    "std": 0.0561,
+    "last": 0.5438
+   },
+   "inputPowerW": {
+    "n": 995,
+    "avg": 6.1291,
+    "min": 0.1625,
+    "max": 87.164,
+    "std": 8.2732,
+    "last": 2.7675
+   },
+   "energyWh": 0.2607,
+   "windingResistanceOhms": null,
+   "samples": 996
+  },
+  {
+   "name": "lf",
+   "motorType": "GoBILDA 5202\/3\/4 series",
+   "currentA": {
+    "n": 307,
+    "avg": 1.4371,
+    "min": 0,
+    "max": 7.65,
+    "std": 1.9042,
+    "last": 0.003
+   },
+   "velocityTps": {
+    "n": 688,
+    "avg": -145.436,
+    "min": -14220,
+    "max": 17560,
+    "std": 2696.5534,
+    "last": 0
+   },
+   "bemfV": {
+    "n": 995,
+    "avg": -0.7873,
+    "min": -61.2491,
+    "max": 75.6353,
+    "std": 11.2079,
+    "last": 0
+   },
+   "bemfElectricalV": {
+    "n": 0,
+    "avg": null,
+    "min": null,
+    "max": null,
+    "std": null,
+    "last": null
+   },
+   "bemfToBattery": {
+    "n": 995,
+    "avg": 0.3992,
+    "min": 0,
+    "max": 7.0391,
+    "std": 1.0057,
+    "last": 0
+   },
+   "inputPowerW": {
+    "n": 994,
+    "avg": 0,
+    "min": 0,
+    "max": 0,
+    "std": 0,
+    "last": 0
+   },
+   "energyWh": 0,
+   "windingResistanceOhms": null,
+   "samples": 995
+  },
+  {
+   "name": "leftintake",
+   "motorType": "GoBILDA 5202\/3\/4 series",
+   "currentA": {
+    "n": 309,
+    "avg": 3.1513,
+    "min": 0,
+    "max": 6.579,
+    "std": 2.1996,
+    "last": 0
+   },
+   "velocityTps": {
+    "n": 688,
+    "avg": 897.3547,
+    "min": -20,
+    "max": 2280,
+    "std": 701.4209,
+    "last": 0
+   },
+   "bemfV": {
+    "n": 997,
+    "avg": 3.8549,
+    "min": -0.0861,
+    "max": 9.8205,
+    "std": 3.0162,
+    "last": 0
+   },
+   "bemfElectricalV": {
+    "n": 0,
+    "avg": null,
+    "min": null,
+    "max": null,
+    "std": null,
+    "last": null
+   },
+   "bemfToBattery": {
+    "n": 997,
+    "avg": 0.3622,
+    "min": 0,
+    "max": 0.9695,
+    "std": 0.2743,
+    "last": 0
+   },
+   "inputPowerW": {
+    "n": 996,
+    "avg": 32.3649,
+    "min": 0,
+    "max": 71.1562,
+    "std": 22.6942,
+    "last": 0
+   },
+   "energyWh": 1.3771,
+   "windingResistanceOhms": null,
+   "samples": 997
+  },
+  {
+   "name": "rightintake",
+   "motorType": "GoBILDA 5202\/3\/4 series",
+   "currentA": {
+    "n": 305,
+    "avg": 3.076,
+    "min": 0,
+    "max": 6.575,
+    "std": 2.2296,
+    "last": 0
+   },
+   "velocityTps": {
+    "n": 311,
+    "avg": 0,
+    "min": 0,
+    "max": 0,
+    "std": 0,
+    "last": 0
+   },
+   "bemfV": {
+    "n": 615,
+    "avg": 0,
+    "min": 0,
+    "max": 0,
+    "std": 0,
+    "last": 0
+   },
+   "bemfElectricalV": {
+    "n": 0,
+    "avg": null,
+    "min": null,
+    "max": null,
+    "std": null,
+    "last": null
+   },
+   "bemfToBattery": {
+    "n": 615,
+    "avg": 0,
+    "min": 0,
+    "max": 0,
+    "std": 0,
+    "last": 0
+   },
+   "inputPowerW": {
+    "n": 616,
+    "avg": 31.4048,
+    "min": 0,
+    "max": 68.551,
+    "std": 22.9664,
+    "last": 0
+   },
+   "energyWh": 1.3404,
+   "windingResistanceOhms": null,
+   "samples": 616
+  }
+ ],
+ "devices": [
+  {
+   "id": 0,
+   "name": "shooter",
+   "type": "DcMotorEx",
+   "deviceClass": "DcMotorImplEx",
+   "connection": "USB (embedded); module 2; port 2",
+   "cacheReads": false,
+   "reads": 7213,
+   "writes": 3609,
+   "cacheHits": 0,
+   "cacheHitPct": 0,
+   "hardwareReads": 7213,
+   "redundantWrites": 81,
+   "recentReadHz": 48,
+   "recentWriteHz": 24,
+   "avgReadHz": 46.991,
+   "avgWriteHz": 23.3011,
+   "avgReadLatencyUs": 3044.0791,
+   "maxReadLatencyUs": 9795.335,
+   "avgWriteLatencyUs": 2699.4078,
+   "maxWriteLatencyUs": 15229.959,
+   "totalIoMs": 31699.1053,
+   "ioSharePct": 40.2786,
+   "firstReadS": 1.3662,
+   "lastReadS": 154.8423,
+   "firstWriteS": 0.0052,
+   "lastWriteS": 154.8479,
+   "monitorReads": 297,
+   "monitorIoMs": 728.9142,
+   "ops": [
+    {
+     "op": "setPower",
+     "kind": "W",
+     "count": 3607,
+     "redundant": 81,
+     "avgLatencyUs": 2696.6666,
+     "minLatencyUs": 27.417,
+     "maxLatencyUs": 9961.001,
+     "avgHz": 23.4935,
+     "firstS": 1.3589,
+     "lastS": 154.8479
+    },
+    {
+     "op": "getCurrentPosition",
+     "kind": "R",
+     "count": 3607,
+     "cacheHits": 0,
+     "avgLatencyUs": 2366.39,
+     "minLatencyUs": 1948.042,
+     "maxLatencyUs": 8994.417,
+     "avgHz": 23.4962,
+     "firstS": 1.3662,
+     "lastS": 154.8377
+    },
+    {
+     "op": "getVelocity",
+     "kind": "R",
+     "count": 3606,
+     "cacheHits": 0,
+     "avgLatencyUs": 3721.9562,
+     "minLatencyUs": 3333.459,
+     "maxLatencyUs": 9795.335,
+     "avgHz": 23.4961,
+     "firstS": 1.4129,
+     "lastS": 154.8423
+    },
+    {
+     "op": "setDirection",
+     "kind": "W",
+     "count": 1,
+     "redundant": 0,
+     "avgLatencyUs": 56.291,
+     "minLatencyUs": 56.291,
+     "maxLatencyUs": 56.291,
+     "avgHz": 0,
+     "firstS": 0.0052,
+     "lastS": 0.0052
+    },
+    {
+     "op": "setMode",
+     "kind": "W",
+     "count": 1,
+     "redundant": 0,
+     "avgLatencyUs": 15229.959,
+     "minLatencyUs": 15229.959,
+     "maxLatencyUs": 15229.959,
+     "avgHz": 0,
+     "firstS": 0.0057,
+     "lastS": 0.0057
+    }
+   ],
+   "recentEvents": [
+    [
+     154.033148,
+     "setPower",
+     4295.7,
+     false
+    ],
+    [
+     154.057939,
+     "getCurrentPosition",
+     2387,
+     false
+    ],
+    [
+     154.060351,
+     "getVelocity",
+     3649.3,
+     false
+    ],
+    [
+     154.064054,
+     "setPower",
+     2162.1,
+     false
+    ],
+    [
+     154.092194,
+     "getCurrentPosition",
+     2154,
+     false
+    ],
+    [
+     154.094376,
+     "getVelocity",
+     3530,
+     false
+    ],
+    [
+     154.09798,
+     "setPower",
+     2187.5,
+     false
+    ],
+    [
+     154.127572,
+     "getCurrentPosition",
+     3564.2,
+     false
+    ],
+    [
+     154.131167,
+     "getVelocity",
+     3652,
+     false
+    ],
+    [
+     154.134878,
+     "setPower",
+     2464,
+     false
+    ],
+    [
+     154.175984,
+     "getCurrentPosition",
+     2203.5,
+     false
+    ],
+    [
+     154.178218,
+     "getVelocity",
+     3708.5,
+     false
+    ],
+    [
+     154.181991,
+     "setPower",
+     2210.8,
+     false
+    ],
+    [
+     154.208827,
+     "getCurrentPosition",
+     2319.9,
+     false
+    ],
+    [
+     154.21118,
+     "getVelocity",
+     3621,
+     false
+    ],
+    [
+     154.214894,
+     "setPower",
+     4545,
+     false
+    ],
+    [
+     154.252963,
+     "getCurrentPosition",
+     2278.2,
+     false
+    ],
+    [
+     154.255275,
+     "getVelocity",
+     3720.8,
+     false
+    ],
+    [
+     154.259108,
+     "setPower",
+     2507.5,
+     false
+    ],
+    [
+     154.295052,
+     "getCurrentPosition",
+     2310.6,
+     false
+    ],
+    [
+     154.297396,
+     "getVelocity",
+     3567.7,
+     false
+    ],
+    [
+     154.301051,
+     "setPower",
+     2196.5,
+     false
+    ],
+    [
+     154.334373,
+     "getCurrentPosition",
+     2314.1,
+     false
+    ],
+    [
+     154.336716,
+     "getVelocity",
+     3493.9,
+     false
+    ],
+    [
+     154.340373,
+     "setPower",
+     2280,
+     false
+    ],
+    [
+     154.367096,
+     "getCurrentPosition",
+     2509.5,
+     false
+    ],
+    [
+     154.369642,
+     "getVelocity",
+     3762.8,
+     false
+    ],
+    [
+     154.373463,
+     "setPower",
+     2388.2,
+     false
+    ],
+    [
+     154.400906,
+     "getCurrentPosition",
+     2071.7,
+     false
+    ],
+    [
+     154.403004,
+     "getVelocity",
+     3540,
+     false
+    ],
+    [
+     154.406616,
+     "setPower",
+     2138.5,
+     false
+    ],
+    [
+     154.446084,
+     "getCurrentPosition",
+     2282.9,
+     false
+    ],
+    [
+     154.448487,
+     "getVelocity",
+     3718.5,
+     false
+    ],
+    [
+     154.452291,
+     "setPower",
+     2281.4,
+     false
+    ],
+    [
+     154.486114,
+     "getCurrentPosition",
+     2282.6,
+     false
+    ],
+    [
+     154.48843,
+     "getVelocity",
+     3547,
+     false
+    ],
+    [
+     154.492071,
+     "setPower",
+     2238.3,
+     false
+    ],
+    [
+     154.52627,
+     "getCurrentPosition",
+     2273.3,
+     false
+    ],
+    [
+     154.528573,
+     "getVelocity",
+     3504.7,
+     false
+    ],
+    [
+     154.532166,
+     "setPower",
+     2319.9,
+     false
+    ],
+    [
+     154.56623,
+     "getCurrentPosition",
+     2281.4,
+     false
+    ],
+    [
+     154.568545,
+     "getVelocity",
+     3609.7,
+     false
+    ],
+    [
+     154.572242,
+     "setPower",
+     4532.8,
+     false
+    ],
+    [
+     154.602165,
+     "getCurrentPosition",
+     2284,
+     false
+    ],
+    [
+     154.604477,
+     "getVelocity",
+     5438.7,
+     false
+    ],
+    [
+     154.610016,
+     "setPower",
+     2636.1,
+     false
+    ],
+    [
+     154.640009,
+     "getCurrentPosition",
+     2248.2,
+     false
+    ],
+    [
+     154.64229,
+     "getVelocity",
+     3614.9,
+     false
+    ],
+    [
+     154.645964,
+     "setPower",
+     2339.8,
+     false
+    ],
+    [
+     154.685372,
+     "getCurrentPosition",
+     2383.8,
+     false
+    ],
+    [
+     154.687786,
+     "getVelocity",
+     3678.2,
+     false
+    ],
+    [
+     154.691555,
+     "setPower",
+     2313.5,
+     false
+    ],
+    [
+     154.720183,
+     "getCurrentPosition",
+     2429.3,
+     false
+    ],
+    [
+     154.722641,
+     "getVelocity",
+     3573.5,
+     false
+    ],
+    [
+     154.726301,
+     "setPower",
+     4432.2,
+     false
+    ],
+    [
+     154.767042,
+     "getCurrentPosition",
+     2207.6,
+     false
+    ],
+    [
+     154.769279,
+     "getVelocity",
+     3596.8,
+     false
+    ],
+    [
+     154.772942,
+     "setPower",
+     2172,
+     false
+    ],
+    [
+     154.800209,
+     "getCurrentPosition",
+     2416.5,
+     false
+    ],
+    [
+     154.802657,
+     "getVelocity",
+     3592.2,
+     false
+    ],
+    [
+     154.806311,
+     "setPower",
+     2488.8,
+     false
+    ],
+    [
+     154.837704,
+     "getCurrentPosition",
+     4571.9,
+     false
+    ],
+    [
+     154.84231,
+     "getVelocity",
+     5491.5,
+     false
+    ],
+    [
+     154.84787,
+     "setPower",
+     4899.7,
+     false
+    ]
+   ]
+  },
+  {
+   "id": 1,
+   "name": "lturret",
+   "type": "CRServo",
+   "deviceClass": "CRServoImplEx",
+   "connection": "USB (embedded); module 173; port 0",
+   "cacheReads": false,
+   "reads": 0,
+   "writes": 3608,
+   "cacheHits": 0,
+   "cacheHitPct": 0,
+   "hardwareReads": 0,
+   "redundantWrites": 2782,
+   "recentReadHz": 0,
+   "recentWriteHz": 25,
+   "avgReadHz": 0,
+   "avgWriteHz": 23.2872,
+   "avgReadLatencyUs": 0,
+   "maxReadLatencyUs": 0,
+   "avgWriteLatencyUs": 555.1551,
+   "maxWriteLatencyUs": 9280.834,
+   "totalIoMs": 2002.9994,
+   "ioSharePct": 2.5451,
+   "firstReadS": null,
+   "lastReadS": null,
+   "firstWriteS": 0.0278,
+   "lastWriteS": 154.92,
+   "monitorReads": 0,
+   "monitorIoMs": 0,
+   "ops": [
+    {
+     "op": "setPower",
+     "kind": "W",
+     "count": 3607,
+     "redundant": 2782,
+     "avgLatencyUs": 555.2668,
+     "minLatencyUs": 13.416,
+     "maxLatencyUs": 9280.834,
+     "avgHz": 23.4922,
+     "firstS": 1.4222,
+     "lastS": 154.92
+    },
+    {
+     "op": "setDirection",
+     "kind": "W",
+     "count": 1,
+     "redundant": 0,
+     "avgLatencyUs": 152.25,
+     "minLatencyUs": 152.25,
+     "maxLatencyUs": 152.25,
+     "avgHz": 0,
+     "firstS": 0.0278,
+     "lastS": 0.0278
+    }
+   ],
+   "recentEvents": [
+    [
+     152.248681,
+     "setPower",
+     21.6,
+     true
+    ],
+    [
+     152.282356,
+     "setPower",
+     22.5,
+     true
+    ],
+    [
+     152.332019,
+     "setPower",
+     38.5,
+     true
+    ],
+    [
+     152.385186,
+     "setPower",
+     23,
+     true
+    ],
+    [
+     152.440214,
+     "setPower",
+     25.1,
+     true
+    ],
+    [
+     152.480059,
+     "setPower",
+     21.6,
+     true
+    ],
+    [
+     152.519732,
+     "setPower",
+     21.6,
+     true
+    ],
+    [
+     152.555172,
+     "setPower",
+     3023.1,
+     true
+    ],
+    [
+     152.607831,
+     "setPower",
+     27.7,
+     true
+    ],
+    [
+     152.645234,
+     "setPower",
+     22.5,
+     true
+    ],
+    [
+     152.714992,
+     "setPower",
+     27.1,
+     true
+    ],
+    [
+     152.749919,
+     "setPower",
+     21,
+     true
+    ],
+    [
+     152.778148,
+     "setPower",
+     85.8,
+     true
+    ],
+    [
+     152.812047,
+     "setPower",
+     27.4,
+     true
+    ],
+    [
+     152.850635,
+     "setPower",
+     33.3,
+     true
+    ],
+    [
+     152.900798,
+     "setPower",
+     23.6,
+     true
+    ],
+    [
+     152.950796,
+     "setPower",
+     29.8,
+     true
+    ],
+    [
+     153.007921,
+     "setPower",
+     25.7,
+     true
+    ],
+    [
+     153.0498,
+     "setPower",
+     24.5,
+     true
+    ],
+    [
+     153.090375,
+     "setPower",
+     3940.7,
+     true
+    ],
+    [
+     153.158528,
+     "setPower",
+     22.8,
+     true
+    ],
+    [
+     153.214,
+     "setPower",
+     30,
+     true
+    ],
+    [
+     153.261696,
+     "setPower",
+     33.8,
+     true
+    ],
+    [
+     153.309462,
+     "setPower",
+     26,
+     true
+    ],
+    [
+     153.344328,
+     "setPower",
+     23.9,
+     true
+    ],
+    [
+     153.389678,
+     "setPower",
+     23,
+     true
+    ],
+    [
+     153.43202,
+     "setPower",
+     26.5,
+     true
+    ],
+    [
+     153.474802,
+     "setPower",
+     23.6,
+     true
+    ],
+    [
+     153.513741,
+     "setPower",
+     27.7,
+     true
+    ],
+    [
+     153.555368,
+     "setPower",
+     24.5,
+     true
+    ],
+    [
+     153.58797,
+     "setPower",
+     29.8,
+     true
+    ],
+    [
+     153.629154,
+     "setPower",
+     4112.5,
+     true
+    ],
+    [
+     153.689938,
+     "setPower",
+     27.1,
+     true
+    ],
+    [
+     153.732783,
+     "setPower",
+     24.2,
+     true
+    ],
+    [
+     153.7684,
+     "setPower",
+     26.5,
+     true
+    ],
+    [
+     153.803366,
+     "setPower",
+     25.7,
+     true
+    ],
+    [
+     153.846364,
+     "setPower",
+     23.9,
+     true
+    ],
+    [
+     153.888157,
+     "setPower",
+     21,
+     true
+    ],
+    [
+     153.928583,
+     "setPower",
+     21.3,
+     true
+    ],
+    [
+     153.966594,
+     "setPower",
+     26,
+     true
+    ],
+    [
+     154.003374,
+     "setPower",
+     23.3,
+     true
+    ],
+    [
+     154.04074,
+     "setPower",
+     20.1,
+     true
+    ],
+    [
+     154.069687,
+     "setPower",
+     20.7,
+     true
+    ],
+    [
+     154.103507,
+     "setPower",
+     23.6,
+     true
+    ],
+    [
+     154.141129,
+     "setPower",
+     2948.2,
+     true
+    ],
+    [
+     154.187852,
+     "setPower",
+     27.7,
+     true
+    ],
+    [
+     154.222981,
+     "setPower",
+     27.7,
+     true
+    ],
+    [
+     154.265493,
+     "setPower",
+     36.8,
+     true
+    ],
+    [
+     154.306808,
+     "setPower",
+     25.1,
+     true
+    ],
+    [
+     154.346397,
+     "setPower",
+     24.5,
+     true
+    ],
+    [
+     154.379769,
+     "setPower",
+     19.5,
+     true
+    ],
+    [
+     154.412009,
+     "setPower",
+     21,
+     true
+    ],
+    [
+     154.458946,
+     "setPower",
+     28.3,
+     true
+    ],
+    [
+     154.498568,
+     "setPower",
+     27.1,
+     true
+    ],
+    [
+     154.538176,
+     "setPower",
+     24.2,
+     true
+    ],
+    [
+     154.581374,
+     "setPower",
+     23.6,
+     true
+    ],
+    [
+     154.617102,
+     "setPower",
+     31.2,
+     true
+    ],
+    [
+     154.651802,
+     "setPower",
+     2715.4,
+     true
+    ],
+    [
+     154.697685,
+     "setPower",
+     27.4,
+     true
+    ],
+    [
+     154.734387,
+     "setPower",
+     25.1,
+     true
+    ],
+    [
+     154.778579,
+     "setPower",
+     26.3,
+     true
+    ],
+    [
+     154.812281,
+     "setPower",
+     26,
+     true
+    ],
+    [
+     154.863203,
+     "setPower",
+     3855.5,
+     true
+    ],
+    [
+     154.919969,
+     "setPower",
+     19.8,
+     true
+    ]
+   ]
+  },
+  {
+   "id": 2,
+   "name": "rturret",
+   "type": "CRServo",
+   "deviceClass": "CRServoImplEx",
+   "connection": "USB (embedded); module 2; port 5",
+   "cacheReads": false,
+   "reads": 0,
+   "writes": 3608,
+   "cacheHits": 0,
+   "cacheHitPct": 0,
+   "hardwareReads": 0,
+   "redundantWrites": 2782,
+   "recentReadHz": 0,
+   "recentWriteHz": 25,
+   "avgReadHz": 0,
+   "avgWriteHz": 23.2872,
+   "avgReadLatencyUs": 0,
+   "maxReadLatencyUs": 0,
+   "avgWriteLatencyUs": 871.1688,
+   "maxWriteLatencyUs": 7916.709,
+   "totalIoMs": 3143.1771,
+   "ioSharePct": 3.9939,
+   "firstReadS": null,
+   "lastReadS": null,
+   "firstWriteS": 0.028,
+   "lastWriteS": 154.92,
+   "monitorReads": 0,
+   "monitorIoMs": 0,
+   "ops": [
+    {
+     "op": "setPower",
+     "kind": "W",
+     "count": 3607,
+     "redundant": 2782,
+     "avgLatencyUs": 871.4002,
+     "minLatencyUs": 6.708,
+     "maxLatencyUs": 7916.709,
+     "avgHz": 23.4927,
+     "firstS": 1.4258,
+     "lastS": 154.92
+    },
+    {
+     "op": "setDirection",
+     "kind": "W",
+     "count": 1,
+     "redundant": 0,
+     "avgLatencyUs": 36.75,
+     "minLatencyUs": 36.75,
+     "maxLatencyUs": 36.75,
+     "avgHz": 0,
+     "firstS": 0.028,
+     "lastS": 0.028
+    }
+   ],
+   "recentEvents": [
+    [
+     152.248712,
+     "setPower",
+     12.8,
+     true
+    ],
+    [
+     152.282389,
+     "setPower",
+     13.7,
+     true
+    ],
+    [
+     152.332071,
+     "setPower",
+     18.4,
+     true
+    ],
+    [
+     152.385219,
+     "setPower",
+     12.5,
+     true
+    ],
+    [
+     152.440248,
+     "setPower",
+     12.8,
+     true
+    ],
+    [
+     152.480092,
+     "setPower",
+     13.7,
+     true
+    ],
+    [
+     152.519763,
+     "setPower",
+     14.3,
+     true
+    ],
+    [
+     152.558217,
+     "setPower",
+     26,
+     true
+    ],
+    [
+     152.60787,
+     "setPower",
+     14,
+     true
+    ],
+    [
+     152.645266,
+     "setPower",
+     4703.4,
+     true
+    ],
+    [
+     152.71503,
+     "setPower",
+     14.6,
+     true
+    ],
+    [
+     152.749949,
+     "setPower",
+     9.6,
+     true
+    ],
+    [
+     152.778243,
+     "setPower",
+     11.1,
+     true
+    ],
+    [
+     152.812084,
+     "setPower",
+     13.4,
+     true
+    ],
+    [
+     152.85068,
+     "setPower",
+     14.3,
+     true
+    ],
+    [
+     152.900835,
+     "setPower",
+     12.5,
+     true
+    ],
+    [
+     152.950836,
+     "setPower",
+     13.1,
+     true
+    ],
+    [
+     153.007956,
+     "setPower",
+     13.1,
+     true
+    ],
+    [
+     153.049834,
+     "setPower",
+     12,
+     true
+    ],
+    [
+     153.094338,
+     "setPower",
+     25.4,
+     true
+    ],
+    [
+     153.158563,
+     "setPower",
+     4582.1,
+     true
+    ],
+    [
+     153.214042,
+     "setPower",
+     19.3,
+     true
+    ],
+    [
+     153.261742,
+     "setPower",
+     18.4,
+     true
+    ],
+    [
+     153.309498,
+     "setPower",
+     12.5,
+     true
+    ],
+    [
+     153.344362,
+     "setPower",
+     12.3,
+     true
+    ],
+    [
+     153.389711,
+     "setPower",
+     13.7,
+     true
+    ],
+    [
+     153.432056,
+     "setPower",
+     12.8,
+     true
+    ],
+    [
+     153.474835,
+     "setPower",
+     14.3,
+     true
+    ],
+    [
+     153.513778,
+     "setPower",
+     12.5,
+     true
+    ],
+    [
+     153.555401,
+     "setPower",
+     12.3,
+     true
+    ],
+    [
+     153.588011,
+     "setPower",
+     13.1,
+     true
+    ],
+    [
+     153.633289,
+     "setPower",
+     28.9,
+     true
+    ],
+    [
+     153.689975,
+     "setPower",
+     4340.9,
+     true
+    ],
+    [
+     153.732817,
+     "setPower",
+     13.1,
+     true
+    ],
+    [
+     153.768436,
+     "setPower",
+     12.8,
+     true
+    ],
+    [
+     153.803402,
+     "setPower",
+     12.8,
+     true
+    ],
+    [
+     153.846397,
+     "setPower",
+     12.5,
+     true
+    ],
+    [
+     153.888186,
+     "setPower",
+     9.6,
+     true
+    ],
+    [
+     153.928611,
+     "setPower",
+     9.6,
+     true
+    ],
+    [
+     153.966629,
+     "setPower",
+     13.4,
+     true
+    ],
+    [
+     154.003406,
+     "setPower",
+     12.5,
+     true
+    ],
+    [
+     154.040768,
+     "setPower",
+     9.6,
+     true
+    ],
+    [
+     154.069715,
+     "setPower",
+     12.5,
+     true
+    ],
+    [
+     154.103538,
+     "setPower",
+     9.3,
+     true
+    ],
+    [
+     154.144103,
+     "setPower",
+     23.9,
+     true
+    ],
+    [
+     154.18789,
+     "setPower",
+     12.3,
+     true
+    ],
+    [
+     154.223018,
+     "setPower",
+     4354.3,
+     true
+    ],
+    [
+     154.265542,
+     "setPower",
+     17.5,
+     true
+    ],
+    [
+     154.306842,
+     "setPower",
+     12.8,
+     true
+    ],
+    [
+     154.346433,
+     "setPower",
+     25.1,
+     true
+    ],
+    [
+     154.379796,
+     "setPower",
+     12.3,
+     true
+    ],
+    [
+     154.412038,
+     "setPower",
+     9.6,
+     true
+    ],
+    [
+     154.458984,
+     "setPower",
+     13.4,
+     true
+    ],
+    [
+     154.498605,
+     "setPower",
+     12.8,
+     true
+    ],
+    [
+     154.538213,
+     "setPower",
+     12.5,
+     true
+    ],
+    [
+     154.58141,
+     "setPower",
+     12.5,
+     true
+    ],
+    [
+     154.617145,
+     "setPower",
+     13.4,
+     true
+    ],
+    [
+     154.654539,
+     "setPower",
+     25.4,
+     true
+    ],
+    [
+     154.697722,
+     "setPower",
+     12.5,
+     true
+    ],
+    [
+     154.734421,
+     "setPower",
+     4515,
+     true
+    ],
+    [
+     154.778616,
+     "setPower",
+     13.1,
+     true
+    ],
+    [
+     154.81232,
+     "setPower",
+     12.8,
+     true
+    ],
+    [
+     154.867083,
+     "setPower",
+     5186.7,
+     true
+    ],
+    [
+     154.920003,
+     "setPower",
+     10.2,
+     true
+    ]
+   ]
+  },
+  {
+   "id": 3,
+   "name": "lf",
+   "type": "DcMotorEx",
+   "deviceClass": "DcMotorImplEx",
+   "connection": "USB (embedded); module 173; port 0",
+   "cacheReads": false,
+   "reads": 14428,
+   "writes": 0,
+   "cacheHits": 0,
+   "cacheHitPct": 0,
+   "hardwareReads": 14428,
+   "redundantWrites": 0,
+   "recentReadHz": 100,
+   "recentWriteHz": 0,
+   "avgReadHz": 93.1416,
+   "avgWriteHz": 0,
+   "avgReadLatencyUs": 1633.0287,
+   "maxReadLatencyUs": 8990.626,
+   "avgWriteLatencyUs": 0,
+   "maxWriteLatencyUs": 0,
+   "totalIoMs": 23561.3379,
+   "ioSharePct": 29.9383,
+   "firstReadS": 0.0282,
+   "lastReadS": 154.9214,
+   "firstWriteS": null,
+   "lastWriteS": null,
+   "monitorReads": 295,
+   "monitorIoMs": 454.6034,
+   "ops": [
+    {
+     "op": "getCurrentPosition",
+     "kind": "R",
+     "count": 10822,
+     "cacheHits": 0,
+     "avgLatencyUs": 1453.7857,
+     "minLatencyUs": 1038.917,
+     "maxLatencyUs": 8990.626,
+     "avgHz": 69.8611,
+     "firstS": 0.0282,
+     "lastS": 154.9214
+    },
+    {
+     "op": "getVelocity",
+     "kind": "R",
+     "count": 3606,
+     "cacheHits": 0,
+     "avgLatencyUs": 2170.9565,
+     "minLatencyUs": 1797.542,
+     "maxLatencyUs": 5994.625,
+     "avgHz": 23.4947,
+     "firstS": 1.4202,
+     "lastS": 154.8588
+    }
+   ],
+   "recentEvents": [
+    [
+     154.269828,
+     "getCurrentPosition",
+     1930.5,
+     false
+    ],
+    [
+     154.271802,
+     "getCurrentPosition",
+     1863.5,
+     false
+    ],
+    [
+     154.303283,
+     "getCurrentPosition",
+     1335.3,
+     false
+    ],
+    [
+     154.304643,
+     "getVelocity",
+     2108.2,
+     false
+    ],
+    [
+     154.312275,
+     "getCurrentPosition",
+     1489.5,
+     false
+    ],
+    [
+     154.313798,
+     "getCurrentPosition",
+     1501.5,
+     false
+    ],
+    [
+     154.342688,
+     "getCurrentPosition",
+     1463.3,
+     false
+    ],
+    [
+     154.344177,
+     "getVelocity",
+     2165.9,
+     false
+    ],
+    [
+     154.351181,
+     "getCurrentPosition",
+     1920,
+     false
+    ],
+    [
+     154.353139,
+     "getCurrentPosition",
+     1331.8,
+     false
+    ],
+    [
+     154.375881,
+     "getCurrentPosition",
+     1614.4,
+     false
+    ],
+    [
+     154.377524,
+     "getVelocity",
+     2187.8,
+     false
+    ],
+    [
+     154.383532,
+     "getCurrentPosition",
+     1598.9,
+     false
+    ],
+    [
+     154.385161,
+     "getCurrentPosition",
+     1238.1,
+     false
+    ],
+    [
+     154.408783,
+     "getCurrentPosition",
+     1278.4,
+     false
+    ],
+    [
+     154.410086,
+     "getVelocity",
+     1871,
+     false
+    ],
+    [
+     154.427964,
+     "getCurrentPosition",
+     1302.3,
+     false
+    ],
+    [
+     154.4293,
+     "getCurrentPosition",
+     2382,
+     false
+    ],
+    [
+     154.454605,
+     "getCurrentPosition",
+     1979,
+     false
+    ],
+    [
+     154.456613,
+     "getVelocity",
+     2272.1,
+     false
+    ],
+    [
+     154.467849,
+     "getCurrentPosition",
+     1471.8,
+     false
+    ],
+    [
+     154.469357,
+     "getCurrentPosition",
+     1408.8,
+     false
+    ],
+    [
+     154.494342,
+     "getCurrentPosition",
+     1961.5,
+     false
+    ],
+    [
+     154.496327,
+     "getVelocity",
+     2177.3,
+     false
+    ],
+    [
+     154.508009,
+     "getCurrentPosition",
+     1446.1,
+     false
+    ],
+    [
+     154.509492,
+     "getCurrentPosition",
+     1316.9,
+     false
+    ],
+    [
+     154.534522,
+     "getCurrentPosition",
+     1491.6,
+     false
+    ],
+    [
+     154.536038,
+     "getVelocity",
+     2077,
+     false
+    ],
+    [
+     154.54229,
+     "getCurrentPosition",
+     1595.1,
+     false
+    ],
+    [
+     154.543923,
+     "getCurrentPosition",
+     1263.5,
+     false
+    ],
+    [
+     154.576815,
+     "getCurrentPosition",
+     1726.7,
+     false
+    ],
+    [
+     154.578566,
+     "getVelocity",
+     2750.7,
+     false
+    ],
+    [
+     154.585477,
+     "getCurrentPosition",
+     1706.3,
+     false
+    ],
+    [
+     154.587218,
+     "getCurrentPosition",
+     1361.5,
+     false
+    ],
+    [
+     154.612686,
+     "getCurrentPosition",
+     1429.8,
+     false
+    ],
+    [
+     154.614141,
+     "getVelocity",
+     2886.3,
+     false
+    ],
+    [
+     154.621272,
+     "getCurrentPosition",
+     1410.5,
+     false
+    ],
+    [
+     154.622721,
+     "getCurrentPosition",
+     1449.3,
+     false
+    ],
+    [
+     154.648337,
+     "getCurrentPosition",
+     1338.8,
+     false
+    ],
+    [
+     154.649702,
+     "getVelocity",
+     2045.8,
+     false
+    ],
+    [
+     154.667739,
+     "getCurrentPosition",
+     1393.6,
+     false
+    ],
+    [
+     154.669167,
+     "getCurrentPosition",
+     1420.7,
+     false
+    ],
+    [
+     154.693902,
+     "getCurrentPosition",
+     1338.2,
+     false
+    ],
+    [
+     154.695266,
+     "getVelocity",
+     2358.7,
+     false
+    ],
+    [
+     154.701738,
+     "getCurrentPosition",
+     1347.2,
+     false
+    ],
+    [
+     154.703119,
+     "getCurrentPosition",
+     1806.6,
+     false
+    ],
+    [
+     154.730767,
+     "getCurrentPosition",
+     1327.1,
+     false
+    ],
+    [
+     154.732118,
+     "getVelocity",
+     2204.7,
+     false
+    ],
+    [
+     154.74725,
+     "getCurrentPosition",
+     1484.3,
+     false
+    ],
+    [
+     154.74877,
+     "getCurrentPosition",
+     1299.7,
+     false
+    ],
+    [
+     154.775149,
+     "getCurrentPosition",
+     1311.3,
+     false
+    ],
+    [
+     154.776488,
+     "getVelocity",
+     2030.6,
+     false
+    ],
+    [
+     154.782568,
+     "getCurrentPosition",
+     1511.1,
+     false
+    ],
+    [
+     154.784116,
+     "getCurrentPosition",
+     1336.1,
+     false
+    ],
+    [
+     154.808833,
+     "getCurrentPosition",
+     1283.9,
+     false
+    ],
+    [
+     154.810144,
+     "getVelocity",
+     2077.5,
+     false
+    ],
+    [
+     154.816273,
+     "getCurrentPosition",
+     1926.8,
+     false
+    ],
+    [
+     154.818235,
+     "getCurrentPosition",
+     1223.3,
+     false
+    ],
+    [
+     154.852805,
+     "getCurrentPosition",
+     5923.2,
+     false
+    ],
+    [
+     154.858753,
+     "getVelocity",
+     4385.2,
+     false
+    ],
+    [
+     154.915633,
+     "getCurrentPosition",
+     1265.8,
+     false
+    ],
+    [
+     154.916931,
+     "getCurrentPosition",
+     1309.9,
+     false
+    ],
+    [
+     154.920134,
+     "getCurrentPosition",
+     1205.5,
+     false
+    ],
+    [
+     154.921368,
+     "getCurrentPosition",
+     1161.7,
+     false
+    ]
+   ]
+  },
+  {
+   "id": 4,
+   "name": "leftintake",
+   "type": "DcMotorEx",
+   "deviceClass": "DcMotorImplEx",
+   "connection": "USB (embedded); module 2; port 0",
+   "cacheReads": false,
+   "reads": 3606,
+   "writes": 3608,
+   "cacheHits": 0,
+   "cacheHitPct": 0,
+   "hardwareReads": 3606,
+   "redundantWrites": 3575,
+   "recentReadHz": 24,
+   "recentWriteHz": 24,
+   "avgReadHz": 23.4936,
+   "avgWriteHz": 23.2954,
+   "avgReadLatencyUs": 3794.9848,
+   "maxReadLatencyUs": 255451.318,
+   "avgWriteLatencyUs": 607.0089,
+   "maxWriteLatencyUs": 15090.835,
+   "totalIoMs": 15874.8034,
+   "ioSharePct": 20.1714,
+   "firstReadS": 1.4434,
+   "lastReadS": 154.8893,
+   "firstWriteS": 0.0352,
+   "lastWriteS": 154.8723,
+   "monitorReads": 292,
+   "monitorIoMs": 705.6602,
+   "ops": [
+    {
+     "op": "setPower",
+     "kind": "W",
+     "count": 3606,
+     "redundant": 3575,
+     "avgLatencyUs": 603.1467,
+     "minLatencyUs": 20.708,
+     "maxLatencyUs": 11701.668,
+     "avgHz": 23.4943,
+     "firstS": 1.4306,
+     "lastS": 154.8723
+    },
+    {
+     "op": "getVelocity",
+     "kind": "R",
+     "count": 3606,
+     "cacheHits": 0,
+     "avgLatencyUs": 3794.9848,
+     "minLatencyUs": 3336.375,
+     "maxLatencyUs": 255451.318,
+     "avgHz": 23.4936,
+     "firstS": 1.4434,
+     "lastS": 154.8893
+    },
+    {
+     "op": "setDirection",
+     "kind": "W",
+     "count": 1,
+     "redundant": 0,
+     "avgLatencyUs": 50.166,
+     "minLatencyUs": 50.166,
+     "maxLatencyUs": 50.166,
+     "avgHz": 0,
+     "firstS": 0.0352,
+     "lastS": 0.0352
+    },
+    {
+     "op": "setMode",
+     "kind": "W",
+     "count": 1,
+     "redundant": 0,
+     "avgLatencyUs": 15090.835,
+     "minLatencyUs": 15090.835,
+     "maxLatencyUs": 15090.835,
+     "avgHz": 0,
+     "firstS": 0.0356,
+     "lastS": 0.0356
+    }
+   ],
+   "recentEvents": [
+    [
+     153.633332,
+     "setPower",
+     4458.1,
+     true
+    ],
+    [
+     153.642746,
+     "getVelocity",
+     3556.3,
+     false
+    ],
+    [
+     153.694345,
+     "setPower",
+     2119.5,
+     true
+    ],
+    [
+     153.698634,
+     "getVelocity",
+     3566.2,
+     false
+    ],
+    [
+     153.732843,
+     "setPower",
+     36.2,
+     true
+    ],
+    [
+     153.732923,
+     "getVelocity",
+     3675.3,
+     false
+    ],
+    [
+     153.768463,
+     "setPower",
+     49.6,
+     true
+    ],
+    [
+     153.768648,
+     "getVelocity",
+     3609.7,
+     false
+    ],
+    [
+     153.803432,
+     "setPower",
+     34.4,
+     true
+    ],
+    [
+     153.803509,
+     "getVelocity",
+     3780.6,
+     false
+    ],
+    [
+     153.846423,
+     "setPower",
+     48.7,
+     true
+    ],
+    [
+     153.846515,
+     "getVelocity",
+     3676.5,
+     false
+    ],
+    [
+     153.888206,
+     "setPower",
+     31.2,
+     true
+    ],
+    [
+     153.88827,
+     "getVelocity",
+     3500.9,
+     false
+    ],
+    [
+     153.928631,
+     "setPower",
+     28,
+     true
+    ],
+    [
+     153.928692,
+     "getVelocity",
+     3547.3,
+     false
+    ],
+    [
+     153.966655,
+     "setPower",
+     35.6,
+     true
+    ],
+    [
+     153.966734,
+     "getVelocity",
+     3519,
+     false
+    ],
+    [
+     154.003433,
+     "setPower",
+     34.4,
+     true
+    ],
+    [
+     154.00351,
+     "getVelocity",
+     3831.3,
+     false
+    ],
+    [
+     154.040788,
+     "setPower",
+     29.5,
+     true
+    ],
+    [
+     154.040851,
+     "getVelocity",
+     3551.3,
+     false
+    ],
+    [
+     154.069738,
+     "setPower",
+     28.6,
+     true
+    ],
+    [
+     154.0698,
+     "getVelocity",
+     3503.5,
+     false
+    ],
+    [
+     154.103558,
+     "setPower",
+     29.8,
+     true
+    ],
+    [
+     154.10366,
+     "getVelocity",
+     3546.1,
+     false
+    ],
+    [
+     154.144142,
+     "setPower",
+     4833.8,
+     true
+    ],
+    [
+     154.153762,
+     "getVelocity",
+     3672.7,
+     false
+    ],
+    [
+     154.187915,
+     "setPower",
+     39.4,
+     true
+    ],
+    [
+     154.187999,
+     "getVelocity",
+     5086.1,
+     false
+    ],
+    [
+     154.227403,
+     "setPower",
+     2368,
+     true
+    ],
+    [
+     154.231974,
+     "getVelocity",
+     3932.5,
+     false
+    ],
+    [
+     154.265577,
+     "setPower",
+     47.3,
+     true
+    ],
+    [
+     154.265688,
+     "getVelocity",
+     3757.5,
+     false
+    ],
+    [
+     154.306868,
+     "setPower",
+     35.3,
+     true
+    ],
+    [
+     154.307002,
+     "getVelocity",
+     4983.4,
+     false
+    ],
+    [
+     154.346471,
+     "setPower",
+     126.6,
+     true
+    ],
+    [
+     154.346645,
+     "getVelocity",
+     4218.7,
+     false
+    ],
+    [
+     154.379818,
+     "setPower",
+     28,
+     true
+    ],
+    [
+     154.37988,
+     "getVelocity",
+     3416.6,
+     false
+    ],
+    [
+     154.412061,
+     "setPower",
+     28,
+     true
+    ],
+    [
+     154.412126,
+     "getVelocity",
+     3433.2,
+     false
+    ],
+    [
+     154.45901,
+     "setPower",
+     40,
+     true
+    ],
+    [
+     154.459096,
+     "getVelocity",
+     3953.3,
+     false
+    ],
+    [
+     154.49863,
+     "setPower",
+     37,
+     true
+    ],
+    [
+     154.49871,
+     "getVelocity",
+     3666.8,
+     false
+    ],
+    [
+     154.538238,
+     "setPower",
+     38.5,
+     true
+    ],
+    [
+     154.53832,
+     "getVelocity",
+     3680,
+     false
+    ],
+    [
+     154.581435,
+     "setPower",
+     36.5,
+     true
+    ],
+    [
+     154.581514,
+     "getVelocity",
+     3656.9,
+     false
+    ],
+    [
+     154.617173,
+     "setPower",
+     38.5,
+     true
+    ],
+    [
+     154.61726,
+     "getVelocity",
+     3602.1,
+     false
+    ],
+    [
+     154.654579,
+     "setPower",
+     4650.3,
+     true
+    ],
+    [
+     154.663756,
+     "getVelocity",
+     3694.8,
+     false
+    ],
+    [
+     154.697747,
+     "setPower",
+     36.2,
+     true
+    ],
+    [
+     154.697827,
+     "getVelocity",
+     3617.3,
+     false
+    ],
+    [
+     154.738965,
+     "setPower",
+     2194.5,
+     true
+    ],
+    [
+     154.743272,
+     "getVelocity",
+     3641.2,
+     false
+    ],
+    [
+     154.778642,
+     "setPower",
+     38.8,
+     true
+    ],
+    [
+     154.778726,
+     "getVelocity",
+     3551.3,
+     false
+    ],
+    [
+     154.812346,
+     "setPower",
+     37.6,
+     true
+    ],
+    [
+     154.812426,
+     "getVelocity",
+     3558.6,
+     false
+    ],
+    [
+     154.872305,
+     "setPower",
+     7288.5,
+     true
+    ],
+    [
+     154.889273,
+     "getVelocity",
+     3785.3,
+     false
+    ]
+   ]
+  },
+  {
+   "id": 5,
+   "name": "rightintake",
+   "type": "DcMotorEx",
+   "deviceClass": "DcMotorImplEx",
+   "connection": "USB (embedded); module 2; port 1",
+   "cacheReads": false,
+   "reads": 0,
+   "writes": 3608,
+   "cacheHits": 0,
+   "cacheHitPct": 0,
+   "hardwareReads": 0,
+   "redundantWrites": 3575,
+   "recentReadHz": 0,
+   "recentWriteHz": 24,
+   "avgReadHz": 0,
+   "avgWriteHz": 23.2944,
+   "avgReadLatencyUs": 0,
+   "maxReadLatencyUs": 0,
+   "avgWriteLatencyUs": 584.4498,
+   "maxWriteLatencyUs": 13917.751,
+   "totalIoMs": 2108.6948,
+   "ioSharePct": 2.6794,
+   "firstReadS": null,
+   "lastReadS": null,
+   "firstWriteS": 0.0353,
+   "lastWriteS": 154.8796,
+   "monitorReads": 586,
+   "monitorIoMs": 1814.5341,
+   "ops": [
+    {
+     "op": "setPower",
+     "kind": "W",
+     "count": 3606,
+     "redundant": 3575,
+     "avgLatencyUs": 580.9052,
+     "minLatencyUs": 11.083,
+     "maxLatencyUs": 11046.001,
+     "avgHz": 23.4941,
+     "firstS": 1.4369,
+     "lastS": 154.8796
+    },
+    {
+     "op": "setDirection",
+     "kind": "W",
+     "count": 1,
+     "redundant": 0,
+     "avgLatencyUs": 32.959,
+     "minLatencyUs": 32.959,
+     "maxLatencyUs": 32.959,
+     "avgHz": 0,
+     "firstS": 0.0353,
+     "lastS": 0.0353
+    },
+    {
+     "op": "setMode",
+     "kind": "W",
+     "count": 1,
+     "redundant": 0,
+     "avgLatencyUs": 13917.751,
+     "minLatencyUs": 13917.751,
+     "maxLatencyUs": 13917.751,
+     "avgHz": 0,
+     "firstS": 0.0508,
+     "lastS": 0.0508
+    }
+   ],
+   "recentEvents": [
+    [
+     152.213552,
+     "setPower",
+     23,
+     true
+    ],
+    [
+     152.248781,
+     "setPower",
+     23.9,
+     true
+    ],
+    [
+     152.282458,
+     "setPower",
+     23,
+     true
+    ],
+    [
+     152.332169,
+     "setPower",
+     34.1,
+     true
+    ],
+    [
+     152.385288,
+     "setPower",
+     23.9,
+     true
+    ],
+    [
+     152.440942,
+     "setPower",
+     25.1,
+     true
+    ],
+    [
+     152.480162,
+     "setPower",
+     22.8,
+     true
+    ],
+    [
+     152.519848,
+     "setPower",
+     24.5,
+     true
+    ],
+    [
+     152.563108,
+     "setPower",
+     4529,
+     true
+    ],
+    [
+     152.607951,
+     "setPower",
+     24.2,
+     true
+    ],
+    [
+     152.655551,
+     "setPower",
+     2221.6,
+     true
+    ],
+    [
+     152.715092,
+     "setPower",
+     18.7,
+     true
+    ],
+    [
+     152.750006,
+     "setPower",
+     17.2,
+     true
+    ],
+    [
+     152.778303,
+     "setPower",
+     17.2,
+     true
+    ],
+    [
+     152.812156,
+     "setPower",
+     23.3,
+     true
+    ],
+    [
+     152.850756,
+     "setPower",
+     25.7,
+     true
+    ],
+    [
+     152.900904,
+     "setPower",
+     23,
+     true
+    ],
+    [
+     152.95091,
+     "setPower",
+     23.6,
+     true
+    ],
+    [
+     153.008024,
+     "setPower",
+     24.5,
+     true
+    ],
+    [
+     153.049902,
+     "setPower",
+     22.5,
+     true
+    ],
+    [
+     153.099278,
+     "setPower",
+     4566,
+     true
+    ],
+    [
+     153.165347,
+     "setPower",
+     2226,
+     true
+    ],
+    [
+     153.214136,
+     "setPower",
+     34.7,
+     true
+    ],
+    [
+     153.261836,
+     "setPower",
+     35.6,
+     true
+    ],
+    [
+     153.309568,
+     "setPower",
+     23,
+     true
+    ],
+    [
+     153.344429,
+     "setPower",
+     23,
+     true
+    ],
+    [
+     153.389781,
+     "setPower",
+     22.8,
+     true
+    ],
+    [
+     153.432127,
+     "setPower",
+     23.3,
+     true
+    ],
+    [
+     153.474906,
+     "setPower",
+     23.6,
+     true
+    ],
+    [
+     153.513848,
+     "setPower",
+     23.6,
+     true
+    ],
+    [
+     153.555471,
+     "setPower",
+     23.6,
+     true
+    ],
+    [
+     153.588087,
+     "setPower",
+     23.3,
+     true
+    ],
+    [
+     153.637814,
+     "setPower",
+     4901.8,
+     true
+    ],
+    [
+     153.696489,
+     "setPower",
+     2114.6,
+     true
+    ],
+    [
+     153.732887,
+     "setPower",
+     23.3,
+     true
+    ],
+    [
+     153.76852,
+     "setPower",
+     24.2,
+     true
+    ],
+    [
+     153.803474,
+     "setPower",
+     23.6,
+     true
+    ],
+    [
+     153.84648,
+     "setPower",
+     23.3,
+     true
+    ],
+    [
+     153.888243,
+     "setPower",
+     17.5,
+     true
+    ],
+    [
+     153.928666,
+     "setPower",
+     17.2,
+     true
+    ],
+    [
+     153.966698,
+     "setPower",
+     23.9,
+     true
+    ],
+    [
+     154.003475,
+     "setPower",
+     23.6,
+     true
+    ],
+    [
+     154.040824,
+     "setPower",
+     17.2,
+     true
+    ],
+    [
+     154.069773,
+     "setPower",
+     17.5,
+     true
+    ],
+    [
+     154.103594,
+     "setPower",
+     56,
+     true
+    ],
+    [
+     154.148999,
+     "setPower",
+     4730.5,
+     true
+    ],
+    [
+     154.187962,
+     "setPower",
+     23.9,
+     true
+    ],
+    [
+     154.229795,
+     "setPower",
+     2146.1,
+     true
+    ],
+    [
+     154.265637,
+     "setPower",
+     34.4,
+     true
+    ],
+    [
+     154.30691,
+     "setPower",
+     23.3,
+     true
+    ],
+    [
+     154.346608,
+     "setPower",
+     25.1,
+     true
+    ],
+    [
+     154.379852,
+     "setPower",
+     18.4,
+     true
+    ],
+    [
+     154.412095,
+     "setPower",
+     16.9,
+     true
+    ],
+    [
+     154.459059,
+     "setPower",
+     24.8,
+     true
+    ],
+    [
+     154.498675,
+     "setPower",
+     23.6,
+     true
+    ],
+    [
+     154.538285,
+     "setPower",
+     23.6,
+     true
+    ],
+    [
+     154.58148,
+     "setPower",
+     23.3,
+     true
+    ],
+    [
+     154.61722,
+     "setPower",
+     25.7,
+     true
+    ],
+    [
+     154.659253,
+     "setPower",
+     4471.8,
+     true
+    ],
+    [
+     154.697791,
+     "setPower",
+     22.8,
+     true
+    ],
+    [
+     154.741182,
+     "setPower",
+     2056.3,
+     true
+    ],
+    [
+     154.778689,
+     "setPower",
+     23,
+     true
+    ],
+    [
+     154.812391,
+     "setPower",
+     23,
+     true
+    ],
+    [
+     154.879623,
+     "setPower",
+     9613.3,
+     true
+    ]
+   ]
+  },
+  {
+   "id": 6,
+   "name": "dropdownleft",
+   "type": "Servo",
+   "deviceClass": "ServoImplEx",
+   "connection": "USB (embedded); module 173; port 1",
+   "cacheReads": false,
+   "reads": 0,
+   "writes": 32,
+   "cacheHits": 0,
+   "cacheHitPct": 0,
+   "hardwareReads": 0,
+   "redundantWrites": 0,
+   "recentReadHz": 0,
+   "recentWriteHz": 0,
+   "avgReadHz": 0,
+   "avgWriteHz": 0.2061,
+   "avgReadLatencyUs": 0,
+   "maxReadLatencyUs": 0,
+   "avgWriteLatencyUs": 2753.5796,
+   "maxWriteLatencyUs": 3645.833,
+   "totalIoMs": 88.1145,
+   "ioSharePct": 0.112,
+   "firstReadS": null,
+   "lastReadS": null,
+   "firstWriteS": 0.0712,
+   "lastWriteS": 150.4649,
+   "monitorReads": 0,
+   "monitorIoMs": 0,
+   "ops": [
+    {
+     "op": "setPosition",
+     "kind": "W",
+     "count": 31,
+     "redundant": 0,
+     "avgLatencyUs": 2840.7865,
+     "minLatencyUs": 1336.708,
+     "maxLatencyUs": 3645.833,
+     "avgHz": 0.1995,
+     "firstS": 0.0714,
+     "lastS": 150.4649
+    },
+    {
+     "op": "setDirection",
+     "kind": "W",
+     "count": 1,
+     "redundant": 0,
+     "avgLatencyUs": 50.167,
+     "minLatencyUs": 50.167,
+     "maxLatencyUs": 50.167,
+     "avgHz": 0,
+     "firstS": 0.0712,
+     "lastS": 0.0712
+    }
+   ],
+   "recentEvents": [
+    [
+     0.071249,
+     "setDirection",
+     50.2,
+     false
+    ],
+    [
+     0.07141,
+     "setPosition",
+     2839.1,
+     false
+    ],
+    [
+     4.052561,
+     "setPosition",
+     3068.3,
+     false
+    ],
+    [
+     20.352438,
+     "setPosition",
+     3172.5,
+     false
+    ],
+    [
+     20.919086,
+     "setPosition",
+     3645.8,
+     false
+    ],
+    [
+     24.607347,
+     "setPosition",
+     3014.4,
+     false
+    ],
+    [
+     24.948425,
+     "setPosition",
+     1336.7,
+     false
+    ],
+    [
+     28.258972,
+     "setPosition",
+     2847.8,
+     false
+    ],
+    [
+     29.694435,
+     "setPosition",
+     2836.2,
+     false
+    ],
+    [
+     36.813221,
+     "setPosition",
+     3462.7,
+     false
+    ],
+    [
+     38.045616,
+     "setPosition",
+     2761.2,
+     false
+    ],
+    [
+     45.912233,
+     "setPosition",
+     3393.3,
+     false
+    ],
+    [
+     47.263395,
+     "setPosition",
+     2459.6,
+     false
+    ],
+    [
+     57.77744,
+     "setPosition",
+     2971.2,
+     false
+    ],
+    [
+     58.56553,
+     "setPosition",
+     3074.5,
+     false
+    ],
+    [
+     70.49161,
+     "setPosition",
+     2798,
+     false
+    ],
+    [
+     72.014573,
+     "setPosition",
+     3077.7,
+     false
+    ],
+    [
+     82.029599,
+     "setPosition",
+     2479.8,
+     false
+    ],
+    [
+     84.081976,
+     "setPosition",
+     3018.5,
+     false
+    ],
+    [
+     85.39659,
+     "setPosition",
+     2422.6,
+     false
+    ],
+    [
+     93.980263,
+     "setPosition",
+     3174.2,
+     false
+    ],
+    [
+     102.379311,
+     "setPosition",
+     3471.7,
+     false
+    ],
+    [
+     104.292393,
+     "setPosition",
+     3023.1,
+     false
+    ],
+    [
+     116.20764,
+     "setPosition",
+     2875.8,
+     false
+    ],
+    [
+     119.236555,
+     "setPosition",
+     2706.1,
+     false
+    ],
+    [
+     131.441505,
+     "setPosition",
+     3503.8,
+     false
+    ],
+    [
+     133.394693,
+     "setPosition",
+     2781.9,
+     false
+    ],
+    [
+     134.291217,
+     "setPosition",
+     2803.2,
+     false
+    ],
+    [
+     137.902147,
+     "setPosition",
+     3103.9,
+     false
+    ],
+    [
+     137.978955,
+     "setPosition",
+     1474.7,
+     false
+    ],
+    [
+     138.316287,
+     "setPosition",
+     1436.2,
+     false
+    ],
+    [
+     150.464913,
+     "setPosition",
+     3030.1,
+     false
+    ]
+   ]
+  },
+  {
+   "id": 7,
+   "name": "dropdownright",
+   "type": "Servo",
+   "deviceClass": "ServoImplEx",
+   "connection": "USB (embedded); module 2; port 4",
+   "cacheReads": false,
+   "reads": 0,
+   "writes": 32,
+   "cacheHits": 0,
+   "cacheHitPct": 0,
+   "hardwareReads": 0,
+   "redundantWrites": 0,
+   "recentReadHz": 0,
+   "recentWriteHz": 0,
+   "avgReadHz": 0,
+   "avgWriteHz": 0.2061,
+   "avgReadLatencyUs": 0,
+   "maxReadLatencyUs": 0,
+   "avgWriteLatencyUs": 4668.9732,
+   "maxWriteLatencyUs": 10460.043,
+   "totalIoMs": 149.4071,
+   "ioSharePct": 0.1898,
+   "firstReadS": null,
+   "lastReadS": null,
+   "firstWriteS": 0.0713,
+   "lastWriteS": 150.468,
+   "monitorReads": 0,
+   "monitorIoMs": 0,
+   "ops": [
+    {
+     "op": "setPosition",
+     "kind": "W",
+     "count": 31,
+     "redundant": 0,
+     "avgLatencyUs": 4818.5408,
+     "minLatencyUs": 2159.792,
+     "maxLatencyUs": 10460.043,
+     "avgHz": 0.1995,
+     "firstS": 0.0743,
+     "lastS": 150.468
+    },
+    {
+     "op": "setDirection",
+     "kind": "W",
+     "count": 1,
+     "redundant": 0,
+     "avgLatencyUs": 32.375,
+     "minLatencyUs": 32.375,
+     "maxLatencyUs": 32.375,
+     "avgHz": 0,
+     "firstS": 0.0713,
+     "lastS": 0.0713
+    }
+   ],
+   "recentEvents": [
+    [
+     0.071339,
+     "setDirection",
+     32.4,
+     false
+    ],
+    [
+     0.07431,
+     "setPosition",
+     4584.7,
+     false
+    ],
+    [
+     4.055687,
+     "setPosition",
+     4811,
+     false
+    ],
+    [
+     20.355667,
+     "setPosition",
+     5170.1,
+     false
+    ],
+    [
+     20.922808,
+     "setPosition",
+     5005.6,
+     false
+    ],
+    [
+     24.610507,
+     "setPosition",
+     4489.3,
+     false
+    ],
+    [
+     24.949809,
+     "setPosition",
+     2167.7,
+     false
+    ],
+    [
+     28.261872,
+     "setPosition",
+     4876.4,
+     false
+    ],
+    [
+     29.697331,
+     "setPosition",
+     4813.4,
+     false
+    ],
+    [
+     36.816757,
+     "setPosition",
+     5198.4,
+     false
+    ],
+    [
+     38.048428,
+     "setPosition",
+     4587,
+     false
+    ],
+    [
+     45.915701,
+     "setPosition",
+     5077,
+     false
+    ],
+    [
+     47.265904,
+     "setPosition",
+     4807,
+     false
+    ],
+    [
+     57.78047,
+     "setPosition",
+     4758.5,
+     false
+    ],
+    [
+     58.568681,
+     "setPosition",
+     5323.8,
+     false
+    ],
+    [
+     70.494467,
+     "setPosition",
+     4813.7,
+     false
+    ],
+    [
+     72.01771,
+     "setPosition",
+     4862.4,
+     false
+    ],
+    [
+     82.032124,
+     "setPosition",
+     4218.7,
+     false
+    ],
+    [
+     84.08507,
+     "setPosition",
+     5324.1,
+     false
+    ],
+    [
+     85.399057,
+     "setPosition",
+     4490.2,
+     false
+    ],
+    [
+     93.983493,
+     "setPosition",
+     10460,
+     false
+    ],
+    [
+     102.382842,
+     "setPosition",
+     5482.5,
+     false
+    ],
+    [
+     104.295476,
+     "setPosition",
+     4506.3,
+     false
+    ],
+    [
+     116.210574,
+     "setPosition",
+     4790.9,
+     false
+    ],
+    [
+     119.239319,
+     "setPosition",
+     4389.9,
+     false
+    ],
+    [
+     131.445084,
+     "setPosition",
+     5141.2,
+     false
+    ],
+    [
+     133.397542,
+     "setPosition",
+     4463.1,
+     false
+    ],
+    [
+     134.294082,
+     "setPosition",
+     4783.3,
+     false
+    ],
+    [
+     137.905315,
+     "setPosition",
+     5388,
+     false
+    ],
+    [
+     137.98049,
+     "setPosition",
+     2390.8,
+     false
+    ],
+    [
+     138.317768,
+     "setPosition",
+     2159.8,
+     false
+    ],
+    [
+     150.467985,
+     "setPosition",
+     6040.1,
+     false
+    ]
+   ]
+  },
+  {
+   "id": 8,
+   "name": "flower",
+   "type": "Servo",
+   "deviceClass": "ServoImplEx",
+   "connection": "USB (embedded); module 173; port 5",
+   "cacheReads": false,
+   "reads": 0,
+   "writes": 24,
+   "cacheHits": 0,
+   "cacheHitPct": 0,
+   "hardwareReads": 0,
+   "redundantWrites": 0,
+   "recentReadHz": 0,
+   "recentWriteHz": 0,
+   "avgReadHz": 0,
+   "avgWriteHz": 0.1531,
+   "avgReadLatencyUs": 0,
+   "maxReadLatencyUs": 0,
+   "avgWriteLatencyUs": 3000.3266,
+   "maxWriteLatencyUs": 4434.792,
+   "totalIoMs": 72.0078,
+   "ioSharePct": 0.0915,
+   "firstReadS": null,
+   "lastReadS": null,
+   "firstWriteS": 0.0799,
+   "lastWriteS": 150.3362,
+   "monitorReads": 0,
+   "monitorIoMs": 0,
+   "ops": [
+    {
+     "op": "setPosition",
+     "kind": "W",
+     "count": 23,
+     "redundant": 0,
+     "avgLatencyUs": 3129.3046,
+     "minLatencyUs": 2440.667,
+     "maxLatencyUs": 4434.792,
+     "avgHz": 0.1464,
+     "firstS": 0.0799,
+     "lastS": 150.3362
+    },
+    {
+     "op": "setDirection",
+     "kind": "W",
+     "count": 1,
+     "redundant": 0,
+     "avgLatencyUs": 33.833,
+     "minLatencyUs": 33.833,
+     "maxLatencyUs": 33.833,
+     "avgHz": 0,
+     "firstS": 0.0799,
+     "lastS": 0.0799
+    }
+   ],
+   "recentEvents": [
+    [
+     0.079864,
+     "setDirection",
+     33.8,
+     false
+    ],
+    [
+     0.079948,
+     "setPosition",
+     2716.3,
+     false
+    ],
+    [
+     19.507426,
+     "setPosition",
+     3017.6,
+     false
+    ],
+    [
+     20.302685,
+     "setPosition",
+     3390.6,
+     false
+    ],
+    [
+     27.432582,
+     "setPosition",
+     2755.4,
+     false
+    ],
+    [
+     28.256355,
+     "setPosition",
+     2565.8,
+     false
+    ],
+    [
+     35.816166,
+     "setPosition",
+     4389,
+     false
+    ],
+    [
+     36.680854,
+     "setPosition",
+     2834.7,
+     false
+    ],
+    [
+     44.895485,
+     "setPosition",
+     2440.7,
+     false
+    ],
+    [
+     45.818263,
+     "setPosition",
+     3003.9,
+     false
+    ],
+    [
+     56.631227,
+     "setPosition",
+     2725.6,
+     false
+    ],
+    [
+     57.60267,
+     "setPosition",
+     2834.1,
+     false
+    ],
+    [
+     69.391796,
+     "setPosition",
+     4332.1,
+     false
+    ],
+    [
+     70.379015,
+     "setPosition",
+     2799.7,
+     false
+    ],
+    [
+     81.010904,
+     "setPosition",
+     4434.8,
+     false
+    ],
+    [
+     81.933722,
+     "setPosition",
+     2813.1,
+     false
+    ],
+    [
+     101.414942,
+     "setPosition",
+     2812.5,
+     false
+    ],
+    [
+     102.375391,
+     "setPosition",
+     3853.5,
+     false
+    ],
+    [
+     115.003676,
+     "setPosition",
+     3220.6,
+     false
+    ],
+    [
+     116.113593,
+     "setPosition",
+     2929.5,
+     false
+    ],
+    [
+     130.329629,
+     "setPosition",
+     3072.7,
+     false
+    ],
+    [
+     131.282147,
+     "setPosition",
+     3152.3,
+     false
+    ],
+    [
+     149.383549,
+     "setPosition",
+     3147.7,
+     false
+    ],
+    [
+     150.336247,
+     "setPosition",
+     2731.8,
+     false
+    ]
+   ]
+  }
+ ],
+ "jvm": {
+  "heapUsedMb": {
+   "n": 2049,
+   "avg": 47.5659,
+   "min": 38.0761,
+   "max": 53.2795,
+   "std": 3.4326,
+   "last": 50.5776
+  },
+  "heapMaxMb": 512,
+  "cpuPctOfOneCore": {
+   "n": 2048,
+   "avg": 83.5364,
+   "min": 41.9194,
+   "max": 189.4493,
+   "std": 14.9747,
+   "last": 78.2181
+  },
+  "threads": 60,
+  "processors": 4
+ },
+ "monitor": {
+  "overheadMs": 15878.3023,
+  "overheadMsPerLoop": 4.4033,
+  "sampleReads": 3606,
+  "sampleReadMs": 8088.0131,
+  "sampleErrors": 0,
+  "eventsLogged": 43376,
+  "eventsDropped": 0,
+  "eventLogBytes": 1864221,
+  "eventLogLimitReached": false,
+  "queuedRowsDropped": 0,
+  "config": {
+   "cacheMaxAgeMs": 50,
+   "maxSampleReadsPerUpdate": 1,
+   "timeSeriesPeriodMs": 50,
+   "bulkCachingMode": "null"
+  }
+ }
+}

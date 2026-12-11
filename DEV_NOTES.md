@@ -17,6 +17,23 @@ Flywheel Agent Tuner, then a Human Tuner session, then `flywheel_fit.py compare`
 
 These notes keep history and evidence.
 
+**2026-12-10 (latest): Flywheel Autotuner grounded; the review loop below is gone** (Pranav: understand why the old tuner was
+inaccurate, what it thought vs what he reviewed, ground the whole system). Re-read of `20280610-011056` (45 reviewed bursts):
+- Self-review vs Pranav: 11/45 agree. 14 GOODs on bursts measured 90-160 slow; GOOD bursts measured *deeper* (-119 vs -96);
+  identical traces got opposite verdicts (34-38: -189, 2 contacts, 1489: GOOD, LOW, LOW, LOW). Only the target predicted the
+  verdict: GOOD 2/19 at 1467, 12/26 at 1489. With balls bunched the outcome is luck of the bunch, so per-burst reviews were noise.
+- Its ball speeds weren't per ball: 4 balls in ~0.15 s, observer `sameBall` 0.12 s merges them: 2-3 contacts, 21 bursts at 2.
+- It acted on every review: 26 knob trials vs 2 target moves; "TOO_LOW -> LAST_BALL_TOO_LOW" counted as progress; "FIXED" on any
+  GOOD; DONE on 4 GOOD in a row (~46% each: luck). Burst push hit its cap with no change in the dip.
+- TUNE: same gains differ 6-30% between step trials, the first (from rest) ~2x: one trial "3% better" kept noise, and the
+  from-rest baseline let the first knob look better.
+- Fix: TUNE warm-up + baseline twice (keep only past 3% and 1.5x noise); FEED on the wheel (spaced balls only); LEVEL from the
+  person's counts (IN/SHORT/LONG/WIDE, start at 0, no suggestion), sign test per 2 bursts, step halves on reversal, WIDE never
+  moves speed; VERIFY 3 bursts with an 80% Wilson interval. Removed `FlywheelDiagnosis`, `BurstEvidence`,
+  `FlywheelDiagnosisTest` (incl. `realSudoxEBurstIsOutOfPowerNotOnSpeed`), burst tuning, `AUTO_REVIEW`, `GOODS_TO_FINISH`.
+  `apply` moves the table only if LEVEL finished and refuses a session already applied. Sim: `FlywheelAgentTest` (11).
+- The three 12-10 entries below describe the removed loop.
+
 **2026-12-10: first sudoxE Flywheel Autotuner run applied** (`20280610-011056`, 46 bursts, DONE on 4 GOOD). Applied: gains,
 feedforward, wheel model, table +39. Not applied: burst push 1.2 / lift 0.2 (the dip was identical with them; motor already at full
 power). The run exposed 3 diagnosis bugs, fixed: shares were over the whole 2.5 s window (power read ~20% maxed, really ~95-100% of
@@ -85,11 +102,204 @@ unasked (CONTEXT.md duty 1); the match TeleOps stay the full system.
 **2026-12-08: `main` is back on the v1 flywheel** (Pranav: "for now we will use the v1 flywheel"). `Systems/Flywheel/*` and the
 flywheel/shot constants are exactly `6b43323` (one `shooter` motor, drag-free shot, `SHOT_RISE_INCHES` 48.58), comments stripped.
 The V2 turret, intake (2 motors), dropdown/FIArm split, match load and the agent/human/intake tuners stay, adapted: no first-ball
-trim, no `getBallSpeed`, no contact acceleration. The 12-06 notes below on two motors, ball physics and contact acceleration
+trim, no `getBallSpeed`, no contact acceleration (the last two came back 12-10). The 12-06 notes below on two motors, ball physics and contact acceleration
 describe branch `v2shooter`. `field_geometry.py` defaults to the drag-free arc when `SHOT_PHYSICS` is absent, `shot_video.py` to no
 contact correction; `sht-20280515` windows refreshed back to drag-free.
 - Then `FLYWHEEL_OBSERVER` turned on (Pranav). `flywheel_fit.py` now also fits open-loop runs and coast-downs (the Agent Tuner's
   identify steps), and the Agent Tuner logs the blocker so its balls are found.
+
+## 2026-12-11 — Flywheel "first high, last low": feed 860, table -30; ledger standing approval
+- `SHOOT_INTAKE_VELOCITY` 2300 -> 860, `FLYWHEEL_VELOCITIES` -30 (1459..1529), WIPTest intake on speed control (evolution F30).
+  The Flywheel Autotuner's FEED now starts at 860. Pranav gave standing approval for ledger entries (TESTING.md).
+
+## 2026-12-11 — WIPTests 01:07 / 01:12: flat battery, hub resets
+- Battery: rest voltage 12.0 -> 7.3 V within a run, 0.08-0.10 ohm battery+wiring (9-10 V median, 5.35 V low). Both runs ended in a
+  hub reset: a 0.3-0.6 s loop stall, then the turret count +114 / +122 deg -> exactly 0 and the flywheel reading 0. `TurretBase` now
+  keeps the angle through a reset (count ~0 after a >150 ms stall; `turret.hub_resets`); the flywheel guard covers the wheel.
+  `robot_log.py summary` prints a POWER line (time under 9 / 7 V, resets).
+- Healthy part: turret holds median 0.44-0.57 deg; 9-10 full-turn swings per 90 s of spinning; flywheel as F29 (FEED still due).
+
+## 2026-12-11 — Dropdown always down (Pranav)
+- "Intake dropdown always down, only comes up when we intake from a flower": `Dropdown.stateFor(fiArmDeployed)` everywhere (Intake,
+  WIPTest, autos' FIArm, Flywheel Autotuner/Manual Tuner, MatchLoad). Autos now start with it down (front 8.11 + back 7.62 = 15.7 in).
+
+## 2026-12-11 — Turret "settles off by different amounts"; flywheel FEED search; interpolation logging
+- Turret: evolution T20. Travel -175..+200; `TurretSafety` self re-arm + jam fence; `TurretAbsolute` home from the ELC's analog
+  output (`turretAbsolute`, analog input) calibrated by CALIBRATE (saved even when stopped with B after it); pull writes
+  `TURRET_ABSOLUTE_FRONT_VOLTS/SIGN`. Without the wire nothing changes.
+- Flywheel: FEED from a guess both ways (`FEED_VELOCITY` 1000 while untuned); Interpolation Tuner notes each point and
+  `robot_log.py interp` prints the table. Ledger: CodeInTheLoopTest swing end (pending).
+
+## 2026-12-11 — Relocalization and auto starts from the robot + field CAD (no tape)
+- Field CAD (first read): 141.17 in wall to wall, walls 1.42 in inside the code's 0/144 (`FIELD_WALL_INSET`). Robot CAD (pose = dropdown
+  down dead point): front 8.11 (Intake Dropdown plates; a lone "14mm Custom" spacer at 8.9 is a stray, its 5 twins sit at 6.61), side
+  7.65. Relocalization was (8.07, 10.23), now (9.07, 9.53) red; the 6 autos' back-on-wall START 7.62 -> 9.04 (blue 136.38 -> 134.96);
+  docs/autos/*.pp starts (stale 9.72/134.28) too. CELL y can't come from the CAD (HIVE arms tilt).
+
+## 2026-12-11 — Still "slightly off" after the pod fix: relocalization outline, aim marks, friction readout
+- 00:25 run: odometry fixed (turn leak ~0, 10.2 in / 1 deg after 190 s of driving). Battery fell to 5.90 V.
+- Relocalization pose isn't sudoxE-with-dropdown-down: 10.23 front is the 12-01 read; 12-11 CAD frame front 7.63; the CAD draws the
+  dropdown up with every part fastened (no hinge to turn), so its down reach needs a tape measure. Side 8.07 -> 7.65 (CAD).
+- WIPTest aim marks (gamepad 2 X/B trim, A mark; `shooter.aim_trim`, event "aim on target"); `robot_log.py aim-marks` fits
+  offset / ticks-per-deg / heading terms. Turret Autotuner now saves `kinetic_fitted` and `breakaway_first` (the clamp hid them).
+
+## 2026-12-11 — "Turret doesn't aim at one point": the strafe pod was reversed (odometry, not turret)
+- 00:08/23:45 WIPTests: relocalizations jumped 30-184 in (pose at y -65, x -115: off the field); heading only 2-15 deg. Stick right
+  read as moving left; turning in place read 28-30 in/s sideways = 2 x yPodOffset 6.55 x omega. `yPodDirection` -> REVERSED.
+  Everything on the pose was off: turret aim, shot distance, autos' paths. `robot_log.py summary` now prints the turn-in-place
+  leak (MISTAKES M12). The 00:08 run was the build before the turret lead (meta has no TURRET_FEED_LEAD_SECONDS).
+- Next run: relocalize in the corner, drive/turn/strafe, park back in the corner, relocalize: the jump is the drift left.
+
+## 2026-12-11 — Turret turn-stop overshoot: feedforward lead; flywheel dead-encoder guard; Sim turret fitted to sudoxE
+- Pranav: the turret tuning is good, keep improving it unasked (consent). Sim turret's speed/accel/coast/dead time fitted from logs
+  (evolution T18, TEST_LEDGER pending); `TURRET_FEED_LEAD_SECONDS` 0.12 on. Not yet run on the robot: check `robot_log.py summary`
+  "overshoot after the robot stops" (was median 9.6) on the next WIPTest.
+- 23:45 run: flywheel reading died at 130.5 s and the PID pushed full power blind for 50 s (F28): `FlywheelEncoderCheck`,
+  `flywheel.encoder_dead`, Driver Station "Flywheel encoder". Battery 8.56 V lowest (robot.md M3).
+
+## 2026-12-10 — "Turret turns too much": not ticks/deg (CAD + datasheet), overshoot on turn-stops
+- Pranav: corrects the right way, too far; get ticks/deg from the CAD (4000 CPR, not 8192). Checked: REALITY "Turret ticks/deg";
+  44.444 is right. The logs show 6-16 deg overshoot after the robot stops turning (evolution T16); `robot_log.py summary` now
+  reports it per run. Approach-brake tried in Sim, not shipped (no gain on a plant whose speed/accel aren't sudoxE's).
+
+## 2026-12-10 — WIPTest 23:25: turret still turned with the robot, first ball high / last low
+- Run was the old build (meta `TURRET_AIM_DIRECTION` 1.0): the -1 fix wasn't installed yet. Its own data agrees with -1: while the
+  robot turned the encoder moved -0.26x the robot's rate, which +1 reads as counter-rotating; Pranav saw it turn with the robot.
+  Installed (aim -1) after this read.
+- Flywheel: evolution F27 (balls closer than the wheel can recover; spacing, not gains). Intake encoder works (M10, WIPTest now
+  reads it). IntakeMotor got a dead-encoder fallback (`IntakeEncoderCheck`, `IntakeEncoderCheckTest`).
+
+## 2026-12-10 — WIPTest 23:00 read (installed build with these fixes at Pranav's request)
+- Flywheel: holds +-13 with power; the "worst" was the battery (evolution F26). (Said here the intake encoder read 0: wrong, WIPTest
+  never read it; MISTAKES M10.)
+- Turret: cutoff latched at 40 s after a soft stop at +27 deg and the turret rode with the robot for 6.5 min (evolution T14). The
+  latch stays automatic; gamepad 1 Y now re-arms it (`TurretSafety.rearm`, logged `turret.rearms`; a still-jammed turret is cut
+  again in 0.30 s, `TurretJamReplayTest`). The physical cause (slip or snag) still needs hands on the robot.
+- Installed (`installDebug`) with forward home, 0.3 deg stall cutoff, re-arm, adopted flywheel tuning, WIPTest logging.
+
+## 2026-12-10 — Turret "spins more and more with the robot": jams, stall cutoff, encoder slip suspected (WIPTest 22:45)
+- The run had TURRET_HOME_HEADING 180 while the turret started forward (fixed in the entry below): aims 180 deg off, but steady.
+- Code chain checked on the log: aim_raw moves opposite the heading (cancels it), the rate feedforward does too (robot +293 deg/s
+  -> turret feedforward -281 deg/s), the encoder follows its target, and the Pinpoint heading sign is right (right stick ->
+  negative omega in 73/82 loops; RobotCentricDrive right_x>0 = clockwise).
+- The turret jammed twice: 20.47 s (275 deg/s to dead still at -5.3 deg under -2.2 V), 27.6 s (-9.5 deg under -5.7 V for 3+ s).
+  The same stop at two encoder angles ~4 deg apart, in a region it crossed freely at 13.6 s -> the encoder likely slips against
+  the turret in fast swings (check the 18T / encoder set screws). A stuck turret turns with the robot, as described.
+- The dead-encoder cutoff never fired: "still" meant the exact same count, and the encoder flickered +-1 tick. Now "still" =
+  within `TURRET_FROZEN_ENCODER_STILL_DEGREES` (0.3) of where it last moved from; `TurretJamReplayTest` replays the log: the first
+  jam is cut at 20.75 s, nothing before. Dead-encoder Sim tests still pass (runs shorter: 117 deg mid-match, 47 from start).
+- Not settled from logs (no field-absolute turret angle): if the encoder is fine, re-run CALIBRATE (home forward now) to recheck
+  the aim direction.
+
+## 2026-12-10 — Turret home now faces forward (Pranav; cable chain re-centered on it)
+- `TURRET_HOME_HEADING_DEGREES` 180 -> 0: the aim (`Shooter`) subtracts it, so that is the whole aim fix. Travel stays +-200 deg
+  from home (cable re-centered, Pranav's answer), now 20 deg past straight back each way. Start every OpMode facing forward.
+- CALIBRATE: left/right marks are +-90 from the robot's front, so from home they are 90-H / -90-H; the aim direction now uses H
+  (it assumed H = 180). The earlier calibration (aim +1, encoder +1) stays valid: those are wiring, not where home is.
+- Notes below that say "straight back" for home are before this change.
+
+## 2026-12-10 — 3-wheel Flywheel Autotuner: balls undercounted; FEED by count; tuning adopted
+- Run 20280610-220149 (3 steel wheels): IDENTIFY accel 112/V, coast 1.05 V, lag 0.08 (session fit says 0.005), ks 0.61; TUNE kept
+  kp_far 0.101 -> 0.151 (past measured noise 0.278). FEED: every burst "3 of 4 balls" -> slowed the feed for nothing; Pranav: all 4
+  went in every time, dimed. Adopted at his call (`flywheel_agent.py apply`): gains, kv/ks, accel, coast, lag; no offset/feed
+  (LEVEL/FEED unfinished). `FLYWHEEL_BALL_DROP = 71` seeds the observer (was a guessed 95).
+- Cause and why it isn't "fixed" in the detector: evolution F24 (sensor limit; sweep found no setting right for 2 and 3 wheels).
+  FEED now uses the counts; bursts end on a quiet wheel. `FlywheelContactReplayTest` replays the real session through the real
+  observer (matches the robot's 3/3/3).
+- Side effects of pulling real turret gains into the Sim: stale Sim turret replaced by the measured one, which exposed and fixed
+  two turret bugs (evolution T12). `oldSystemMissesLikeTheVideo` now freezes the old system's config (ledger).
+
+## 2026-12-10 — First sudoxE Turret Autotuner run pulled and installed
+- 20280610-205838 (new build) DONE: calibration matched the code (44.672 vs 44.444 ticks/deg, aim +1, encoder +1), tuned gains
+  pulled into TunedConstants and installed (`installDebug`, at Pranav's request; RC app relaunched, no OpMode run).
+- The pull first wrote 44.672 into `TURRET_TICKS_PER_DEGREE`: a by-eye measurement replacing an exact 4000 x 4 / 360. Now
+  `TuningAnalyzer.turretCalibration` replaces ticks/deg only past 2% (like the tuner); aim/encoder signs always. Reinstalled.
+- 20280610-204931 was the old build (no CALIBRATE; stopped in step tuning): data only (evolution T10).
+- Calibration is set, so the match-load turret swing (+-170 deg) now runs in every tuner.
+
+## 2026-12-10 — Match load revamp: one Match Load Tuner, data-grounded duty
+- FlywheelLoadTuner and TurretLoadTuner deleted. `Tuners/Load/MatchLoadTuner` (group tuning) is the match TeleOp plus
+  `MatchLoadMeter`: duty, flywheel hold (0.6 s after feeds left out), turret holding/tracking, loop, battery, current,
+  voltage-filter fit. STOP saves /sdcard/FIRST/data/MatchLoadTuner/<time>/; `tools/match_load.py apply [--voltage]`.
+- Why one TeleOp tuner, not inside the match TeleOps: the voltage fit needs one extra hub read per loop (slows real matches);
+  not inside the autotuners: they hold the robot still, which is why a match load exists.
+- Duty from the 2028-05-14/15 match TeleOps (9 runs, 2317 s): intake on 0.729, ~6.5 s cycle (was 0.5 of 4 s); aim moving
+  0.59 at a median 56 deg/s over the whole travel (was: turret held still); current split intake 3.5 / flywheel 2.3 /
+  drive 2.0 / turret motion 0.55 A of 7.7 A. The drive is still not loaded (~2 A short of a match).
+- The turret load swings +-170 deg only once `TunedConstants.TURRET_CALIBRATION` is set (CALIBRATE pulled): on an
+  uncalibrated ticks/deg (4x off if the CPR is per cycle) that swing would be ~680 deg real.
+- The aim profile's inputs (0.32/0.32 s, 72 deg/s, 1.2) aren't what the meter reads (its 0.1 s rate window merges short
+  stills); AimProfileTest checks they measure like the logs. match_load.py scales them by measured/REF.
+- The turret voltage-compensation A/B is gone with TurretLoadTuner (compensation is decided off).
+
+## 2026-12-10 — Turret: handoff, pose hold, safety, calibration (Pranav: quadrature needs the handoff; turret points anywhere after auto)
+
+- **Root cause of "turret points in a random direction after auto"** (RobotLog 2028-05-15 134152/141055 Preload+Park ->
+  134314/141157 TeleOp): the auto's pose was right (14.8, 107.5) until its last frame, written at Stop, read (0, 0, 0) (the
+  Pinpoint zeroes after Stop) and `stopAll()` re-recorded the handoff from it. TeleOp started in the corner (it drove to y = -92),
+  aimed from there, and only a relocalization fixed it. `HandoffState` keeps the last believable pose (rejects exact 0,0,0 and
+  jumps faster than 200 in/s or 1080 deg/s); `HandoffTest` replays both real autos.
+- **Turret handoff back** (quadrature is relative): the auto hands its encoder offset; TeleOp `continueFrom` = raw count now +
+  offset (the hub keeps counting across OpModes), refused if past the travel (power cycle). Autos still zero at INIT.
+- **Pose hold:** TeleOp without an auto holds the turret home until a relocalization (`TURRET_WAIT_FOR_POSE`); DS says so.
+- Pedro's `PinpointLocalizer` sleeps 500 ms after its reset (default RECALIBRATE_IMU, keeps position), so TeleOp's `setPose` sticks.
+- **Swings** (34-48 s of 134314): full turns while the driver spun 250-450 deg/s back and forth. Probed on 32 traces: holding swings
+  during spins changes nothing (evolution T8); aim lead hurts (T8). Not changed.
+- **`TurretSafety`**: TurretBase's limits in one pure class the Sim runs (was copied in `TurretTuning`, `TurretScenario`); new fast
+  dead-encoder tier (T9) fixed the failing `deadEncoderIsCaught` without touching the test (ledger: the helper change).
+- **Turret Autotuner**: reversed encoder fixed not faulted; delay measured; CALIBRATE (jog + A at left/right/back) measures
+  ticks/deg, aim direction, home error, and stops (status `calibrated`) if the code is wrong; `TuningAnalyzer.turretCalibration`
+  pulls them into `TunedConstants.TURRET_TICKS_PER_DEGREE / TURRET_AIM_DIRECTION / TURRET_ENCODER_SIGN / TURRET_CALIBRATION`.
+  Jog: tap = short push (adapts), held = continuous (a constant jog couldn't land within 0.8 deg). `TurretCalibrationTest`: 1000 CPR
+  measured 11.14 (true 11.11), reversed encoder / aim found, right code goes on to DONE.
+
+## 2026-12-10 — Shots scatter: balls bunch; Flywheel Autotuner now tunes feed spacing
+
+Pranav: "shots are hella inconsistent and inaccurate, they go everywhere, fix it in the FlywheelAutotuner".
+- Evidence (RobotLog `20280610-011056-FlywheelAutotuner`, 46 bursts): first ball ~0.30 s after the blocker opens, then all 4 in
+  ~0.15-0.2 s; one dip of 170-230 ticks/s, below -60 for ~0.4 s. Ball 1 on speed, balls 2-4 50-200 slow, by how tight they bunch
+  (`-2 -120 -136` and `-2 +10 -5` on the same gains). Full power wins back ~30 ticks/s per 50 ms: no gain can, and the review
+  loop flipped knobs on that luck (evolution F15).
+- Pranav chose: tune feed spacing (slower shooting feed, a burst takes longer).
+- `FlywheelAgentEngine` FEED stage (`feedTune`, before burst tuning and reviews): bursts judge themselves, no review menu. Pass =
+  every loaded ball seen and within `BAND`, 2 bursts. Down x0.75 from `FEED_VELOCITY` until a pass (stop at `FEED_MIN` 500:
+  says out of power, keeps the best), then 2 geometric splits for the fastest pass. A fail ends a trial after 1 burst. Fire
+  timeout 5 s while feed tuning. Saves `feed_velocity`, `feed_tuned`, `burst_seconds`; channel `agent.feed_velocity`.
+- `IntakeConstants.SHOOT_INTAKE_VELOCITY` (2300 = unchanged until a run sets it): TeleOp intake `SHOOT` state (right + left
+  trigger), auto `shoot`, WIPTest (scaled to power). `flywheel_agent.py apply` writes it.
+- Sim (`feedTuningSpacesBunchedBalls`, interval 0.05 s at 2300 and ∝ 1/feed — assumed, the robot will show): 2300 sees 2 of 4
+  balls (worst 135) -> 782, all 4 within 22, 0.77 s a burst. `spacedFeedIsKept`: 2300 kept.
+- Check after a run: auto `SHOT_FEED_SECONDS` (2-4 s) must exceed `burst_seconds` + first contact.
+
+## 2026-12-10 — v2 observer plant + shot predictor on main (v1 flywheel)
+
+Pranav: bring the updated flywheel observer plant and the shot predictor to `main`, keeping the v1 flywheel; `v2shooter` untouched.
+- Ported from `v2shooter`: `FlywheelObserver` contact acceleration (`contactSeconds`, `contactWheelSpeed`, `contactAccel`,
+  `felt()`, `predict` = mean over the contact), `Flywheel.getBallSpeed/getBallSpeedIn`, `BallFlight` + `ShotSolver` + `CellGeometry`
+  (files as on `v2shooter`), `SHOT_PHYSICS` and the ball constants, Shooter/Blocker/auto `isReady` on ball speed, the new recording
+  channels, Sim include + tests, `field_geometry.py`/`shot_video.py` defaults.
+- Kept v1: one `shooter` motor, PIDVS gains, `ACCEL_PER_VOLT` 119.747, `COAST_VOLTS` 1.152, `FLYWHEEL_OBSERVER_LAG` 0, the table,
+  `SHOT_RISE_INCHES` 48.58. Not ported: `FlywheelActuator`/`shooter2`, `FLYWHEEL_FIRST_BALL_TRIM`.
+- `SHOT_TIMES_OF_FLIGHT` removed (never filled; `BallFlight` gives the time).
+- `FLYWHEEL_OBSERVER_LAG` 0 is right for sudoxE (evolution F16: fitted 0.000/0.005; the 35 ms is the old robot's). The Sim's
+  burst plant is the old robot's (reads ~35 ms late), so `contactSpeedIsWhatTheBallGets` sets lag 0.035 itself.
+- `TurretControllerTest.deadEncoderIsCaught` fails, same on the previous commit: not from this.
+
+## 2026-12-10 — Turret encoder back to quadrature
+
+The user's call: the ELC Encoder V2 runs in quadrature, not analog.
+- `turretEncoder` is now a motor-port encoder (`Utility/Encoder` on a `MonitoredDcMotorEx`). In the RC config, set it as a motor
+  on the free motor port (main uses 7 of 8: 4 drive, `shooter`, 2 intake) that the encoder is plugged into.
+- Relative, so `TurretBase` zeroes it at INIT with `Encoder.zero()`: a software offset, no `STOP_AND_RESET_ENCODER`, so a motor
+  on that port keeps its mode. **The turret must start exactly straight back.** An auto that ends off home hands TeleOp that
+  error (autos home at the end, so that's ~the hold tolerance).
+- Kept 4000 counts an encoder turn (datasheet CPR) and 44.44 ticks/deg. Check it: turn the turret 90° by hand, the "Turret
+  encoder" INIT line should read ~4000 ticks and ~90°. If it reads 1000, the CPR is in cycles: set
+  `ShooterConstants.TURRET_TICKS_PER_DEGREE = 4000.0 / 360`.
+- Direction: `TURRET_ENCODER_DIRECTION` (FORWARD). Turning the turret by hand toward +aim must count up.
+- Removed: `Utility/AnalogEncoder`, `TURRET_ANALOG_*`, the Turret Home Finder OpMode, the ±45° start window and the 45°-per-loop
+  unwrap limit (the hub counts edges itself).
+- The two entries below (12-06, 12-01) describe the analog setup and are superseded for the encoder.
 
 ## 2026-12-06 — Shots: backspin, drag and the wheel's acceleration
 
@@ -190,7 +400,7 @@ Done by the AGENTS.md rule "Porting the code to a new robot or CAD". CAD frame: 
 |---|---|---|---|---|
 | Drivetrain | 4× goBILDA 6000 rpm bare, 104 mm mecanum | geared to 108T hub gears | `DrivetrainConstants`, Pedro | Foresight constants are the old bot's: re-run Pedro tuning |
 | Odometry | Pinpoint, 2× 4-bar 32 mm pods | — | `xPodOffset −3.31`, `yPodOffset −6.55` | directions: Pinpoint tuner |
-| Turret | 2× Axon Max (CR), ELC Encoder V2 analog | 80T→20T, 18T→72T (net 1:1); encoder 4:1 | `TurretBase`, `AnalogEncoder` | done (12-06 entry below); range: see below |
+| Turret | 2× Axon Max (CR), ELC Encoder V2 quadrature | 80T→20T, 18T→72T (net 1:1); encoder 4:1 | `TurretBase`, `AnalogEncoder` | done (12-06 entry below); range: see below |
 | Flywheel | 2× goBILDA 6000 rpm bare | 20T→40T belts (2:1 down) | `Flywheel` (`shooter`, `shooter2`) | gains and table re-tune |
 | Feeder rollers | driven off the flywheel shaft | 40T→20T | none needed | — |
 | Hood | stationary hood | none | none | — |
@@ -262,7 +472,7 @@ Onshape `3db883199cbbc6a4de3fb1aa`, Main Assy, read on 12-06.
   direction, which these offsets don't use.
 - The pod directions are still the old bot's: run the Pinpoint tuner. The Foresight constants are the old bot's too.
 
-**Turret encoder: why it needs no homing, and the one rule it does need.**
+**Turret encoder: why it needs no homing, and the one rule it does need.** (Superseded 2026-12-10: quadrature now.)
 - The ELC Encoder V2 analog output is absolute over one turn of its own shaft (0-3.3 V, factory zero at the notch).
 - Measured from tooth edges:
   - the 72T is an external spur gear, tip radius 2.55 in (OD 5.1 in, module 1.75);
@@ -325,7 +535,7 @@ API on 12-01.
 - Travel stays ±200° from home, which is now 20° past straight *ahead*. The cable chain range wasn't checked in CAD.
 - Drive: 2× Axon Max with 80T hub gears → a 20T slip-fit gear (4× up), and an 18T on that shaft → the 72T turret gear
   (4× down). Net 1:1, as before.
-- Encoder: an **ELC Encoder V2 in analog mode** (East Loop Components; datasheet: 0-3.3 V over one shaft turn, 0 at the notch,
+- Encoder (superseded 2026-12-10, quadrature now): an **ELC Encoder V2 in analog mode** (East Loop Components; datasheet: 0-3.3 V over one shaft turn, 0 at the notch,
   quadrature 4000 CPR, 3.3-3.6 V supply) on the 18T shaft, so it turns 4 times per turret turn. It's on an analog port,
   still named `turretEncoder`, so set it as an Analog Input in the RC config.
   - `Utility/AnalogEncoder` turns the volts into a fraction of a turn and unwraps it (the shorter way round) into a continuous count
@@ -340,8 +550,7 @@ API on 12-01.
   - `TURRET_ENCODER_ANALOG = false` goes back to quadrature on a motor port.
   - **Absolute at INIT.** The output repeats every 90° of turret: the encoder sits on the 18T pinion's shaft, re-checked in CAD on
     12-01. So a reading alone can't tell 10° from 100°.
-    - `TURRET_ANALOG_HOME_VOLTS` is the volts with the turret exactly straight back. Measure it once on the "Turret encoder" INIT
-      line.
+    - `TURRET_ANALOG_HOME_VOLTS` was the volts with the turret exactly straight back.
     - With it set, `TurretBase` takes the angle that reads like that and is nearest to the hint: the auto's handoff if there is
       one, otherwise straight back.
     - So the turret only has to start **within 45° of straight back**, not exactly. An auto that ends with it anywhere still hands
@@ -1612,7 +1821,7 @@ bandwidth"):
 
 - **Problem:** a ball that reaches the flywheel during a speed dip (from vibration or the ball before it)
   leaves slower and flies a different arc.
-- **Shot gate** (`Systems/Flywheel/ShotGate`, used by the `Blocker` subsystem): left trigger opens the
+- **Shot gate** (`Systems/Flywheel/ShotGate`, used by the `Blocker` subsystem): right trigger opens the
   blocker only once the flywheel has been inside the enter band for `SHOT_GATE_DWELL`. It closes again when
   speed leaves the hold band (after `SHOT_GATE_MIN_OPEN`), or after `SHOT_GATE_PULSE` if metering is on.
   With the gate on and the flywheel off, the blocker stays shut. Off by default: `SHOT_GATE_ENABLED`.
@@ -1762,7 +1971,7 @@ Symptom: with everything running, the shooter twitches and shoots high. Not yet 
 - **`getCurrent()` isn't used for control.** Bus voltage is already the right thing to compensate for.
   Current is a separate hub transaction per read, and adding current feedback would mean retuning
   everything. HardwareMonitor sessions already log every motor's current for diagnosis.
-- **New `FlywheelLoadTuner`:** drive normally with the match controls while the flywheel holds
+- **New `FlywheelLoadTuner`** (deleted 2026-12-10: see Match Load Tuner): drive normally with the match controls while the flywheel holds
   `TARGET_VELOCITY`, then press BACK on gamepad 1. It reports speed error under load (average, RMS,
   worst over/under, % time too fast), RMS noise of the old measurement, loop times, and a voltage-filter
   fit from this run, using the flywheel hub's voltage read every loop. `FlywheelVoltageFilterTuner` now
@@ -1779,7 +1988,7 @@ Symptom: with everything running, the shooter twitches and shoots high. Not yet 
   by `TURRET_NOMINAL_VOLTS`, so gains keep their units. To compare, hold one target under load (drive
   plus intake) with it on, then off. The manual tuner doesn't run the drive, so that load comes from
   TeleOp, or from `TurretLoadTuner`. Retune with the setting you keep.
-- **`TurretLoadTuner`:** match controls on gamepad 1, turret holding `TARGET_OFFSET_DEGREES` from its
+- **`TurretLoadTuner`** (deleted 2026-12-10: see Match Load Tuner): match controls on gamepad 1, turret holding `TARGET_OFFSET_DEGREES` from its
   position at init (kept inside the software travel limits). Gamepad 2 A switches compensation, BACK
   finishes. It reports ON vs OFF: RMS and worst error, % time off target, RMS turret speed (shake), power
   reversals/s, RMS power, and hub voltage. It skips `SETTLE_SECONDS` after each switch. Degrees use

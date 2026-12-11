@@ -216,7 +216,7 @@ public class ShotGateTuner extends TeleOpBaseOpMode {
         if (controller2.aHasJustBeenPressed) useGate = !useGate;
         Stats stats = useGate ? gateOn : gateOff;
 
-        boolean trigger = controller1.left_trigger(GeneralConstants.TRIGGER_THRESHOLD);
+        boolean trigger = controller1.right_trigger(GeneralConstants.TRIGGER_THRESHOLD);
         boolean ready = gate.update(now, TARGET_VELOCITY, velocity, blockerOpen);
         boolean open = trigger && (!useGate || ready);
 
@@ -304,7 +304,7 @@ public class ShotGateTuner extends TeleOpBaseOpMode {
                 telemetry.addLine("Measuring vibration. Don't shoot yet.");
                 break;
             case SHOOTING:
-                telemetry.addLine("Shoot like in a match (left trigger fires, right trigger feeds).");
+                telemetry.addLine("Shoot like in a match (right trigger fires, left trigger feeds).");
                 telemetry.addLine("Gamepad 2: A = gate on/off, BACK = finish. Do several bursts with each.");
                 telemetry.addData("Gate", useGate ? "ON" : "OFF");
                 telemetry.addData("Shots counted off / on", "%d / %d", gateOff.shots, gateOn.shots);

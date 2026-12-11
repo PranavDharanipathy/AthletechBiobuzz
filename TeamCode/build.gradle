@@ -54,6 +54,7 @@ tasks.register('pullTuningData') {
             [remote: '/sdcard/FIRST/data/ShooterHyperTuning', file: 'gains.csv', pattern: /\/ShooterHyperTuning\/(\d{8}-\d{6})\/gains\.csv (\d+)/, local: rootProject.file('logs/ShooterHyperTuning')],
             [remote: '/sdcard/FIRST/data/FlywheelAgent/agent', file: 'plant.properties', pattern: /\/FlywheelAgent\/agent\/(\d{8}-\d{6})\/plant\.properties (\d+)/, local: rootProject.file('logs/FlywheelAgent/agent')],
             [remote: '/sdcard/FIRST/data/FlywheelAgent/human', file: 'plant.properties', pattern: /\/FlywheelAgent\/human\/(\d{8}-\d{6})\/plant\.properties (\d+)/, local: rootProject.file('logs/FlywheelAgent/human')],
+            [remote: '/sdcard/FIRST/data/MatchLoadTuner', file: 'result.properties', pattern: /\/MatchLoadTuner\/(\d{8}-\d{6})\/result\.properties (\d+)/, local: rootProject.file('logs/MatchLoadTuner')],
             [remote: '/sdcard/FIRST/data/RobotLog', file: 'frames.bin', pattern: /\/RobotLog\/(\d{8}-\d{6}-[A-Za-z0-9]+)\/frames\.bin (\d+)/, local: rootProject.file('logs/RobotLog')]
     ]
     doLast {

@@ -1,0 +1,31 @@
+identified: accel 112/V, kv 0.00466, ks 0.61 V, coast 1.05 V, lag 0.080 s, ball drop 151, contact 0.040 s, gap 0.13 s (identified); feedforward kv/ks set from it
+warm-up trial from rest: cost 2.174 (not used)
+baseline twice: 1.773 and 1.495 (noise 0.278): settle 0.35 s, overshoot 9, rise 0.38 s, hold 5.2 rms. A change must beat 1.217
+kp_far 0.1511: cost 1.169 vs 1.634 KEPT
+kp_close 0.1361: cost 1.195 vs 1.169 no (needs < 0.752)
+kp_close 0.07466: cost 2.220 vs 1.169 no (needs < 0.752)
+kd 0.0005265: cost 1.251 vs 1.169 no (needs < 0.752)
+kd 0.0002889: cost 2.199 vs 1.169 no (needs < 0.752)
+max_p 10.80: cost 2.294 vs 1.169 no (needs < 0.752)
+max_p 5.926: cost 1.535 vs 1.169 no (needs < 0.752)
+kp_far 0.1775: cost 1.963 vs 1.169 no (needs < 0.752)
+kp_far 0.1286: cost 1.583 vs 1.169 no (needs < 0.752)
+kp_close 0.1184: cost 1.167 vs 1.169 no (needs < 0.752)
+kp_close 0.08578: cost 1.725 vs 1.169 no (needs < 0.752)
+kd 0.0004583: cost 1.909 vs 1.169 no (needs < 0.752)
+kd 0.0003319: cost 2.043 vs 1.169 no (needs < 0.752)
+max_p 9.400: cost 1.424 vs 1.169 no (needs < 0.752)
+max_p 6.809: cost 2.125 vs 1.169 no (needs < 0.752)
+plain tuning done, cost 1.169: kp_far 0.1511, kp_close 0.1008, kd 0.0003900, max_p 8.00, kv 0.00466, ks 0.610, target offset +0, feed 2300
+burst 1: wheel saw 3 of 4 balls in 0.86 s (feed 2300), errors -22 -34 -23 (balls closer than the observer's sameBall merge: these errors are not per ball)
+feed 2300, burst 1/2: 3 of 4 balls seen, worst 34 (band 25): balls missing (bunched into one dip, or stalled)
+feed: out -> trying intake 1725
+burst 2: wheel saw 3 of 4 balls in 0.90 s (feed 1725), errors -3 -68 -11 (balls closer than the observer's sameBall merge: these errors are not per ball)
+feed 1725, burst 1/2: 3 of 4 balls seen, worst 68 (band 25): balls missing (bunched into one dip, or stalled)
+feed: out -> trying intake 1294
+burst 3: wheel saw 3 of 4 balls in 0.81 s (feed 1294), errors -9 -43 -34 (balls closer than the observer's sameBall merge: these errors are not per ball)
+feed 1294, burst 1/2: 3 of 4 balls seen, worst 43 (band 25): balls missing (bunched into one dip, or stalled)
+feed: out -> trying intake 971
+stored model vs the wheel all session: 17.9 ticks/s rms quiet, 21.7 in bursts
+fitted from the whole session: accel 108/V, kv 0.00444, ks 0.42 V, coast 2.78 V, lag 0.005 s, ball drop 71, contact 0.040 s, gap 0.23 s (identified) (fit 11704 samples, accel residual 272 ticks/s^2 rms, 363 coasting)
+saved plant: accel 112/V, kv 0.00466, ks 0.61 V, coast 1.05 V, lag 0.080 s, ball drop 71, contact 0.040 s, gap 0.23 s (identified) (identified)

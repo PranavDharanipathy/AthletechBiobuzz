@@ -1,6 +1,6 @@
 # Robot knowledge (everything but flywheel and turret)
 
-learned-through: 2026-12-10
+learned-through: 2026-12-11
 sources: logs/RobotLog, logs/HardwareMonitor, logs/TunerTeleOp, tuning-data/match-logs, tuning-data/match-reviews
 
 DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx ≈ Nov 2026). sudoxE: nothing run under code yet.
@@ -59,11 +59,21 @@ DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx �
   Tuned by Pranav 12-08 (`c1a70a1`): 2300, PDF {0.001, 0.00002, 0.00044}; ff alone = 1.01 power, so it runs flat out by design
   (max intake speed, no headroom to hold speed under load). Check git history before calling a tuner un-run.
 
+- **M3** [measured] WIPTest 23:45: battery 12.9 V at start, lowest 8.56 V (9-11 V under ~11-26 A while intaking): charge it before
+  tuning anything (F26, F28). Intake at power 1 read 2260 fresh, 500-900 later in the run (load + sag).
+
+- **M4** [measured] 12-11 01:07/01:12: a run on a nearly flat battery (rest 7.3 V late) ends in a hub reset that zeroes every
+  encoder count mid-run. Every tuning run starts on a fresh battery; the summary's POWER line says when one didn't.
+
 ## Sims
 - Profile 49/361 filled (DN 11-06). ESD coefficients are placeholders (only real: 470 Ω strap, 8 V hub minimum).
 - Limits: quasi-static wheel slip; reverse-braking draws ~2× stall; shot sims still model a removed hood.
 
 ## Cross-system
+- **X2** [CAD] The field is 141.17 in wall to wall, not 144: every "against the wall" pose was 1.42 in off (relocalization, auto
+  starts). Robot-on-wall poses = `FIELD_WALL_INSET` + the CAD outline in the pose's actual state (dropdown down: 8.11).
+- **X1** [measured] The turret aims from the pose: a reversed strafe pod (12-11, MISTAKES M12) made turns read as 13 in/rad of
+  sideways travel, so the pose ran off the field and the turret aimed at the goal from the wrong place. Aim complaints: pose first.
 - **X1** A feature that hurts the loop loses to everything else it helps (Blaze). Measure loop cost first.
 - **X2** Sims prove the math, not the robot: almost every feature is "builds, not run". A `sim` lesson stays `sim` until logs.
 - **X3** Vendor/guess numbers are wrong until measured (Pinpoint mm, Blaze Hz, turret 170°/s, linkage angles).
@@ -75,3 +85,5 @@ DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx �
 - **W3** Style: near-zero comments, `pranavfmt`, Java 8, terse docs. Token-cheap docs are a requirement, not a preference.
 - **W4** His choices win over agent preference even at a cost (self-contained autos, fast feeding, v1 flywheel for now).
 - **W5** Duties he shouldn't have to repeat live in CONTEXT.md (WIPTest, REALITY, EVOLUTION).
+- 2026-12-10: match load duty grounded in 2028-05-15 match logs (intake 0.73/6.5 s, turret aim moving 0.59 @ 56 deg/s); the turret
+  load moves like a match once calibrated. Tuned gains will see more sag than before: recheck after the first Match Load Tuner session.

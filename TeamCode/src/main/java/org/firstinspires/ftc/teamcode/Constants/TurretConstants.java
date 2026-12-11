@@ -15,7 +15,7 @@ public class TurretConstants {
             DcMotorSimple.Direction.FORWARD
     };
 
-    public static Encoder.Direction TURRET_ENCODER_DIRECTION = Encoder.Direction.FORWARD;
+    public static Encoder.Direction TURRET_ENCODER_DIRECTION = TunedConstants.TURRET_ENCODER_SIGN < 0 ? Encoder.Direction.REVERSE : Encoder.Direction.FORWARD;
 
     public static boolean TURRET_VOLTAGE_COMPENSATION = false;
 
@@ -50,15 +50,25 @@ public class TurretConstants {
     public static double TURRET_AIM_GATE_DWELL = 0.06;
     public static double TURRET_AIM_GATE_SMOOTHING = 0.05;
 
+    //ELC Encoder V2 quadrature on a motor port, on the 18T shaft (4 turns a turret turn)
     public static double TURRET_ENCODER_TICKS_PER_REV = 4000;
-    public static double TURRET_ANALOG_MIN_VOLTS = 0, TURRET_ANALOG_MAX_VOLTS = 3.3, TURRET_ANALOG_DEADBAND_TICKS = 5;
-    //volts with the turret straight back: 0 when the encoder's notch is on its white mark there
-    public static double TURRET_ANALOG_HOME_VOLTS = 0;
 
     public static double TURRET_HARD_LIMIT_MARGIN_DEGREES = 5;
     public static double TURRET_END_DECEL_DEGREES_PER_S2 = 900, TURRET_END_LAG_SECONDS = 0.12;
+    //after a cutoff: re-arms by itself once it has moved this far with no push (encoder alive = it was a jam); won't push back into
+    //the jam within FENCE of it until it has moved CLEAR away
+    //the ELC Encoder V2's "A" (analog, absolute) output on a hub analog port, RC config name; averaged at INIT
+    public static String TURRET_ABSOLUTE_DEVICE_NAME = "turretAbsolute";
+    public static int TURRET_ABSOLUTE_SAMPLES = 25;
+    //a loop this long with the hub's count back at ~0 = the hub reset (brownout)
+    public static double TURRET_HUB_RESET_GAP_MS = 150;
+    public static double TURRET_AUTO_REARM_DEGREES = 2, TURRET_JAM_FENCE_DEGREES = 3, TURRET_JAM_CLEAR_DEGREES = 10;
+    //turn-stop overshoot (evolution T16): lead the aim-rate feedforward by its change over the ~0.12 s delay. 0 = off.
+    //Sim on the fitted turret: overshoot 10.8 -> 4.6 deg mean (worst 15.8 -> 8.9), holding unchanged (TurretTurnStopTest)
+    public static double TURRET_FEED_LEAD_SECONDS = 0.12, TURRET_FEED_LEAD_FILTER = 0.6;
 
     public static double TURRET_FROZEN_ENCODER_OVER_BREAKAWAY_VOLTS = 0.5, TURRET_FROZEN_ENCODER_SECONDS = 0.3;
+    public static double TURRET_FROZEN_ENCODER_FAST_OVER_BREAKAWAY_VOLTS = 1.0, TURRET_FROZEN_ENCODER_FAST_SECONDS = 0.22, TURRET_FROZEN_ENCODER_STILL_DEGREES = 0.3;
     //the servos ignore commands for ~1.1 s after an OpMode starts (every log since 2028-05-07): no dead-encoder check until then
     public static double TURRET_SERVO_WAKE_SECONDS = 1.3;
     public static double TURRET_UNCOUNTED_OVER_BREAKAWAY_VOLTS = 1.0;

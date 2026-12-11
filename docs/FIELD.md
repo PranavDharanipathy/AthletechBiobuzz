@@ -5,7 +5,10 @@ official version, and measurements taken from it carry ±1 in. The figures are n
 govern.
 - Field CAD (Onshape): https://ftc-resources.firstinspires.org/ftc/archive/2027/field/field-cad, which redirects to
   document `a355e772e3d24813de7852ee`, workspace `f106353168f1f92100b81259`, element `95d1e1e442b4138cccaf2d73`. It needs
-  an Onshape login, so nothing here was read from it yet.
+  an Onshape login. Read 2026-12-11 (Pranav's login, API): tiles ±70.58 in from the center (141.17 in wall to wall; the walls sit
+  1.42 in inside the code's 0 / 144, `FieldConstants.FIELD_WALL_INSET`); perimeter outer ±71.75, 12.71 in tall; HIVE centers x
+  59.26 / 84.76 in the code frame; the CELLs ride the HIVE arms, so their y and height depend on the tilt (CAD: red scoring CELL
+  y 74.6-98.4, z 30.6-55.1; red audience y 51.9-75.7, z 43.7-68.2).
 - Re-extract the manual's figures: `python -I tools/manual_figures.py MANUAL.pdf` (they land in the git-ignored
   `tuning-data/manual-figures/`).
 - Code that uses these numbers: `tools/field_geometry.py` (the CELL model), `Constants/FieldConstants.java` (goal aim

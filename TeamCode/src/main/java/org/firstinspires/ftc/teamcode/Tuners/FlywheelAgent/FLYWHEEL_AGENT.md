@@ -14,47 +14,42 @@
 - Dashboard: every PIDVS gain, `VELOCITY`, `SHOOT` (blocker open + feeding), `RUN_INTAKE`, voltage filter, `TUNING_STAGE`. Match load runs turret + FIArm. No session files (the robot log + monitor still record).
 
 ## Flywheel Autotuner (`FlywheelAutotuner` + `FlywheelAgentEngine`, pure, Sim-tested)
-Does what a person did in the old Human Tuner (set speeds, change gains, fire bursts, judge recovery) plus everything below. You
-load balls and press gamepad 1 A (or `READY`) when asked, and review every review burst. Driver Station (monospace): a short
-panel (stage, wheel, each ball's speed error, what to do) with the review menu after every burst (a 5-line scrolling
-window, ^/v arrows, [n/7] position): DPAD up/down, Y submits; the cursor starts on
-what the speeds suggest. X toggles the full details (gains, model, decisions, load, files). Dashboard REVIEW + SUBMIT also works. Logs everything (temporal
-log, robot log, `model.*`, `load.*`) and at stop fits the wheel from the whole session (bursts excluded) next to IDENTIFY's fit.
-1. IDENTIFY (~12 s): open-loop power steps 0.35/0.6/0.85/0.5/0.7 with coasts, cut over 1.3x the shot speed. Feedforward kv/ks and the observer's accel/coast/lag come from the fit.
-2. TUNE: step trials (speed - 250 -> speed -> +100 -> speed) at the lowest and highest `FLYWHEEL_VELOCITIES` (cost = mean). Cost = settle up + 0.5 settle down + 0.3 rise + overshoot/60 + hold rms/10. One knob at a time (kp_far, kp_close, kd, max_p), x1.35 then x1.17, 3 rounds, kept only if 3% better. Which way first comes from the response: overshoot -> kp_close down / kd up; slow rise -> kp_far / max_p up; shaky hold -> kd / kp_close down.
-3. BURST TUNE (off by default, `SKIP_BURST_TUNE`; your diagnosed reviews do this job): each burst = load, A, spin until stable, fire `BALLS` (4: a full load, the most a robot may hold), then 1.5 s SETTLE. Burst cost = ball-speed rms / band +
-   overshoot after / 60 + settle time + your review (GOOD 0, EVERYTHING_INACCURATE 1, others 0.5): every burst waits for it. kp_close, kd, pre-kick, burst push one at a time, each judged on `BURST_REPEATS` (2) bursts,
-   kept only if 10% better; which way first from the burst (first ball hot -> down, last ball sags -> push up, scatter -> kd up).
-4. SHOOT: same bursts at the shot speed, logging each ball's speed error (the wheel just before it hit).
-5. REVIEW: waits for yours (`AUTO_REVIEW` on = uses its own from the ball speeds after 3 s, for the Sim). Done only after `GOODS_TO_FINISH` (4) GOOD in a
-   row (the panel counts them); no burst limit. Only you (or a video) can say a ball on speed flew high or low: its own review moves the controller, never the target offset. Classes (band `BAND`):
-   Each review is a symptom, not a score. `BurstEvidence` records what the wheel did (bias before firing, spin overshoot, error at
-   the open, sag depth, time past `p_switch`, time with P at `max_p`, time at full power, integral at open/peak/end, overshoot and
-   flips after, volts). `FlywheelDiagnosis` lists every cause that fits, strongest first, each with its fix:
-   - TOO_HIGH: on speed -> target down; fast -> kv high (bias before), integral holding it up, spin overshoot (kp_far down, kd up),
-     burst push/lift/pre-kick too strong, kp_close too hot.
-   - TOO_LOW: on speed -> target up; slow -> out of power (no gain helps: says so), kv low, ki_close too weak, sag fixes below.
-   - LAST_BALL_TOO_LOW: on speed -> burst lift; slow -> sag past `p_switch` onto the weaker kp_far (kp_far up / p_switch up), P
-     clamped at `max_p`, kp_close weak, burst push, integral absent, out of power.
-   - FIRST_BALL_TOO_HIGH: spin overshoot, fired too soon (`spin_settle` up), pre-kick, integral wound up (i_switch down); on speed ->
-     target down if later balls have room, else "v1 can't aim the first ball alone". FIRST_HIGH_AND_LAST_LOW: both + less kick/more push.
-   - EVERYTHING_INACCURATE: wheel steady -> not the flywheel (nothing changed); scattered -> hunting (kd up, kp_close down), windup
-     (ki_smash, i_switch down), kp_close too hot or too weak.
-   Shares are of the dip; per-ball speeds count only if every loaded ball was seen; sag reviews are judged on dip area. Motor maxed
-   -> raise the target. It tries the strongest untried cause and judges it on your next review: GOOD = fixed; same symptom clearly smaller = keep and push
-   further; clearly worse = undo, mark failed, next cause; unclear = keep pushing (one burst is noisy), 3 unclear = next cause;
-   opposite symptom = half back. Steps scale with how bad the symptom is. The panel shows "Thinking: <cause> -> <change>".
-   Sim (`reviewsAreDiagnosedAndFixedUntilFourGood`): gains x0.35, 4 balls 0.22 s apart -> kp_close weak found, pushed 0.025 ->
-   0.046 in 3 bursts, 4 GOOD, done in 7 bursts. `FlywheelDiagnosisTest` checks each symptom/evidence -> cause.
-- Saves every decision: `agent/<time>/plant.properties`, `result.properties`, `decisions.txt`. Put it in the code: `python -I tools/flywheel_agent.py apply [SESSION] --apply` (gains, feedforward, observer, pre-kick, burst push/lift into FlywheelConstants; offset onto `FLYWHEEL_VELOCITIES`).
+You load `BALLS` (4) and press gamepad 1 A when asked; after LEVEL/VERIFY bursts you COUNT where the balls went: IN / SHORT /
+LONG / WIDE (DPAD up/down row, left/right count, all start at 0, Y once they add up; dashboard `COUNT_*` + `SUBMIT`). X = details.
+1. IDENTIFY (~12 s): open-loop power steps with coasts -> kv/ks, observer accel/coast/lag. Re-run after any wheel/inertia change
+   (only these steps measure inertia; steady holds can't, evolution F23).
+2. TUNE: step trials (speed-250 -> speed -> +100 -> speed) at the table's lowest and highest speed. Cost = settle up + 0.5 settle
+   down + 0.3 rise + overshoot/60 + hold rms/10. Trial 1 (from rest) is a warm-up; the baseline runs twice and a knob change
+   (kp_far, kp_close, kd, max_p; x1.35 then x1.17) is kept only if it beats the baseline by 3% and 1.5x that noise.
+3. FEED (`FEED_TUNE`): the fastest intake-while-shooting whose balls all go IN by your count (WIDE allowed: aim) on 2 bursts
+   (from `FEED_VELOCITY`: the kept feed, or 1000 while it's still full speed; a pass goes x1/0.75 faster up to `INTAKE_VELOCITY`, a miss
+   x0.75 slower to `FEED_MIN`, then 2 splits. Sim: 806 in 6 counted bursts vs 782 in 9 from full). Not the wheel's ball count: it can't
+   separate every ball (3-wheel ball = 3-4 hub steps split over two readings; 2028-06-10 saw 3 of 4, `FlywheelContactReplayTest`).
+   A burst ends when the wheel is quiet 1 s after its last dip.
+4. LEVEL (`LEVEL_TUNE`): `LEVEL_BURSTS` (2) counted bursts per target. Misses >= 2 and >= 75% one side -> target 18 up (short) or
+   down (long), halved on reversal; else centered -> done. WIDE never moves speed. Max 8 blocks.
+5. VERIFY: `VERIFY_BURSTS` (3) counted bursts: score rate with an 80% Wilson interval; a quarter WIDE -> "aim, not speed".
+- Saves `agent/<time>/` plant, result (`level_done`, `feed_velocity`, `verify_*`, `trial_noise`), decisions. Into the code:
+  `python -I tools/flywheel_agent.py apply [SESSION] --apply` (gains, feedforward, observer; offset onto `FLYWHEEL_VELOCITIES` only
+  if LEVEL finished; feed into `SHOOT_INTAKE_VELOCITY`). Refuses a session already in CHANGES.md (the offset is relative).
 
-## Sim (`FlywheelAgentTest`, real `Flywheel` on the burst-sim wheel)
-- Identifies accel/kv/coast within 15/15/40% (true 165/0.00475/0.7 -> 146/0.00475/0.73).
-- Bad gains (kp x0.3): cost 1.95 -> 1.43. Two-motor wheel (accel x2): old gains oscillate (overshoot 130, hold 48 rms, cost 9.05); re-identified 284 of 330, tuned to 3.27.
-- Reviews from where the ball truly went: a +40 target error reaches GOOD inside the window; a 40-hot first ball on speed is called out, not chased.
+## Grounding: why the old review loop was wrong (2028-06-10, 45 reviewed bursts; DEV_NOTES 12-10)
+- Its ball speeds weren't per ball: balls 0.05 s apart, the observer merges contacts < `sameBall` (0.12 s): 2-3 of 4 seen.
+- Self-review agreed with the person 11/45. The person's GOOD bursts had deeper measured dips (-119 vs -96); same wheel trace,
+  opposite verdicts (34-38). Only the target predicted it: GOOD 2/19 at 1467, 12/26 at 1489.
+- It reacted to every single review (26 knob trials, 2 target moves), called a label change progress, "FIXED" on any GOOD, and
+  stopped on 4 GOOD in a row (likely by luck at 46%). Burst push went to its 1.2 cap with no change in the dip.
+- Step trials: same gains differ 6-30% trial to trial, and the from-rest trial is ~2x: "3% better once" kept noise.
+- So: speed knobs only where the wheel measures them (spaced balls), the target only from counted outcomes in blocks, decisions
+  only past measured noise, and a stop rule with a confidence interval. Gone: `FlywheelDiagnosis`, `BurstEvidence`, burst tuning.
+
+## Sim (`FlywheelAgentTest`, real `Flywheel` on the burst-sim wheel; a counting person with miscounts/wide balls)
+- Identifies accel/kv/coast within 15/15/40%. Bad gains (kp x0.3) tuned well under the twice-run baseline.
+- June-10 replay (0.05 s apart, table 40 low): feed 2300 -> 782, target +35, 12/12 in, 18 bursts. Centered + 25% miscounts:
+  stays put. 40% wide: speed unmoved, says aim. No counts for 2 min: still waiting.
 
 ## After an Autotuner session: is the PID right? (agents do this)
 1. Build with the robot on adb (pulls the robot log + session). `python -I tools/flywheel_fit.py fit RUN` (fits the Sim wheel) and `compare RUN`: code / Sim / agent models flown open-loop on the real volts, bias per regime (spin-up, hold, slow-down, coast, ball) with the likely wrong parameter.
 2. Fix the worst-regime model first, re-fit, re-run `FlywheelBurstTest` + `FlywheelAgentTest`: the Sim must reproduce the real session before any controller change is trusted.
 3. A new control feature only if the logs show a limit the gains can't reach (SYSTEM_EVOLUTION.md): switchable, sim-tested, then the robot decides.
-- 2026-12-06 on the old one-motor logs: hold within 9 ticks/s, spin-up model 37 slow (8 windows), code ball drop too big (+16), Sim's +8. sudoxE (two motors) has no logs yet: every model and gain is the old robot's, so run the Agent Tuner first.
+- 2026-12-06 on the old one-motor logs: hold within 9 ticks/s, spin-up model 37 slow (8 windows), code ball drop too big (+16), Sim's +8.

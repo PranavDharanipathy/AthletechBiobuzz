@@ -1,7 +1,7 @@
 {
   "version": "2.0.0",
   "startPoint": {
-    "x": 134.28,
+    "x": 134.96,
     "y": 78,
     "headingDeg": 180,
     "locked": false

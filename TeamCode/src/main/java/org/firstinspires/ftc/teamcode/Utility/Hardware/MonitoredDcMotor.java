@@ -173,7 +173,7 @@ public class MonitoredDcMotor extends MonitoredDevice<DcMotor> implements DcMoto
         long t0 = tracker.start();
         device.setTargetPosition(position);
         tracker.v(position);
-        tracker.write(HwOp.SET_TARGET_POSITION, t0, hasTargetPosition && position == lastTargetPosition, busySlot);
+        tracker.write(HwOp.SET_TARGET_POSITION, t0, hasTargetPosition && position == lastTargetPosition, busySlot); //exact ok: same command written again
         lastTargetPosition = position;
         hasTargetPosition = true;
     }

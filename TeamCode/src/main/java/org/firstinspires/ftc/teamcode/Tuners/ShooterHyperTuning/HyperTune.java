@@ -300,7 +300,7 @@ public final class HyperTune {
                     holdErr += w * error * dt;
                     holdTime += dt;
                     if (lastVolts * volts < 0) holdFlips += w;
-                    if (lastPos == lastPos && position != lastPos) {
+                    if (lastPos == lastPos && position != lastPos) { //exact ok: swing scoring, a 1-count flicker is a 0.02 deg swing
                         double d = Math.signum(position - lastPos);
                         if (d != dir) {
                             if (ext == ext && Math.abs(lastPos - ext) > swing) holdSwings += w;
@@ -342,7 +342,7 @@ public final class HyperTune {
         public static final String[] BALL_COLUMNS = {
                 "t", "burst", "ball", "since_press", "since_last_ball", "speed_error", "window_below", "window_above", "speed_score",
                 "dip", "recovery_s", "turret_error_deg", "aim_allowed_deg", "aim_score", "ball_score", "predicted_in", "limited_by_aim",
-                "aim_rate_dps", "distance", "robot_speed", "omega_dps", "x", "y", "heading_deg", "battery", "probe", "left_trigger", "right_trigger"
+                "aim_rate_dps", "distance", "robot_speed", "omega_dps", "x", "y", "heading_deg", "battery", "probe", "shoot_trigger", "intake_trigger"
         };
         public static final String[] BURST_COLUMNS = {
                 "t_press", "burst", "held_trigger_s", "press_to_first_ball", "balls", "predicted_in", "mean_ball_score", "worst_ball_score",
@@ -351,7 +351,7 @@ public final class HyperTune {
 
         public double cellHalfWidth = 10 - 1.4, recoveredBand = 30, recoveredTime = 0.15, ballTimeout = 1.5, afterRelease = 0.8, triggerThreshold = 0.2;
 
-        public double now, leftTrigger, rightTrigger, target, raw, contactError = Double.NaN, windowBelow, windowAbove;
+        public double now, shootTrigger, intakeTrigger, target, raw, contactError = Double.NaN, windowBelow, windowAbove;
         public double turretErrorDeg, aimRateDps, distance, robotSpeed, omegaDps, x, y, headingDeg, battery, probe, gateHeldTotal;
         public int contacts;
         public boolean feeding;
@@ -369,7 +369,7 @@ public final class HyperTune {
         public int update() {
 
             int ready = 0;
-            boolean nowPressed = leftTrigger > triggerThreshold;
+            boolean nowPressed = shootTrigger > triggerThreshold;
             if (nowPressed && !pressed) {
                 if (inBurst) ready |= finishBall() | finishBurst();
                 startBurst();
@@ -477,8 +477,8 @@ public final class HyperTune {
             ballRow[k++] = headingDeg;
             ballRow[k++] = battery;
             ballRow[k++] = probe;
-            ballRow[k++] = leftTrigger;
-            ballRow[k] = rightTrigger;
+            ballRow[k++] = shootTrigger;
+            ballRow[k] = intakeTrigger;
             if (firstBall != firstBall) firstBall = now;
             lastBall = now;
             lastRecovery = Double.NaN;

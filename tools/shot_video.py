@@ -281,7 +281,7 @@ def contact_seconds():
     """FlywheelConstants.FLYWHEEL_CONTACT_SECONDS: how long a ball rides the wheel"""
     path = os.path.join(ROOT, 'TeamCode', 'src', 'main', 'java', 'org', 'firstinspires', 'ftc', 'teamcode', 'Constants', 'FlywheelConstants.java')
     m = re.search(r'FLYWHEEL_CONTACT_SECONDS\s*=\s*([0-9.]+)', open(path, encoding='utf-8').read())
-    return float(m.group(1)) if m else 0.0
+    return float(m.group(1)) if m else 0.04
 
 
 def contact_speed(t, raw, i, span=0.15):

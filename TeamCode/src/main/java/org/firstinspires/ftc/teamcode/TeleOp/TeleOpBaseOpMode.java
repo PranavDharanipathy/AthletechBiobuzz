@@ -90,8 +90,10 @@ public abstract class TeleOpBaseOpMode extends OpMode {
         });
         telemetry.addData("Start", () -> AutoHandoff.lastResult);
         telemetry.addData("Log", () -> recorder != null ? recorder.status() : "off");
-        telemetry.addData("Turret", () -> !TurretConstants.TURRET_ENABLED ? "DISABLED (TurretConstants.TURRET_ENABLED)" : turret.isEncoderFrozen() ? "STOPPED: encoder not changing under a push (check its cable). Restart the OpMode" : shooter.isTurretLocked() ? "LOCKED at 0 (gamepad 1 Y to aim again)" : "aiming (gamepad 1 Y locks it at 0)");
+        telemetry.addData("Turret", () -> !TurretConstants.TURRET_ENABLED ? "DISABLED (TurretConstants.TURRET_ENABLED)" : turret.isEncoderFrozen() ? "STOPPED: pushed but not moving (jammed, or encoder cable). Free it, then gamepad 1 Y re-arms" : shooter.isTurretLocked() ? "LOCKED at 0 (gamepad 1 Y to aim again)" : !shooter.isPoseKnown() ? "HOLDING HOME: pose unknown (no auto). Relocalize (gamepad 1 PS) to aim" : "aiming (gamepad 1 Y locks it at 0)");
         telemetry.addData("Turret encoder", turret::encoderStatus);
+        telemetry.addData("Flywheel encoder", () -> flywheel != null && flywheel.isEncoderDead() ? "NO READING (cable / battery): running feedforward only, speed not checked" : "ok");
+        telemetry.addData("Intake encoder", () -> intake != null && intake.isEncoderDead() ? "NO COUNTS (leftintake cable): running feedforward only" : "ok");
         telemetry.addData("Relocalize (gamepad 1 PS/guide)", () -> (controller1.curr_main_button ? "button DOWN" : "button up") + ", done " + shooter.getRelocalizations() + "x, to the " + Garden.forAlliance(alliance.getAlliance()) + " GARDEN corner");
     }
 
@@ -152,6 +154,7 @@ public abstract class TeleOpBaseOpMode extends OpMode {
 
         fromAuto = AutoHandoff.take();
         turret = new TurretBase(hardwareMap);
+        if (AutoHandoff.turretFresh()) AutoHandoff.lastResult += "; turret " + turret.continueFrom(AutoHandoff.state);
 
         controller1 = new BetterGamepad(gamepad1);
         controller2 = new BetterGamepad(gamepad2);
@@ -164,7 +167,7 @@ public abstract class TeleOpBaseOpMode extends OpMode {
         RobotRecording.pose(recorder, follower);
         RobotRecording.turret(recorder, turret);
         RobotRecording.flywheel(recorder, flywheel);
-        RobotRecording.intakeMotor(recorder, intake);
+        RobotRecording.intakeMotor(recorder, intake); //read by: each OpMode's loop (Intake.update, MatchLoad, intake.update)
         RobotRecording.fiArm(recorder, fiArm);
         RobotRecording.dropdown(recorder, dropdown);
     }

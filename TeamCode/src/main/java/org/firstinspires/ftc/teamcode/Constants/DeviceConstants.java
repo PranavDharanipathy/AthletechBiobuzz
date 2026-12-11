@@ -17,7 +17,7 @@ public class DeviceConstants {
 
     public static String leftTurretCRServoDeviceName = "lturret";
     public static String rightTurretCRServoDeviceName = "rturret";
-    public static String turretEncoderDeviceName = "turretEncoder";
+    public static String turretEncoderDeviceName = "lf";
 
     public static String limelightCameraDeviceName = "ll";
 

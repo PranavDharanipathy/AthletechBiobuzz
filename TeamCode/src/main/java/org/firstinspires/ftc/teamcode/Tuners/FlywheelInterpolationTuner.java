@@ -8,6 +8,7 @@ import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.Field.Garden;
 import org.firstinspires.ftc.teamcode.Field.Goal;
@@ -68,14 +69,14 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         telemetry.addLine("FLYWHEEL INTERPOLATION TUNER (" + ALLIANCE + " goal)");
         telemetry.addLine();
         telemetry.addLine("Before START:");
-        telemetry.addLine(" - Turret pointing straight back (that's its home).");
+        telemetry.addLine(" - Turret pointing straight forward (that's its home).");
         telemetry.addLine(" - Balls out of the way of the flywheel.");
         telemetry.addLine();
         telemetry.addLine("After START:");
         telemetry.addLine(" 1. Drive into the " + ALLIANCE + " GARDEN corner: front against the GARDEN's wall, side against the other wall.");
         telemetry.addLine(" 2. Press the MAIN button (PS / guide) to localize. Only then does it aim and spin up.");
-        telemetry.addLine(" 3. Drive to a spot and stop. Same controls as the match: RIGHT TRIGGER intake, RIGHT BUMPER reverse,");
-        telemetry.addLine("    LEFT BUMPER (hold) FIArm down, LEFT TRIGGER (hold) opens the blocker to shoot. Turret aims itself.");
+        telemetry.addLine(" 3. Drive to a spot and stop. Same controls as the match: LEFT TRIGGER intake, RIGHT BUMPER reverse,");
+        telemetry.addLine("    LEFT BUMPER (hold) FIArm down, RIGHT TRIGGER (hold) opens the blocker to shoot. Turret aims itself.");
         telemetry.addLine(" 4. DPAD LEFT/RIGHT: speed -/+ " + VELOCITY_STEP + " (or FLYWHEEL_VELOCITY on the Dashboard) until shots land in the middle of the CELL.");
         telemetry.addLine(" 5. DPAD UP records (distance, speed), robot still. DPAD DOWN removes the last one.");
         telemetry.addLine(" 6. Repeat from close to far (more points = better fit). Y shows the table to copy into ShooterConstants.");
@@ -126,6 +127,7 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         else if (controller1.dpad_downHasJustBeenPressed && !distances.isEmpty()) {
             distances.remove(distances.size() - 1);
             velocities.remove(velocities.size() - 1);
+            Recorder.note("interp", "removed last", distances.size());
             note = "removed the last point";
         }
 
@@ -155,6 +157,7 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         }
         distances.add(distance);
         velocities.add(FLYWHEEL_VELOCITY);
+        Recorder.note("interp", "point " + Math.round(FLYWHEEL_VELOCITY), distance);
         note = String.format(Locale.US, "recorded %.1f in -> %.0f ticks/s (%d points)", distance, FLYWHEEL_VELOCITY, distances.size());
     }
 

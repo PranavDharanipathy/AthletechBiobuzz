@@ -80,7 +80,7 @@ public class FIArm extends Subsystem {
     public static FIArmState stateFor(BetterGamepad controller1) {
 
         if (controller1.left_bumper()) return FIArmState.DEPLOY;
-        return controller1.left_trigger(GeneralConstants.TRIGGER_THRESHOLD) ? FIArmState.SHOOT : FIArmState.RETRACT;
+        return controller1.right_trigger(GeneralConstants.TRIGGER_THRESHOLD) ? FIArmState.SHOOT : FIArmState.RETRACT;
     }
 
     @Override

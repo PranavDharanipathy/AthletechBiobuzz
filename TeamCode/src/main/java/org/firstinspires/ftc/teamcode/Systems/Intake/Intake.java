@@ -45,6 +45,7 @@ public class Intake extends Subsystem {
 
     public enum IntakeState {
         INTAKE(IntakeConstants.INTAKE_VELOCITY),
+        SHOOT(Double.NaN),
         REVERSE_INTAKE(IntakeConstants.REVERSE_INTAKE_VELOCITY),
         IDLE(0);
 
@@ -55,7 +56,7 @@ public class Intake extends Subsystem {
         }
 
         public double getVelocity() {
-            return velocity;
+            return this == SHOOT ? IntakeConstants.SHOOT_INTAKE_VELOCITY : velocity;
         }
     }
 
@@ -98,8 +99,8 @@ public class Intake extends Subsystem {
     @Override
     public void update() {
 
-        if (controller1.right_trigger(TRIGGER_THRESHOLD)) {
-            setState(IntakeState.INTAKE);
+        if (controller1.left_trigger(TRIGGER_THRESHOLD)) {
+            setState(controller1.right_trigger(TRIGGER_THRESHOLD) ? IntakeState.SHOOT : IntakeState.INTAKE);
         }
         else if (controller1.right_bumper()) {
             setState(IntakeState.REVERSE_INTAKE);
@@ -110,7 +111,7 @@ public class Intake extends Subsystem {
 
         FIArm.FIArmState armState = FIArm.stateFor(controller1);
         Dropdown drop = ((Intake) intake).getDropdown();
-        if (drop != null) drop.setState(state == IntakeState.IDLE || armState == FIArm.FIArmState.DEPLOY ? Dropdown.DropdownState.UP : Dropdown.DropdownState.DOWN);
+        if (drop != null) drop.setState(Dropdown.stateFor(armState == FIArm.FIArmState.DEPLOY));
 
         FIArm arm = ((Intake) intake).getFIArm();
         if (arm != null) arm.setState(armState);

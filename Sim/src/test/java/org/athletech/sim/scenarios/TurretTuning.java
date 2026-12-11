@@ -5,6 +5,7 @@ import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
 import org.firstinspires.ftc.teamcode.Systems.Turret.TurretController;
 import org.firstinspires.ftc.teamcode.Systems.Turret.TurretRoute;
+import org.firstinspires.ftc.teamcode.Systems.Turret.TurretSafety;
 import org.junit.Assume;
 import org.junit.Test;
 
@@ -67,30 +68,18 @@ public class TurretTuning {
         return c;
     }
 
-    //TurretBase's limits after the controller: hard limit, frozen encoder cutoff (latches), servo range
+    //TurretBase's own TurretSafety after the controller (no copy), then the servo range
     static final class Limits {
 
-        double frozenSince = Double.NaN, lastVolts, lastPosition = Double.NaN, firstPosition = Double.NaN, firstTime = Double.NaN;
+        final TurretSafety safety = new TurretSafety();
         boolean frozen, counted;
         TurretController controller;
 
         double apply(double now, double volts, double position) {
 
-            double tpd = tpd(), margin = TurretConstants.TURRET_HARD_LIMIT_MARGIN_DEGREES;
-            double deg = ShooterConstants.TURRET_AIM_DIRECTION * position / tpd, outward = ShooterConstants.TURRET_AIM_DIRECTION * volts;
-            if ((deg > ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES + margin && outward > 0) || (deg < ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES - margin && outward < 0)) volts = 0;
-            if (Double.isNaN(firstPosition)) firstPosition = position;
-            if (Double.isNaN(firstTime)) firstTime = now;
-            if (Math.abs(position - firstPosition) >= 3) counted = true;
-            boolean awake = now - firstTime >= TurretConstants.TURRET_SERVO_WAKE_SECONDS;
-            if (!awake || position != lastPosition || Math.abs(lastVolts) < TurretConstants.TURRET_BREAKAWAY_FRICTION + TurretConstants.TURRET_FROZEN_ENCODER_OVER_BREAKAWAY_VOLTS) frozenSince = Double.NaN;
-            else if (Double.isNaN(frozenSince)) frozenSince = now;
-            else if (now - frozenSince >= TurretConstants.TURRET_FROZEN_ENCODER_SECONDS) frozen = true;
-            if (awake && controller != null && controller.pulsesWithoutCounts >= TurretConstants.TURRET_PULSE_DEAD_ENCODER_PUSHES) frozen = true;
-            if (!counted) volts = Math.max(-(TurretConstants.TURRET_BREAKAWAY_FRICTION + TurretConstants.TURRET_UNCOUNTED_OVER_BREAKAWAY_VOLTS), Math.min((TurretConstants.TURRET_BREAKAWAY_FRICTION + TurretConstants.TURRET_UNCOUNTED_OVER_BREAKAWAY_VOLTS), volts));
-            if (frozen) volts = 0;
-            lastVolts = volts;
-            lastPosition = position;
+            volts = safety.apply(now, volts, position, controller != null ? controller.pulsesWithoutCounts : 0);
+            frozen = safety.frozen;
+            counted = safety.counted;
             return Math.max(-TurretConstants.TURRET_NOMINAL_VOLTS, Math.min(TurretConstants.TURRET_NOMINAL_VOLTS, volts));
         }
     }

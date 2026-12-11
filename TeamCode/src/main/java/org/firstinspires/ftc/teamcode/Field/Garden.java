@@ -15,7 +15,8 @@ public enum Garden {
 
     public Pose relocalizationPose() {
 
-        double side = FieldConstants.ROBOT_CENTER_TO_SIDE, front = FieldConstants.ROBOT_CENTER_TO_FRONT, size = FieldConstants.FIELD_SIZE;
+        double in = FieldConstants.FIELD_WALL_INSET, size = FieldConstants.FIELD_SIZE;
+        double side = in + FieldConstants.ROBOT_CENTER_TO_SIDE, front = in + FieldConstants.ROBOT_CENTER_TO_FRONT;
         if (this == RED) return new Pose(side, front, -Math.PI / 2);
         return new Pose(size - side, size - front, Math.PI / 2);
     }

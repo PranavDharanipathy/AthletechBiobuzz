@@ -9,9 +9,14 @@ public class FieldConstants {
     public static Pose START_POSE = new Pose(0, 0, 0);
 
     public static double FIELD_SIZE = 144;
+    //field CAD (am-5850, 12-11): tiles +-70.58 in from the center = 141.17 wall to wall, so the walls sit 1.42 in inside 0 / 144
+    public static double FIELD_WALL_INSET = 1.42;
 
-    public static double ROBOT_CENTER_TO_FRONT = 10.23;
-    public static double ROBOT_CENTER_TO_SIDE = 8.07;
+    //relocalization (Garden): drive center to the GARDEN wall with the dropdown DOWN (Pranav relocalizes that way). sudoxE CAD 12-11
+    //(its pose is the dropdown's down dead point, 12-06 linkage read): the Intake Dropdown plates, 8.11 in ahead. Was 10.23
+    public static double ROBOT_CENTER_TO_FRONT = 8.11;
+    //outer drivetrain plate, the widest point (CAD 12-11; wheels 7.53); was 8.07
+    public static double ROBOT_CENTER_TO_SIDE = 7.65;
 
     public static double HIVE_CENTER_Y = 72;
 

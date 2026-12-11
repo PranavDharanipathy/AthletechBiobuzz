@@ -18,6 +18,7 @@ public class IntakeMotor {
     public double p, d, ff;
     private double target, velocity, power, error, prevError, lastTime = Double.NaN;
     private boolean closedLoop = true;
+    private final IntakeEncoderCheck encoderCheck = new IntakeEncoderCheck(IntakeConstants.INTAKE_DEAD_ENCODER_POWER, IntakeConstants.INTAKE_DEAD_ENCODER_SECONDS);
 
     public IntakeMotor(DcMotorEx left, DcMotorEx right) {
 
@@ -69,6 +70,13 @@ public class IntakeMotor {
             write(0);
             return;
         }
+        if (encoderCheck.update(now, power, velocity)) {
+            //no counts while pushed: speed loop would sit at full power, so feedforward only
+            p = d = 0;
+            ff = kff * target;
+            write(ff);
+            return;
+        }
         prevError = error;
         error = target - velocity;
         p = kp * error;
@@ -90,6 +98,10 @@ public class IntakeMotor {
 
     public double getTargetVelocity() {
         return target;
+    }
+
+    public boolean isEncoderDead() {
+        return encoderCheck.isDead();
     }
 
     public double getPower() {

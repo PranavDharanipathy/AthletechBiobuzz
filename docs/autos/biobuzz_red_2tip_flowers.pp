@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "startPoint": {
     "x": 59.25,
-    "y": 9.72,
+    "y": 9.04,
     "headingDeg": 90,
     "locked": false
   },

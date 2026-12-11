@@ -121,7 +121,7 @@ public class FlywheelManualTuner extends LinearOpMode {
             blocker.setState(SHOOT ? Blocker.BlockerState.CLEAR : Blocker.BlockerState.BLOCK);
             intake.setVelocity(RUN_INTAKE ? IntakeConstants.INTAKE_VELOCITY : 0);
             intake.update();
-            dropdown.setState(RUN_INTAKE ? Dropdown.DropdownState.DOWN : Dropdown.DropdownState.UP);
+            dropdown.setState(Dropdown.stateFor(false));
             load.update();
 
             telemetry.addData("voltage", batteryVoltageSensor.getVoltage());

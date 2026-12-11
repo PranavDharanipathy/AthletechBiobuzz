@@ -15,9 +15,12 @@ public final class FlywheelObserver {
     public double ballDrop = 95;
     //predictions speed it back up this much slower than the model: at full power the battery sags more than the reading shows
     public double predictScale = 0.85;
+    //how long a ball rides the wheel: it leaves with the wheel's mean speed over that
+    public double contactSeconds = 0.04;
+    private static final double ACCEL_SPAN = 0.03;
 
     public double velocity, load, innovation, lastPast;
-    public double contactTime = Double.NaN, contactSpeed = Double.NaN;
+    public double contactTime = Double.NaN, contactSpeed = Double.NaN, contactWheelSpeed = Double.NaN, contactAccel = Double.NaN;
     public int contacts, reseeds;
     private double dropSoFar = Double.NaN;
 
@@ -71,7 +74,9 @@ public final class FlywheelObserver {
                 learnDrop();
                 contacts++;
                 contactTime = now - lag - contactEarly;
-                contactSpeed = at(contactTime);
+                contactWheelSpeed = at(contactTime);
+                contactAccel = (contactWheelSpeed - at(contactTime - ACCEL_SPAN)) / ACCEL_SPAN;
+                contactSpeed = contactWheelSpeed + 0.5 * contactSeconds * contactAccel;
                 dropSoFar = 0;
             }
         }
@@ -115,9 +120,9 @@ public final class FlywheelObserver {
     //ballDrop at each of the first `balls` times in `hits` (seconds from now)
     public double predict(double target, double seconds, double kp, double maxVolts, double[] hits, int balls) {
 
-        double w = velocity;
-        int steps = (int) Math.min(200, Math.ceil(Math.max(0, seconds) / STEP));
-        double h = steps > 0 ? seconds / steps : 0;
+        double w = velocity, end = Math.max(0, seconds);
+        int steps = (int) Math.min(200, Math.ceil(end / STEP));
+        double h = steps > 0 ? end / steps : 0;
         double hold = kv * target + ks * MathUtil.smoothSign(target, ksSignWidth) + load;
         int next = 0;
         for (int k = 0; k < steps; k++) {
@@ -125,11 +130,31 @@ public final class FlywheelObserver {
                 w -= ballDrop;
                 next++;
             }
-            double u = MathUtil.clamp(hold + kp * (target - w), 0, maxVolts);
-            double a = acceleration(w, u);
-            w += (a > 0 ? predictScale * a : a) * h;
+            w += predictedAcceleration(w, hold, target, kp, maxVolts) * h;
         }
-        return w;
+        int n = contactSeconds > 0 ? (int) Math.ceil(contactSeconds / STEP) : 0;
+        if (n == 0) return w;
+        double hc = contactSeconds / n, sum = 0.5 * w;
+        for (int k = 0; k < n; k++) {
+            while (next < balls && hits[next] <= end + k * hc) {
+                w -= ballDrop;
+                next++;
+            }
+            w += predictedAcceleration(w, hold, target, kp, maxVolts) * hc;
+            sum += (k == n - 1 ? 0.5 : 1) * w;
+        }
+        return sum / n;
+    }
+
+    //what a ball touching the wheel now gets
+    public double felt() {
+        return velocity + 0.5 * contactSeconds * acceleration(velocity, volts);
+    }
+
+    private double predictedAcceleration(double w, double hold, double target, double kp, double maxVolts) {
+
+        double a = acceleration(w, MathUtil.clamp(hold + kp * (target - w), 0, maxVolts));
+        return a > 0 ? predictScale * a : a;
     }
 
     private void seed(double now, double measured) {

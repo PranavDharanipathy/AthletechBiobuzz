@@ -15,6 +15,7 @@ Every log the robot writes: how it's made, where it lives, how it moves to this 
 | `TurretAutotune/<time>/`, `DriveAutotune/<time>/` | the autotuners: `result.csv` + trials | Sim `analyzeTuning`, `turret_fit.py` |
 | `ShooterHyperTuning/<time>/` | SHT: `gains.csv`, `balls.csv`, `bursts.csv`, `findings.md` | `tune_loop.py`, `findings.md` by hand |
 | `FlywheelAgent/{agent,human}/<time>/` | Flywheel Autotuner (`agent`; `human` = old Human Tuner sessions) | `flywheel_agent.py`, `flywheel_fit.py compare` |
+| `MatchLoadTuner/<time>/` | Match Load Tuner: `result.properties` + a report (duty, holds, voltage fit) | `match_load.py` (apply -> MatchLoadConstants) |
 
 ## Moving logs off the robot (the agent does this, unasked, whenever the robot is on adb)
 

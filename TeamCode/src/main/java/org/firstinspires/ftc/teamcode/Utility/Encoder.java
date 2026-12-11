@@ -56,6 +56,29 @@ public class Encoder {
         resetVelocityFilter();
     }
 
+    //count reads 0 here, no mode change (the port's motor, if any, keeps running)
+    public void zero() {
+
+        offset = 0;
+        offset = -getCurrentPosition();
+        resetVelocityFilter();
+    }
+
+    public int getRawPosition() {
+        return motor != null ? motor.getCurrentPosition() : 0;
+    }
+
+    public int getOffset() {
+        return offset;
+    }
+
+    //carry a count across OpModes (the hub keeps the raw count; AutoHandoff)
+    public void setOffset(int offset) {
+
+        this.offset = offset;
+        resetVelocityFilter();
+    }
+
     public int getCurrentPosition() {
 
         int multiplier = direction.getMultiplier();

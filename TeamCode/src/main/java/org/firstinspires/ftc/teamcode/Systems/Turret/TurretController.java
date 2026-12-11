@@ -16,6 +16,7 @@ public class TurretController {
     public double pulseZone, pulseAimRate, pulseOverBreakaway, pulseSeconds, pulseMin, pulseMax, pulseWait, pulseStillVelocity, pulseEnterVelocity;
     public boolean frictionFromVelocity, stribeckFromMeasured;
     public double travelMin = Double.NEGATIVE_INFINITY, travelMax = Double.POSITIVE_INFINITY, endDecel, endLag;
+    public double feedLead, feedLeadFilter;
 
     public double p, i, d, f, v, s, positionalVelocity;
     public boolean pulsing;
@@ -23,7 +24,7 @@ public class TurretController {
     public double frictionTrim, frictionTrimStep, frictionTrimMax;
     public int pulsesWithoutCounts;
 
-    private double integral, prevError, filteredDerivative, lastPosition, measuredVelocity;
+    private double integral, prevError, filteredDerivative, lastPosition, measuredVelocity, lastTravel = Double.NaN, travelAccel;
     private boolean first = true, held, pulseOn, pulsed;
     private double clock, pulseUntil, waitUntil, pulseFrom, pulseSign, pulseError, tpd = 1;
 
@@ -76,6 +77,8 @@ public class TurretController {
         travelMax = Math.max(a, b);
         endDecel = TurretConstants.TURRET_END_DECEL_DEGREES_PER_S2 * tpd;
         endLag = TurretConstants.TURRET_END_LAG_SECONDS;
+        feedLead = TurretConstants.TURRET_FEED_LEAD_SECONDS;
+        feedLeadFilter = TurretConstants.TURRET_FEED_LEAD_FILTER;
     }
 
     public void reset() {
@@ -83,6 +86,8 @@ public class TurretController {
         integral = 0;
         filteredDerivative = 0;
         positionalVelocity = 0;
+        lastTravel = Double.NaN;
+        travelAccel = 0;
         held = false;
         endPulses();
         first = true;
@@ -115,7 +120,15 @@ public class TurretController {
         f = kHold * Math.signum(error) * (1 - Math.exp(-magnitude / holdDecay));
 
         positionalVelocity = (1 - kVelocityFilter) * positionalVelocity + kVelocityFilter * (p + i + d);
-        double targetVelocity = positionalVelocity + travelVelocity;
+        if (dt > 0 && lastTravel == lastTravel) travelAccel += feedLeadFilter * ((travelVelocity - lastTravel) / dt - travelAccel); //exact ok: NaN test
+        lastTravel = travelVelocity;
+        //the robot's spin reaches the turret ~0.1 s late: lead the fed-forward rate by how fast it is changing, never past zero
+        double led = travelVelocity;
+        if (feedLead > 0) {
+            led = travelVelocity + feedLead * travelAccel;
+            if (led * travelVelocity < 0) led = 0;
+        }
+        double targetVelocity = positionalVelocity + led;
         if (endDecel > 0 && targetVelocity != 0) {
             double room = (targetVelocity > 0 ? travelMax - position : position - travelMin) - Math.abs(measuredVelocity) * endLag;
             double cap = Math.sqrt(2 * endDecel * Math.max(0, room));
@@ -148,9 +161,11 @@ public class TurretController {
         if (!pulseOn && clock >= waitUntil && still) {
             if (pulsed) {
                 double moved = pulseSign * (position - pulseFrom);
-                if (position == pulseFrom) pulsesWithoutCounts++;
+                if (position == pulseFrom) pulsesWithoutCounts++; //exact ok: "no count at all" is what a dead encoder is; a creeping live one must not count
                 else pulsesWithoutCounts = 0;
-                if (moved <= 0 && pulseLength >= pulseMax) frictionTrim = Math.min(frictionTrimMax, frictionTrim + frictionTrimStep);
+                //a full-length push that only creeps is too weak as well: "didn't move at all" alone never fired on a sticky turret
+                //(Sim, measured sudoxE turret, friction x1.15: trim stayed 0 with the turret 6 deg off)
+                if (moved < 0.25 * pulseError && pulseLength >= pulseMax) frictionTrim = Math.min(frictionTrimMax, frictionTrim + frictionTrimStep);
                 if (moved > pulseError + frictionDeadband && pulseLength <= pulseMin) frictionTrim = Math.max(-frictionTrimMax, frictionTrim - frictionTrimStep);
                 if (moved <= 0) pulseLength *= 1.25;
                 else if (moved > pulseError + frictionDeadband) pulseLength *= 0.75;

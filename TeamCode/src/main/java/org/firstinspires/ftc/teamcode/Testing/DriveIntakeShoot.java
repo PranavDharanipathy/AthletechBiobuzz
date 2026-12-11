@@ -70,9 +70,9 @@ public class DriveIntakeShoot extends OpMode {
 
         flywheel.setPower(0.66);
         intake.setPower(1);
-        boolean shoot = controller1.left_trigger(GeneralConstants.TRIGGER_THRESHOLD);
+        boolean shoot = controller1.right_trigger(GeneralConstants.TRIGGER_THRESHOLD);
         blocker.setPosition(shoot ? BlockerConstants.BLOCKER_CLEAR_POSITION : BlockerConstants.BLOCKER_BLOCK_POSITION);
-        telemetry.addData("Left trigger", "%.2f", gamepad1.left_trigger);
+        telemetry.addData("Right trigger", "%.2f", gamepad1.right_trigger);
         telemetry.addData("Blocker", "%s, sent %.2f (port %d)", shoot ? "CLEAR" : "BLOCK", blocker.getPosition(), blocker.getPortNumber());
         telemetry.update();
 

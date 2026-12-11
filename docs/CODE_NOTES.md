@@ -53,7 +53,8 @@ from when the note was moved (2026-12-05) and drift as the code changes.
 
 ## `Constants/FieldConstants.java`
 
-- line 13: sudoxE CAD, from the drive center: frame front 10.23 (dropdown up), back 7.62, sides 8.07
+- line 13: sudoxE CAD, from the drive center: frame front 10.23 (dropdown up), back 7.62, sides 8.07 (superseded 12-11: front 8.11 with
+  the dropdown down, sides 7.65, walls 1.42 in inside 0/144; REALITY)
 - line 17: aim at the top middle of the opening's rectangle (7.61 in up the face, under the roof), not its middle: 0.3 in toward the pivot
 
 ## `Constants/FlywheelConstants.java`
@@ -84,9 +85,7 @@ from when the note was moved (2026-12-05) and drift as the code changes.
 - line 46: that many pushes in a row without one count = dead encoder (pushes never stay over the cutoff for long)
 - line 48: friction learned in the match from the pulses (full-length push that didn't move: up, shortest that overshot: down)
 - line 51: breakaway push while the encoder says it's still: there's no velocity loop to wind up and break it free
-- line 61: sudoxE: ELC Encoder V2 in analog mode on an analog port ("turretEncoder"), on the 18T shaft (4 turns a turret turn). Unwrapped into TICKS_PER_REV counts a turn so ShooterConstants.TURRET_TICKS_PER_DEGREE and the tuned gains stay in ticks. false = quadrature on a motor port
-- line 64: its quadrature CPR, so both modes count the same datasheet: 0-3.3 V over one encoder turn, 0 at the notch; deadband: ticks of analog noise ignored (~1.2 ticks a mV)
-- line 67: encoder volts with the turret exactly straight back (read "Turret encoder" at INIT). The encoder turns 4x the turret, so its reading repeats every 90 deg: at INIT the turret is taken at the angle that reads this and is nearest the auto's handoff, or straight back, so it only has to start within 45 deg of straight back. Below 0 = not measured: home is wherever it points at INIT
+- line 53: sudoxE: ELC Encoder V2 in quadrature on a motor port ("turretEncoder"), on the 18T shaft (4 turns a turret turn); TICKS_PER_REV is its datasheet CPR (analog dropped 2026-12-10)
 - line 75: dead encoder: pushing this much over breakaway with no count; a turret 40% stickier than tuned would trip it too
 - line 79: push cap until the encoder has counted once this OpMode, so an unplugged one can't spin it far before the cutoff
 
@@ -159,9 +158,8 @@ from when the note was moved (2026-12-05) and drift as the code changes.
 
 ## `Systems/Turret/TurretBase.java`
 
-- line 120: true: its angle came from the analog encoder's reading, not from where it pointed at INIT
-- line 125: NaN without an analog encoder
-- line 130: the INIT line: angle from home, volts, and where the angle came from
+- line 96: relative encoder zeroed in software at INIT, so the turret must start at home (straight forward)
+- line 102: the INIT line: angle from home and raw ticks
 - line 157: runs right after the constants every loop, so a live tuner's values stick
 
 ## `Systems/Turret/TurretController.java`
@@ -253,13 +251,6 @@ from when the note was moved (2026-12-05) and drift as the code changes.
 
 - line 146: after Stop the Pinpoint reports x = 0, keep the last reading
 - line 195: after Stop the Pinpoint reports y = 0, keep the last reading
-
-## `Utility/AnalogEncoder.java`
-
-- line 5: absolute encoder on an analog port (volts = shaft angle), unwrapped into a continuous count so it drops in for a quadrature Encoder
-- line 25: 0..1 of a shaft turn
-- line 48: sets the count from the absolute reading: the count that reads like this (home reads homeVolts) nearest the hint, since the reading repeats every encoder turn
-- line 71: analog noise would look like counts to the dead-encoder check and the pulse hold
 
 ## `Utility/Monitoring/MonitorStore.java`
 

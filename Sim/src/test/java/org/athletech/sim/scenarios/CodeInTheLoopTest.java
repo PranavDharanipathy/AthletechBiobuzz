@@ -60,7 +60,7 @@ public class CodeInTheLoopTest {
         s.plant = TurretPlants.params(1, 1);
         for (double spin : new double[] {1.5, 3}) {
             TurretScenario.MatchSpin m = TurretScenario.matchSpin(s, TurretScenario.controller(s, null), spin, 30, 4);
-            assertTrue(spin + " rad/s first swing at " + m.firstSwingDeg, m.firstSwingDeg > ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES - 10);
+            assertTrue(spin + " rad/s first swing at " + m.firstSwingDeg + " of the " + m.firstSwingEndDeg + " end", m.firstSwingDeg > m.firstSwingEndDeg - 10);
         }
     }
 

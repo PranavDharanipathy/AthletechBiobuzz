@@ -59,7 +59,7 @@ public class MonitoredServo extends MonitoredDevice<Servo> implements Servo, Pwm
         long t0 = tracker.start();
         device.setPosition(position);
         tracker.v(position);
-        tracker.write(HwOp.SET_POSITION, t0, position == lastPosition);
+        tracker.write(HwOp.SET_POSITION, t0, position == lastPosition); //exact ok: same command written again
         lastPosition = position;
         lastPulseWidth = Double.NaN;
     }

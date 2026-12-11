@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && out=$(python -I tools/context_check.py 2>&1) || { printf \"%s\\nFix every ERROR before ending the turn (CONTEXT.md, MISTAKES.md, TESTING.md). Never approve your own ledger entry.\\n\" \"$out\" >&2; exit 2; }",
+            "timeout": 120,
+            "statusMessage": "Repo checks: WIPTest, safety lint, tests, docs (context_check)"
+          }
+        ]
+      }
+    ]
+  }
+}

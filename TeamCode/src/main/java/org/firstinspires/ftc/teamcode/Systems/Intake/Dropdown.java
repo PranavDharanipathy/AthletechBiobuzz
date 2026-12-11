@@ -27,6 +27,11 @@ public class Dropdown {
         this(new MonitoredServo(hardwareMap, DeviceConstants.dropdownLeftServoDeviceName, false), new MonitoredServo(hardwareMap, DeviceConstants.dropdownRightServoDeviceName, false));
     }
 
+    //Pranav 2026-12-11: always down, up only while the FIArm is down taking from a FLOWER (so the robot drives deep into it)
+    public static DropdownState stateFor(boolean fiArmDeployed) {
+        return fiArmDeployed ? DropdownState.UP : DropdownState.DOWN;
+    }
+
     public static double position(DropdownState state) {
         return state == DropdownState.DOWN ? IntakeConstants.DROPDOWN_DOWN : IntakeConstants.DROPDOWN_UP;
     }

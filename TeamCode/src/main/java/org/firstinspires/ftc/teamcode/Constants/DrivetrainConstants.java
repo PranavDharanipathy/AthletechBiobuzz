@@ -38,7 +38,8 @@ public class DrivetrainConstants {
         c.xPodOffset.set(-3.31);
         c.yPodOffset.set(-6.55);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        //reversed: WIPTests 23:45/00:08 read stick-right as moving left, and turns in place as 28-30 in/s sideways (= 2 x 6.55 in x omega)
+        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
     });

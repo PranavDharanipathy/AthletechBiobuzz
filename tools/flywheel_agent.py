@@ -3,7 +3,8 @@
 
   python -I tools/flywheel_agent.py list
   python -I tools/flywheel_agent.py show [SESSION]           model, result, decisions (default: newest agent session)
-  python -I tools/flywheel_agent.py apply [SESSION] [--apply] write result.properties into FlywheelConstants / ShooterConstants
+  python -I tools/flywheel_agent.py apply [SESSION] [--apply] write result.properties into FlywheelConstants / ShooterConstants /
+                                                             IntakeConstants (SHOOT_INTAKE_VELOCITY, if feed-tuned)
                                                              (dry run without --apply)
 
 Sessions come off the robot into logs/FlywheelAgent/{agent,human}/<time>/ (tools/logs.py move, or any build).
@@ -89,6 +90,9 @@ def cmd_apply(a):
     r = props(os.path.join(d, 'result.properties'))
     if not r:
         sys.exit('no result.properties in %s (an old Human Tuner session has no result: use show)' % d)
+    changes = os.path.join(LOCAL, 'CHANGES.md')
+    if os.path.isfile(changes) and (', %s:' % os.path.basename(d)) in open(changes, encoding='utf-8').read():
+        sys.exit('%s is already applied (CHANGES.md): its target offset is relative and would be added twice' % os.path.basename(d))
     src = open(tune_loop.FLYWHEEL, encoding='utf-8').read()
     done = []
     for key, value in r.items():
@@ -98,6 +102,9 @@ def cmd_apply(a):
         src = set_knob(src, knob, value)
         done.append('%s=%s' % (knob, tune_loop.fmt(value)))
     offset = r.get('target_offset', 0.0)
+    if r.get('level_done') == 'false':
+        print('target_offset %s not applied: the LEVEL stage (counted bursts) never finished' % offset)
+        offset = 0.0
     shooter = open(SHOOTER, encoding='utf-8').read()
     m = re.search(r'(FLYWHEEL_VELOCITIES = new ArrayList<>\(Arrays\.asList\()([^)]*)(\)\))', shooter)
     if isinstance(offset, float) and abs(offset) >= 1 and m:
@@ -105,12 +112,20 @@ def cmd_apply(a):
         new = [round(x + offset) for x in table]
         shooter = shooter[:m.start(2)] + ', '.join('%.1f' % x for x in new) + shooter[m.end(2):]
         done.append('FLYWHEEL_VELOCITIES %s -> %s' % ([round(x) for x in table], new))
+    intake = os.path.join(tune_loop.CONSTANTS, 'IntakeConstants.java')
+    intake_src = open(intake, encoding='utf-8').read()
+    feed = r.get('feed_velocity')
+    if r.get('feed_tuned') == 'true' and isinstance(feed, float):
+        intake_src, n = re.subn(r'(SHOOT_INTAKE_VELOCITY\s*=\s*)[0-9.]+', lambda m: m.group(1) + str(int(round(feed))), intake_src)
+        if n:
+            done.append('SHOOT_INTAKE_VELOCITY=%d (a burst took %s s)' % (round(feed), r.get('burst_seconds')))
     print('\n'.join(done) or 'nothing to apply')
     if not a.apply:
         print('(dry run: add --apply to write)')
         return
     open(tune_loop.FLYWHEEL, 'w', encoding='utf-8', newline='\n').write(src)
     open(SHOOTER, 'w', encoding='utf-8', newline='\n').write(shooter)
+    open(intake, 'w', encoding='utf-8', newline='\n').write(intake_src)
     os.makedirs(LOCAL, exist_ok=True)
     with open(os.path.join(LOCAL, 'CHANGES.md'), 'a', encoding='utf-8') as f:
         f.write('- %s, %s: %s\n' % (datetime.date.today().isoformat(), os.path.basename(d), '; '.join(done)))

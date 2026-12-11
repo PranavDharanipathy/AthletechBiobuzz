@@ -64,7 +64,7 @@ public final class TuningAnalyzer {
         List<Session> sessions = load(sessionsDir);
         File autotune = latestAutotune(autotuneDir, "kp_far");
         File drive = latestAutotune(driveDir);
-        if (sessions.isEmpty() && autotune == null && drive == null && !accepted.isFile()) {
+        if (sessions.isEmpty() && autotune == null && latestCalibration(autotuneDir) == null && drive == null && !accepted.isFile()) {
             System.out.println("tuning: no TunerTeleOp sessions or Turret / Drivetrain Autotuner results, TunedConstants left alone");
             return;
         }
@@ -73,6 +73,7 @@ public final class TuningAnalyzer {
         analyzer.keepCurrent();
         if (!sessions.isEmpty()) analyzer.analyze(sessions);
         analyzer.driveModel(drive);
+        analyzer.turretCalibration(latestCalibration(autotuneDir));
         analyzer.turretModel(autotune);
         analyzer.reviewed(accepted, autotune);
 
@@ -213,6 +214,70 @@ public final class TuningAnalyzer {
         }
         put("DRIVE_AUTOTUNE", "\"" + folder.getName() + "\"");
         report.add(String.format(Locale.US, "- **Drivetrain model** from Drivetrain Autotuner %s: top speed %s / %s in/s, %s rad/s; hold bandwidth %s / %s / %s rad/s.", folder.getName(), r.get("forward_max_speed"), r.get("strafe_max_speed"), r.get("turn_max_speed"), r.get("forward_bandwidth"), r.get("strafe_bandwidth"), r.get("turn_bandwidth")));
+    }
+
+    //newest Turret Autotuner run that calibrated (finished, or stopped because the code's calibration was wrong)
+    public static File latestCalibration(File dir) throws IOException {
+
+        File[] folders = dir.listFiles();
+        if (folders == null) return null;
+        Arrays.sort(folders);
+        for (int k = folders.length - 1; k >= 0; k--) {
+            File result = new File(folders[k], "result.csv");
+            if (new File(folders[k], "IGNORED").isFile() || !result.isFile()) continue;
+            Map<String, String> r = readKeyValues(result);
+            //"stopped": B right after CALIBRATE keeps the calibration (Pranav stops there)
+            if (("done".equals(r.get("status")) || "calibrated".equals(r.get("status")) || "stopped".equals(r.get("status"))) && r.containsKey("calibrated_ticks_per_degree")) return folders[k];
+        }
+        return null;
+    }
+
+    void turretCalibration(File folder) throws IOException {
+
+        if (!values.containsKey("TURRET_ABSOLUTE_FRONT_VOLTS")) put("TURRET_ABSOLUTE_FRONT_VOLTS", "Double.NaN");
+        if (!values.containsKey("TURRET_ABSOLUTE_SIGN")) put("TURRET_ABSOLUTE_SIGN", "0");
+
+        if (folder == null) {
+            report.add("- Turret calibration kept: no Turret Autotuner run has calibrated yet.");
+            return;
+        }
+        Map<String, String> r = readKeyValues(new File(folder, "result.csv"));
+        double tpd, aim, sign;
+        try {
+            tpd = Double.parseDouble(r.get("calibrated_ticks_per_degree"));
+            aim = Double.parseDouble(r.get("calibrated_aim_direction"));
+            sign = Double.parseDouble(r.get("calibrated_encoder_sign"));
+        } catch (RuntimeException e) {
+            report.add("- Turret calibration kept: " + folder.getName() + " has a bad calibration.");
+            return;
+        }
+        //older runs judged the direction from the code's home, not a front mark (MISTAKES M9): never written again
+        if (!r.containsKey("calibrated_home_heading")) {
+            report.add("- Turret calibration kept: " + folder.getName() + " is from before the FRONT mark (its direction leaned on the code's home).");
+            return;
+        }
+        if (!finite(tpd) || tpd < 2 || tpd > 500 || Math.abs(Math.abs(aim) - 1) > 1e-9 || Math.abs(Math.abs(sign) - 1) > 1e-9) {
+            report.add("- Turret calibration kept: " + folder.getName() + " calibration out of range.");
+            return;
+        }
+        //ticks/deg is exact from the parts (4000 counts x 72/18 / 360) when they're right; marks by eye are ~0.5% off (2028-06-10:
+        //44.672 vs 44.444, marks 2 deg off-center). Only a real error (past the tuner's 2%) replaces it, like the tuner decides
+        double now = TunedConstants.TURRET_TICKS_PER_DEGREE;
+        boolean scaleWrong = Math.abs(tpd / now - 1) > 0.02;
+        if (scaleWrong) put("TURRET_TICKS_PER_DEGREE", fmt(tpd));
+        else report.add(String.format(Locale.US, "- Turret ticks/deg kept at %.4f: %s measured %.3f, within 2%% (marks by eye).", now, folder.getName(), tpd));
+        put("TURRET_AIM_DIRECTION", fmt(aim));
+        put("TURRET_ENCODER_SIGN", fmt(sign));
+        put("TURRET_CALIBRATION", "\"" + folder.getName() + "\"");
+        report.add(String.format(Locale.US, "- **Turret calibration** from Turret Autotuner %s: %.3f ticks/deg, aim direction %+.0f, encoder sign %+.0f.", folder.getName(), tpd, aim, sign));
+        //absolute (analog) home: shaft degrees per tick must be the encoder's own 360 / 4000 (within 15%) or the fit is junk
+        double front = parse(r.get("absolute_front_volts")), absSign = parse(r.get("absolute_sign")), perTick = parse(r.get("absolute_shaft_degrees_per_tick"));
+        if (finite(front) && Math.abs(Math.abs(absSign) - 1) < 1e-9 && Math.abs(Math.abs(perTick) / (360.0 / 4000) - 1) < 0.15) {
+            put("TURRET_ABSOLUTE_FRONT_VOLTS", fmt(front));
+            put("TURRET_ABSOLUTE_SIGN", fmt(absSign));
+            report.add(String.format(Locale.US, "- **Turret absolute home** from %s: forward at %.3f V, direction %+.0f (%.4f shaft deg/tick).", folder.getName(), front, absSign, perTick));
+        }
+        else if (r.containsKey("absolute_front_volts")) report.add(String.format(Locale.US, "- Turret absolute home kept: %s fit off (%.4f shaft deg per tick, expected %.4f).", folder.getName(), perTick, 360.0 / 4000));
     }
 
     void turretModel(File folder) throws IOException {
@@ -558,6 +623,7 @@ public final class TuningAnalyzer {
                 {"FLYWHEEL_FILTER_MIN_BANDWIDTH"}, {"FLYWHEEL_FILTER_MAX_BANDWIDTH"}, {"FLYWHEEL_FILTER_SCORE_MEMORY"}, {"FLYWHEEL_FILTER_STALE_TIME"}, {""},
                 {"TURRET_FILTER_MIN_BANDWIDTH"}, {"TURRET_FILTER_MAX_BANDWIDTH"}, {"TURRET_FILTER_SCORE_MEMORY"}, {"TURRET_FILTER_STALE_TIME"}, {""},
                 {"SHOT_GATE_ENTER_BAND"}, {"SHOT_GATE_HOLD_BAND"}, {"SHOT_GATE_DWELL"}, {""},
+                {"TURRET_TICKS_PER_DEGREE"}, {"TURRET_AIM_DIRECTION"}, {"TURRET_ENCODER_SIGN"}, {"TURRET_CALIBRATION", "String"}, {"TURRET_ABSOLUTE_FRONT_VOLTS"}, {"TURRET_ABSOLUTE_SIGN"}, {""},
                 {"TURRET_GAIN"}, {"TURRET_KINETIC_FRICTION"}, {"TURRET_BREAKAWAY_FRICTION"}, {"TURRET_KP_FAR"}, {"TURRET_KP_CLOSE"}, {"TURRET_KI_FAR"}, {"TURRET_KI_CLOSE"}, {"TURRET_KD_FAR"}, {"TURRET_KD_CLOSE"}, {"TURRET_K_HOLD_VOLTS"}, {"TURRET_FRICTION_DEADBAND_DEGREES"}, {"TURRET_MAX_I"}, {"TURRET_STRIBECK_DEGREES_PER_SECOND"}, {"TURRET_PULSE_OVER_BREAKAWAY_VOLTS"}, {"TURRET_PULSE_WAIT_SECONDS"}, {"TURRET_PULSE_ZONE_DEGREES"}, {"TURRET_FRICTION_RAMP_DEGREES_PER_SECOND"}, {"TURRET_RATE_FEEDFORWARD_SCALE"}, {"TURRET_AUTOTUNE", "String"}, {"TUNE_LOOP_SHT", "String"}, {""},
                 {"DRIVE_FORWARD_KS"}, {"DRIVE_FORWARD_KV"}, {"DRIVE_FORWARD_KA"}, {"DRIVE_FORWARD_MAX_ACCEL"}, {"DRIVE_FORWARD_MAX_DECEL"}, {"DRIVE_FORWARD_BANDWIDTH"},
                 {"DRIVE_STRAFE_KS"}, {"DRIVE_STRAFE_KV"}, {"DRIVE_STRAFE_KA"}, {"DRIVE_STRAFE_MAX_ACCEL"}, {"DRIVE_STRAFE_MAX_DECEL"}, {"DRIVE_STRAFE_BANDWIDTH"},
@@ -575,7 +641,9 @@ public final class TuningAnalyzer {
                 continue;
             }
             String type = line.length > 1 ? line[1] : "double";
-            b.append("    public static ").append(type).append(' ').append(line[0]).append(" = ").append(values.get(line[0])).append(";\n");
+            String value = values.get(line[0]);
+            if ("NaN".equals(value)) value = "Double.NaN";
+            b.append("    public static ").append(type).append(' ').append(line[0]).append(" = ").append(value).append(";\n");
         }
         b.append("}\n");
         return b.toString();
@@ -618,6 +686,15 @@ public final class TuningAnalyzer {
 
     static double clamp(double v, double lo, double hi) {
         return Math.max(lo, Math.min(hi, v));
+    }
+
+    static double parse(String s) {
+
+        try {
+            return s == null ? Double.NaN : Double.parseDouble(s);
+        } catch (NumberFormatException e) {
+            return Double.NaN;
+        }
     }
 
     static boolean finite(double v) {

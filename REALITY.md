@@ -19,14 +19,18 @@ date, the same turn it goes into Constants** (CONTEXT.md duty 2).
 | What | Value | Source, date |
 |---|---|---|
 | Drive directions | lf FORWARD, rf REVERSE, lb FORWARD, rb REVERSE | Pranav 2026-12-09 |
-| Pinpoint pods | xPodOffset −3.31, yPodOffset −6.55 | CAD 12-06 (not yet robot-checked); directions: Pinpoint tuner |
+| Field (official CAD am-5850, 12-11) | tiles ±70.58 in from the center = 141.17 in wall to wall; walls 1.42 in inside the code's 0/144 (`FIELD_WALL_INSET`); HIVE x 59.26 / 84.76 (code 59.25 / 84.75); CELL y depends on the HIVE arm's tilt | relocalization and the 6 autos' back-on-wall STARTs now include it (9.04 / 134.96, were 7.62 / 136.38) |
+| Robot outline (12-11 CAD) | frame front 7.63, back 7.62, sides 7.65 (outer plate; wheels 7.53) from the drive center; dropdown drawn up (rollers 7.88 ahead); Flower Bar 13.47 ahead | code: SIDE 7.65, FRONT 8.11 = Intake Dropdown plates with the dropdown DOWN (the CAD pose is the down dead point, 12-06 linkage read) |
+| Pinpoint pods | xPodOffset −3.31, yPodOffset −6.55; x FORWARD, **y REVERSED** (12-11) | offsets CAD 12-06; y direction from logs: turns read 13.1 in/rad sideways = 2 × 6.55 (reversed), stick-right read as left. x direction right (turn leak < 1 in/s forward) |
 | Blocker | FORWARD, clear 0, block 0.29 | Pranav 2026-12-08 |
 | Intake | 2 motors opposite ways, encoder on `leftintake`; left REVERSE, right FORWARD; free speed ~2440 ticks/s at full power; tuned 2300, PDF {0.001, 0.00002, 0.00044} (runs ~full power) | Pranav 2026-12-08/09 (`c1a70a1`); monitor 12-09 |
 | Dropdown | both REVERSE, down 0.0, up 0.13 | Pranav 2026-12-09 |
 | FIArm (`flower`) | FORWARD, up 0.8, shooting 0.6 (precaution), flower-feed 0.222 (dropdown goes up then) | Pranav 2026-12-09 |
 | Flywheel voltage filter | sample period 0.026 s, tau 0.040 s (read 2.54 ms, sag seen 2.03 V, 781 samples; tracking 0.072 V vs 0.067 V at 0.020 s: reads kept under the loop budget) | Voltage Filter Tuner 2026-12-10 |
-| Flywheel tuning | kp_far 0.112, kp_close 0.101, kd 0.00039, kv 0.0046, ks 0.21, accel 120/V, coast 1.15 V, observer lag 0, table +39 (1489..1559); burst push/lift left 0 (no effect: motor maxed) | Flywheel Autotuner 2026-12-10 (`FlywheelAgent/agent/20280610-011056`) |
+| Flywheel tuning (3 wheels) | kp_far 0.151, kp_close 0.101, kd 0.00039, max_p 8, kv 0.00466, ks 0.61, accel 112/V, coast 1.05 V, observer lag 0.08 (IDENTIFY; the session fit says 0.005: open), ball drop ~71; "dimes" by eye, LEVEL/VERIFY not run | Flywheel Autotuner 2026-12-10 (`FlywheelAgent/agent/20280610-220149`), adopted by Pranav |
+| Flywheel tuning (2-wheel era, superseded) | kp_far 0.112, kp_close 0.101, kd 0.00039, kv 0.0046, ks 0.21, accel 120/V, coast 1.15 V, observer lag 0, table +39 (1489..1559); burst push/lift left 0 (no effect: motor maxed) | Flywheel Autotuner 2026-12-10 (`FlywheelAgent/agent/20280610-011056`) |
 | Flywheel | code: v1, one motor `shooter`, FORWARD | Pranav 2026-12-08 ("for now we will use the v1 flywheel") |
+| Flywheel wheels | **3** SWYFT 72 mm steel wheels (was 2; the 3rd added before 2026-12-10, exact run unknown). Shots "dime" since | Pranav 2026-12-10 |
 
 ## How we look (for finding us on a livestream)
 
@@ -38,6 +42,20 @@ Unknown yet: bumper/flag colours, shape, team number placement. Fill it from the
   motors fitted right now is unknown: ask before changing flywheel hardware code. Two-motor code is on `v2shooter`.
 - **Dropdown / FIArm**: CAD linkage dead points gave degree math; replaced by measured plain positions (above).
 - **Turret travel** ±200° is unchecked: the cable chain isn't constrained in CAD. Check by hand with wiring in.
-- **Turret encoder home volts** (`TURRET_ANALOG_HOME_VOLTS`) not measured yet.
+- **Battery** (2028-06-10 23:00): 10.4 V median under ~10 A, collapsed to 4.7 V; 13.2 V at 22:01. Charge/replace it and check the
+  connector and main switch (~0.2 ohm seen).
+- **Intake encoder** (`leftintake`) works: 1300-2380 ticks/s at 22:01 (feed 1294-2300 held). WIPTest logged 0 only because it never
+  read it (no `intake.update()`, fixed 2026-12-10; MISTAKES M10). An encoder that stops counting while pushed now drops IntakeMotor
+  to feedforward only (`INTAKE_DEAD_ENCODER_*`, `intake_motor.encoder_dead`).
+- **Turret encoder** is configured on the `lf` motor port's encoder input (`DeviceConstants.turretEncoderDeviceName = "lf"`).
+- **Turret ticks/deg = 44.444, checked three ways (2026-12-10):** ELC Encoder V2 datasheet "Quadrature Resolution 4000 CPR" (no
+  gearing listed between hex bore and sensor; not 8192 like a REV Through Bore). Onshape Main Assy (API, Pranav's login): 72T OD
+  129.4 mm = 1.75 x (72+2); its axis 78.76 mm from the 18T's = 1.75 x (72+18)/2; the Encoder Insert, 18T, 20T and shaft share one
+  axis, so the encoder turns 72/18 = 4x per turret turn: 4000 x 4 / 360. Calibration 20:58: 8041 ticks over 180 deg = 44.67.
+- **Turret encoder** (quadrature): counts per encoder turn (4000 from the datasheet) and direction not checked on the robot. The
+  Turret Autotuner's CALIBRATE measures ticks/deg, aim direction and encoder sign (build pull -> TunedConstants); not run yet.
+  First run (2028-06-10 20:49, old build): encoder direction right; breakaway ~0.94 V, 142 deg/s per V, 0.097 s to first count;
+  speeds only make sense at ~44.44 ticks/deg. Calibrated 2028-06-10 20:58: 44.67 by eye (0.5%: 44.44 kept), aim +1, encoder +1;
+  tuned gains in TunedConstants (`TURRET_AUTOTUNE` 20280610-205838).
 - Hub ports, firmware versions, servo programming (ranges/modes): not recorded yet (FTC.md).
 - Drive model, Pedro constants, flywheel gains/table: still the old robot's until re-tuned on sudoxE.

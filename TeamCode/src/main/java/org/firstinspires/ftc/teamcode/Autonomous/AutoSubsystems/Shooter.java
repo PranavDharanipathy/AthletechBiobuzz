@@ -74,7 +74,7 @@ public final class Shooter implements Mechanism {
     }
 
     public boolean isReady(double flywheelBand) {
-        return started && rampUp && turret.isOnTarget() && shooter.isAimSolutionUsable() && Math.abs(flywheel.getTargetVelocity() - flywheel.getCurrentVelocity()) <= flywheelBand;
+        return started && rampUp && turret.isOnTarget() && shooter.isAimSolutionUsable() && Math.abs(flywheel.getTargetVelocity() - flywheel.getBallSpeedIn(flywheel.firstContactSeconds)) <= flywheelBand;
     }
 
     public void stopNow() {
