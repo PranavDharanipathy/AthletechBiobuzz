@@ -49,9 +49,17 @@ def gradle(args, log):
         cmd = ['cmd', '/c', os.path.join(ROOT, 'gradlew.bat')]
     else:
         cmd = ['bash', os.path.join(ROOT, 'gradlew')]
-    with open(log, 'w', encoding='utf-8') as f:
-        r = subprocess.run(cmd + ['--console=plain'] + SKIP + args, cwd=ROOT, stdout=f, stderr=subprocess.STDOUT)
+    for attempt in (1, 2):
+        with open(log, 'w', encoding='utf-8') as f:
+            r = subprocess.run(cmd + ['--console=plain'] + SKIP + args, cwd=ROOT, stdout=f, stderr=subprocess.STDOUT)
+        #a download refused by the network (Maven Central's 429 on 2026-12-11) says nothing about the code: try once more
+        if r.returncode == 0 or attempt == 2 or not NETWORK.search(open(log, encoding='utf-8', errors='replace').read()):
+            return r.returncode
+        time.sleep(30)
     return r.returncode
+
+
+NETWORK = re.compile(r'status code (429|5\d\d)|Could not (GET|HEAD) \'https?://|Connection (reset|refused|timed out)|Read timed out')
 
 
 def tail(path, n=25):
