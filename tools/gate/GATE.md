@@ -1,7 +1,6 @@
 # GATE.md: the Robot Gate
 
 1 gate on every push, the same locally and on GitHub. It says what it flagged; it never claims the code is error-free.
-
 | Run | Command |
 |---|---|
 | local, all steps | `python -I tools/robot_gate.py` (needs local.properties or ANDROID_HOME, like any build) |
@@ -13,6 +12,7 @@
 | pre-push hook | once per clone: `git config core.hooksPath tools/hooks` (also turns on test_guard's pre-commit hook) |
 | CI | `.github/workflows/robot-gate.yml`: every push and pull request; report in the run's summary and the `robot-gate` artifact |
 
+Time (2026-12-11, Pranav's PC, JDK 21): 22 s warm, 1 min 52 s on a first build, `--no-build` 7 s; GitHub 2 min 27 s a run.
 Report: `build/robot-gate/report.md` and `result.json`; each Gradle step's log next to them.
 
 ## Steps
@@ -56,4 +56,5 @@ blocking day the hook stops a push that fails or adds a finding, and CI goes red
 ## Replay (tools/gate_replay.py)
 
 Runs the gate (no Gradle) in a temporary worktree at each of 10 past fault commits, against its parent, with today's gate
-code, and says which check caught each. Results with the date: `tools/gate/replay.md`.
+code, and says which check caught each. Results with the date: `tools/gate/replay.md`. Every finding on main, marked real
+or false alarm by hand: `tools/gate/MAIN_FINDINGS.md`.

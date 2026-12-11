@@ -704,6 +704,8 @@ Every md and txt file, so none gets lost (generated; `context_check.py` flags it
   - [turret.md](./evolution/turret.md)
 - **tools/gate**
   - [GATE.md](./tools/gate/GATE.md)
+  - [MAIN_FINDINGS.md](./tools/gate/MAIN_FINDINGS.md)
+  - [replay.md](./tools/gate/replay.md)
 - **tuning-data**
   - [REPORT.md](./tuning-data/REPORT.md)
 - **tuning-data/video-reviews**

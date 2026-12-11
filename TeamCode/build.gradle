@@ -39,6 +39,8 @@ kotlin {
 
 dependencies {
     implementation project(':FtcRobotController')
+    //TeamCode unit tests for pure logic (Robot Gate, tools/gate/GATE.md): ./gradlew :TeamCode:testDebugUnitTest
+    testImplementation 'junit:junit:4.13.2'
 }
 
 //TunerTeleOp, Turret + Drivetrain Autotuner, Shooter HyperTuning and every OpMode's recording (RobotLog): whenever a robot is on adb, new runs get pulled into tuning-data before the build,

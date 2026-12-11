@@ -1,0 +1,23 @@
+{
+  "source": "seeded 2026-12-11 from DeviceConstants on main (cce3414), FTC.md and REALITY.md; hub and port are unknown until the Control Hub's configuration XML is pulled (adb) and checked against this file",
+  "devices": [
+    {"name": "lf", "type": "motor", "hub": "unknown", "port": "unknown", "what": "drive left front; its encoder input also reads the turret encoder"},
+    {"name": "rf", "type": "motor", "hub": "unknown", "port": "unknown", "what": "drive right front"},
+    {"name": "lb", "type": "motor", "hub": "unknown", "port": "unknown", "what": "drive left back"},
+    {"name": "rb", "type": "motor", "hub": "unknown", "port": "unknown", "what": "drive right back"},
+    {"name": "pinpoint", "type": "pinpoint", "hub": "unknown", "port": "unknown", "what": "goBILDA Pinpoint odometry (I2C)"},
+    {"name": "shooter", "type": "motor", "hub": "unknown", "port": "unknown", "what": "flywheel"},
+    {"name": "leftintake", "type": "motor", "hub": "unknown", "port": "unknown", "what": "intake left (encoder read here)"},
+    {"name": "rightintake", "type": "motor", "hub": "unknown", "port": "unknown", "what": "intake right"},
+    {"name": "blocker", "type": "servo", "hub": "unknown", "port": "unknown", "what": "ball blocker"},
+    {"name": "lturret", "type": "crservo", "hub": "unknown", "port": "unknown", "what": "turret left CR servo"},
+    {"name": "rturret", "type": "crservo", "hub": "unknown", "port": "unknown", "what": "turret right CR servo"},
+    {"name": "ll", "type": "limelight", "hub": "unknown", "port": "unknown", "what": "Limelight 3A"},
+    {"name": "dropdownleft", "type": "servo", "hub": "unknown", "port": "unknown", "what": "intake dropdown left Axon Mini"},
+    {"name": "dropdownright", "type": "servo", "hub": "unknown", "port": "unknown", "what": "intake dropdown right Axon Mini"},
+    {"name": "flower", "type": "servo", "hub": "unknown", "port": "unknown", "what": "FIArm goBILDA Speed Servo"}
+  ],
+  "shared": {
+    "lf": "the turret encoder is wired to the lf motor port's encoder input (REALITY.md, cce3414)"
+  }
+}
