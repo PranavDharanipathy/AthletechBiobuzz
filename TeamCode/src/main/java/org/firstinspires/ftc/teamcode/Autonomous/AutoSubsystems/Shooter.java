@@ -17,7 +17,8 @@ public final class Shooter implements Mechanism {
     public final Flywheel flywheel;
     public final TurretBase turret;
     public final org.firstinspires.ftc.teamcode.Systems.Shooter shooter = new org.firstinspires.ftc.teamcode.Systems.Shooter();
-    private boolean rampUp, started, aim = true, locked;
+    private boolean rampUp, started, aim = true, locked, homed;
+    private static final double HOME_QUIET_DEGREES = 2;
 
     public Shooter(HardwareMap hardwareMap, Drive drive) {
 
@@ -39,7 +40,15 @@ public final class Shooter implements Mechanism {
     @Override
     public void periodic() {
 
-        if (started) shooter.updateAutonomous(rampUp, aim);
+        if (started) {
+            shooter.updateAutonomous(rampUp, aim);
+            //after the auto it only homes; once home, quiet: it hunted +-9 deg for the last 4 s (02:24). TeleOp continues the count anyway
+            double deg = turret.getPosition() / (org.firstinspires.ftc.teamcode.Constants.ShooterConstants.TURRET_AIM_DIRECTION * org.firstinspires.ftc.teamcode.Constants.ShooterConstants.TURRET_TICKS_PER_DEGREE);
+            if (!aim && (homed || Math.abs(deg) <= HOME_QUIET_DEGREES)) {
+                homed = true;
+                turret.setVolts(0, 0);
+            }
+        }
         else if (locked) {
             turret.setPosition(0);
             turret.setTargetVelocity(0);
@@ -71,6 +80,7 @@ public final class Shooter implements Mechanism {
 
         rampUp = false;
         aim = false;
+        homed = false;
     }
 
     public boolean isReady(double flywheelBand) {

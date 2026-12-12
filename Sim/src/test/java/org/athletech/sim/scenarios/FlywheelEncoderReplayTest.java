@@ -72,7 +72,7 @@ public class FlywheelEncoderReplayTest {
         assertTrue("23:45 must be caught within 0.15 s of 130.53 s: " + caught, caught >= 130.5 && caught <= 130.7);
         //real ones only: a one-reading dropout (05-12 22:01 spin-up: 1060 -> 0 -> 1620) and two hub resets on a flat battery (06-11 01:07 /
         //01:12: a 0.3-0.6 s stall, then every count 0)
-        assertEquals("only the real reading deaths", "[20280512-220135-RedTeleOp at 0.9779587230000001, 20280611-010729-WIPTest at 109.31226152500001, 20280611-011255-WIPTest at 137.885688063]", trips.toString());
+        assertEquals("only the real reading deaths", "[20280512-220135-RedTeleOp at 0.9779587230000001, 20280611-010729-WIPTest at 109.31226152500001, 20280611-011255-WIPTest at 137.885688063, 20280611-213906-EasyBlueTeleOp at 566.3224443610001, 20280612-004738-BlueTeleOp at 234.33889112900002]", trips.toString());
     }
 
     @Test

@@ -15,10 +15,13 @@ public class ShooterConstants {
     //with the cable chain re-centered on it (Pranav)
     public static double TURRET_HOME_HEADING_DEGREES = 0;
     //travel from home (straight forward), so +-200 is 20 deg past straight back each way
-    //stalls at the negative end (cable chain): -177..-187 deg under ~2 V across 4 runs (home by eye moves it); +204 reached freely
-    public static double MIN_TURRET_POSITION_IN_DEGREES = -175, MAX_TURRET_POSITION_IN_DEGREES = 200;
+    //stalls at the negative end (cable chain): -177..-187 deg under ~2 V across 4 runs (home by eye moves it); +204 reached freely.
+    //-175 left ~2 deg: 8 of 9 cutoffs in the 2028-06-11 TeleOps were it pushing into the chain at -176..-178. 365 deg still reaches every aim
+    public static double MIN_TURRET_POSITION_IN_DEGREES = -165, MAX_TURRET_POSITION_IN_DEGREES = 200;
     public static double TURRET_SWING_MARGIN_DEGREES = 5;
     public static boolean TURRET_WAIT_FOR_POSE = true;
+    //relocalize waits up to RELOCALIZE_WAIT_SECONDS for the robot to be this still (pressed into the corner), else it's ignored (long rumble)
+    public static double RELOCALIZE_STILL_INCHES_PER_SECOND = 2, RELOCALIZE_STILL_DEGREES_PER_SECOND = 5, RELOCALIZE_WAIT_SECONDS = 1;
 
     //from the Turret Autotuner's CALIBRATE (build pull); 44.44 = 4000 CPR x 4 encoder turns / 360 until it has run
     public static double TURRET_TICKS_PER_DEGREE = TunedConstants.TURRET_TICKS_PER_DEGREE;
@@ -30,17 +33,18 @@ public class ShooterConstants {
     public static double TURRET_AIM_DIRECTION = TunedConstants.TURRET_AIM_DIRECTION;
 
     public static boolean FLYWHEEL_DISTANCE_FIT = true;
-    public static int FLYWHEEL_FIT_DEGREE = 1;
+    //cubic: speed bottoms out ~42 in and climbs closer (ball enters near its peak), a line can't (docs/FLYWHEEL_TABLE.md)
+    public static int FLYWHEEL_FIT_DEGREE = 3;
     public static double FLYWHEEL_FIT_EXTRAPOLATE_INCHES = 2.5;
     public static double FLYWHEEL_DEFAULT_SHOOT_VELOCITY = 1450;
 
     public static double TURRET_AIM_LEAD_TIME = 0;
 
-    public static List<Double> FLYWHEEL_DISTANCES = new ArrayList<>(Arrays.asList(36.0, 42.0, 51.0, 53.0, 58.8));
-    //-30 (2026-12-11): the +39 single-spot LEVEL was counted on bunched balls (a fast first, slow later ones); spaced, every ball leaves
-    //near the first ball's speed, which Pranav saw land high. Old robot's distances: the Interpolation Tuner replaces this table
-    public static List<Double> FLYWHEEL_VELOCITIES = new ArrayList<>(Arrays.asList(1459.0, 1459.0, 1469.0, 1494.0, 1529.0));
+    //geeg's LM2 table moved to sudoxE's 1.93 in lower exit by ball flight, anchored where Pranav saw it score (docs/FLYWHEEL_TABLE.md)
+    public static List<Double> FLYWHEEL_DISTANCES = new ArrayList<>(Arrays.asList(33.0, 36.0, 39.0, 42.0, 45.0, 48.0, 51.0, 54.0, 57.0, 60.0, 63.0, 66.0, 69.0, 72.0));
+    public static List<Double> FLYWHEEL_VELOCITIES = new ArrayList<>(Arrays.asList(1490.0, 1467.0, 1458.0, 1458.0, 1463.0, 1472.0, 1483.0, 1496.0, 1510.0, 1525.0, 1541.0, 1557.0, 1574.0, 1591.0));
     public static boolean SOTM_ENABLED = false;
+    //fitted: 69 deg, rise 54.69 (exit 5.40 in); not set: BallFlight only knows the coming-down crossing (docs/FLYWHEEL_TABLE.md)
     public static double SHOT_LAUNCH_ANGLE_DEGREES = 72, SHOT_RISE_INCHES = 48.58;
     public static double SOTM_TIME_SCALE = 1;
 

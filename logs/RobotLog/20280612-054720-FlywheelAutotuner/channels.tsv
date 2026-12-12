@@ -1,0 +1,67 @@
+index	group	name	unit	what
+0	time	t	s	since the recorder started
+1	loop	loop_ms	ms	last loop (HardwareMonitor)
+2	loop	loop_avg_ms	ms	average loop so far
+3	power	battery_v	V	battery (sampled)
+4	power	current_a	A	all hubs (sampled)
+5	power	energy_wh	Wh	used so far
+6	loop	heap_mb	MB	Java heap in use
+7	flywheel	target	ticks/s	
+8	flywheel	velocity	ticks/s	what the controller uses (observer or filtered)
+9	flywheel	filtered	ticks/s	encoder's adaptive filter
+10	flywheel	observer	ticks/s	FlywheelObserver: volts sent + hub reading, lag removed
+11	flywheel	observer_load	V	
+12	flywheel	observer_innovation	ticks/s	reading - model
+13	flywheel	contacts		balls the observer saw hit
+14	flywheel	contact_error	ticks/s	last ball's speed - target
+15	flywheel	contact_speed	ticks/s	what the last ball got: the wheel over its contact (acceleration included)
+16	flywheel	contact_wheel_speed	ticks/s	the wheel just before the last ball hit
+17	flywheel	contact_accel	ticks/s^2	the wheel's acceleration just before the last ball hit
+18	flywheel	contact_ago	s	how long ago the last ball hit
+19	flywheel	ball_drop	ticks/s	speed a ball takes, learned
+20	flywheel	window_below	ticks/s	this shot's room slow (CellGeometry)
+21	flywheel	window_above	ticks/s	this shot's room fast
+22	flywheel	raw_velocity	ticks/s	
+23	flywheel	estimate	ticks/s	
+24	flywheel	error	ticks/s	
+25	flywheel	power		sent
+26	flywheel	encoder_dead	0/1	reading died (fell to 0 faster than the wheel can, or 0 while pushed): feedforward only
+27	flywheel	volts	V	filtered supply
+28	flywheel	p		
+29	flywheel	i		
+30	flywheel	d		
+31	flywheel	kp		proportional gain in use (far or close zone)
+32	flywheel	v		
+33	flywheel	s		
+34	flywheel	load		
+35	flywheel	boost		
+36	flywheel	feed_boost_v	V	
+37	flywheel	feeding	0/1	
+38	flywheel	shots_seen		count
+39	flywheel	loop_dt	s	
+40	flywheel	filter_hz	Hz	
+41	intake_motor	velocity	ticks/s	leftintake encoder (rightintake not read)
+42	intake_motor	target	ticks/s	
+43	intake_motor	power		sent to both motors
+44	intake_motor	p		
+45	intake_motor	d		
+46	intake_motor	ff		
+47	intake_motor	encoder_dead	0/1	no counts while pushed: running feedforward only
+48	dropdown	down	0/1	down except while the FIArm takes from a FLOWER
+49	dropdown	servo		both servos
+50	blocker	clear	0/1	open: balls go to the flywheel
+51	blocker	position		servo (its state's)
+52	load	running	0/1	MatchLoad powering the parts the tuner doesn't own
+53	load	intake_on	0/1	intake duty cycle
+54	load	turret_deg	deg	loaded turret
+55	load	turret_aim_deg	deg	match-like aim the load drives the turret to
+56	load	turret_aim_rate	deg/s	its rate (fed forward)
+57	agent	stage		FlywheelAgentEngine.Stage ordinal
+58	agent	phase		FEED 0, LEVEL 1, VERIFY 2, done -1
+59	agent	target	ticks/s	shot velocity + offset
+60	agent	offset	ticks/s	
+61	agent	trial_cost		step trial
+62	agent	feeding	0/1	blocker open + intake on
+63	agent	feed_velocity	ticks/s	intake speed while shooting
+64	model	predicted	ticks/s	one loop ahead from the stored model
+65	model	residual	ticks/s	measured - predicted

@@ -26,10 +26,14 @@ date, the same turn it goes into Constants** (CONTEXT.md duty 2).
 | Intake | 2 motors opposite ways, encoder on `leftintake`; left REVERSE, right FORWARD; free speed ~2440 ticks/s at full power; tuned 2300, PDF {0.001, 0.00002, 0.00044} (runs ~full power) | Pranav 2026-12-08/09 (`c1a70a1`); monitor 12-09 |
 | Dropdown | both REVERSE, down 0.0, up 0.13 | Pranav 2026-12-09 |
 | FIArm (`flower`) | FORWARD, up 0.8, shooting 0.6 (precaution), flower-feed 0.222 (dropdown goes up then) | Pranav 2026-12-09 |
+| FIArm bar (CAD) | centered: -7.91..+7.83 in across, reaches 13.47 in ahead of the drive center when down; FIArm is slow, ~0.4 s to drop (Pranav) | sudoxE CAD 12-11, Pranav 12-11 |
+| FIArm four-bar (CAD) | crank pivot (fwd 3.80, up 6.28), crank 4.10 in, coupler 5.05, plate pivot (6.45, 3.26), rocker 5.22; down (0.222) = CAD pose. Lowering sweeps the bar to 14.51 in ahead; at 0.6 (shot) ~10.4-11.4 in ahead ~10 in high; at 0.8 (up) 6-7 in ahead, ~11 in high. Servo 270-300 deg range assumed | sudoxE CAD 12-12 (mates via API) |
 | Flywheel voltage filter | sample period 0.026 s, tau 0.040 s (read 2.54 ms, sag seen 2.03 V, 781 samples; tracking 0.072 V vs 0.067 V at 0.020 s: reads kept under the loop budget) | Voltage Filter Tuner 2026-12-10 |
 | Flywheel tuning (3 wheels) | kp_far 0.151, kp_close 0.101, kd 0.00039, max_p 8, kv 0.00466, ks 0.61, accel 112/V, coast 1.05 V, observer lag 0.08 (IDENTIFY; the session fit says 0.005: open), ball drop ~71; "dimes" by eye, LEVEL/VERIFY not run | Flywheel Autotuner 2026-12-10 (`FlywheelAgent/agent/20280610-220149`), adopted by Pranav |
 | Flywheel tuning (2-wheel era, superseded) | kp_far 0.112, kp_close 0.101, kd 0.00039, kv 0.0046, ks 0.21, accel 120/V, coast 1.15 V, observer lag 0, table +39 (1489..1559); burst push/lift left 0 (no effect: motor maxed) | Flywheel Autotuner 2026-12-10 (`FlywheelAgent/agent/20280610-011056`) |
 | Flywheel | code: v1, one motor `shooter`, FORWARD | Pranav 2026-12-08 ("for now we will use the v1 flywheel") |
+| Shooter | **geeg's undershooter** (wheels on top, ball pinched under), not the CAD's v2: one motor 1:1; **flat on the turret plate**. CAD: plate top 6.09 in off the tiles (geeg 8.02), axle 2.08 above the plate -> 8.17 in; ball exit ~5.40 in, 1.93 lower than on geeg | Pranav 2026-12-11; CAD bboxes 12-11 (docs/FLYWHEEL_TABLE.md) |
+| Shots with geeg's table (+9) | **close short, far (50-60 in) good** | Pranav 2026-12-11 -> new table, docs/FLYWHEEL_TABLE.md |
 | Flywheel wheels | **3** SWYFT 72 mm steel wheels (was 2; the 3rd added before 2026-12-10, exact run unknown). Shots "dime" since | Pranav 2026-12-10 |
 
 ## How we look (for finding us on a livestream)
@@ -38,8 +42,8 @@ Unknown yet: bumper/flag colours, shape, team number placement. Fill it from the
 
 ## Differs from CAD / unknown
 
-- **Flywheel**: CAD has 2 motors on 20T->40T belts (2:1). `main` runs the v1 one-motor code; whether the robot has one or two
-  motors fitted right now is unknown: ask before changing flywheel hardware code. Two-motor code is on `v2shooter`.
+- **Flywheel / shooter**: the sudoxE CAD's shooter (2 motors, 20T->40T, axle 10.24 in) is not built; the robot has geeg's
+  one-motor undershooter (above, Pranav 12-11). Two-motor code is on `v2shooter`.
 - **Dropdown / FIArm**: CAD linkage dead points gave degree math; replaced by measured plain positions (above).
 - **Turret travel** ±200° is unchecked: the cable chain isn't constrained in CAD. Check by hand with wiring in.
 - **Battery** (2028-06-10 23:00): 10.4 V median under ~10 A, collapsed to 4.7 V; 13.2 V at 22:01. Charge/replace it and check the

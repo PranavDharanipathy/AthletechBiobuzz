@@ -143,7 +143,7 @@ POLLEN about 2.8 in. NECTAR about 3.6 in.
 
 ### Not known yet (check before trusting the numbers)
 
-- **Launch angle and exit height.** 72° and 12.5 in are in `ShooterConstants`, but not measured. The window scales with
+- **Launch angle and exit height.** Fitted 2026-12-11: ~69° (68-72), exit ~5.40 in on sudoxE (docs/FLYWHEEL_TABLE.md); `ShooterConstants` still has 72° / rise 48.58, not measured. The window scales with
   them: steeper arcs come down more vertically, which changes how much a speed error moves the crossing.
   - `python -I tools/field_geometry.py fit-angle` finds the angle that makes launch speed most nearly proportional to wheel
     speed over the flywheel table. On the old bot's table (still in the code): 66.5° drag-free, 63.5° with the physics.

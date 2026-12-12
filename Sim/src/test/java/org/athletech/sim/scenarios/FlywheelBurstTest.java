@@ -96,6 +96,9 @@ public class FlywheelBurstTest {
 
                 f.observer.contactSeconds = contact;
                 f.observer.lag = 0.035; //this plant reads ~35 ms late; main keeps the v1 FLYWHEEL_OBSERVER_LAG (0)
+                //and this plant is the old robot's wheel: main's accel/coast are sudoxE's (2026-12-12)
+                f.observer.accelPerVolt = c.accel;
+                f.observer.coastVolts = c.coast;
             }, (t, f, g, open) -> {
                 if (f.getContacts() != contacts[0]) {
                     contacts[0] = f.getContacts();
@@ -168,7 +171,15 @@ public class FlywheelBurstTest {
                     f.observer.ks = 0.212549;
                     f.observer.lag = 0;
                     f.observer.ballDrop = 95;
-                }, null), now = FlywheelBursts.run(n);
+                }, null), now = FlywheelBursts.run(n, (f, g) -> {
+
+                    //the new system with the model and feedforward of the wheel it runs on (this test's wheel is the old robot's; main's
+                    //accel / coast / kv / ks are sudoxE's since 2026-12-12), as the old side runs with its own frozen ones
+                    f.observer.accelPerVolt = n.accel;
+                    f.observer.coastVolts = n.coast;
+                    f.getCoefficients().kv = f.observer.kv = n.kv;
+                    f.getCoefficients().ks = f.observer.ks = n.ks;
+                }, null);
                 double oldRate = old.misses() / (double) old.balls.size(), newRate = now.misses() / (double) now.balls.size();
                 System.out.println(String.format(java.util.Locale.ROOT, "spread %2.0f, gain %.1f (window -%.0f/+%.0f): old system first balls %3.0f%% out, later %3.0f%% | new system %4.1f%% out (first %.1f%%, later %.1f%%)", spread, GAINS[k], o.below, o.above, 100 * old.missRate(1), 100 * old.missRate(0), 100 * newRate, 100 * now.missRate(1), 100 * now.missRate(0)));
                 assertTrue("later balls " + old.missRate(0) + " first " + old.missRate(1), old.missRate(0) > old.missRate(1) + 0.1);

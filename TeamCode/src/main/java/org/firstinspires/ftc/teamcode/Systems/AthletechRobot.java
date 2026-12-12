@@ -50,7 +50,10 @@ public final class AthletechRobot implements NextRobot {
     private List<LynxModule> hubs = Collections.emptyList();
 
     private double feedSeconds = 2, settleSeconds = 0.15, shotTimeout = 4, flywheelBand = 50, maxLoop = 0.15;
-    private double shotStart, feedStart;
+    private double shotStart, feedStart, feedLast, feedOpenTime, feedUntil, feedDoneAt;
+    //balls 2-3 of a burst came 57-66 ticks/s slow at the full-speed feed (0.15 s apart, 2028-06-12 logs): the gate holds a ball at the
+    //blocker until the wheel will be inside that shot's window; the intake keeps spinning
+    private final org.firstinspires.ftc.teamcode.Systems.Flywheel.FeedGate feedGate = new org.firstinspires.ftc.teamcode.Systems.Flywheel.FeedGate();
     private boolean feeding, shotDone, shotLate, handoff;
     private String autoName = "";
     private double startedAt, lastLoop, timeLimit = 29.5;
@@ -60,6 +63,13 @@ public final class AthletechRobot implements NextRobot {
 
     public AthletechRobot() {}
 
+    private boolean stowedStart;
+
+    //call before init: FIArm and dropdown start up (inside 18 in), commanded up from INIT
+    public void startStowed() {
+        stowedStart = true;
+    }
+
     public void init(HardwareMap hardwareMap, Pose start) {
 
         hubs = hardwareMap.getAll(LynxModule.class);
@@ -67,7 +77,8 @@ public final class AthletechRobot implements NextRobot {
         clearCaches();
         drive = new Drive(hardwareMap, start);
         intake = new Intake(hardwareMap);
-        fiArm = new FIArm(hardwareMap);
+        fiArm = new FIArm(hardwareMap, stowedStart);
+        stowedStart = false;
         blocker = new Blocker(hardwareMap);
         shooter = new Shooter(hardwareMap, drive);
         mechanisms.clear();
@@ -157,14 +168,24 @@ public final class AthletechRobot implements NextRobot {
     }
 
     public Command shoot(final Pose at) {
-        return shoot(at, Double.NaN);
+        return shoot(at, Double.NaN, Double.NaN, false);
     }
 
     public Command shootHere(final double seconds) {
-        return shoot(null, seconds);
+        return shoot(null, seconds, Double.NaN, false);
     }
 
-    private Command shoot(final Pose at, final double seconds) {
+    //feeds at most maxSeconds, never into the last reserveSeconds of the auto (backing out + PARK)
+    public Command shootHereLeaving(final double maxSeconds, final double reserveSeconds) {
+        return shoot(null, maxSeconds, reserveSeconds, false);
+    }
+
+    //preload: the blocker stayed open from INIT so all 4 sit fully in the intake; closing it would hit a ball. The intake still only spins to feed
+    public Command shootPreload(final Pose at) {
+        return shoot(at, Double.NaN, Double.NaN, true);
+    }
+
+    private Command shoot(final Pose at, final double seconds, final double reserve, final boolean preload) {
 
         final double[] feed = {feedSeconds};
         return Command.build()
@@ -172,39 +193,66 @@ public final class AthletechRobot implements NextRobot {
                 .setStart(() -> {
                     status = at == null ? "shooting in place" : "shooting";
                     feed[0] = seconds == seconds ? seconds : feedSeconds;
+                    if (reserve == reserve) feed[0] = Math.min(feed[0], timeLimit - (Clock.seconds() - startedAt) - reserve - settleSeconds);
                     if (at != null) drive.follower.hold(at);
-                    blocker.set(false);
-                    fiArm.clearShot();
+                    blocker.set(preload);
                     intake.setVelocity(0);
+                    feedGate.reset();
                     shotStart = Clock.seconds();
                     feeding = shotDone = shotLate = false;
                     shotWaitingOn = "flywheel speed";
+                    if (feed[0] <= 0) shotDone = true;
                 })
                 .setExecute(() -> {
                     double now = Clock.seconds();
+                    if (shotDone) return;
                     if (!feeding) {
                         boolean fast = shooter.flywheel.getCurrentVelocity() >= shooter.flywheel.getTargetVelocity() - flywheelBand;
-                        shotLate = !fast && now - shotStart >= shotTimeout;
-                        if (fast || shotLate) {
+                        //the turret settles after the drive stops: a ball fed mid-swing goes wide
+                        boolean aimed = shooter.turret.isOnTarget() && shooter.shooter.isAimSolutionUsable();
+                        shotWaitingOn = !fast ? "flywheel speed" : !aimed ? "turret on target" : "";
+                        shotLate = !(fast && aimed) && now - shotStart >= shotTimeout;
+                        if ((fast && aimed) || shotLate) {
                             feeding = true;
                             feedStart = now;
+                            feedLast = now;
+                            feedOpenTime = 0;
+                            feedDoneAt = Double.NaN;
+                            feedUntil = now + feed[0] + org.firstinspires.ftc.teamcode.Constants.FlywheelConstants.FEED_GATE_AUTO_EXTRA_SECONDS;
+                            if (reserve == reserve) feedUntil = Math.min(feedUntil, startedAt + timeLimit - reserve - settleSeconds);
                             shotWaitingOn = "";
                             blocker.set(true);
-                            intake.setVelocity(IntakeConstants.SHOOT_INTAKE_VELOCITY);
+                            //full intake speed: at SHOOT_INTAKE_VELOCITY (860) the last ball didn't make it (Pranav, 2028-06-11 autos)
+                            intake.setVelocity(IntakeConstants.INTAKE_VELOCITY);
                         }
                     }
-                    else if (now - feedStart >= feed[0] + settleSeconds) {
-                        blocker.set(false);
-                        shotDone = true;
+                    else {
+                        org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel fw = shooter.flywheel;
+                        //feed time counts only while open, up to feedUntil; the preload's blocker stays open (closing it would hit a ball)
+                        boolean done = feedDoneAt == feedDoneAt; //exact ok: NaN test
+                        boolean open = done || preload || !org.firstinspires.ftc.teamcode.Constants.FlywheelConstants.FEED_GATE || feedGate.update(now, true, fw.getTargetVelocity(), fw::predictVelocity, fw.expectedContact, fw.firstContactSeconds, fw.ballIntervalSeconds, fw.windowBelow, fw.windowAbove);
+                        if (open) feedOpenTime += now - feedLast;
+                        feedLast = now;
+                        if (!done && (feedOpenTime >= feed[0] || now >= feedUntil)) {
+                            feedDoneAt = now;
+                            done = true;
+                            intake.setVelocity(0);
+                        }
+                        blocker.set(open);
+                        fw.setFeeding(open && !done);
+                        if (done && now - feedDoneAt >= settleSeconds) {
+                            blocker.set(false);
+                            shotDone = true;
+                        }
                     }
-                    else if (now - feedStart >= feed[0]) intake.setVelocity(0);
                 })
                 .setDone(() -> shotDone)
                 .setEnd(condition -> {
                     blocker.set(false);
                     intake.setVelocity(0);
+                    shooter.flywheel.setFeeding(false);
                     shotWaitingOn = "";
-                    shotsTaken++;
+                    if (feeding) shotsTaken++;
                     if (shotLate) shotTimeouts++;
                 });
     }
@@ -215,6 +263,11 @@ public final class AthletechRobot implements NextRobot {
 
     public Command stow() {
         return parallel(fiArm.retract(), intake.stop());
+    }
+
+    //of the auto's time limit, from when the routine started
+    public double secondsLeft() {
+        return timeLimit - (Clock.seconds() - startedAt);
     }
 
     public void configureAuto(double timeLimitSeconds, double maxLoopSeconds) {

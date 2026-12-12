@@ -18,8 +18,8 @@ public class FlywheelConstants {
             0,
             0.002,
             0.00039,
-            0.00466279,
-            0.609756,
+            0.00449623,
+            0.00154157,
             35,
             110,
             110,
@@ -30,11 +30,11 @@ public class FlywheelConstants {
     );
 
     public static double FLYWHEEL_LOAD_OBSERVER_TIME = 2, FLYWHEEL_MAX_LOAD_VOLTS = 1.5;
-    public static double FLYWHEEL_ACCEL_PER_VOLT = 111.648;
+    public static double FLYWHEEL_ACCEL_PER_VOLT = 90.6442;
 
     public static boolean FLYWHEEL_OBSERVER = true;
-    public static double FLYWHEEL_COAST_VOLTS = 1.0539;
-    public static double FLYWHEEL_OBSERVER_LAG = 0.08, FLYWHEEL_OBSERVER_GAIN = 0.35, FLYWHEEL_OBSERVER_LOAD_GAIN = 0.0005;
+    public static double FLYWHEEL_COAST_VOLTS = 1.01384;
+    public static double FLYWHEEL_OBSERVER_LAG = 0, FLYWHEEL_OBSERVER_GAIN = 0.35, FLYWHEEL_OBSERVER_LOAD_GAIN = 0.0005;
     public static double FLYWHEEL_CONTACT_DROP = 45, FLYWHEEL_CONTACT_AFTER_CLOSE = 0.6;
     //dead encoder (2028-06-10 23:45: 1500 -> 0 in one reading, then full power blind for 50 s): reading under STILL after over
     //DROP, or under STILL while pushed >= POWER for SECONDS; runs feedforward only until it reads within BACK of target for BACK_SECONDS
@@ -45,7 +45,10 @@ public class FlywheelConstants {
     //speed one ball takes, the observer's starting guess (it learns from there): 3 steel wheels, 2028-06-10 fit (2 wheels took ~150)
     public static double FLYWHEEL_BALL_DROP = 71;
 
-    public static boolean FEED_GATE = false;
+    //on (2028-06-12, Pranav: "the last ball is too low"): at the full-speed feed balls 2-3 came 57-66 ticks/s slow; the gate holds a ball
+    //at the blocker until the wheel is back in that shot's window (intake keeps spinning). Autos: up to FEED_GATE_AUTO_EXTRA_SECONDS more
+    public static boolean FEED_GATE = true;
+    public static double FEED_GATE_AUTO_EXTRA_SECONDS = 1.0;
     public static double FEED_GATE_COMMIT = 0.12, FEED_GATE_EARLY = 0.05;
     public static double FEED_GATE_WINDOW_SCALE = 0.6, FEED_GATE_MIN_BAND = 25, FEED_GATE_MAX_BAND = 80;
     public static double FEED_GATE_DEFAULT_BELOW = 60, FEED_GATE_DEFAULT_ABOVE = 40;

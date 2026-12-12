@@ -73,6 +73,16 @@ public final class CrServoTurret {
         w = 0;
     }
 
+    //a log replay starts it moving: position and speed (ticks, ticks/s), with these volts already reaching the servos
+    public void place(double ticks, double ticksPerSecond, double volts) {
+
+        x = ticks;
+        w = ticksPerSecond;
+        leftNow = rightNow = volts;
+        pipeHead = pipeCount = 0;
+        pushingSince = Double.NaN;
+    }
+
     public CrServoTurret(Params p, long seed) {
 
         this.p = p;

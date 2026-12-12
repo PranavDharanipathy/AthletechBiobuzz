@@ -10,5 +10,5 @@ Three mechanisms (Pranav 2026-12-06: the dropdown is not the FIArm).
 - Autos (for now, unchanged physically): `AutoSubsystems.FIArm` deploys both the FIArm and the dropdown at the FLOWER stages and in `collect()`; the FLOWER poses were built from the dropdown's reach (roller 12.19 in ahead down, 13.77 in mid-swing). Splitting them in the autos waits on Pranav.
 - Linkage geometry and calibration: DEV_NOTES "sudoxE: every mechanism, and the FIArm linkages".
 - Logs: `dropdown.down/left/right`, `fiarm.deployed/servo`. `MatchLoad` holds the dropdown down.
-- Shooting (left + right trigger, auto `shoot`): `SHOOT_INTAKE_VELOCITY`, slower than intaking so the flywheel recovers between
+- Shooting (left + right trigger, auto `shoot`): `SHOOT_INTAKE_VELOCITY`, now 2300 = intaking (Pranav 2028-06-11: at 860 the last ball stayed in). Was slower so the flywheel recovers between
   balls. Set by the Flywheel Autotuner's FEED stage.

@@ -1,0 +1,30 @@
+MODE: wheel only (identify, feedforward holds, PID steps; no balls)
+identified: accel 91/V, kv 0.00413, ks 0.23 V, coast 1.01 V, lag 0.000 s, ball drop 71, contact 0.040 s, gap 0.23 s (identified); feedforward kv/ks set from it
+hold 1150: 1148 ticks/s takes 5.19 V
+hold 1330: 1328 ticks/s takes 5.89 V
+hold 1511: 1505 ticks/s takes 6.85 V
+hold 1691: 1686 ticks/s takes 7.56 V
+feedforward from holds: kv 0.00450 (was 0.00413), ks 0.00 V (was 0.23), fit 0.06 V rms
+warm-up trial from rest: cost 2.385 (not used)
+baseline twice: 1.480 and 1.232 (noise 0.248): settle 0.41 s, overshoot 12, rise 0.45 s, hold 2.9 rms, volts shake 0.34 V. A change must beat 0.983
+kp_far 0.2039: cost 1.637 vs 1.356 no (needs < 0.983)
+kp_far 0.1119: cost 1.603 vs 1.356 no (needs < 0.983)
+kp_close 0.1361: cost 1.622 vs 1.356 no (needs < 0.983)
+kp_close 0.07466: cost 1.279 vs 1.356 no (needs < 0.983)
+kd 0.0005265: cost 1.301 vs 1.356 no (needs < 0.983)
+kd 0.0002889: cost 1.597 vs 1.356 no (needs < 0.983)
+max_p 10.80: cost 1.407 vs 1.356 no (needs < 0.983)
+max_p 5.926: cost 2.689 vs 1.356 no (needs < 0.983)
+kp_far 0.1775: cost 2.003 vs 1.356 no (needs < 0.983)
+kp_far 0.1286: cost 1.492 vs 1.356 no (needs < 0.983)
+kp_close 0.1184: cost 1.530 vs 1.356 no (needs < 0.983)
+kp_close 0.08578: cost 1.472 vs 1.356 no (needs < 0.983)
+kd 0.0004583: cost 1.303 vs 1.356 no (needs < 0.983)
+kd 0.0003319: cost 1.401 vs 1.356 no (needs < 0.983)
+max_p 9.400: cost 1.368 vs 1.356 no (needs < 0.983)
+max_p 6.809: cost 2.269 vs 1.356 no (needs < 0.983)
+plain tuning done, cost 1.356: kp_far 0.1511, kp_close 0.1008, kd 0.0003900, max_p 8.00, kv 0.00450, ks 0.002, target offset +0, feed 1000
+wheel tuned (wheel only: no balls, target and feed unchanged). kp_far 0.1511, kp_close 0.1008, kd 0.0003900, max_p 8.00, kv 0.00450, ks 0.002, target offset +0, feed 1000
+stored model vs the wheel all session: 14.6 ticks/s rms quiet, NaN in bursts
+fitted from the whole session: accel 72/V, kv 0.00530, ks 0.00 V, coast 1.42 V, lag 0.005 s, ball drop 71, contact 0.040 s, gap 0.23 s (identified) (fit 5193 samples, accel residual 261 ticks/s^2 rms, 633 coasting)
+saved plant: accel 91/V, kv 0.00450, ks 0.00 V, coast 1.01 V, lag 0.000 s, ball drop 71, contact 0.040 s, gap 0.23 s (identified) (identified)

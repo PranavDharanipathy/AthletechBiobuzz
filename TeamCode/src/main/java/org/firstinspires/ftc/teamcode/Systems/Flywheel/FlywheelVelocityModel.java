@@ -5,6 +5,9 @@ import java.util.List;
 public class FlywheelVelocityModel {
 
     public static final int MAX_DEGREE = 3;
+    private static final int SEGMENT_SAMPLES = 100;
+    //2% of wheel speed ~ half the CELL's slow side (4-5% of launch speed at exit gain 0.8)
+    private static final double DIP_TOLERANCE = 0.02;
 
     private double[] xs = new double[0], ys = new double[0];
     private int requested = -1, degree;
@@ -126,6 +129,44 @@ public class FlywheelVelocityModel {
             else hi = mid;
         }
         return 0.5 * (lo + hi);
+    }
+
+    //the table dips (~42 in): a speed can be two distances, take the one on the same side as near
+    public double distanceFor(double velocity, double extrapolate, double near) {
+
+        if (!valid || velocity != velocity) return Double.NaN;
+        if (near != near) return distanceFor(velocity, extrapolate);
+        double lo = minX - extrapolate, hi = maxX + extrapolate;
+        near = Math.max(lo, Math.min(hi, near));
+        double a = lo, b = hi, step = (hi - lo) / SEGMENT_SAMPLES;
+        boolean nearUp = evaluate(Math.min(hi, near + 1e-3)) >= evaluate(Math.max(lo, near - 1e-3));
+        for (double x = near; x > lo; x -= step) {
+            double x0 = Math.max(lo, x - step);
+            if ((evaluate(x) >= evaluate(x0)) != nearUp) {
+                a = x;
+                break;
+            }
+        }
+        for (double x = near; x < hi; x += step) {
+            double x1 = Math.min(hi, x + step);
+            if ((evaluate(x1) >= evaluate(x)) != nearUp) {
+                b = x;
+                break;
+            }
+        }
+        double fa = evaluate(a), fb = evaluate(b), low = Math.min(fa, fb), high = Math.max(fa, fb);
+        //a turning point inside: a ball a bit under the dip still lands about there
+        boolean lowInside = (fa < fb ? a > lo : b < hi), highInside = (fa > fb ? a > lo : b < hi);
+        double below = lowInside ? DIP_TOLERANCE * low : 1, above = highInside ? DIP_TOLERANCE * high : 1;
+        if (velocity < low - below || velocity > high + above) return Double.NaN;
+        velocity = Math.max(low, Math.min(high, velocity));
+        boolean up = fb >= fa;
+        for (int k = 0; k < 50; k++) {
+            double mid = 0.5 * (a + b);
+            if ((evaluate(mid) < velocity) == up) a = mid;
+            else b = mid;
+        }
+        return 0.5 * (a + b);
     }
 
     public boolean isValid() {

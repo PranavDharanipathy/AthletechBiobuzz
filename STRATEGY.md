@@ -27,8 +27,8 @@ test and tune time. Sources: Competition Manual TU12 [CM] (ftc-resources.firstin
 - **Elements**: 40 POLLEN (2.8 in): 4 per FLOWER, 4 per GARDEN, 4 preload per robot. 16 NECTAR (3.6 in): 3 start in each
   alliance's up CELL, 5 per alliance area; the human player enters **one per TIP of our HIVE**, the rest at 1:00, into our
   LOADING ZONE.
-- **TIP threshold**: not official. Community: 7 POLLEN don't tip it, 8 do; 1 NECTAR ≈ 1.67 POLLEN. So the first TIP (3 NECTAR
-  already in, ≈ 5 POLLEN) needs ~3-4 POLLEN: our 4 preload. Measure on a real HIVE (open question Q1).
+- **TIP threshold**: not official. Community: 7 POLLEN don't tip it, 8 do; 1 NECTAR ≈ 1.67 POLLEN. **The first TIP (3 NECTAR
+  already in) goes on the 4 preload alone (Pranav 2026-12-11)**; later TIPs start from an empty CELL: ~8 POLLEN.
 
 ## What's worth doing (points per ball and per second)
 
@@ -91,7 +91,7 @@ be on the **other half**, and so on each TIP.
 
 ## Open questions (answer with experiments; write the result here)
 
-- Q1 How many POLLEN / NECTAR tip a real HIVE, and how long does a TIP take to register?
+- Q1 First TIP: 4 preload (Pranav 2026-12-11). Still open: how many POLLEN tip it from empty (~8?), how long a TIP takes to register.
 - Q2 Can our intake and shooter take NECTAR (3.6 in)? What CELL speeds score it?
 - Q3 How many elements can our robot hold? Must be ≤ 4 by design (G407).
 - Q4 Our cycle time from each source (floor, FLOWER, GARDEN) and park time from typical spots.

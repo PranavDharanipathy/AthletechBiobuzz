@@ -88,6 +88,7 @@ val teamCodeSources = tasks.register<Sync>("copyTeamCodeSources") {
         include("org/firstinspires/ftc/teamcode/Systems/Intake/IntakeEncoderCheck.java")
         include("org/firstinspires/ftc/teamcode/Systems/Drivetrain/DriveController.java")
         include("org/firstinspires/ftc/teamcode/Systems/Turret/TurretRoute.java")
+        include("org/firstinspires/ftc/teamcode/Systems/Turret/SpinPredictor.java")
         include("org/firstinspires/ftc/teamcode/Systems/Turret/TurretSafety.java")
         include("org/firstinspires/ftc/teamcode/Systems/Turret/TurretAbsolute.java")
         include("org/firstinspires/ftc/teamcode/Tuners/TurretAutotuneEngine.java")

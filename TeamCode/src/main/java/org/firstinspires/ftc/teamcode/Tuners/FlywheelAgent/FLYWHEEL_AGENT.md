@@ -14,12 +14,20 @@
 - Dashboard: every PIDVS gain, `VELOCITY`, `SHOOT` (blocker open + feeding), `RUN_INTAKE`, voltage filter, `TUNING_STAGE`. Match load runs turret + FIArm. No session files (the robot log + monitor still record).
 
 ## Flywheel Autotuner (`FlywheelAutotuner` + `FlywheelAgentEngine`, pure, Sim-tested)
-You load `BALLS` (4) and press gamepad 1 A when asked; after LEVEL/VERIFY bursts you COUNT where the balls went: IN / SHORT /
+**Mode first** (gamepad 1, at INIT or after START; nothing spins until picked): **X = wheel only** (IDENTIFY, HOLDS, TUNE, DONE;
+no balls, ~4 min; `level_done=false`, `feed_tuned=false`, so apply writes only gains + feedforward + observer) or **Y = full** (all stages).
+Full: you load `BALLS` (4) and press gamepad 1 A when asked; after LEVEL/VERIFY bursts you COUNT where the balls went: IN / SHORT /
 LONG / WIDE (DPAD up/down row, left/right count, all start at 0, Y once they add up; dashboard `COUNT_*` + `SUBMIT`). X = details.
 1. IDENTIFY (~12 s): open-loop power steps with coasts -> kv/ks, observer accel/coast/lag. Re-run after any wheel/inertia change
    (only these steps measure inertia; steady holds can't, evolution F23).
+1b. HOLDS (~15 s): closed-loop holds at 4 speeds (table low - 300 .. high + 100); each waits until it sat within 25 for 0.4 s (it
+   can't brake: after IDENTIFY it coasts for seconds), averages the volts really sent (power x filtered battery) for 1.2 s, and
+   V = ks + kv w is fitted through them (kept if kv > 0, ks -0.5..2 V, < 0.3 V rms). Why: IDENTIFY's fit left ks 0.61, and the
+   observer carried -0.75 V of "load" all of every 2028-06-12 match; the TeleOp holds imply ks ~ -0.1..-0.3 at kv 0.00466.
+   Result keys `hold_kv`, `hold_ks`, `hold_fit_rms`. Sim: `holdsFitTheFeedforward` (kv 2%, ks 0.12 V from 0.75 V off).
 2. TUNE: step trials (speed-250 -> speed -> +100 -> speed) at the table's lowest and highest speed. Cost = settle up + 0.5 settle
-   down + 0.3 rise + overshoot/60 + hold rms/10. Trial 1 (from rest) is a warm-up; the baseline runs twice and a knob change
+   down + 0.3 rise + overshoot/60 + hold rms/10 + 0.5 x volts shake (std of volts sent while holding: P chasing the hub's 20 ticks/s
+   steps swung power 0.54-0.84 at a steady 1510 in TeleOp); shake > 0.6 V tries kp_close / kd down first. `volt_jitter` in the result. Trial 1 (from rest) is a warm-up; the baseline runs twice and a knob change
    (kp_far, kp_close, kd, max_p; x1.35 then x1.17) is kept only if it beats the baseline by 3% and 1.5x that noise.
 3. FEED (`FEED_TUNE`): the fastest intake-while-shooting whose balls all go IN by your count (WIDE allowed: aim) on 2 bursts
    (from `FEED_VELOCITY`: the kept feed, or 1000 while it's still full speed; a pass goes x1/0.75 faster up to `INTAKE_VELOCITY`, a miss
@@ -37,9 +45,7 @@ LONG / WIDE (DPAD up/down row, left/right count, all start at 0, Y once they add
 - Its ball speeds weren't per ball: balls 0.05 s apart, the observer merges contacts < `sameBall` (0.12 s): 2-3 of 4 seen.
 - Self-review agreed with the person 11/45. The person's GOOD bursts had deeper measured dips (-119 vs -96); same wheel trace,
   opposite verdicts (34-38). Only the target predicted it: GOOD 2/19 at 1467, 12/26 at 1489.
-- It reacted to every single review (26 knob trials, 2 target moves), called a label change progress, "FIXED" on any GOOD, and
-  stopped on 4 GOOD in a row (likely by luck at 46%). Burst push went to its 1.2 cap with no change in the dip.
-- Step trials: same gains differ 6-30% trial to trial, and the from-rest trial is ~2x: "3% better once" kept noise.
+- It reacted to every review (26 knob trials, 2 target moves), stopped on 4 GOOD in a row (luck at 46%); step trials differ 6-30%.
 - So: speed knobs only where the wheel measures them (spaced balls), the target only from counted outcomes in blocks, decisions
   only past measured noise, and a stop rule with a confidence interval. Gone: `FlywheelDiagnosis`, `BurstEvidence`, burst tuning.
 
@@ -52,4 +58,3 @@ LONG / WIDE (DPAD up/down row, left/right count, all start at 0, Y once they add
 1. Build with the robot on adb (pulls the robot log + session). `python -I tools/flywheel_fit.py fit RUN` (fits the Sim wheel) and `compare RUN`: code / Sim / agent models flown open-loop on the real volts, bias per regime (spin-up, hold, slow-down, coast, ball) with the likely wrong parameter.
 2. Fix the worst-regime model first, re-fit, re-run `FlywheelBurstTest` + `FlywheelAgentTest`: the Sim must reproduce the real session before any controller change is trusted.
 3. A new control feature only if the logs show a limit the gains can't reach (SYSTEM_EVOLUTION.md): switchable, sim-tested, then the robot decides.
-- 2026-12-06 on the old one-motor logs: hold within 9 ticks/s, spin-up model 37 slow (8 windows), code ball drop too big (+16), Sim's +8.

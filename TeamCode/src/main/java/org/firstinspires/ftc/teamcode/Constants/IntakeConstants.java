@@ -12,7 +12,8 @@ public class IntakeConstants {
     //while shooting: slower spaces the balls so the flywheel recovers between them (Flywheel Autotuner feed stage sets it)
     //2300 sent balls 0.12-0.15 s apart: ball 1 on speed, balls 2-3 50-106 ticks/s slow (first high, last low). 1294 gave ~0.2 s; the
     //wheel needs ~0.3 s to win back a ball's ~75 ticks/s, so ~860 (2026-12-11). The Flywheel Autotuner's FEED refines it
-    public static double SHOOT_INTAKE_VELOCITY = 860;
+    //Pranav 2028-06-11: feed as fast as it intakes; at 860 the last ball of a burst didn't make it
+    public static double SHOOT_INTAKE_VELOCITY = 2300;
     public static double REVERSE_INTAKE_VELOCITY = -1000;
 
     //pushed this hard this long with no counts = dead encoder (unplugged): feedforward only, else the speed loop runs full power

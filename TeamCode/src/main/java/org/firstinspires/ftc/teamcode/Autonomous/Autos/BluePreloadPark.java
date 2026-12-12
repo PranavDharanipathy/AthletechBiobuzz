@@ -28,13 +28,15 @@ public final class BluePreloadPark extends NextOpMode {
         Pose park = Drive.pose(PARK);
         AthletechRobot.requireCell(start, FIRST_CELL_SCORING_SIDE, "START");
         robot.init(hardwareMap, start);
+        //open from INIT (powered now): the 4 preload sit fully in the intake, which only spins to feed them
+        robot.blocker.set(true);
         robot.configureAuto(AUTO_LIMIT_SECONDS, MAX_LOOP_SECONDS);
         robot.drive.configure(POSITION_ERROR_INCHES, HEADING_ERROR_DEGREES, PATH_TIMEOUT_SECONDS);
         robot.configureShots(SHOT_FEED_SECONDS, SHOT_SETTLE_SECONDS, SHOT_TIMEOUT_SECONDS, FLYWHEEL_ERROR_TICKS_PER_SECOND);
 
         routine = robot.autonomous(
                 robot.shooter.rampUp(),
-                robot.shoot(start),
+                robot.shootPreload(start),
                 robot.drive.follow(Drive.curve(start, PARK_CONTROLS, park))
         );
     }

@@ -13,10 +13,10 @@ public class TurretController {
     public double gain;
     public double kStatic, kCoulomb, stribeckVelocity, frictionDeadband, frictionRelease, frictionRamp;
     public boolean pulseEnabled;
-    public double pulseZone, pulseAimRate, pulseOverBreakaway, pulseSeconds, pulseMin, pulseMax, pulseWait, pulseStillVelocity, pulseEnterVelocity;
+    public double pulseNoise, pulseScale, pulseEntryZone, pulseZone, pulseAimRate, pulseOverBreakaway, pulseSeconds, pulseMin, pulseMax, pulseWait, pulseStillVelocity, pulseEnterVelocity;
     public boolean frictionFromVelocity, stribeckFromMeasured;
     public double travelMin = Double.NEGATIVE_INFINITY, travelMax = Double.POSITIVE_INFINITY, endDecel, endLag;
-    public double feedLead, feedLeadFilter;
+    public double feedLead, feedLeadFilter, feedLeadMinRate, predict;
 
     public double p, i, d, f, v, s, positionalVelocity;
     public boolean pulsing;
@@ -59,6 +59,9 @@ public class TurretController {
         frictionRamp = TurretConstants.TURRET_FRICTION_RAMP_DEGREES_PER_SECOND * tpd;
         pulseEnabled = TurretConstants.TURRET_PULSE_ENABLED;
         pulseZone = TurretConstants.TURRET_PULSE_ZONE_DEGREES * tpd;
+        pulseNoise = TurretConstants.TURRET_PULSE_NOISE_DEGREES * tpd;
+        pulseScale = TurretConstants.TURRET_PULSE_SCALE_DEGREES * tpd;
+        pulseEntryZone = TurretConstants.TURRET_PULSE_ENTRY_DEGREES * tpd;
         pulseAimRate = TurretConstants.TURRET_PULSE_AIM_RATE_DEGREES_PER_SECOND * tpd;
         pulseOverBreakaway = TurretConstants.TURRET_PULSE_OVER_BREAKAWAY_VOLTS;
         frictionTrimStep = TurretConstants.TURRET_FRICTION_LEARN_STEP_VOLTS;
@@ -79,6 +82,8 @@ public class TurretController {
         endLag = TurretConstants.TURRET_END_LAG_SECONDS;
         feedLead = TurretConstants.TURRET_FEED_LEAD_SECONDS;
         feedLeadFilter = TurretConstants.TURRET_FEED_LEAD_FILTER;
+        feedLeadMinRate = TurretConstants.TURRET_FEED_LEAD_MIN_DEGREES_PER_SECOND * tpd;
+        predict = TurretConstants.TURRET_PREDICT_SECONDS;
     }
 
     public void reset() {
@@ -95,13 +100,24 @@ public class TurretController {
 
     public double update(double dt, double target, double travelVelocity, double position) {
 
-        double error = target - position;
         if (!first && dt > 0) measuredVelocity = (position - lastPosition) / dt;
+        //it moves ~0.08 s after a command (19:15 replay): judge the error where it will be by then, so braking starts that much sooner
+        double error = target - (position + predict * measuredVelocity);
         lastPosition = position;
         double magnitude = Math.abs(error);
         if (dt > 0) clock += dt;
 
-        if (pulseEnabled && !first && magnitude <= pulseZone && Math.abs(travelVelocity) < pulseAimRate && (pulsing || Math.abs(measuredVelocity) < pulseEnterVelocity)) return pulse(error, magnitude, position);
+        //a big move hands over only close in or once it has really stopped: entering at 8 deg / 30 deg/s left it 4-6 deg short to pulses (autos 2028-06-11)
+        boolean pulseEntry = magnitude <= pulseEntryZone ? Math.abs(measuredVelocity) < pulseEnterVelocity : Math.abs(measuredVelocity) < pulseStillVelocity;
+        if (pulseEnabled && !first && magnitude <= pulseZone && Math.abs(travelVelocity) < pulseAimRate && (pulsing || pulseEntry)) return pulse(error, magnitude, position);
+        //a push that threw it out of the pulse zone was never judged, so it was never shortened: the same 10 deg throw every time it settled
+        //(auto 2028-06-12 02:24 after the park, TurretTrimRecoveryTest). Judge it as it leaves: shortest push, trim one step down (Sim: also cut
+        //the slippery-turret lurches 12 -> 6-8 deg in TurretBatteryTest; halving instead recovered better but left those at 12)
+        //only a real throw: past the target, on the far side, out of the zone (a hop of the aim also ends pulsing and isn't an overshoot)
+        if (pulsing && pulsed && magnitude > pulseZone && Math.signum(error) == -pulseSign) {
+            pulseLength = pulseMin;
+            frictionTrim = Math.max(-frictionTrimMax, frictionTrim - frictionTrimStep);
+        }
         endPulses();
 
         p = (magnitude < pSwitch ? kpClose : kpFar) * error;
@@ -125,7 +141,10 @@ public class TurretController {
         //the robot's spin reaches the turret ~0.1 s late: lead the fed-forward rate by how fast it is changing, never past zero
         double led = travelVelocity;
         if (feedLead > 0) {
-            led = travelVelocity + feedLead * travelAccel;
+            //only on real turns: on a slow, noisy aim rate (holding) the lead only amplified the noise into volt flips (TurretTurnStopTest);
+            //fades in from feedLeadMinRate to twice that
+            double fade = feedLeadMinRate > 0 ? clamp(Math.abs(travelVelocity) / feedLeadMinRate - 1, 0, 1) : 1;
+            led = travelVelocity + fade * feedLead * travelAccel;
             if (led * travelVelocity < 0) led = 0;
         }
         double targetVelocity = positionalVelocity + led;
@@ -153,6 +172,9 @@ public class TurretController {
     private double pulse(double error, double magnitude, double position) {
 
         if (!pulsing) waitUntil = clock + pulseWait;
+        //a push that has already covered its share of the error is cut: a 0.42 s push learned at the sticky chain end threw it 36 deg at the
+        //free end (auto 2028-06-12 03:23, 20.0 s); it keeps moving ~0.1 s after the cut anyway
+        if (pulseOn && TurretConstants.TURRET_PULSE_CUT_SHARE > 0 && pulseSign * (position - pulseFrom) >= TurretConstants.TURRET_PULSE_CUT_SHARE * pulseError) pulseUntil = clock;
         if (pulseOn && clock >= pulseUntil) {
             pulseOn = false;
             waitUntil = clock + pulseWait;
@@ -166,11 +188,14 @@ public class TurretController {
                 //a full-length push that only creeps is too weak as well: "didn't move at all" alone never fired on a sticky turret
                 //(Sim, measured sudoxE turret, friction x1.15: trim stayed 0 with the turret 6 deg off)
                 if (moved < 0.25 * pulseError && pulseLength >= pulseMax) frictionTrim = Math.min(frictionTrimMax, frictionTrim + frictionTrimStep);
-                if (moved > pulseError + frictionDeadband && pulseLength <= pulseMin) frictionTrim = Math.max(-frictionTrimMax, frictionTrim - frictionTrimStep);
-                if (moved <= 0) pulseLength *= 1.25;
-                else if (moved > pulseError + frictionDeadband) pulseLength *= 0.75;
-                else if (moved < 0.5 * pulseError) pulseLength *= 1.1;
-                pulseLength = clamp(pulseLength, pulseMin, pulseMax);
+                boolean overshot = moved > pulseError + frictionDeadband;
+                if (overshot && pulseLength <= pulseMin) frictionTrim = Math.max(-frictionTrimMax, frictionTrim - frictionTrimStep);
+                //encoder jitter (+-0.2 deg) read as "moved a little": lengths crept up 1.1x and the trim never learned, 2-4 deg short for 2 s (autos 2028-06-11)
+                //then toward the length that would have covered it (sqrt: it accelerates, so distance grows ~ length^2): 1.1x took 2+ s for 4 deg
+                if (moved <= pulseNoise) pulseLength *= 1.25;
+                else if (overshot) pulseLength *= 0.75;
+                else if (moved < 0.5 * pulseError) pulseLength *= clamp(Math.sqrt(pulseError / moved), 1.1, 2);
+                pulseLength = clamp(pulseLength, pulseMin, pulseMax * clamp(pulseError / pulseScale, 1, TurretConstants.TURRET_PULSE_MAX_SCALE));
                 pulsed = false;
             }
             if (magnitude > frictionDeadband) {
@@ -178,8 +203,8 @@ public class TurretController {
                 pulseFrom = position;
                 pulseSign = Math.signum(error);
                 pulseError = magnitude;
-                boolean outwardNearEnd = pulseSign > 0 ? travelMax - position < 2 * pulseZone : position - travelMin < 2 * pulseZone;
-                pulseUntil = clock + (outwardNearEnd ? pulseMin : pulseLength);
+                boolean outwardNearEnd = pulseSign > 0 ? travelMax - position < pulseZone : position - travelMin < pulseZone;
+                pulseUntil = clock + (outwardNearEnd ? pulseMin : Math.min(pulseLength, pulseMax * clamp(magnitude / pulseScale, 1, TurretConstants.TURRET_PULSE_MAX_SCALE)));
             }
         }
         pulsing = true;
@@ -187,7 +212,9 @@ public class TurretController {
         positionalVelocity = 0;
         filteredDerivative = 0;
         p = i = d = f = v = 0;
-        s = pulseOn ? pulseSign * (kStatic + frictionTrim + pulseOverBreakaway) : 0;
+        //harder for a bigger miss: 4 deg short got 0.4-0.9 deg a push and took 2+ s (autos 2028-06-11, TurretStuckShortTest); holds (<= 1 deg) unchanged
+        double over = pulseOverBreakaway * clamp(pulseError / pulseScale, 1, TurretConstants.TURRET_PULSE_MAX_SCALE);
+        s = pulseOn ? pulseSign * (kStatic + frictionTrim + over) : 0;
         prevError = error;
         first = false;
         return s;

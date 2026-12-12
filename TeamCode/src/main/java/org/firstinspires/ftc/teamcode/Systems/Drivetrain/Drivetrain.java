@@ -62,6 +62,9 @@ public class Drivetrain {
         return wheels;
     }
 
+    //the turret's stick lead (Shooter, SpinPredictor) reads the latest turn command; stale (no TeleOp drive) = not used
+    public static double lastTurnCommand, lastTurnCommandAt = Double.NEGATIVE_INFINITY;
+
     public double[] getCommand() {
         return command;
     }
@@ -90,6 +93,8 @@ public class Drivetrain {
         command[DriveController.FORWARD] = forwardRatio * shape(-controller1.left_stick_y());
         command[DriveController.LEFT] = -strafeRatio * shape(controller1.left_stick_x());
         command[DriveController.TURN] = -turnRatio * shape(controller1.right_stick_x());
+        lastTurnCommand = command[DriveController.TURN];
+        lastTurnCommandAt = org.firstinspires.ftc.teamcode.Utility.Clock.seconds();
         drive(command);
     }
 

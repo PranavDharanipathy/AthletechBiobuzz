@@ -12,10 +12,13 @@ import org.firstinspires.ftc.teamcode.Systems.AthletechRobot;
 import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 import static org.firstinspires.ftc.teamcode.Constants.Autos.RedTwoTipGardenConstants.*;
 
-@NextAutonomous(name = "Red 2 Tip Flowers + Park", group = "A_Match")
+@NextAutonomous(name = "Red 2 Tips (preload, GARDEN + FLOWER) + Park", group = "A_Match")
 public final class RedTwoTipGarden extends NextOpMode {
 
     private final AthletechRobot robot;
@@ -27,63 +30,96 @@ public final class RedTwoTipGarden extends NextOpMode {
         this.robot = robot;
 
         Pose start = Drive.pose(START);
-        Pose allianceStage = Drive.pose(ALLIANCE_FLOWER_STAGE);
-        Pose allianceTouch = Drive.pose(ALLIANCE_FLOWER_TOUCH);
+        Pose gardenStage = Drive.pose(GARDEN_STAGE);
+        Pose gardenTouch = Drive.pose(GARDEN_TOUCH);
+        Pose laneEnd = Drive.pose(LANE_END);
         Pose sideStage = Drive.pose(SIDE_FLOWER_STAGE);
-        Pose sideShot = Drive.pose(SIDE_FLOWER_SHOT);
-        Pose sideTouch = Drive.pose(SIDE_FLOWER_TOUCH);
+        Pose wallStage = Drive.pose(WALL_SHOT_STAGE);
         Pose park = Drive.pose(PARK);
+        Pose allianceStage = Drive.pose(ALLIANCE_FLOWER_STAGE);
+        Pose parkLow = Drive.pose(PARK_LOW);
         AthletechRobot.requireCell(start, FIRST_CELL_SCORING_SIDE, "START");
-        AthletechRobot.requireCell(sideShot, !FIRST_CELL_SCORING_SIDE, "SIDE_FLOWER_SHOT");
+        AthletechRobot.requireCell(sideStage, !FIRST_CELL_SCORING_SIDE, "SIDE_FLOWER_STAGE");
+        AthletechRobot.requireCell(wallStage, !FIRST_CELL_SCORING_SIDE, "WALL_SHOT_STAGE");
+        robot.startStowed();
         robot.init(hardwareMap, start);
+        //open from INIT (powered now): the 4 preload sit fully in the intake, which only spins to feed them
+        robot.blocker.set(true);
         robot.configureAuto(AUTO_LIMIT_SECONDS, MAX_LOOP_SECONDS);
         robot.drive.configure(POSITION_ERROR_INCHES, HEADING_ERROR_DEGREES, PATH_TIMEOUT_SECONDS);
         robot.configureShots(SHOT_FEED_SECONDS, SHOT_SETTLE_SECONDS, SHOT_TIMEOUT_SECONDS, FLYWHEEL_ERROR_TICKS_PER_SECOND);
 
-        Path toAllianceFlower = Drive.curve(start, ALLIANCE_FLOWER_CONTROLS, allianceStage);
-        Path touchAllianceFlower = Drive.slow(Drive.line(allianceStage, allianceTouch), FLOWER_SPEED_INCHES_PER_SECOND);
-        Path backFromAllianceFlower = Drive.slow(Drive.line(allianceTouch, allianceStage), FLOWER_SPEED_INCHES_PER_SECOND);
-        Path toSideFlower = Drive.curve(allianceStage, SIDE_FLOWER_CONTROLS, sideStage);
-        Path toSideShot = Drive.slow(Drive.line(sideStage, sideShot), FLOWER_SPEED_INCHES_PER_SECOND);
-        Path touchSideFlower = Drive.slow(Drive.line(sideShot, sideTouch), FLOWER_SPEED_INCHES_PER_SECOND);
-        Path backFromSideFlower = Drive.slow(Drive.line(sideTouch, sideStage), FLOWER_SPEED_INCHES_PER_SECOND);
-        Path toLoadingZone = Drive.curve(sideStage, PARK_CONTROLS, park);
+        Path toGarden = Drive.curve(start, GARDEN_CONTROLS, gardenStage);
+        //the lane ends right at the wall-shot spot, turning round on the way (no stop at the FLOWER stage, no V)
+        Path toWallFromGarden = Drive.chain(Drive.curve(gardenTouch, LANE_CONTROLS, laneEnd), Drive.line(laneEnd, wallStage));
+        //straight there and back (Pranav: no L)
+        //back: straight off the wall, then over (a straight diagonal's corner swept the FLOWER)
+        double[] backOff = {wallStage.x(), wallStage.y() + 0.6 * (sideStage.y() - wallStage.y()), sideStage.x() + 0.4 * (wallStage.x() - sideStage.x()), sideStage.y()};
+        Path wallToStage = Drive.curve(wallStage, backOff, sideStage);
+        Path toWallShot = Drive.line(sideStage, wallStage);
+        Path toLoadingZone = Drive.line(wallStage, park);
+        Path toAllianceFlower = Drive.curve(wallStage, ALLIANCE_FLOWER_CONTROLS, allianceStage);
+        Path toLoadingZoneLow = Drive.curve(allianceStage, PARK_LOW_CONTROLS, parkLow);
 
+        //tip 1 = the preload (it tips the HIVE alone); tip 2 = GARDEN + side FLOWER from the other half. Never more than 4 held.
+        //the turret aims at the CELL every loop of every path, so each shot only waits for the robot to stop
         routine = robot.autonomous(
                 robot.shooter.rampUp(),
-                robot.shoot(start),
+                //dropdown down at START, while the wheel spins up: with it up (inside 18 in at INIT) the intake's front roller misses the
+                //front preload balls, only 1-2 of 4 left the robot (06:09 auto: 2 wheel dips, intake spinning free at 2300)
+                robot.fiArm.dropdownDown(),
+                robot.shootPreload(start),
                 robot.intake.run(),
-                robot.drive.follow(toAllianceFlower),
+                parallel(robot.drive.follow(toGarden), sequential(waitMs(DROPDOWN_DROP_DELAY_SECONDS * 1000), robot.fiArm.retract())),
+                robot.drive.creep(GARDEN_CREEP_INCHES_PER_SECOND, GARDEN_CREEP_MAX_INCHES, CREEP_MAX_SECONDS),
+                robot.drive.creep(0, -GARDEN_SIDE_INCHES_PER_SECOND, GARDEN_SIDE_MAX_INCHES, CREEP_MAX_SECONDS),
+                waitMs(GARDEN_DWELL_SECONDS * 1000),
+                //GARDEN 4 from against the wall beside the FLOWER (away from the goal)
+                robot.drive.follow(toWallFromGarden),
+                robot.drive.creep(GARDEN_CREEP_INCHES_PER_SECOND, WALL_CREEP_MAX_INCHES, CREEP_MAX_SECONDS),
+                robot.shootHere(SHOT_FEED_SECONDS),
+                robot.drive.follow(wallToStage),
+                robot.intake.run(),
                 robot.fiArm.deploy(),
                 waitMs(FIARM_SETTLE_SECONDS * 1000),
-                robot.drive.approach(touchAllianceFlower, FLOWER_STILL_INCHES_PER_SECOND, FLOWER_STALL_SECONDS, FLOWER_TOUCH_SECONDS),
+                robot.drive.creep(FLOWER_CREEP_INCHES_PER_SECOND, SIDE_FLOWER_CREEP_INCHES, CREEP_MAX_SECONDS),
                 waitMs(FLOWER_DWELL_SECONDS * 1000),
-                robot.drive.follow(backFromAllianceFlower),
+                //back to the stage dropping the dropdown, FIArm stays down; take the 4
+                parallel(robot.drive.creep(-BACK_OUT_INCHES_PER_SECOND, SIDE_FLOWER_CREEP_INCHES, CREEP_MAX_SECONDS), sequential(waitMs(DROPDOWN_DROP_BACK_DELAY_SECONDS * 1000), robot.fiArm.dropdownDown())),
+                waitMs(INTAKE_FROM_FIARM_SECONDS * 1000),
+                //FIArm up at the stage (lifting while driving swept it within 0.3 in of the FLOWER, CAD), then the front right against the wall and shoot
                 robot.fiArm.retract(),
-                robot.drive.follow(toSideFlower),
-                robot.fiArm.deploy(),
                 waitMs(FIARM_SETTLE_SECONDS * 1000),
-                robot.drive.follow(toSideShot),
-                robot.shoot(sideShot),
-                robot.intake.run(),
-                robot.drive.approach(touchSideFlower, FLOWER_STILL_INCHES_PER_SECOND, FLOWER_STALL_SECONDS, FLOWER_TOUCH_SECONDS),
-                robot.shootHere(FLOWER_SHOOT_SECONDS),
-                robot.drive.follow(backFromSideFlower),
-                robot.fiArm.retract(),
-                robot.drive.follow(toLoadingZone),
+                robot.drive.follow(toWallShot),
+                robot.drive.creep(GARDEN_CREEP_INCHES_PER_SECOND, WALL_CREEP_MAX_INCHES, CREEP_MAX_SECONDS),
+                robot.shootHereLeaving(FLOWER_SHOOT_SECONDS, PARK_RESERVE_SECONDS),
+                //the first CELL is up again now: the alliance FLOWER's 4 start tip 3 in TELEOP, if there's time to fetch them and still PARK
+                conditional(() -> robot.secondsLeft() >= ALLIANCE_FLOWER_NEEDS_SECONDS,
+                        sequential(
+                                robot.drive.follow(toAllianceFlower),
+                                robot.fiArm.deploy(),
+                                waitMs(FIARM_SETTLE_SECONDS * 1000),
+                                robot.drive.creep(FLOWER_CREEP_INCHES_PER_SECOND, ALLIANCE_FLOWER_CREEP_INCHES, CREEP_MAX_SECONDS),
+                                waitMs(FLOWER_DWELL_SECONDS * 1000),
+                                robot.drive.creep(-BACK_OUT_INCHES_PER_SECOND, FLOWER_BACK_INCHES, CREEP_MAX_SECONDS),
+                                robot.fiArm.retract(),
+                                robot.drive.follow(toLoadingZoneLow)
+                        ),
+                        robot.drive.follow(toLoadingZone)
+                ),
                 robot.intake.stop()
         );
     }
 
     @Override
     public void disabledPeriodic() {
-        robot.showInit("Red 2 Tip Flowers + Park", true);
+        robot.showInit("Red 2 Tips (preload, GARDEN + FLOWER) + Park: dropdown + FIArm up, front on the audience wall, middle of the tile next to the GARDEN's", true);
     }
 
     @Override
     public void start() {
 
-        robot.handOffAs("Red 2 Tip Flowers + Park");
+        robot.handOffAs("Red 2 Tips (preload, GARDEN + FLOWER) + Park");
         robot.start(Alliance.RED);
         Scheduler.schedule(routine);
     }

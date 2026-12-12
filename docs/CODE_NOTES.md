@@ -187,7 +187,7 @@ from when the note was moved (2026-12-05) and drift as the code changes.
 
 ## `Tuners/FlywheelInterpolationTuner.java`
 
-- line 123: turret to the CELL, the number the match's flywheel lookup uses
+- line 120: turret to the CELL, the number the match's flywheel lookup uses
 
 ## `Tuners/FlywheelTuner.java`
 

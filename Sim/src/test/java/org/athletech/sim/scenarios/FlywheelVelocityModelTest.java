@@ -55,6 +55,39 @@ public class FlywheelVelocityModelTest {
         assertEquals(2, m.fits);
     }
 
+    //a sudoxE-shaped table (the 68 deg variant): dips at ~43 in; roots and dip from numpy.polyfit(D, V, 3)
+    static final List<Double> UD = Arrays.asList(33.0, 36.0, 39.0, 42.0, 45.0, 48.0, 51.0, 54.0, 57.0, 60.0, 63.0, 66.0, 69.0, 72.0);
+    static final List<Double> UV = Arrays.asList(1507.0, 1475.0, 1461.0, 1458.0, 1461.0, 1470.0, 1481.0, 1495.0, 1511.0, 1527.0, 1545.0, 1563.0, 1582.0, 1601.0);
+
+    @Test
+    public void aSpeedOnBothSidesOfTheDipPicksTheShotsSide() {
+
+        FlywheelVelocityModel m = new FlywheelVelocityModel();
+        m.velocity(UD, UV, 3, 2.5, 50);
+        assertEquals(36.767, m.distanceFor(1475, 2.5, 36), 0.01);
+        assertEquals(50.285, m.distanceFor(1475, 2.5, 50), 0.01);
+        assertEquals(34.399, m.distanceFor(1490, 2.5, 31), 0.01);
+        assertEquals(53.512, m.distanceFor(1490, 2.5, 70), 0.01);
+        //a ball a little under the dip lands about at the dip, far under it can't reach the aim height anywhere
+        assertEquals(43.1, m.distanceFor(1459.36 - 15, 2.5, 44), 0.6);
+        assertTrue(Double.isNaN(m.distanceFor(1459.36 - 60, 2.5, 44)));
+        assertTrue(Double.isNaN(m.distanceFor(1700, 2.5, 50)));
+    }
+
+    @Test
+    public void aRisingTableLooksUpTheSameWithOrWithoutTheHint() {
+
+        FlywheelVelocityModel m = new FlywheelVelocityModel();
+        m.velocity(D, V, 1, 12, 70);
+        for (double v = 1200; v <= 1800; v += 7) {
+            for (double near : new double[] {40, 70, 110}) {
+                double plain = m.distanceFor(v, 12), hinted = m.distanceFor(v, 12, near);
+                if (Double.isNaN(plain)) assertTrue(v + " " + near, Double.isNaN(hinted));
+                else assertEquals(v + " " + near, plain, hinted, 1e-9);
+            }
+        }
+    }
+
     @Test
     public void degradesSafely() {
 

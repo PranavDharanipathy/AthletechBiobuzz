@@ -18,14 +18,19 @@ import java.util.Locale;
 //robot's) by replaying logged volts through CrServoTurret from still starts and matching the logged encoder. TURRET_PLANT_FIT=1
 public class TurretPlantFit {
 
-    static final String[] RUNS = {"20280610-230041-WIPTest", "20280610-232527-WIPTest", "20280610-234544-WIPTest"};
+    //today's turret only (06-12 04:46 Autotuner: 151 deg/s per V; the 06-10 WIPTests 23:00/23:25/23:45 were the 126 deg/s turret),
+    //each with the ticks/deg its degrees were logged at
+    static final String[] RUNS = {"20280612-052712-WIPTest"};
+    static final double[] RUN_TICKS_PER_DEGREE = {44.8};
     static final double H = 0.001, WINDOW = 1.0;
 
     //rows: t, position deg, volts, robot omega deg/s
     static List<double[][]> windows() throws Exception {
 
         List<double[][]> out = new ArrayList<>();
-        for (String name : RUNS) {
+        for (int run = 0; run < RUNS.length; run++) {
+            String name = RUNS[run];
+            double runTpd = RUN_TICKS_PER_DEGREE[run];
             File dir = new File("../logs/RobotLog/" + name);
             List<String> names = new ArrayList<>();
             for (String line : Files.readAllLines(new File(dir, "channels.tsv").toPath(), StandardCharsets.UTF_8)) {
@@ -55,7 +60,7 @@ public class TurretPlantFit {
                 }
                 if (ok && peak > 60 && e < rows) {
                     double[][] w = new double[e - r][];
-                    for (int k = r; k < e; k++) w[k - r] = new double[] {all[k][0] - all[r][0], all[k][1], all[k][2], all[k][3]};
+                    for (int k = r; k < e; k++) w[k - r] = new double[] {all[k][0] - all[r][0], all[k][1], all[k][2], all[k][3], runTpd};
                     out.add(w);
                     r = e;
                 }
@@ -68,7 +73,8 @@ public class TurretPlantFit {
     //{maxSpeed deg/s, maxAccel deg/s^2, coast deg/s^2, tau s, dead s, robot coupling -1/0/1}
     static double cost(double[] q, List<double[][]> ws) {
 
-        double tpd = 44.4444, sum = 0;
+        //plant numbers in degrees at TurretPlants.FIT_TICKS_PER_DEGREE; logged degrees at their run's ticks/deg
+        double tpd = TurretPlants.FIT_TICKS_PER_DEGREE, sum = 0;
         int count = 0;
         for (double[][] w : ws) {
             CrServoTurret.Params p = new CrServoTurret.Params(TurretPlants.GAIN, q[3], q[4], TurretPlants.KINETIC, TurretPlants.BREAKAWAY, 0, q[0] * tpd, q[1] * tpd);
@@ -76,7 +82,8 @@ public class TurretPlantFit {
             p.coastDecel = q[2] * tpd;
             p.neutralDecel = q[2] * tpd;
             CrServoTurret t = new CrServoTurret(p, 1);
-            t.place(w[0][1] * tpd);
+            double logTpd = w[0][4];
+            t.place(w[0][1] * logTpd);
             double now = 0;
             for (int k = 0; k < w.length; k++) {
                 t.command(w[k][0], w[k][2], w[k][2]);
@@ -88,7 +95,7 @@ public class TurretPlantFit {
                     now += H;
                 }
                 if (k + 1 < w.length) {
-                    double e = t.position() / tpd - w[k + 1][1];
+                    double e = t.position() / logTpd - w[k + 1][1];
                     sum += e * e;
                     count++;
                 }

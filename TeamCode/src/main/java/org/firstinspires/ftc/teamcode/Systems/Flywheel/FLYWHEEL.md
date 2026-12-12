@@ -8,7 +8,7 @@ The two-motor flywheel stays on branch `v2shooter`. Units: wheel ticks/s; ball i
 - `FlywheelObserver`: carries the hub's late reading to now with the volts sent (coast-only model). Disturbance = load; a reading far under the model while feeding = a contact. Learns `ballDrop`.
 - `FeedGate`: holds a ball the wheel won't be inside the shot window for when it arrives.
 - `ShotGate`: legacy speed band gate (Blocker).
-- `FlywheelVelocityModel`: polynomial fit of the distance -> speed table; `distanceFor` inverts it.
+- `FlywheelVelocityModel`: polynomial fit of the distance -> speed table (cubic: it dips ~42 in, docs/FLYWHEEL_TABLE.md); `distanceFor(v, extra, near)` inverts it on the side of the dip `near` is on (a speed a bit under the dip -> the dip).
 - `BallFlight`: the ball in the air (below). One per `ShotSolver`; `CellGeometry` shares it in Shooter.
 - `ShotSolver`: moving-shot aim, flight time, miss gate.
 - `CellGeometry`: speed window (slow/fast fraction of the aim-point speed) through the tipped CELL's pentagon.

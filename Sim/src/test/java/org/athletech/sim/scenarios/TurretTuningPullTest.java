@@ -31,6 +31,21 @@ public class TurretTuningPullTest {
         assertFalse(s, s.contains("TURRET_GAIN = 2;"));
     }
 
+    //a run made with TURRET_KP_SCALE 0.6 tuned kp as 0.6 x TunedConstants: stored unscaled, so TurretConstants' 0.6 doesn't apply twice
+    @Test
+    public void scaledKpRunIsStoredUnscaled() throws Exception {
+
+        File dir = Files.createTempDirectory("turretscale").toFile();
+        File runs = new File(dir, "turret");
+        write(new File(runs, "20280612-100000/result.csv"), "key,value\nstatus,done\nticks_per_degree,44.44\ngain,5600\nkinetic_friction,0.9\nbreakaway_friction,0.9\nkp_far,4.8\nkp_close,6.6\nki_far,15\nki_close,13\nkd_far,0.19\nkd_close,0.46\nk_hold_volts,0.48\nfriction_deadband_degrees,0.96\nmax_i,1500\nstribeck_degrees_per_second,0.2\nkp_scale,0.6\nscore_before,1.1\nscore_after,0.8\n");
+        File out = new File(dir, "TunedConstants.java");
+        TuningAnalyzer.main(new String[] {new File(dir, "none").getPath(), out.getPath(), new File(dir, "REPORT.md").getPath(), runs.getPath(), new File(dir, "none").getPath(), new File(dir, "none.csv").getPath()});
+        String s = new String(Files.readAllBytes(out.toPath()), StandardCharsets.UTF_8);
+        assertTrue(s, s.contains("TURRET_KP_FAR = 8;"));
+        assertTrue(s, s.contains("TURRET_KP_CLOSE = 11;"));
+        assertTrue(s, s.contains("TURRET_KD_CLOSE = 0.46;"));
+    }
+
     @Test
     public void tuneLoopGainsWinOverOlderAutotune() throws Exception {
 

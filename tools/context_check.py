@@ -198,6 +198,11 @@ def check():
             errors.append('mechanism code changed after WIPTest (%s): update WIPTest to match the robot, or record why it still does: python -I tools/context_check.py wiptest-reviewed "<why>" (CONTEXT.md duty 1, MISTAKES.md M2)' % ', '.join(sorted(os.path.basename(m) for m in mech)[:6]))
     import safety_lint  # MISTAKES.md: checks for mistakes that already happened once
     errors += ['safety lint: ' + f for f in safety_lint.findings()]
+    #MISTAKES.md M13: auto poses must clear walls, FLOWERS and the FIArm's sweep (tools/auto_clearance.py, CAD-based outline)
+    import subprocess
+    ac = subprocess.run([sys.executable, '-I', '-B', os.path.join(ROOT, 'tools', 'auto_clearance.py')], capture_output=True, text=True)
+    if ac.returncode != 0:
+        errors.append('auto clearance: a 2 Tips path or FIArm drop is under 1 in from something it must not touch: python -I tools/auto_clearance.py (MISTAKES.md M13)')
     import test_guard  # TESTING.md: weakened tests need a TEST_LEDGER.md entry
     tg_errors, tg_warns = test_guard.judge(test_guard.check('HEAD', False))
     errors += ['test guard: ' + e for e in tg_errors]

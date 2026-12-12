@@ -157,7 +157,7 @@ public class TurretTurnStopTest {
         if (System.getenv("TURNSTOP_SWEEP") == null) return;
         Tweak lead = c -> {
             c.feedLead = 0.12;
-            c.feedLeadFilter = 0.6;
+            c.feedLeadFilter = 1.0;
         };
         String[] names = {"gain x0.85", "gain x1.15", "sticky x1.25", "slow start 0.15 s"};
         CrServoTurret.Params[] ps = {TurretPlants.params(0.85, 1), TurretPlants.params(1.15, 1), TurretPlants.params(1, 1.25), TurretPlants.params(1, 1)};

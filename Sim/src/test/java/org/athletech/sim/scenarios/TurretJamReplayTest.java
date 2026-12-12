@@ -74,7 +74,8 @@ public class TurretJamReplayTest {
 
         TurretSafety s = new TurretSafety();
         double tpd = ShooterConstants.TURRET_TICKS_PER_DEGREE, dir = ShooterConstants.TURRET_AIM_DIRECTION, t = 0;
-        double jam = dir * -179.4 * tpd, push = dir * -2.3;
+        //the real stall was at -179.4, 4.4 deg past the then -175 end (inside the hard-limit margin): kept relative to the end
+        double jam = dir * (ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES - 4.4) * tpd, push = dir * -2.3;
         for (; t < 2; t += 0.04) s.apply(t, 0, dir * -150 * tpd, 0);
         for (; t < 4 && !s.frozen; t += 0.04) s.apply(t, push, jam, 0);
         assertTrue("the stall is cut", s.frozen);

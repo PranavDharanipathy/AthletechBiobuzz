@@ -62,6 +62,9 @@ public class FlywheelAutotuner extends OpMode {
     private double lastFeed = Double.NEGATIVE_INFINITY;
     private String saved = "";
     private boolean details;
+    //null until picked at the start (X wheel only, Y full): nothing spins before that
+    private Boolean wheelOnly;
+    private boolean modeApplied;
     private int row;
     private final int[] counts = new int[4];
     private static final String[] ROWS = {"IN", "SHORT", "LONG", "WIDE (left/right)"};
@@ -101,10 +104,29 @@ public class FlywheelAutotuner extends OpMode {
         session.recorder.channel("model", "predicted", "ticks/s", "one loop ahead from the stored model", () -> check.predicted);
         session.recorder.channel("model", "residual", "ticks/s", "measured - predicted", () -> check.residual);
         telemetry.addLine("FLYWHEEL AUTOTUNER. Clear of the flywheel; no balls until it asks.");
-        telemetry.addLine("1) identifies the wheel 2) tunes the PID on steps 3) finds the fastest feed that keeps every ball on speed 4) sets the target from where your balls land 5) verifies.");
+        telemetry.addLine("Gamepad 1 picks the mode (now or after START, nothing spins until you do): X = WHEEL ONLY (~4 min, no balls): identify, feedforward holds, PID steps. Y = FULL: those, then feed, target from your ball counts, verify.");
         telemetry.addLine("When it asks: load " + BALLS + " balls, press A. Then count where they went: DPAD up/down row, left/right count, Y submit.");
         telemetry.addData("Model from", plant.describe());
         telemetry.update();
+    }
+
+    @Override
+    public void init_loop() {
+
+        controller1.getInformation();
+        pickMode();
+        telemetry.addLine(modeLine());
+        telemetry.update();
+    }
+
+    private void pickMode() {
+
+        if (controller1.xHasJustBeenPressed) wheelOnly = true;
+        if (controller1.yHasJustBeenPressed) wheelOnly = false;
+    }
+
+    private String modeLine() {
+        return wheelOnly == null ? "MODE NOT PICKED: X = wheel only (no balls), Y = full (with balls + counting)" : wheelOnly ? "MODE: wheel only (identify, feedforward holds, PID steps; no balls)" : "MODE: full (wheel, then feed, target from counts, verify)";
     }
 
     @Override
@@ -144,6 +166,27 @@ public class FlywheelAutotuner extends OpMode {
         session.beginLoop();
         HardwareMonitor.get().update();
         controller1.getInformation();
+        if (!modeApplied) {
+            pickMode();
+            if (wheelOnly == null) {
+                flywheel.runMotor(Flywheel.RunningMotor.ENABLE);
+                flywheel.setVelocity(0, true);
+                flywheel.update();
+                intake.setVelocity(0);
+                intake.update();
+                blocker.setState(Blocker.BlockerState.BLOCK);
+                load.update();
+                telemetry.addLine("Pick the mode first (nothing spins until then):");
+                telemetry.addLine(modeLine());
+                telemetry.update();
+                session.endLoop();
+                return;
+            }
+            engine.wheelOnly = wheelOnly;
+            modeApplied = true;
+            session.mark("mode.wheel_only", wheelOnly ? 1 : 0);
+            engine.history.add(modeLine());
+        }
         engine.shotVelocity = SHOT_VELOCITY;
         engine.ballsPerBurst = BALLS;
         if (controller1.xHasJustBeenPressed) details = !details;
@@ -224,7 +267,9 @@ public class FlywheelAutotuner extends OpMode {
 
         StringBuilder b = new StringBuilder();
         b.append(String.format(Locale.US, "kp_far=%.6g%nkp_close=%.6g%nkd=%.6g%nmax_p=%.6g%nkv=%.6g%nks=%.6g%n", engine.gains.kpFar, engine.gains.kpClose, engine.gains.kd, engine.gains.maxP, engine.gains.kv, engine.gains.ks));
-        b.append(String.format(Locale.US, "target_offset=%.6g%nlevel_done=%s%nshot_velocity=%.6g%n", engine.targetOffset, engine.phase == null || engine.phase == FlywheelAgentEngine.Phase.VERIFY, engine.shotVelocity));
+        boolean levelDone = !engine.wheelOnly && (engine.phase == null || engine.phase == FlywheelAgentEngine.Phase.VERIFY);
+        b.append(String.format(Locale.US, "target_offset=%.6g%nlevel_done=%s%nshot_velocity=%.6g%n", engine.targetOffset, levelDone, engine.shotVelocity));
+        b.append(String.format(Locale.US, "mode=%s%nhold_kv=%.6g%nhold_ks=%.6g%nhold_fit_rms=%.6g%nvolt_jitter=%.6g%n", wheelOnly == null ? "unpicked" : wheelOnly ? "wheel_only" : "full", engine.holdKv, engine.holdKs, engine.holdFitRms, engine.voltJitter));
         b.append(String.format(Locale.US, "accel_per_volt=%.6g%ncoast_volts=%.6g%nobserver_lag=%.6g%nbursts=%d%nstage=%s%n", engine.plant.accelPerVolt, engine.plant.coastVolts, engine.plant.lag, engine.bursts, engine.stage));
         b.append(String.format(Locale.US, "trial_noise=%.6g%nfeed_velocity=%.6g%nfeed_tuned=%s%nburst_seconds=%.6g%n", engine.trialNoise, engine.feedVelocity, engine.feedTuneDone, engine.burstSeconds));
         b.append(String.format(Locale.US, "verify_in=%d%nverify_balls=%d%nverify_short=%d%nverify_long=%d%nverify_wide=%d%n", engine.verifyIn, engine.verifyBalls, engine.verifyShort, engine.verifyLong, engine.verifyWide));
@@ -236,6 +281,8 @@ public class FlywheelAutotuner extends OpMode {
         switch (engine.stage) {
             case IDENTIFY:
                 return "Hands off: identifying the wheel";
+            case HOLDS:
+                return "Hands off: holding speeds to measure the feedforward";
             case TUNE:
                 return "Hands off: tuning on speed steps";
             case READY_WAIT:
@@ -259,7 +306,7 @@ public class FlywheelAutotuner extends OpMode {
         }
         telemetry.addLine(String.format(Locale.US, "%-28s[X] details", "FLYWHEEL AUTOTUNER"));
         telemetry.addLine(RULE);
-        telemetry.addLine(String.format(Locale.US, "Stage   %s%s", engine.stage, engine.phase != null && engine.stage != FlywheelAgentEngine.Stage.IDENTIFY && engine.stage != FlywheelAgentEngine.Stage.TUNE ? " / " + engine.phase : ""));
+        telemetry.addLine(String.format(Locale.US, "Stage   %s%s", engine.stage, engine.phase != null && engine.stage != FlywheelAgentEngine.Stage.IDENTIFY && engine.stage != FlywheelAgentEngine.Stage.HOLDS && engine.stage != FlywheelAgentEngine.Stage.TUNE ? " / " + engine.phase : ""));
         telemetry.addLine(String.format(Locale.US, "Wheel   %.0f / %.0f ticks/s   feed %.0f", flywheel.getCurrentVelocity(), flywheel.getTargetVelocity(), engine.feedVelocity));
         if (intake.isEncoderDead()) telemetry.addLine("Intake encoder: NO COUNTS (leftintake cable), feed runs on feedforward only");
         if (engine.balls > 0) telemetry.addLine("Wheel dips " + engine.balls + ": " + engine.errorsText() + " (info; your count decides)");

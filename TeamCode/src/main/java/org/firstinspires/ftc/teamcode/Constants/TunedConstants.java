@@ -27,32 +27,32 @@ public class TunedConstants {
     public static double SHOT_GATE_HOLD_BAND = 52;
     public static double SHOT_GATE_DWELL = 0.06;
 
-    public static double TURRET_TICKS_PER_DEGREE = 44.4444;
+    public static double TURRET_TICKS_PER_DEGREE = 44.8;
     public static double TURRET_AIM_DIRECTION = -1;
     public static double TURRET_ENCODER_SIGN = 1;
-    public static String TURRET_CALIBRATION = "20280610-205838 re-read: home forward";
+    public static String TURRET_CALIBRATION = "20280612-044637";
     public static double TURRET_ABSOLUTE_FRONT_VOLTS = Double.NaN;
     public static double TURRET_ABSOLUTE_SIGN = 0;
 
-    public static double TURRET_GAIN = 5585.04;
-    public static double TURRET_KINETIC_FRICTION = 0.88835;
-    public static double TURRET_BREAKAWAY_FRICTION = 0.88835;
-    public static double TURRET_KP_FAR = 7.92;
-    public static double TURRET_KP_CLOSE = 11.29;
+    public static double TURRET_GAIN = 6767.84;
+    public static double TURRET_KINETIC_FRICTION = 0.943926;
+    public static double TURRET_BREAKAWAY_FRICTION = 0.943926;
+    public static double TURRET_KP_FAR = 8.75333;
+    public static double TURRET_KP_CLOSE = 10.4567;
     public static double TURRET_KI_FAR = 14.9;
-    public static double TURRET_KI_CLOSE = 13;
-    public static double TURRET_KD_FAR = 0.19;
-    public static double TURRET_KD_CLOSE = 0.465;
-    public static double TURRET_K_HOLD_VOLTS = 0.486;
+    public static double TURRET_KI_CLOSE = 15;
+    public static double TURRET_KD_FAR = 0.09;
+    public static double TURRET_KD_CLOSE = 0.43;
+    public static double TURRET_K_HOLD_VOLTS = 0.386;
     public static double TURRET_FRICTION_DEADBAND_DEGREES = 0.96;
-    public static double TURRET_MAX_I = 1380;
-    public static double TURRET_STRIBECK_DEGREES_PER_SECOND = 0.137;
+    public static double TURRET_MAX_I = 1780;
+    public static double TURRET_STRIBECK_DEGREES_PER_SECOND = 0.637;
     public static double TURRET_PULSE_OVER_BREAKAWAY_VOLTS = 0.17;
     public static double TURRET_PULSE_WAIT_SECONDS = 0.15;
     public static double TURRET_PULSE_ZONE_DEGREES = 8;
     public static double TURRET_FRICTION_RAMP_DEGREES_PER_SECOND = 60;
     public static double TURRET_RATE_FEEDFORWARD_SCALE = 1;
-    public static String TURRET_AUTOTUNE = "20280610-205838";
+    public static String TURRET_AUTOTUNE = "20280612-044637";
     public static String TUNE_LOOP_SHT = "";
 
     public static double DRIVE_FORWARD_KS = 0.06;

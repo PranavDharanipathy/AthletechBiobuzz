@@ -46,32 +46,40 @@ public class DrivetrainConstants {
 
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.27362960399191244);
-                Controller secondaryTranslationalForward = Controller.proportional(0.10109882715733483);
-                Controller primaryTranslationalLateral = Controller.proportional(0.40160942740160216);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.14838395222335246);
+                Controller primaryTranslationalForward = Controller.proportional(0.2937649318548026);
+                Controller secondaryTranslationalForward = Controller.proportional(0.10853829277680327);
+                Controller primaryTranslationalLateral = Controller.proportional(0.41627722365706876);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.15380331100901315);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
-                c.coast.set(Controller.proportionalFeedforward(0.010621722975782691));
-                c.brake.set(Controller.proportionalFeedforward(0.009028464529415288));
+                c.coast.set(Controller.proportionalFeedforward(0.009125522833528717));
+                c.brake.set(Controller.proportionalFeedforward(0.007756694408499409));
 
-                c.headingFeedback.set(Controller.proportional(4.157323895428409));
-                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.07099558019121109, 0.0027650306732593505));
+                c.headingFeedback.set(Controller.proportional(5.409745022011785));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.07757637851107656, 0.004874692141584025));
 
-                c.linearBrakeCoefficients.set(Matrix.diag(0.11862585636379593, 0.07171955671562538));
-                c.quadraticBrakeCoefficients.set(Matrix.diag(0.001676800674622409, 0.0017600975673743072));
+                c.linearBrakeCoefficients.set(Matrix.diag(0.17209077264681646, 0.0921727558118962));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(6.867355877288402E-4, 0.0016353612394525772));
 
-                c.maxAchievableForwardVelocity.set(89.30699536388548);
-                c.maxAchievableStrafeVelocity.set(73.03787612574429);
-                c.naturalForwardDeceleration.set(22.310600397035557);
-                c.naturalStrafeDeceleration.set(54.64917696901708);
+                c.maxAchievableForwardVelocity.set(96.62711803097581);
+                c.maxAchievableStrafeVelocity.set(76.43024433139651);
+                c.naturalForwardDeceleration.set(20.42284399125947);
+                c.naturalStrafeDeceleration.set(50.87308334760148);
             }
     );
 
     public static boolean DRIVE_HOLD_ENABLED = false;
-    public static double AUTO_ARRIVE_INCHES = 3, AUTO_ARRIVE_DEGREES = 10, AUTO_STILL_INCHES_PER_SECOND = 1, AUTO_STILL_DEGREES_PER_SECOND = 5, AUTO_STILL_SECONDS = 0.3;
+    //still was 1 in/s: the reading flickers around 1 at rest, so "stopped" never lasted (2028-06-11 23:38 waited out timeouts)
+    public static double AUTO_ARRIVE_INCHES = 3, AUTO_ARRIVE_DEGREES = 10, AUTO_STILL_INCHES_PER_SECOND = 2.5, AUTO_STILL_DEGREES_PER_SECOND = 5, AUTO_STILL_SECONDS = 0.3;
+    //Drive.creep: power = speed / full-power speed (Foresight's tuned max forward 96.6) + ks + kp on the speed error; stall = slower than
+    //AUTO_CREEP_STALL for AUTO_CREEP_STALL_SECONDS after AUTO_CREEP_START_SECONDS
+    public static double AUTO_CREEP_FULL_POWER_INCHES_PER_SECOND = 96.6, AUTO_CREEP_KS = 0.07, AUTO_CREEP_KP = 0.01, AUTO_CREEP_MAX_POWER = 0.5;
+    //from a stop it barely moved (0.1-0.8 in then "stalled", every 2028-06-12 auto): power climbs by KI per in/s short per s, and a stall
+    //only counts once it is pushing at AUTO_CREEP_MAX_POWER
+    public static double AUTO_CREEP_KI = 0.06;
+    public static double AUTO_CREEP_START_SECONDS = 0.3, AUTO_CREEP_STALL_INCHES_PER_SECOND = 3, AUTO_CREEP_STALL_SECONDS = 0.25;
     public static double[] DRIVE_KS = {TunedConstants.DRIVE_FORWARD_KS, TunedConstants.DRIVE_STRAFE_KS, TunedConstants.DRIVE_TURN_KS};
     public static double[] DRIVE_KV = {TunedConstants.DRIVE_FORWARD_KV, TunedConstants.DRIVE_STRAFE_KV, TunedConstants.DRIVE_TURN_KV};
     public static double[] DRIVE_KA = {TunedConstants.DRIVE_FORWARD_KA, TunedConstants.DRIVE_STRAFE_KA, TunedConstants.DRIVE_TURN_KA};

@@ -1,9 +1,9 @@
 # Turret knowledge
 
-learned-through: 2026-12-11
-sources: logs/RobotLog, logs/TurretAutotune, tuning-data/match-logs, logs/ShooterHyperTuning
+learned-through: 2026-12-12
+sources: logs/RobotLog (through 20280611-213906), logs/TurretAutotune, tuning-data/match-logs, logs/ShooterHyperTuning
 
-DN = DEV_NOTES entry of that date. Robot data so far is the OLD turret (quadrature, 3:1 then 1:1). sudoxE: none yet.
+DN = DEV_NOTES entry of that date. Old turret logs 2028-05-xx; sudoxE from 2028-06-10.
 
 ## Versions
 - 10-31 Diagnostic OpMode (friction/play/inertia/timing rig): never run on robot.
@@ -26,55 +26,64 @@ DN = DEV_NOTES entry of that date. Robot data so far is the OLD turret (quadratu
 - **T2** [measured] Torque-limited above ~4.4 V: ~1500°/s², top 340-377°/s; volts->speed is linear only at low volts. (sudoxE fit: 339, T18) **T3** [measured] Slowing: forward-under-friction coasts 500-830°/s²; 0 V ~1500°/s²; reverse brakes 1300-7000°/s². sudoxE fit 1763 (T18).
 - **T4** [measured] Stick-slip: breakaway ≈ kinetic friction ~1.18 V, drifts ~0.2 V day to day (0.98 V another day). Speed/volt
   150-162°/s/V. So thresholds must be relative to breakaway and friction learned live.
-- **T5** [measured] Pushing until the encoder shows motion overshoots ~10°; 50-100 ms pulses move ~0.7°. Short timed pushes, not
-  feedback, for the last degrees.
-- **T6** [measured] Servos ignore commands ~1.1 s after START (every log). Anything that judges motion must wait.
+- **T5** [measured] Pushing until motion shows overshoots ~10 deg; 50-100 ms pulses move ~0.7. **T6** Servos ignore commands ~1.1 s after START.
 - **T7** [measured] "Turret points anywhere after auto" (2028-05-15 Preload+Park -> TeleOp, twice): the auto's last frame, written
   at Stop, read pose (0, 0, 0) and that was handed to TeleOp, which then aimed from the field corner until a relocalization. Fixed
   in the handoff (HandoffState), replayed on both logs (HandoffTest).
-- **T8** [sim, 32 real match traces] Aim lead hurts: 0 s 49.0% of loops within 2 deg, 0.05-0.18 s 41-45%. The rate feedforward
-  already covers the delay. Holding swings while the robot spins fast: 49.0 -> 49.3%, swings unchanged (358 in 32 matches, most
-  at low spin). Neither kept. Swing logic isn't the limit.
-- **T10** [measured, sudoxE, first data] Turret Autotuner 2028-06-10 20:49 (old app build: no CALIBRATE; stopped in step tuning):
-  encoder counts the right way; first count 0.097 s after a 4 V push; breakaway 0.90-1.01 V (old 1.18); 142 deg/s per V (old
-  150-162), friction 0.94 V; widest swing 88 deg. At 11.11 ticks/deg the 1.8 V hold would be ~456 deg/s, past any measured top
-  speed (340-377), so 44.44 (4000 counts per encoder turn) is very likely right: CALIBRATE to confirm.
-- **T11** [measured, sudoxE] First full Turret Autotuner, new build (2028-06-10 20:58, DONE): CALIBRATE 44.672 ticks/deg by eye
-  (marks 2 deg off-center, home mark 1 deg) vs exact 44.444 -> 0.5%, so 44.444 kept; aim +1, encoder +1 confirmed. Delay 0.099 s
-  (0.112 / 0.086 per kick). Gain 125.7 deg/s per V, friction 0.89 V. Steps 6.93 -> 4.33, match course 9.67 -> 6.40 (60 trials).
-  Kept: kp_far 7.92, kp_close 11.29, ki 14.9/13, kd 0.19/0.465, hold 0.486 V, deadband 0.96 deg, pulse +0.17 V / 8 deg zone.
-- **T12** [sim, measured sudoxE plant] The Sim turret was the old robot in old ticks (249 deg/s per V at today's ticks/deg vs
-  sudoxE's 125.7), hiding two bugs once replaced: (1) friction learning only fired on a full push that moved nothing, so on a sticky
-  turret (+15%) creeping pushes never raised it: trim stayed 0 with the turret 6 deg off, holds 1.2-2.4 deg -> fixed (also when a
-  full push moves < 1/4 of the error): 0.33-0.71 deg; (2) the CALIBRATE jog shared one adaptive voltage for taps and holds, so a
-  hold after many taps ran away (116 deg) -> separate tap/hold voltages: 92 deg, 15 s.
-- **T20** [measured, 00:08-00:44 WIPTests] "Settles off by a different amount": (1) home by eye at INIT moves 5-10 deg run to run
-  (the cable-chain stop read -177..-187 deg; 1-2 deg within a run, so not encoder slip); (2) travel was -200 but the stop is ~-180:
-  driving into it latched the cutoff for 90 s while the encoder still counted; (3) holds: median 0.4-0.6, p90 0.7-1.35, rare 5-7 deg
-  pulse-hold stalls. Fixed: travel -175..+200, self re-arm on a proven-alive encoder, absolute home from the analog output (wire it).
-- **T19** [measured, 00:25] Pod fix worked (turn leak ~0; 1 deg / 10 in after 190 s); overshoot median 8.4 with the lead. Frictions read
-  equal because the servos' deadband dominates (first push 1.12, then ~0.88; kinetic fit >= it, clamped).
+- **T8** [sim, 32 match traces] Aim lead hurts (0 s 49% within 2 deg, 0.05-0.18 s 41-45%); holding swings while spinning: no gain.
+- **T10** [measured, sudoxE first data] Autotuner 20:49: encoder direction right; first count 0.097 s after 4 V; breakaway 0.90-1.01 V; 142 deg/s/V.
+- **T11** [measured, sudoxE] First full Autotuner (06-10 20:58): 44.67 ticks/deg by eye vs exact 44.444 (kept); delay 0.099 s; gain 125.7
+  deg/s per V, friction 0.89 V; steps 6.93 -> 4.33, course 9.67 -> 6.40. Kept: kp 7.92/11.29, ki 14.9/13, kd 0.19/0.465, pulse +0.17 V/8 deg.
+- **T12** [sim] An old-robot Sim plant hid two bugs: friction learning never fired on creeping pushes (fixed: holds 1.2-2.4 -> 0.33-0.71
+  deg), and one jog voltage for taps and holds ran away (116 deg; separate voltages).
+- **T20** [WIPTests 06-11] home by eye moved 5-10 deg; travel -200 hit the chain. Fixed: travel limit, self re-arm, absolute home option.
+- **T19** [measured, 00:25] Pod fix worked (turn leak ~0); overshoot median 8.4 with the lead; frictions read equal (servo deadband).
 - **T18** [measured + Sim] sudoxE dynamics fitted from logs (TurretPlantFit): 339 deg/s, 1785 deg/s^2, coast 1763, dead 0.024 s (replay
   rms 7.54 -> 5.48). WORKED: leading the aim-rate feedforward 0.12 s (Sim overshoot 10.8 -> 4.6). FAILED: an approach speed cap.
-- **T17** [Pranav 2026-12-11] "Turret PID tuning is good" = Pranav likes it now, NOT "stop improving". Keep improving the turret
-  (turn-stop overshoot, T16) unasked, as switchable, Sim-tested changes that keep today's holding at least as good.
-- **T16** [measured] "Turns too much, right direction" = overshoot after robot turn-stops (6-16 deg), not scale (CAD/datasheet/
-  calibration all 44.4 ticks/deg): it falls 40-50 deg behind at ~340 deg/s and can't stop within its ~0.1 s delay. Fix: T18.
+- **T21** [measured + Sim, 19:15 BlueTeleOp] "Gets there, shakes, then gets there" = after a turn-stop the turret overshoots
+  (10-14 deg) and rings +-10 deg at ~0.35 s period: at 9.6 deg short and 365 deg/s it still pushed +1.6 V. The still-start Sim
+  plant (dead 0.024) did NOT ring on the replayed aim (0.5 vs 4.2 deg mean overshoot): it hid the problem (M6 again). Closed loop
+  matched at ~0.08 s delay. kp x0.6 + 0.03 s predicted error: replay 6.4 -> 1.1 deg, reversals 0.93 -> 0.04, tracking and holding
+  kept. Prediction alone past 0.03 s made it worse (D chases noise). Robot: unverified. Transfers: any loop with ~0.1 s delay.
+- **T32** [Autotuner 04:46, done; T29: 03:59 calibrated 43.48] 151 deg/s per V (06-10: 126), friction 0.94, first count 0.094/0.133 s; kp 5.25/6.27 eff., kd 0.09/0.43.
+  Calibrations by eye 43.48 / 44.80 / 44.88: taps only adapted volts (no move -> > 1.5 deg): now length then volts.
+  Sim plant refit on the 05:27 WIPTest (422 deg/s, 3335 / 3488 deg/s^2, dead 0.041; rms 8.94 -> 5.31). Lead filter 0.6 -> 1: Sim turn-stop
+  overshoot 2.4 -> 1.0 deg (robot WIPTest: ~10 deg after robot stops; check). Sim 176/176. WIPTest: still median 0.7 deg, p90 7.2.
+- **T31** [measured, TeleOps 02:50 + 03:24] All 5 cutoffs in the last minute at 6.0-8.6 V (no jam): power. Working: off-target shots 1-3.7 deg.
+- **T30** [Sim; 2026-12-12] (1) Sim plants were measured in ticks but scaled by the live ticks/deg: anchored to 44.4444. (2) The 0.12 s
+  feed lead amplified holding noise (aim rate <= 9 deg/s) into volt flips: lead fades in 12-24 deg/s. Turn-stop overshoot 0.4/2.0 deg
+  (no lead 3.3/7.0), holding flips 1.3 -> 0.9/s, replay holding 0.78 -> 0.60 deg. Sim 175/175. Robot: unverified.
+- **T28** [measured, auto 03:23; 2026-12-12] Pulse length + trim learned at the sticky chain end (-154, 0.27 s pushes moved 0.3 deg) carried
+  to the free end: one 0.42 s push threw it 36 deg (20.0 s), the shot waited 1.7 s. Now a push is cut once it covers half the miss. Sim 173/173.
+- **T25** "Relocalize -> Narnia": likely a lost Pinpoint setPosition; PoseGuard re-sends. **T27** [measured + Sim, auto 02:24; 2026-12-12] "Tweaking after the park" = a pulse that throws the turret out of the pulse zone was never
+  judged, so the long push learned in a sticky spell repeated (+-10 deg ringing). Now judged as a throw (shortest push, trim -1 step). Robot: unverified.
+- **T26** [measured + replay, 00:47 TeleOp; 2026-12-12] Choppy = pulse mode on slow-moving aims (93% of holding); slow = turn starts/
+  stops (the measured spin comes ~0.2 s after the stick). Stick lead (rate from SpinPredictor, own rate lead off): replay turning p90
+  27.2 -> 21.7, all p90 16.5 -> 12.6. Pulses only < 6 deg/s. turret.target is in the turret frame (moves WITH heading).
+- **T24** [measured + Sim, autos 23:26/23:38; 2026-12-12] With the FIArm fixed the swing is free (-150 deg in 0.8 s) but lands 2-4 deg
+  short; pulses at breakaway+0.17 V moved nothing, jitter read as motion, the 16 deg near-end band (travel now -165) forced shortest pushes:
+  shot timed out. Now: jitter < 0.3 deg = no move, push length -> sqrt(error/moved), push volts and max length scale with the miss (1-4x
+  over 1 deg), near-end band 8 deg, friction learn 0.06 V. Sim: never within 1 deg in 4 s -> 1.71 s. Autos shoot with the FIArm up.
+- **T23** [measured, 2028-06-11 TeleOps + 2 autos] "Turret not used in auto" = dragged by the FIArm at 0.60 (2-8 deg/s at 5.5 V vs
+  112-198 at 0.80), jam cutoff latched. FIArm 0.60 only while feeding. 8 of 9 cutoffs at the cable chain -> travel -165. Burst waits on target.
+- **T22** [measured, 21:39 EasyBlueTeleOp, 573 s, 56 shots; 2026-12-11] "Turret controller is fine, it just isn't at the goal"
+  (Pranav) = the AIM TARGET is wrong, not the PID. Turret error at shots: median ~1 deg (`summary`). Pose: (1) it drifts. Between
+  relocs at 124.9-280.3 s the pose read x -2.9 and y 141.7, 7-12 in outside the walls. Relocs at the BLUE corner jumped x +12.5,
+  +7.4 (and +10.1 at 21:31) and heading +0.9..+3.2 deg. 10 in sideways at 50 in = ~11 deg of aim; heading error goes 1:1 into
+  the aim. (2) Relocs at 280 and 361 s fired while driving (18-52 in/s, heading swinging 51-112 deg in the 3 s before), so they set
+  a wrong pose. (3) Turret home by eye at INIT: +-5 deg a run (T20), all run long. No gamepad-2 aim marks in any run yet.
+  Ranked fix: pose correction from the CELL AprilTags (Limelight `ll`, tags 30-45), or aiming on the tag itself; relocalize only when
+  stopped in the corner; absolute turret home. Unverified on video.
+- **T17** [Pranav 12-11] "PID tuning is good" = keep its behaviour, still improve known weaknesses (overshoot) unasked, Sim-tested.
+- **T16** [measured] "Turns too much, right direction" = overshoot after robot turn-stops (6-16 deg), not scale; fix T18.
 - **T15** [Pranav, and logs 22:45/23:00] The turret turned with the robot. The 20:58 calibration (left -3931, right +4110, "home" at
   INIT) was read as home BACK; the turret sat FORWARD, so the aim direction came out +1 instead of -1. The encoder (robot +293 deg/s
   -> encoder -281) then meant physically CCW, same as the robot. Fixed: TURRET_AIM_DIRECTION -1; CALIBRATE now marks FRONT
   and derives direction without the code's home (MISTAKES M9). Not yet seen on the robot.
-- **T14** [measured, WIPTest 23:00, home forward] Free over -202..+133 deg, then a soft stop at +27 under 5.4 V (slowed over 0.2 s,
-  springy, like a cable at the end of its slack); the cutoff latched and the unpowered turret rode with the robot for 6.5 min
-  (back-driven 17-38 deg while driving): "not locked on to anything". Not a drive-wheel encoder on the `lf` port (that would count
-  thousands of degrees one way). Stops at angles it otherwise crosses (-5.3, -9.5, +27): slip or a snag. Driver re-arm (Y) added.
-- **T13** [measured, sudoxE WIPTest 22:45] Two hard stops (-5.3, -9.5 deg encoder) for one obstruction, in a region crossed freely
-  earlier: encoder slip suspected. The exact-count stillness test missed a 3 s jam at 5.7 V (flicker); 0.3 deg stillness cuts it.
-- **T9** [sim] Dead encoder mid-move: 0.3 s cutoff let it run 200 deg (past the 180 limit); + a fast tier (1 V over breakaway,
-  0.22 s) -> 140 deg, from the start 124 -> 99. A strong push counts within 0.11-0.15 s (T1), so 0.22 s keeps ~70 ms margin.
-- **T7** [measured] At 0 V it doesn't drift; encoder jitter 0-6 ticks/loop. Sim shake (0.3°) was too strong for this robot. **T8** [weak] Hub servo ports are regulated (no battery term).
-- **T9** [measured] Error grows with robot turn rate: 1.6° still, 8° at 10-60°/s, 15° at 60-150°/s, 22° above (match 11-07).
-- **T10** [assumed] Most ideas that help mid-travel moves hurt holds and vice versa: test both regimes (steps AND hold course).
+- **T13/T14** [measured, WIPTests 22:45/23:00] Springy stops at -5.3 / -9.5 / +27 deg: same angles as T23's drag with the FIArm at 0.60.
+  Exact-count stillness missed a 3 s jam (0.3 deg now); a latched cutoff left the turret riding with the robot 6.5 min (driver re-arm Y).
+- **T9** [sim] Dead encoder mid-move: 0.3 s cutoff ran 200 deg; + fast tier (1 V over, 0.22 s) -> 140 (a strong push counts in 0.11-0.15 s).
+- **T10b** [assumed] Ideas that help mid-travel moves often hurt holds: test both (steps AND hold course). Error grows with robot spin (1.6 still, 8-22 deg spinning, 11-07).
 
 ## Worked / failed
 - Kept: pulse hold (sim 5× fewer swings, half the error); friction trim (15% weak push: holds ~0.5° vs 3-4° off + 13-33° lurches);
@@ -97,21 +106,14 @@ DN = DEV_NOTES entry of that date. Robot data so far is the OLD turret (quadratu
 - Match 11-07 (420 s, 13 shots): after the aim stops 3.8° off at 0.5 s, 1.7° at 1 s; 7/10 auto-aimed shots 1-4.6° off;
   turret speed ~55% of aim rate.
 - TunerTeleOp robot still: 6/13 shots 4-11° off (landed 4-6° short/past).
-- Before pulses: 9.7° swings ~10/s, then 11-12° at 3-5/s (11-11).
-- Autotune: score 11.2 -> 4.0; course 16.6 -> 13.2; kept kp far 7.92 / close 9.64, ki close 12, kd far 0.19 (old robot).
-- Sim holds ~0.6° (PID and pulse); friction −20%: PID shakes 2.7/s, pulses 0.4/s.
 
 ## Superseded
-- Breakaway ~2.3 V -> 1.18 V (was controller output, not turret; gains used were ~2× too big).
-- Gain 33-54°/s/V -> ~150 (fit ran through torque-limited steps). One delay -> two (rest vs moving).
-- Servo ~170°/s at turret (design) -> 340-377 measured.
+- Breakaway ~2.3 V -> 1.18 V (was controller output). Gain 33-54°/s/V -> ~150 (fit ran through torque-limited steps). One delay -> two (rest vs moving). Servo ~170°/s (design) -> 340-377.
 - Gearing 3:1 -> 1:1 (60/20, 24/72) -> 1:1 (80T->20T, 18T->72T). Ticks/deg 65.738 -> 68.27 -> 44.44. Quadrature -> analog -> quadrature.
 - ±190° home forward -> ±200° home back. Voltage compensation on -> off. Hold tolerance 0.15 -> 0.5°.
 
 ## Open questions & next experiments
-- First Turret Autotuner on sudoxE: CALIBRATE (ticks/deg: 44.44 or 11.11? aim and encoder direction), then delay_seconds and
-  gains. The Sim's "fitted" plant is the old robot's in old ticks (1.4% within 2 deg with today's tpd): don't trust it for sudoxE.
-1. Done 2028-06-10 (T11). Next: check it holds/tracks in a real TeleOp (Match Load Tuner) and on video.
+1. Measure the real aim offset on the robot: WIPTest gamepad 2 aim marks (X/B trim, A mark) at several spots, after a clean reloc (T22).
 2. Turn the turret 90° by hand at INIT: ~4000 ticks (CPR) and counting up toward +aim (direction)?
 3. ±200° by hand with the cable chain in. Re-measure lag, friction, wake delay with Axon Max on the new geartrain.
 4. Does every auto end close enough to home for TeleOp's zero?

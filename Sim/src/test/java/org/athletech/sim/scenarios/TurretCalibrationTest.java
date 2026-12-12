@@ -94,6 +94,18 @@ public class TurretCalibrationTest {
         assertTrue("it must not swing past the marks with a wrong scale: " + r.worstDegrees, r.worstDegrees < 110);
     }
 
+    //2028-06-12 03:59: 43.48 vs the code's 44.44 (2.2%) stopped the run for a rebuild; a small scale error now tunes on the measured scale
+    @Test
+    public void aSmallScaleErrorKeepsTuningOnTheMeasuredScale() {
+
+        double trueTpd = 0.97 * TurretAutotuneTest.tpd();
+        Run r = run(trueTpd, 1, 1, 60);
+        for (String h : r.engine.getHistory()) System.out.println("  " + h);
+        assertTrue("must not stop for a rebuild: " + r.engine.getStatus(), !r.engine.isCalibrationStop() && !r.engine.isFaulted());
+        assertEquals(trueTpd, r.engine.getResults().get("calibrated_ticks_per_degree"), 0.02 * trueTpd);
+        assertEquals(r.engine.getResults().get("calibrated_ticks_per_degree"), r.engine.getTicksPerDegree(), 1e-9);
+    }
+
     @Test
     public void aReversedEncoderIsFixedNotFaulted() {
 

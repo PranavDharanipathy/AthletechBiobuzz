@@ -46,7 +46,7 @@ added alongside the competition code.
 
 ```
 Autonomous/        Autonomous OpModes
-  Autos/           Six self-contained autos (Red/Blue Park, Preload + Park, 2 Tip Flowers + Park), nothing shared between them
+  Autos/           Six self-contained autos (Red/Blue Park, Preload + Park, 2 Tips (preload, GARDEN + FLOWER) + Park), nothing shared between them
   AutoSubsystems/  Auto-only helpers
 Constants/         Robot + Pedro Pathing constants, hardware maps
 Sim/               Bridge between robot code and the Sim module
@@ -321,8 +321,10 @@ tuners), while the aim and the controller still run and are recorded, so the log
 **Controller** (`Systems/Turret/TurretController`, pure Java, the Sim runs it): a position PID (far/close kp and kd, zoned ki
 with smash, filtered d, hold feedforward) whose output is a speed (ticks/s), plus the aim rate from `Shooter` (which already turns
 against the robot's spin, scaled by `TURRET_RATE_FEEDFORWARD_SCALE`), led by its change over `TURRET_FEED_LEAD_SECONDS` (0.12 s, the
-command delay; it halved turn-stop overshoot in the Sim on the log-fitted turret, `TurretTurnStopTest`). There's no velocity loop under it: that speed goes out
-through `TURRET_GAIN` (speed per volt) plus a friction feedforward:
+command delay; only on real turns: it fades in from `TURRET_FEED_LEAD_MIN_DEGREES_PER_SECOND` (12) to twice that, since on holding noise it only
+added volt flips; it halved turn-stop overshoot in the Sim on the log-fitted turret, `TurretTurnStopTest`). There's no velocity loop under it: that speed goes out
+through `TURRET_GAIN` (speed per volt) plus a friction feedforward. Its error is judged at position + speed × `TURRET_PREDICT_SECONDS` (0.03), and its kp are
+`TURRET_KP_SCALE` (0.6) × the tuned ones: the tuned gains rang ±10° at ~3 Hz after turn-stops (19:15 log, `TurretRingingReplay`):
 
 - signed by the commanded speed (`TURRET_FRICTION_FROM_VELOCITY`);
 - the full breakaway push only while the encoder says it's still (Stribeck on the measured speed,
@@ -350,7 +352,9 @@ log shows it), so the cutoff only counts after `TURRET_SERVO_WAKE_SECONDS` (coun
 `TURRET_UNCOUNTED_OVER_BREAKAWAY_VOLTS` over breakaway. The cutoff latches (a jam and an unplugged encoder look the same) and the Driver Station "Turret" line says so; once the driver sees the turret free, **gamepad 1 Y re-arms it** (a still-jammed turret is cut again in 0.3 s); it also re-arms itself once the encoder counts 2° with nothing pushing (alive = it was a jam) and won't push back into the jam until 10° clear (`TURRET_AUTO_REARM_DEGREES`, `TURRET_JAM_*`); "Turret encoder" shows its angle at INIT, so turn the turret by hand there.
 
 **Turret Autotuner** (`Tuners/TurretAutotuner` + `TurretAutotuneEngine`, one OpMode, no hardware calls in the engine; sim-tested
-in `TurretAutotuneTest`): robot still, turret at home (straight forward) at INIT. Stages:
+in `TurretAutotuneTest`): robot still, turret at home (straight forward) at INIT. First gamepad 1 picks the encoder: **X = absolute +
+quadrature** (homes from the absolute encoder and calibrates it; only if `turretAbsolute` is wired), **Y = quadrature only** (home = where
+it points at INIT, no absolute keys saved, so the pull keeps the old absolute calibration). Nothing moves until one is picked, even after START. Stages:
 
 1. after the servos wake (~1.1 s), a 4 V kick each way: no count is retried longer (0.15 / 0.22 / 0.3 s, alternating so a dead
    encoder can't carry it far); still no count after all three = fault. A first kick counting backwards = the encoder is reversed:
@@ -358,8 +362,8 @@ in `TurretAutotuneTest`): robot still, turret at home (straight forward) at INIT
 1b. **CALIBRATE** (`CALIBRATE`, on; `TurretCalibrationTest`): you jog it (DPAD: a tap = a ~1 deg push, held = turns) to point
    straight out the robot's LEFT side, A, RIGHT side, A, FRONT, A. Ticks/deg = span / 180; aim direction from the marks alone (front
    between left and right = it passed the front); where it pointed at INIT is measured, and a turret not at
-   `TURRET_HOME_HEADING_DEGREES` stops it. Runs without `calibrated_home_heading` are never pulled. If ticks/deg (>2%), aim direction or encoder sign differ from the
-   code it stops (`status calibrated`): the build pull writes `TunedConstants.TURRET_TICKS_PER_DEGREE / TURRET_AIM_DIRECTION /
+   `TURRET_HOME_HEADING_DEGREES` stops it. Runs without `calibrated_home_heading` are never pulled. If only ticks/deg is off (2-10%, signs right) it tunes on the measured scale
+   in the same run. If aim direction or encoder sign differ, or the scale is >10% off, it stops (`status calibrated`): the build pull writes `TunedConstants.TURRET_TICKS_PER_DEGREE / TURRET_AIM_DIRECTION /
    TURRET_ENCODER_SIGN` (which `ShooterConstants`/`TurretConstants` read), then run it again to tune. This runs before any big move,
    so a 4x-wrong scale can't swing it past the cable;
 2. breakaway ramps;
@@ -395,18 +399,18 @@ whatever the turret's angle at INIT (`TurretAbsolute`, it repeats every 90° of 
     pushed. Refused (home = here) if that angle is past the travel (a hub power cycle zeroes the count).
   - TeleOp **holds the turret home until the pose is known** (`ShooterConstants.TURRET_WAIT_FOR_POSE`): from the auto, or after a
     relocalization. Aiming from `START_POSE` pointed it anywhere.
-- The turret travels **−175°…+200° from home** (the cable chain stops it at −177..−187°, measured 12-11) (`ShooterConstants.MIN/MAX_TURRET_POSITION_IN_DEGREES`)
+- The turret travels **−165°…+200° from home** (the cable chain stops it at −177..−187°, measured 12-11; −175 left 2° and it kept pushing into the chain) (`ShooterConstants.MIN/MAX_TURRET_POSITION_IN_DEGREES`)
 and the robot may spin forever. `TurretRoute` follows the aim round continuously. The match aim (`Shooter`) uses the whole ±200°
 and swings a full turn only once the aim is past an end (`TURRET_SWING_MARGIN_DEGREES`). An aim that jumps over 90° in one
 loop (a relocalization) is re-picked as the in-travel angle nearest the turret: following it round sent the turret to the far
 end and then a full turn back (~1 s lost, half the logged relocalizations).
-In the match TeleOps (`Shooter.update`), **gamepad 1 Y** toggles a turret lock: held still at home (0 deg, straight forward) instead of aiming.
+In the match TeleOps a trigger press feeds once the turret is on target (`Blocker.aimGate`, at most `TURRET_AIM_GATE_MAX_WAIT_SECONDS` 0.4 s), and relocalizing waits up to 1 s for the robot to be still (else ignored, long rumble). Every pose write goes through `Utility/PoseGuard` (read back 2 loops later, re-sent if a Pinpoint write was lost). In the match TeleOps (`Shooter.update`), **gamepad 1 Y** toggles a turret lock: held still at home (0 deg, straight forward) instead of aiming.
 The flywheel runs from START until the OpMode stops (no toggle). Intake, dropdown and FIArm are three mechanisms:
 - the **FIArm** (flower-intaking arm, 1 Speed Servo `flower`) is down (0.222) while **gamepad 1 left bumper** is held, at 0.6
   while shooting (right trigger), else up (0.8);
 - the **dropdown** (2 Axon Minis, `dropdownleft` / `dropdownright`) is **always down**, UP only while the FIArm is down taking from a FLOWER (`Dropdown.stateFor`, Pranav 12-11);
 - the **intake** is 2 motors spinning opposite ways (`leftintake`, `rightintake`) in `IntakeMotor` (P + D + FF, encoder on `leftintake`); tune with the Intake Tuner.
-  While shooting (both triggers, auto `shoot`) it runs at `SHOOT_INTAKE_VELOCITY`, set by the Flywheel Autotuner's FEED stage so
+  While shooting (both triggers, auto `shoot`) it runs at `SHOOT_INTAKE_VELOCITY` (2300 = the intake speed since 2028-06-11, Pranav: at 860 the last ball stayed in; the Flywheel Autotuner's FEED stage can still set it) so
   balls come spaced enough for the one-motor wheel to recover between them.
 - See [Systems/Intake/INTAKE.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Intake/INTAKE.md). The autos
   follow the same rule.
@@ -414,7 +418,7 @@ The flywheel runs from START until the OpMode stops (no toggle). Intake, dropdow
 **WIPTest** (`Testing/WIPTest`, group testing) is **always** the plain TeleOp of whatever works on the robot right now. Any
 mechanism change (device, position, direction, button, a mechanism working or removed) updates it in the same turn, unasked
 (CONTEXT.md duty 1); devices it leaves out on purpose are `WIP_SKIP` in `tools/context_check.py`, with the reason. Now: robot-centric drive,
-intake on speed control like the match (shooting at `SHOOT_INTAKE_VELOCITY`), flywheel on its PIDVS controller (`Flywheel`, dashboard `FLYWHEEL_VELOCITY`, default the table's first speed;
+intake on speed control like the match (shooting at `SHOOT_INTAKE_VELOCITY`), flywheel on its PIDVS controller (`Flywheel`, dashboard `FLYWHEEL_VELOCITY`, default the table's slowest speed;
 observer and feeding flag as in the match), blocker, dropdown, FIArm, and the turret aiming through the match `Shooter` (Pinpoint
 pose; dashboard `ALLIANCE`; pose/turret from an auto if one just ran, else it holds home until relocalized). Gamepad 1: left
 trigger intake, right bumper reverse, right trigger shoot (blocker open, FIArm 0.6, intake at the shooting feed), left bumper FIArm
@@ -438,7 +442,7 @@ So shoves, pushes from behind and twists get pushed back against, and slow means
 
 ## Match autos
 
-There are six NextFTC autos (group A_Match): Red and Blue each have Park, Preload + Park and 2 Tip Flowers + Park (classes still `*TwoTipGarden`). Each auto is
+There are six NextFTC autos (group A_Match): Red and Blue each have Park, Preload + Park and 2 Tips (preload, GARDEN + FLOWER) + Park (`*TwoTipGarden`: tip 1 = preload, tip 2 = GARDEN + side FLOWER, alliance FLOWER only if 10.5 s are left; max 4 held; `tools/auto_clearance.py` checks its paths). Each auto is
 one self-contained class in `Autonomous/Autos/` with its own `Constants/Autos/<Auto>Constants` (poses and timing).
 
 - **Command based (Ivy on NextFTC):** each auto builds its paths, then one Ivy sequence of the robot's commands inside
@@ -456,10 +460,10 @@ one self-contained class in `Autonomous/Autos/` with its own `Constants/Autos/<A
 - **Frame:** all poses are in the turret's frame (`FieldConstants`), which is also the Pedro visualizer's BIOBUZZ field. No
   mirroring.
 - **Goal:** the shooter aims at its own color's goal on the robot's half (the one in front). Preload + Park (1 tip) starts
-  where 2 Tip Flowers does, in line with the upward CELL, and shoots the same first volley; both check their shot poses'
-  halves at INIT.
-- **FIArm + dropdown:** every auto starts with the FIArm up and the dropdown down. `fiArm.deploy()` / `collect()` put the FIArm down with the dropdown up;
-  `robot.shoot` moves a raised FIArm to 0.6.
+  in line with the upward CELL; 2 Tips starts facing the wall at x 32 / 112. Both check every shot pose's half at INIT.
+- **FIArm + dropdown:** every auto starts with the FIArm up and the dropdown down, except 2 Tips: both up from INIT (inside 18 in, `robot.startStowed()`), dropdown down 0.6 s into the first path.
+- **Preload:** the preload autos open the blocker at INIT so all 4 sit fully in the intake; `robot.shootPreload` keeps it open and spins the intake only to feed. `fiArm.deploy()` / `collect()` put the FIArm down with the dropdown up;
+  `robot.shoot` moves a raised FIArm to 0.6 and feeds only once the flywheel is up **and the turret is on target** (or after `SHOT_TIMEOUT_SECONDS`).
 - **Auto to TeleOp handoff** (`Utility/AutoHandoff`):
   - Every auto (`robot.handOffAs(name)`) keeps the robot's last believable pose and the turret's encoder offset
     (`Utility/HandoffState`, pure, `HandoffTest`). `TeleOpBaseOpMode` starts the follower and the turret from them, once: no
@@ -493,7 +497,7 @@ recovery). Second balls came in a median +21 fast and went long, slow ones went 
     10 V, sags, 50 ms loops). Balls 0.2 s apart still miss: they're past the blocker before the dip shows.
   - **Not fixed by the wheel:** the old video's first balls missed as if balls varied ~14 ticks/s on their own. If that's
     real, the sim says ~4-5% still miss (`oldSystemMissesLikeTheVideo`).
-- **`FeedGate`** (`FEED_GATE`, **off** in the match TeleOps, on in the SHT) holds a ball the wheel won't be inside the shot's
+- **`FeedGate`** (`FEED_GATE`, **on** since 2026-12-12 in the match TeleOps, the SHT and the autos' shots except the preload: balls 2-3 of a full-speed burst came 57-66 ticks/s slow) holds a ball the wheel won't be inside the shot's
   window for when it arrives. Balls already past the blocker (`FEED_GATE_COMMIT`) count against the prediction.
   - The window is `CellGeometry`'s (the CELL pentagon, drag-free, `Shooter.cell`) for where the turret is, ×
     `FEED_GATE_WINDOW_SCALE` (0.6, the exit gain until the SHT probes measure it), kept in 25..80 ticks/s.
@@ -514,7 +518,8 @@ recovery). Second balls came in a median +21 fast and went long, slow ones went 
     At 0.30 s it would be 0.3%.
 - **Aim point:** the top middle of the opening's rectangle (7.61 in up the face, `FieldConstants` goals), not its middle.
   `docs/FIELD.md`.
-- **Flywheel Autotuner** (identify, step-tune past measured noise, find the fastest feed whose balls all go in (by your count), set the
+- **Flywheel Autotuner** (gamepad 1 picks X = wheel only (no balls) or Y = full first; identify, feedforward from steady holds, step-tune
+  past measured noise (volts shake counts), find the fastest feed whose balls all go in (by your count), set the
   target from your counts of where balls land, verify with a confidence range; you load balls, press A and count IN/SHORT/LONG/WIDE)
   and **Flywheel Manual Tuner** (the old simple dashboard tuner), the wheel model, why the old review loop was wrong, the apply tool
   and the "is the PID right" review after a session:
@@ -687,6 +692,7 @@ Every md and txt file, so none gets lost (generated; `context_check.py` flags it
   - [AUTO_REVIEW.md](./docs/AUTO_REVIEW.md)
   - [CODE_NOTES.md](./docs/CODE_NOTES.md)
   - [FIELD.md](./docs/FIELD.md)
+  - [FLYWHEEL_TABLE.md](./docs/FLYWHEEL_TABLE.md)
   - [POLLEN_SHOT_EXPERIMENT.md](./docs/POLLEN_SHOT_EXPERIMENT.md)
   - [SHOOTER_DESIGN.md](./docs/SHOOTER_DESIGN.md)
   - [TUNE_LOOP.md](./docs/TUNE_LOOP.md)

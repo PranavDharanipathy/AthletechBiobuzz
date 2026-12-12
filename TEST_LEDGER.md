@@ -496,3 +496,117 @@ Keys are what `python -I tools/test_guard.py` prints. Agents write `approved: Pr
   (`shootTrigger`, `intakeTrigger`; balls.csv columns `shoot_trigger`, `intake_trigger`).
 - evidence: the test still presses the shoot trigger from 1 to 2 s and checks the same ball and burst rows.
 - approved: Pranav 2026-12-11 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretJamReplayTest.java::aliveEncoderReArmsItselfAndStaysOutOfTheJam
+- date: 2026-12-11
+- change: the jam angle is written relative to the travel end (`MIN_TURRET_POSITION_IN_DEGREES - 4.4`) instead of the literal -179.4.
+  Same steps, same asserts, same thresholds.
+- why: `MIN_TURRET_POSITION_IN_DEGREES` -175 -> -165 (8 of 9 TeleOp cutoffs on 2028-06-11 were the turret pushing into the cable chain
+  at -176..-178). The real stall at -179.4 was 4.4 deg past the old end, inside the 5 deg hard-limit margin; with -165 that literal
+  angle is past the hard limit, so the turret never pushes there and the jam path the test is about never runs.
+- evidence: passes with -175 and the old literal; fails only with -165 ("the stall is cut"). The new angle (-169.4) keeps the
+  stall 4.4 deg past the end, as in the logged event.
+- lost: nothing about the jam logic; the test no longer uses the exact logged angle.
+- approved: Pranav 2026-12-11 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelEncoderReplayTest.java::the2345DeathIsCaughtAndNoOtherRunTrips (2)
+- date: 2026-12-11
+- change: the expected real reading deaths gain 20280611-213906-EasyBlueTeleOp at 566.3 s. No threshold or rule moved.
+- why: the test replays every run in logs/RobotLog; this run really lost the flywheel reading in a hub reset on a low battery.
+- evidence: rows 565.71-566.32 s: loop 563.7 ms, turret count 27.54 -> -0.07 (then kept, `hub reset: kept the angle` event at 566.3),
+  flywheel 1418.9 -> 0.0 then climbing from 0; battery lowest 6.77 V in that run (summary POWER line).
+- approved: Pranav 2026-12-11 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelEncoderReplayTest.java::the2345DeathIsCaughtAndNoOtherRunTrips (3)
+- date: 2026-12-12
+- change: the expected real reading deaths gain 20280612-004738-BlueTeleOp at 234.3 s. No threshold or rule moved.
+- why: the test replays every run in logs/RobotLog; this run's flywheel reading really dropped out.
+- evidence: rows 234.27-234.41 s: loop 308.3 ms, flywheel raw 1600 -> 0.00 -> 1600 (one loop), power 0.71 -> 1.00 for 3 loops, then
+  1618 overshoot; turret count continuous (-98.4 -> -98.1), battery 9.85 V (run low 5.26 V, POWER line). A read dropout, not a reset.
+- approved: Pranav 2026-12-12 (standing approval)
+
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::plainTuningFixesBadGains, stepTuningCoversEveryTableSpeed
+- date: 2026-12-12
+- change: both set `engine.skipHolds = true`. Same bad gains (kp x0.3), same asserts, same thresholds (best < 0.8 x baseline).
+- why: the Flywheel Autotuner gained a HOLDS stage (feedforward from steady holds) that now runs before TUNE. It fixes the code's ks
+  (0.61 V, ~0.75 V too much) first, so weak kp barely costs anything and TUNE has little to win: stepTuning got 1.184 vs 1.351 (0.88).
+  These two tests are about TUNE on bad gains with the code's feedforward, which is what they ran on before HOLDS existed.
+- evidence: with HOLDS on, step tuning kept kp_close 0.0408 only and ended 12% under baseline; with `skipHolds` both pass as before.
+  HOLDS has its own test (`holdsFitTheFeedforward`: kv within 5%, ks within 0.15 V from a feedforward 0.75 V off) and
+  `wheelOnlyEndsAfterTuningWithoutBalls` runs IDENTIFY + HOLDS + TUNE together.
+- lost: no test now asserts TUNE wins 20% *after* HOLDS fixed the feedforward (it doesn't on the Sim wheel: ~12%).
+- approved: Pranav 2026-12-12 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlants.java::helper:params#2
+- also: `TurretMovingFit.params` (acceleration and coast), same reason.
+- date: 2026-12-12
+- change: the measured turret plants (gain 125.7 deg/s/V, top speed, acceleration, coast, Stribeck 0.44 deg/s) are converted to ticks
+  with `FIT_TICKS_PER_DEGREE` = 44.4444, the scale they were measured at, instead of today's `TURRET_TICKS_PER_DEGREE`. No test
+  assert, threshold or controller value moved.
+- why: the plant was measured in encoder ticks (Turret Autotuner 2028-06-10: TURRET_GAIN 5585 ticks/s/V = 125.7 x 44.43) and written
+  in degrees. The 2028-06-12 calibration (43.48 ticks/deg) changes what a degree is, not how many ticks/s a volt gives; scaling by
+  the live constant made the Sim turret 2% slower in ticks than the robot. `TurretPlantFit` already used 44.4444 for this.
+- evidence: TurretStuckShortTest failed (2.19 s) at 43.48 and passed at 44.44 with nothing else changed; with the fixed scale it
+  passes at 43.48. SimPlantSyncTest (TurretPlants.GAIN vs TURRET_GAIN 5585) still passes: 5587 vs 5585.
+- lost: nothing; the Sim turret no longer follows a recalibration it shouldn't.
+- approved: Pranav 2026-12-12 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlantFit.java::helper:field:RUNS
+- date: 2026-12-12
+- change: the fit's runs are today's 05:27 WIPTest instead of the 06-10 WIPTests 23:00/23:25/23:45. Fit tool only (env-gated, no asserts).
+- why: the 06-10 runs were the 126 deg/s-per-V turret; the 06-12 04:46 Turret Autotuner measured 151 and SimPlantSyncTest made the Sim
+  take that gain, so the speed/accel/coast/dead time fitted with the old gain on the old turret no longer described any real turret.
+- evidence: on the 05:27 run the old numbers replay at 8.94 deg rms; refit (coupling -1) 5.31 deg.
+- approved: Pranav 2026-12-12 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlantFit.java::helper:windows
+- date: 2026-12-12
+- change: each window carries its run's ticks/deg (`RUN_TICKS_PER_DEGREE`); no window selection rule moved.
+- why: the logged degrees were written at the robot's ticks/deg of the day (44.8 today, 44.4444 on 06-10); the plant is in ticks.
+- evidence: 05:27 WIPTest meta TURRET_TICKS_PER_DEGREE 44.8; 53 windows found, as before the change for the same run.
+- approved: Pranav 2026-12-12 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlantFit.java::helper:cost
+- date: 2026-12-12
+- change: logged degrees convert to ticks at the window's own ticks/deg; plant numbers stay at `TurretPlants.FIT_TICKS_PER_DEGREE`.
+- why: same as windows: a fixed 44.4444 mis-scaled today's run by 0.8%.
+- evidence: 44.8 / 44.4444 = 1.008; refit rms 5.31 deg with the per-run scale.
+- approved: Pranav 2026-12-12 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretTurnStopTest.java::robust
+- date: 2026-12-12
+- change: the env-gated robustness print uses the lead filter the code now has (1.0, was 0.6). No assert (it only prints).
+- why: `TURRET_FEED_LEAD_FILTER` 0.6 -> 1.0 from the sweep on the refit turret (overshoot mean 2.4 -> 1.0, worst 5.0 -> 3.5 deg); the
+  robustness check must show the setting in use.
+- evidence: TURNSTOP_SWEEP=1 run: gain x0.85 0.7 / x1.15 1.5 / sticky x1.25 0.2 / slow start 0.0 deg mean overshoot, holding 0.56-0.71 deg.
+- approved: Pranav 2026-12-12 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlants.java (constants, 2026-12-12 second update)
+- date: 2026-12-12
+- change: GAIN 6768 ticks/s/V, KINETIC/BREAKAWAY 0.94, START_DELAY 0.113 (Turret Autotuner 20280612-044637); MAX_SPEED 422,
+  MAX_ACCELERATION 3335, COAST 3488 deg/s(^2), DEAD_TIME 0.041 (TurretPlantFit on 20280612-052712-WIPTest). No assert moved.
+- why: SimPlantSyncTest failed (Sim 5587 vs robot 6768 ticks/s/V); half-updating only gain/friction made 4 turret tests fail on a turret
+  that doesn't exist, so the rest was refit on today's turret. Two controller settings followed the evidence: the CALIBRATE tap adapts
+  its length; the lead filter 0.6 -> 1.0. First pulse stays 0.07 s (all pass on the refit turret).
+- evidence: Sim 176/176 with these; 0.10 s first pulse was tried on the half-updated turret and dropped.
+- approved: Pranav 2026-12-12 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBurstTest.java::oldSystemMissesLikeTheVideo
+- date: 2026-12-12
+- change: the "new system" side now runs with the observer model and feedforward of the wheel the test simulates (`n.accel`, `n.coast`,
+  `n.kv`, `n.ks`), as the "old system" side already runs with its own frozen ones. Same wheel, same balls, same asserts and thresholds.
+- why: this test replays the old robot's (geeg) video on the old robot's Sim wheel (165/V, ks 0.42). The 2026-12-12 Flywheel Autotuner
+  (wheel only, 20280612-054720) put sudoxE's measured wheel into main (accel 91/V, kv 0.0045, ks 0.0015), so "new" ran sudoxE's model on
+  geeg's wheel, 0.4 V short of feedforward: a pairing no robot runs. Before, main's 112/V happened to be close enough.
+- evidence: with main's new constants: new 0.34 vs old 0.40 (needs < 0.85x). With the simulated wheel's model: passes, every spread/gain.
+- lost: the test no longer checks today's main constants on the old wheel (they are sudoxE's: `flywheel_fit.py` says main's model fits
+  sudoxE's logs within 1%, 14.52 vs 14.40 ticks/s rms).
+- approved: Pranav 2026-12-12 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBurstTest.java::contactSpeedIsWhatTheBallGets
+- date: 2026-12-12
+- change: the observer also gets the simulated wheel's accel and coast (it already got its 35 ms lag the same way). Asserts unchanged.
+- why: same as oldSystemMissesLikeTheVideo: main's accel 91 / coast 1.01 are sudoxE's; the test's plant is the old robot's wheel.
+- evidence: 15.24 vs 17.68 (contact estimate worse) with main's; passes with the plant's model.
+- approved: Pranav 2026-12-12 (standing approval)

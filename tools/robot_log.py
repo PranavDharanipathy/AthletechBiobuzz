@@ -334,7 +334,7 @@ def turret_turns(run, meta):
 
 
 def cmd_interp(a):
-    """Flywheel Interpolation Tuner points (DPAD UP records, DPAD DOWN removes the last) as ShooterConstants lines, sorted."""
+    """Flywheel Interpolation Tuner points (A records, X removes the last) as ShooterConstants lines, sorted."""
     run = Run(find(a.run))
     pts = []
     for e in run.events():

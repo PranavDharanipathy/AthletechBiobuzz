@@ -108,6 +108,135 @@ contact correction; `sht-20280515` windows refreshed back to drag-free.
 - Then `FLYWHEEL_OBSERVER` turned on (Pranav). `flywheel_fit.py` now also fits open-loop runs and coast-downs (the Agent Tuner's
   identify steps), and the Agent Tuner logs the blocker so its balls are found.
 
+## 2026-12-12 — 2 Tips: no side-wall slam at the GARDEN, straight wall-shot moves (Pranav: "strafed right into the wall", "no L")
+- GARDEN (Pranav 12-12): the first path strafes most of the way and ends driving straight forward 2 in off the side wall (mid-strafe it slid into the wall, 02:24 log
+  x 135.0), creeps forward to the end wall, then `creep(0, -8)` right until the side touches, so all 4 get swept in (Pedro strafe + = left,
+  `Mecanum.computeWheelPowersUnnormalized`). The lane ends at the wall-shot spot, turning on the way (no stop, no V).
+- `Drive.creep` power climbs while it is short of speed (`AUTO_CREEP_KI`, max 0.5) and only stalls at full push: from a stop it used to
+  stop after 0.1-0.8 in (all 2028-06-12 autos).
+- Side FLOWER stage 20.67 in off the FLOWER tip (16.67 hit it: the FIArm sweeps 14.51 in lowering, CAD); creep red 13.5 / blue 11 (Pranav: farther in): the bar meets the wall behind the FLOWER and the stall stops it.
+- FLOWER 4: after intaking at the stage the FIArm lifts there (0.4 s; lifting while driving swept within 0.3 in of the FLOWER), then the
+  front goes right against the wall at `WALL_SHOT_STAGE` (Pranav 12-12), same spot as the GARDEN shot. Estimate parked ~27.5 s.
+- Stage -> wall shot is one straight line (shot spot red x 33.25 / blue 108.45 so it clears the FLOWER by 1.39 / 3 in); back is a curve
+  that leaves the wall straight first (a straight diagonal's corner swept the FLOWER). FIArm lowers/lifts at the stage (+0.4 s each).
+
+## 2026-12-12 — Turret "tweaking" after the park (auto 02:24): never-judged pulse throws; quiet once homed
+- 22-25 s: one pulse at 1.66 V threw it 10 deg, then +-10 deg ringing; after the auto (26.3 s) it homed and hunted +-9 deg for 4 s. A sticky
+  spell at 15-17 s had driven friction trim to 0.6 V and push length to 0.6 s. A push that threw it out of the 8 deg pulse zone was
+  never judged (only pushes that ended inside were), so it never shortened: the same throw every time it settled.
+- `TurretController`: a push that ends past the target, far side, out of the zone = a throw: shortest push, trim one step down.
+  `TurretTrimRecoveryTest` (2.5x-friction spell, then normal): mean 5.92 -> 1.1-1.3 deg, biggest 12.2 -> 6.5-7.7. `TurretBatteryTest`
+  slippery-turret lurches 12.0/11.5/11.4 -> 6.2/5.8/8.4. Halving instead: recovery 0.8 deg but those lurches stayed at the 12 limit.
+- Auto `Shooter`: after the routine it homes, then 0 V once within 2 deg (TeleOp continues the count anyway).
+
+## 2026-12-12 — Tip 2 shot from the wall beside the side FLOWER; feed gate on ("last ball too low")
+- Logs 00:15-00:47: ball 1 of a burst -13 ticks/s, balls 2-3 -57 / -66 (0.15 s apart, feed 2300, wheel at 0.8-1.0 power recovering).
+  `FEED_GATE` on (TeleOps) and in the autos' shots (not the preload: its blocker stays open); autos also `setFeeding` now and count feed
+  time only while open, up to `FEED_GATE_AUTO_EXTRA_SECONDS`. Sim suite 172/0.
+- `WALL_SHOT_STAGE` (red 34.75 / blue 106.45, 3 in off the wall; creeps to touch): both tip-2 shots there, routed sideways at the stage's
+  height first (a diagonal clipped the FLOWER). FIArm lowers while sliding to the stage, lifts while sliding back (time). Estimate parked
+  ~28 s (pessimistic): the park reserve trims the last shot if it runs late.
+
+## 2026-12-12 — 2 Tips park barely in; the dropdown "all the way up" while at the FLOWER
+- Park (and park low) now stop with the side 1.5 in past the LOADING ZONE's inner edge (red x 17.15, blue 126.85; was 1 in off the wall):
+  PARK only needs part of the robot in (Pranav: "barely").
+- Dropdown at the FLOWER: the auto commands `DROPDOWN_UP` (0.13), the same value the TeleOp sends with the FIArm down (logs: TeleOp 0.222 /
+  0.13 pairs; auto 0.13 for 8.3 s). There is no other "45 deg" position in the code. Open: is 0.13 itself all the way up, or does the
+  creep into the FLOWER push it up? Pranav: 0.13 is right. So it was the push: the FLOWER creeps now stop by distance (bar 0.5 in off the
+  wall behind the FLOWER, front short of it; per color, blue's FLOWERS sit ~2.5 in off red's rotation), not on a stall.
+
+## 2026-12-12 — Turret: stick lead (new method), pulses only for a still aim; 00:47 logs
+- Logs 00:15-00:47 (699 s run, 63 shots): shots mostly on target; holding was in pulse mode 93% of the time incl. slow-moving aims
+  (staircase = "choppy"); the big error is when the robot starts/stops turning (steady tracking lags only ~0.04 s). Below ~9 V battery
+  tracking collapses (11-38 deg; that run hit 5.26 V).
+- Robot spin follows the drive's turn command after 0.06 s + 0.13 s lag, 300-375 deg/s full (3 runs). `SpinPredictor` + `Drivetrain.
+  lastTurnCommand`: Shooter's aim-rate feedforward uses the spin due in 0.1 s, controller's own rate lead off while it's live (TeleOp
+  only). `TurretStickLeadReplay` (00:47 replay, log-fitted turret): turning median 6.35 -> 5.23 deg, p90 27.2 -> 21.7, all p90 16.5 ->
+  12.6. The first try had the sign wrong (logged target is in the turret frame: d target / d heading +0.86): every lead looked worse.
+- `TURRET_PULSE_AIM_RATE` 15 -> 6 deg/s: slow-aim p90 3.81 -> 3.31, fewer flips. Hand-over kept 2.5 deg (8: faster settle, lurches).
+
+## 2026-12-12 — 2 Tips: FLOWER balls intaken, then shot from the side (Pranav: "the auto works except")
+- After creeping into the side FLOWER: dwell while the FIArm feeds, back out with the dropdown dropping (`FIArm.dropdownDown`, FIArm
+  stays down), intake 1 s, Pedro line 6 in sideways, away from the goal (Pranav), to `SIDE_FLOWER_SIDE_SHOT` (red 40.75 / blue 100.475, ~38 in to the CELL), shoot,
+  FIArm up, park from there. Clearance OK; estimate tip 2 ~23.0 s, parked ~25.1 s.
+
+## 2026-12-12 — "Relocalize sometimes aims at Narnia, a re-run fixes it": pose writes are now verified (`Utility/PoseGuard`)
+- No logs (Pranav). Code read: Pedro's `PinpointLocalizer.setPose` = one `GoBildaPinpointDriver.setPosition` = 3 separate I2C writes
+  (setPosX, setPosY, setHeading), never read back; Pedro also sets its own pose to the target, so that loop looks right. One lost write
+  keeps that axis's old value (TeleOp without an auto: drift from START_POSE, off the field) for the whole run; a re-run re-inits it.
+- `PoseGuard.set` replaces every match `setPose` (relocalize, TeleOp/WIPTest INIT, auto start, Interpolation Tuner); `check` (Shooter,
+  Drive, once a loop) reads it back 2 loops later and re-sends up to 5x (events `pose write didn't take` / `never took`). Unverified on
+  the robot: if it happens again, the RobotLog events say whether this was it.
+
+## 2026-12-12 — 2 Tips fixed from the 23:26/23:38 autos + the CAD's FIArm four-bar (Pranav: "LOOK AT THE ROBOT CAD")
+- `Drive.creep`: own speed loop on `follower.manual` + stall stop. Pedro's `maxPathSpeed` doesn't hold on short paths (end controller is
+  P on position): the 12 in/s GARDEN touch hit 42 in/s, then waited 2.9 s (stall test < 1 in/s flickered). `AUTO_STILL` 1 -> 2.5 in/s.
+- The FLOWER shot pose was a fixed pose after a 115 in drive: the robot stopped 4.3 in short, path timeout, auto stopped. Now creeps.
+- FIArm four-bar from the CAD mates (REALITY): at 0.6 it reaches 10.4-11.4 in at ~10 in high (wall at the preload, FLOWER at the
+  GARDEN shot, turret drag T23), lowering sweeps 14.51 in. Autos shoot with it up; `auto_clearance.py` checks the sweep (M13).
+- Feed at 2300 (`SHOOT_INTAKE_VELOCITY` too, TeleOp included, Pranav), 2 Tips feed 1.5 s; lane 2.4 in off the wall; turret pulses (T24).
+
+## 2026-12-11 — 2 Tips: GARDEN 4 shot almost against the side FLOWER (Pranav)
+- `SIDE_FLOWER_SHOT` (red 46.75, 128.59 / blue 94.475, 12.91): dropdown-down front 1 in off the FLOWER's tip, reached by the same
+  no-stop chain (lane, turn, stage, shot). Then back to the stage (FIArm reach 13.47 in would hit it), FIArm down, in, shoot.
+  Clearance >= 1.00 in; estimate tip 2 ~20.3 s, parked ~22.2 s; alliance FLOWER (~29.3 s) now mostly skipped by the 10.5 s check.
+
+## 2026-12-11 — Turret dragged in autos (FIArm at 0.6), cable-chain cutoffs, TeleOp aim gate, still-only relocalize
+- Logs 22:15-22:32 (evolution T23). The two autos ran the OLD 2 Tips build (start 112 / 134.47).
+- `FIArm.clearShot()` now only once feeding starts, `endShot()` puts it back up after every shot (autos sat at 0.6 the whole run).
+- `MIN_TURRET_POSITION_IN_DEGREES` -175 -> -165 (TurretJamReplayTest jam angle kept relative to the end; ledger).
+- `Blocker.aimGate`: TeleOp bursts start on `isAimReady()` (was computed, never used), max `TURRET_AIM_GATE_MAX_WAIT_SECONDS` 0.4.
+- `Shooter.relocalizeWhenStill`: <= 2 in/s and 5 deg/s within 1 s, else ignored (long rumble, `relocalize ignored` event).
+- FlywheelEncoderReplayTest expects the real 21:39 hub reset (ledger). No `ll` in the robot config: AprilTag correction waits on it.
+
+## 2026-12-11 — 2 Tips from Pranav's corrections: 18 in start, centered FLOWERS, slow FIArm, turret-tracked lane, preload blocker
+- Pranav: start with the FIArm and dropdown up (its normal up position, commanded at INIT) inside 18 in, front on the wall in the
+  middle of the tile next to the GARDEN's (red x 36.71 = 1.42 + 1.5 x 23.53, blue 107.29). `robot.startStowed()` before `init`, so the
+  first INIT command is already up (no down-then-up twitch). The dropdown drops 0.6 s into the first path (`DROPDOWN_DROP_DELAY_SECONDS`).
+- CAD (sudoxE Main Assy via the Onshape API, 12-11): FIArm bar spans -7.91..+7.83 in across the robot (centered), reaches 13.47 in
+  forward when down; frame 15.3 wide. The FLOWER poses sat 2 in (side) / 1 in (alliance) off center: now centered on each FLOWER.
+- FIArm slow: `FIARM_SETTLE_SECONDS` 0.1 -> 0.4, then drive in (it's fully down by the FLOWER).
+- Turret: no separate shot stop. GARDEN -> side FLOWER stage is one path (`Drive.chain` = Pedro `Paths.path`): the lane facing
+  backward, then a 179 deg turn in open floor; the turret tracks the CELL all the way and the GARDEN 4 are shot at the stage.
+  Pranav said the turret also didn't move on the robot in an auto: no sudoxE auto log exists yet to check (plug in, `logs.py move`).
+- Preload (all 4 preload autos): blocker open from INIT so 4 fit fully in the intake; `shootPreload` keeps it open, the intake spins
+  only to feed. `tools/auto_clearance.py`: all paths >= 1.13 in; tip 2 ~18.6 s, parked ~20.5 s, alliance FLOWER ~27.6 s.
+
+## 2026-12-11 — 2 Tips re-planned: the preload tips the HIVE alone (Pranav)
+- So tip 2 starts from an empty CELL on the other half and every later load is shot from there: GARDEN 4 at (38, 121) facing
+  backward + sit-shoot the side FLOWER = 8. The alliance FLOWER's 4 only if 10.5 s are left (`conditional`), carried into TELEOP
+  toward tip 3 (the first CELL is up again); shooting them too doesn't fit with PARK (~30 s), and PARK (5 + SWARM) wins.
+- `AthletechRobot.secondsLeft()`. auto_clearance: 0 paths under 1 in; ~20 s parked, ~26.8 s with the alliance FLOWER.
+
+## 2026-12-11 — 2 Tips auto (GARDEN + both FLOWERS) from Pranav's visualizer sketch; turret ringing fix
+- Pranav's raw path (visualizer "referecne2tip"): start (32, 8.7), GARDEN corner, alliance FLOWER, side FLOWER, park at the LZ
+  edge. Its stops sat 1.4-4 in inside walls; rebuilt with sudoxE's outline. Plan then: tip 1 = preload + GARDEN, tip 2 = both FLOWERS (superseded above: the preload tips it alone). Start now FACES the wall (no 180 deg turn beside it).
+  docs/AUTOS.md; `tools/auto_clearance.py` (all paths >= 1 in from anything they shouldn't touch; ~27.3 s estimated).
+- `AthletechRobot.shoot` waits for the turret on target too (was flywheel only); `shootHereLeaving` keeps time for PARK.
+- Turret: 19:15 BlueTeleOp rang +-10 deg at ~3 Hz after turn-stops. Sim (still-start plant, dead 0.024) didn't ring on the
+  replayed aim; a moving-window fit made the plant snappier (tc 0.03, 2500/2600), and the closed loop matched the log only with
+  ~0.08 s delay. `TURRET_KP_SCALE` 0.6 + `TURRET_PREDICT_SECONDS` 0.03, chosen over 0.06/0.085/0.1 s delays
+  (`TurretRingingReplay.scaledKpAndLeadStopTheRinging`). Not yet on the robot. kp_scale written by the Autotuner and divided out
+  by the pull and `tune_loop.py apply` (no compounding; `TurretTuningPullTest.scaledKpRunIsStoredUnscaled`).
+
+## 2026-12-11 — New flywheel table from geeg's by ball flight (geeg undershooter on sudoxE)
+- Pranav: the old table (geeg's LM2 +9) "close sucks, far good"; shooter = geeg's undershooter, flat on sudoxE's turret plate.
+- CAD: sudoxE plate 1.93 in lower than geeg's -> exit 1.93 lower. Physics: speed dips ~42 in and rises closer; the old fit was a
+  line (fell toward close). New 33-72 in table, `FLYWHEEL_FIT_DEGREE` 1 -> 3; method, evidence, bands: docs/FLYWHEEL_TABLE.md,
+  `tools/flywheel_table.py`. Changes: +50 at 33 in, +20 at 36, −10 at 45-48, +22..72 at 63-72 (old clamped at 61 in).
+- `FlywheelVelocityModel.distanceFor(v, extra, near)`: side of the dip; `ShotSolver.missInches` uses it (only recorded: the miss
+  gate never holds a ball, `shotWillScore` has no caller but the recorder). `FlywheelVelocityModelTest` +2 tests.
+- `SHOT_*` kept 72 / 48.58: 69 / 54.69 broke 5 ShotSolverTests (BallFlight only knows the coming-down crossing, so its shortest
+  shot went 32 -> 43 in); pinning old values in the tests would be cheating (TESTING.md). Needs near-peak rising entries first.
+- Profile: launcher motor_count 1, gear_ratio 1, exit 0.137 m, hood 69 deg (manual). `tools/check_auto_path.py` is stale (needs
+  `Autonomous/Paths/AutoPathRoutes.java`, gone): not run.
+
+## 2026-12-11 — Flywheel Interpolation Tuner runs from gamepad 1 only
+- INIT: X = BLUE, B = RED (no Dashboard). Run: DPAD ^/v speed +/-10 (`VELOCITY_STEP`), Y = the table's speed here (re-arms
+  the turret after a cutoff instead), A record, X undo, B flywheel, START table view (sorted points, fit, copy lines), MAIN
+  relocalize; match LT/RT/RB/LB unchanged. Telemetry: one status block (distance, speed, actual, table vs you, still/on target),
+  alerts only when something is wrong. Events unchanged, so `robot_log.py interp` still reads the points.
+
 ## 2026-12-11 — Flywheel "first high, last low": feed 860, table -30; ledger standing approval
 - `SHOOT_INTAKE_VELOCITY` 2300 -> 860, `FLYWHEEL_VELOCITIES` -30 (1459..1529), WIPTest intake on speed control (evolution F30).
   The Flywheel Autotuner's FEED now starts at 860. Pranav gave standing approval for ledger entries (TESTING.md).
@@ -248,7 +377,7 @@ contact correction; `sht-20280515` windows refreshed back to drag-free.
 - **`TurretSafety`**: TurretBase's limits in one pure class the Sim runs (was copied in `TurretTuning`, `TurretScenario`); new fast
   dead-encoder tier (T9) fixed the failing `deadEncoderIsCaught` without touching the test (ledger: the helper change).
 - **Turret Autotuner**: reversed encoder fixed not faulted; delay measured; CALIBRATE (jog + A at left/right/back) measures
-  ticks/deg, aim direction, home error, and stops (status `calibrated`) if the code is wrong; `TuningAnalyzer.turretCalibration`
+  ticks/deg, aim direction, home error, and stops (status `calibrated`) only if a sign is wrong or the scale is >10% off (2-10% off: it tunes on the measured scale); `TuningAnalyzer.turretCalibration`
   pulls them into `TunedConstants.TURRET_TICKS_PER_DEGREE / TURRET_AIM_DIRECTION / TURRET_ENCODER_SIGN / TURRET_CALIBRATION`.
   Jog: tap = short push (adapts), held = continuous (a constant jog couldn't land within 0.8 deg). `TurretCalibrationTest`: 1000 CPR
   measured 11.14 (true 11.11), reversed encoder / aim found, right code goes on to DONE.

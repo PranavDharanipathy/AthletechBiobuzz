@@ -1,6 +1,6 @@
 # Robot knowledge (everything but flywheel and turret)
 
-learned-through: 2026-12-11
+learned-through: 2026-12-12
 sources: logs/RobotLog, logs/HardwareMonitor, logs/TunerTeleOp, tuning-data/match-logs, tuning-data/match-reviews
 
 DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx â‰ˆ Nov 2026). sudoxE: nothing run under code yet.
@@ -33,6 +33,9 @@ DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx â
 - Open: does a 4-POLLEN volley tip a CELL? Feed 4 s / 2 s enough? Clearances with the sudoxE outline (front 10.23 / back 7.62)?
 
 ## Loop, threads, hardware I/O
+- [measured, HardwareMonitor index + RobotLog 2028-06-12 00:20-00:47] Sessions dip to 8.5-9.7 V in 30-180 s runs and to 5.3-5.5 V at
+  00:41 / 00:47 (22 Wh in 700 s). Below ~9 V turret tracking falls apart (11-38 deg); a 308 ms stall dropped a flywheel read (234 s).
+  Loops ~27-34 ms median, p95 42-48. Charge/swap the battery before tuning; judge control only on > 10 V data (M8).
 - **P1** [measured] Loop 29.4 ms median, p95 41.8, p99 48.7, worst 76.9 (6639 loops). Drive command->motion ~170 ms.
 - **P2** [measured] Blaze (background hardware feeds): feeds died silently after 0.8 s, median loop 28 -> 38 ms, freezes 150-650 ms
   ~1/s (14% of a run), intake starved (under half speed 100% of trigger time vs 10-15%). Off 11-11, deleted 12-05. Lab numbers
@@ -87,3 +90,9 @@ DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx â
 - **W5** Duties he shouldn't have to repeat live in CONTEXT.md (WIPTest, REALITY, EVOLUTION).
 - 2026-12-10: match load duty grounded in 2028-05-15 match logs (intake 0.73/6.5 s, turret aim moving 0.59 @ 56 deg/s); the turret
   load moves like a match once calibrated. Tuned gains will see more sag than before: recheck after the first Match Load Tuner session.
+- [measured, autos 03:10-03:23; 2026-12-12] `Drive.creep` from a stop moved 0.1-0.8 in and called it a stall, every run (GARDEN side wall, wall
+  shot 2 in short, FLOWER). Only creeps that began moving worked. Now power climbs (`AUTO_CREEP_KI`) to 0.5 and a stall counts only at full push.
+- [measured, TeleOps 2028-06-12 02:50/03:24] 13.2-14.2 V at start, 5.5-5.8 V lowest at 7-23 A: under 8 V 360-405 rows each, hub brownouts, turret
+  cutoffs, flywheel short. That sag means a weak battery or a bad main connector/switch: check before tuning anything.
+- [measured, 2 Tips auto 06:09] Preload shot with the dropdown up (0.13): 2 wheel dips, intake free at 2300, rest stayed in; the dropdown-down shots
+  fed (FLOWER: 5 dips). Dropdown now drops at START. Robot: unverified (watch the dropdown against the wall: front 8.11 vs 7.88 in).

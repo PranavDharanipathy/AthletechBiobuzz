@@ -96,6 +96,18 @@ public class TurretBase {
         startedFrom = String.format(java.util.Locale.US, "home from the absolute encoder: it pointed %+.1f deg from forward at INIT", deg);
     }
 
+    //quadrature only (Turret Autotuner option): home = where it points now, whatever the absolute encoder said at INIT
+    public void homeHereQuadratureOnly() {
+
+        encoder.zero();
+        double now = encoder.getCurrentPosition();
+        lastCurrentPosition = currentPosition = lastTargetPosition = targetPosition = now;
+        safety.rebase();
+        controller.reset();
+        absoluteHomeDegrees = Double.NaN;
+        startedFrom = "home = where it pointed at INIT (quadrature only, absolute encoder not used)";
+    }
+
     private double absoluteHomeDegrees = Double.NaN;
     private int lastRaw = Integer.MIN_VALUE, hubResets;
 
@@ -185,6 +197,7 @@ public class TurretBase {
     }
 
     public java.util.function.Consumer<TurretController> overrides;
+    public boolean rateLeadOff;
 
     public TurretController getController() {
         return controller;
@@ -237,6 +250,8 @@ public class TurretBase {
 
         readSensors();
         applyConstants();
+        //the stick lead already leads the rate: the controller's own rate lead on top over-leads (TurretStickLeadReplay)
+        if (rateLeadOff) controller.feedLead = 0;
         if (overrides != null) overrides.accept(controller);
 
         double volts = controller.update(getLoopDt(), targetPosition, targetVelocity, currentPosition);

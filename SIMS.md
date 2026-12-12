@@ -24,6 +24,7 @@ What the sims know, where that knowledge comes from, and how to keep them honest
 | Model | From | Tool |
 |---|---|---|
 | flywheel plant (accel/V, coast, lag, kv, balls) | robot logs, Agent Tuner identify | `flywheel_fit.py fit` -> `tuning-data/flywheel-fit/plant.properties` |
+| distance -> speed table | geeg's table + CAD exit heights + ball flight + where it scored | `flywheel_table.py table` (docs/FLYWHEEL_TABLE.md) |
 | turret plant | turret logs, Turret Autotuner | `turret_fit.py fit/export`, `profile import-autotune`; the tests' `TurretPlants` = sudoxE's 2026-12-10 autotune (speed/accel/coast still the old robot's, in degrees) |
 | shot window | field figures + video marks | `field_geometry.py`, `shot_video.py` |
 | robot build numbers | CAD / measured | profile `manual` / `measured` entries |

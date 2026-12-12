@@ -8,6 +8,7 @@ import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
 import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.Field.Garden;
@@ -21,6 +22,7 @@ import org.firstinspires.ftc.teamcode.Systems.Shooter;
 import org.firstinspires.ftc.teamcode.TeleOp.TeleOpBaseOpMode;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -32,6 +34,7 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
     public static double FLYWHEEL_VELOCITY = 1450;
     public static double VELOCITY_STEP = 10;
     public static double MAX_RECORD_SPEED = 2, MAX_RECORD_YAW = 5;
+    public static double AT_SPEED_TICKS = 20;
 
     private final List<Double> distances = new ArrayList<>();
     private final List<Double> velocities = new ArrayList<>();
@@ -42,9 +45,11 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
 
     private Drivetrain drivetrain;
     private Telemetry telemetry;
-    private boolean localized, spinning = true, showDataset;
+    private boolean localized, spinning = true, showTable;
     private double distance = Double.NaN;
-    private String note = "";
+    private String note = "drive to a spot, stop, tune the speed, A records";
+    private String[] tableRows = new String[0];
+    private String tableDistances = "", tableVelocities = "";
 
     @Override
     public void init() {
@@ -66,36 +71,32 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
     @Override
     public void init_loop() {
 
-        telemetry.addLine("FLYWHEEL INTERPOLATION TUNER (" + ALLIANCE + " goal)");
+        super.init_loop();
+        controller1.getInformation();
+        if (controller1.xHasJustBeenPressed) ALLIANCE = Alliance.BLUE;
+        if (controller1.bHasJustBeenPressed) ALLIANCE = Alliance.RED;
+        alliance.setAlliance(ALLIANCE);
+
+        telemetry.addLine("FLYWHEEL INTERPOLATION TUNER");
         telemetry.addLine();
-        telemetry.addLine("Before START:");
-        telemetry.addLine(" - Turret pointing straight forward (that's its home).");
-        telemetry.addLine(" - Balls out of the way of the flywheel.");
+        telemetry.addLine("Alliance:  " + ALLIANCE + "      (X = BLUE,  B = RED)");
         telemetry.addLine();
-        telemetry.addLine("After START:");
-        telemetry.addLine(" 1. Drive into the " + ALLIANCE + " GARDEN corner: front against the GARDEN's wall, side against the other wall.");
-        telemetry.addLine(" 2. Press the MAIN button (PS / guide) to localize. Only then does it aim and spin up.");
-        telemetry.addLine(" 3. Drive to a spot and stop. Same controls as the match: LEFT TRIGGER intake, RIGHT BUMPER reverse,");
-        telemetry.addLine("    LEFT BUMPER (hold) FIArm down, RIGHT TRIGGER (hold) opens the blocker to shoot. Turret aims itself.");
-        telemetry.addLine(" 4. DPAD LEFT/RIGHT: speed -/+ " + VELOCITY_STEP + " (or FLYWHEEL_VELOCITY on the Dashboard) until shots land in the middle of the CELL.");
-        telemetry.addLine(" 5. DPAD UP records (distance, speed), robot still. DPAD DOWN removes the last one.");
-        telemetry.addLine(" 6. Repeat from close to far (more points = better fit). Y shows the table to copy into ShooterConstants.");
-        telemetry.addLine();
-        telemetry.addLine("B: flywheel on/off. MAIN again: re-localize. Distance is from the TURRET to the CELL point the match aims at (CLOSE if y > 72), the same number the match looks up.");
+        telemetry.addLine("Before START: turret straight forward, balls clear of the flywheel.");
+        telemetry.addLine("After START: drive into the " + ALLIANCE + " GARDEN corner, press MAIN (PS / guide).");
+        telemetry.addLine("Everything else is on this gamepad; the controls are on screen.");
         telemetry.update();
     }
 
     @Override
     public void start() {
+
+        alliance.setAlliance(ALLIANCE);
+        Recorder.note("interp", "alliance " + ALLIANCE);
         flywheel.reset();
     }
 
     @Override
     public void loop() {
-        step();
-    }
-
-    private void step() {
 
         clearCacheOfLynxModule();
         controller1.getInformation();
@@ -106,39 +107,55 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         if (controller1.main_buttonHasJustBeenPressed) localize();
         if (!localized) {
             blockerSystem.setState(Blocker.BlockerState.BLOCK);
-            telemetry.addLine("Drive into the " + ALLIANCE + " GARDEN corner (front on the GARDEN's wall, side on the other wall), then press MAIN.");
-            telemetry.addData("Pose now", poseText(follower.pose()));
+            showLocalize();
             telemetry.update();
             return;
         }
 
-        if (controller1.bHasJustBeenPressed) spinning = !spinning;
-        if (controller1.dpad_rightHasJustBeenPressed) FLYWHEEL_VELOCITY += VELOCITY_STEP;
-        if (controller1.dpad_leftHasJustBeenPressed) FLYWHEEL_VELOCITY = Math.max(0, FLYWHEEL_VELOCITY - VELOCITY_STEP);
-        if (controller1.yHasJustBeenPressed) showDataset = !showDataset;
-
+        handleButtons();
         shooter.manualFlywheelVelocity = FLYWHEEL_VELOCITY;
         if (spinning) blockerSystem.update();
         else blockerSystem.setState(Blocker.BlockerState.BLOCK);
         shooter.updateAutonomous(spinning);
         distance = Goal.isSet(shooter.goalCoordinate) ? shooter.shotDistance : Double.NaN;
 
-        if (controller1.dpad_upHasJustBeenPressed) record();
-        else if (controller1.dpad_downHasJustBeenPressed && !distances.isEmpty()) {
-            distances.remove(distances.size() - 1);
-            velocities.remove(velocities.size() - 1);
-            Recorder.note("interp", "removed last", distances.size());
-            note = "removed the last point";
-        }
+        if (controller1.aHasJustBeenPressed) record();
+        if (controller1.xHasJustBeenPressed) undo();
 
-        if (showDataset) showDataset();
+        if (showTable) showTable();
         else showLive();
         telemetry.update();
     }
 
+    private void handleButtons() {
+
+        if (controller1.bHasJustBeenPressed) {
+            spinning = !spinning;
+            note = spinning ? "flywheel ON" : "flywheel OFF";
+        }
+        if (controller1.optionsHasJustBeenPressed) showTable = !showTable;
+        if (controller1.dpad_upHasJustBeenPressed) FLYWHEEL_VELOCITY += VELOCITY_STEP;
+        if (controller1.dpad_downHasJustBeenPressed) FLYWHEEL_VELOCITY = Math.max(0, FLYWHEEL_VELOCITY - VELOCITY_STEP);
+        if (controller1.yHasJustBeenPressed) {
+            if (turret.isEncoderFrozen()) {
+                turret.rearm();
+                Recorder.note("driver", "turret re-armed after a cutoff");
+                note = "turret re-armed";
+            }
+            else {
+                double table = Shooter.getFlywheelTargetVelocityFromInterpolation(distance);
+                if (table == table) {
+                    FLYWHEEL_VELOCITY = Math.round(table);
+                    note = String.format(Locale.US, "speed set to the table's %.0f", FLYWHEEL_VELOCITY);
+                }
+                else note = "no table speed here (no goal)";
+            }
+        }
+    }
+
     private void localize() {
 
-        follower.setPose(Garden.forAlliance(alliance.getAlliance()).relocalizationPose());
+        org.firstinspires.ftc.teamcode.Utility.PoseGuard.set(follower, Garden.forAlliance(alliance.getAlliance()).relocalizationPose());
         if (!localized) shooter.start(alliance);
         localized = true;
         note = "localized at " + poseText(follower.pose());
@@ -158,42 +175,106 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         distances.add(distance);
         velocities.add(FLYWHEEL_VELOCITY);
         Recorder.note("interp", "point " + Math.round(FLYWHEEL_VELOCITY), distance);
-        note = String.format(Locale.US, "recorded %.1f in -> %.0f ticks/s (%d points)", distance, FLYWHEEL_VELOCITY, distances.size());
+        note = String.format(Locale.US, "recorded %.1f in -> %.0f", distance, FLYWHEEL_VELOCITY);
+        refreshTable();
+    }
+
+    private void undo() {
+
+        if (distances.isEmpty()) {
+            note = "nothing to undo";
+            return;
+        }
+        double d = distances.remove(distances.size() - 1);
+        double v = velocities.remove(velocities.size() - 1);
+        Recorder.note("interp", "removed last", distances.size());
+        note = String.format(Locale.US, "removed %.1f in -> %.0f", d, v);
+        refreshTable();
+    }
+
+    private void refreshTable() {
+
+        int n = distances.size();
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) order[i] = i;
+        Arrays.sort(order, (a, b) -> Double.compare(distances.get(a), distances.get(b)));
+        tableRows = new String[n];
+        StringBuilder ds = new StringBuilder(), vs = new StringBuilder();
+        for (int k = 0; k < n; k++) {
+            int i = order[k];
+            tableRows[k] = String.format(Locale.US, "%2d.   %5.1f in   ->   %4.0f", k + 1, distances.get(i), velocities.get(i));
+            if (k > 0) {
+                ds.append(", ");
+                vs.append(", ");
+            }
+            ds.append(String.format(Locale.US, "%.1f", distances.get(i)));
+            vs.append(String.format(Locale.US, "%.1f", velocities.get(i)));
+        }
+        tableDistances = ds.toString();
+        tableVelocities = vs.toString();
+    }
+
+    private void showLocalize() {
+
+        telemetry.addLine("INTERP TUNER  |  " + ALLIANCE);
+        telemetry.addLine();
+        telemetry.addLine("1. Drive into the " + ALLIANCE + " GARDEN corner:");
+        telemetry.addLine("    front on the GARDEN's wall, side on the other wall.");
+        telemetry.addLine("2. Press MAIN (PS / guide). Then it aims and spins up.");
+        telemetry.addLine();
+        telemetry.addLine("Pose  " + poseText(follower.pose()));
+    }
+
+    private void alerts() {
+
+        if (!TurretConstants.TURRET_ENABLED) telemetry.addLine("!! TURRET DISABLED (TurretConstants.TURRET_ENABLED)");
+        else if (turret.isEncoderFrozen()) telemetry.addLine("!! TURRET CUT OFF (jam or encoder). Free it, then Y re-arms");
+        if (flywheel.isEncoderDead()) telemetry.addLine("!! FLYWHEEL ENCODER NOT READING: speeds are not real, don't record");
     }
 
     private void showLive() {
 
-        telemetry.addData("Note", note);
-        telemetry.addData("Turret to goal (in)", "%.1f", distance);
-        telemetry.addData("Aiming at", Goal.onScoringSide(follower.pose()) ? "SCORING-side cell" : "AUDIENCE-side cell");
-        telemetry.addData("Flywheel target / actual", "%.0f / %.0f%s", FLYWHEEL_VELOCITY, flywheel.getCurrentVelocity(), spinning ? "" : " (OFF, B)");
-        telemetry.addData("Turret on target", turret.isOnTarget());
-        telemetry.addData("Blocker / intake / FIArm", "%s / %s / %s", blockerSystem.getState(), intakeSystem.getState(), fiArm.getState());
-        telemetry.addData("Pose", poseText(follower.pose()));
-        telemetry.addData("Points", distances.size());
-        telemetry.addLine("RT intake | RB reverse | LB FIArm | LT shoot | DPAD L/R speed | DPAD UP record | DPAD DOWN undo | Y table | B flywheel | MAIN re-localize");
+        double actual = flywheel.getCurrentVelocity();
+        boolean atSpeed = spinning && Math.abs(actual - FLYWHEEL_VELOCITY) <= AT_SPEED_TICKS;
+        Velocity v = follower.velocity();
+        boolean still = Math.hypot(v.vx, v.vy) <= MAX_RECORD_SPEED && Math.abs(Math.toDegrees(v.omega)) <= MAX_RECORD_YAW;
+        double table = Shooter.getFlywheelTargetVelocityFromInterpolation(distance);
+        double mine = collected.velocity(distances, velocities, ShooterConstants.FLYWHEEL_FIT_DEGREE, 0, distance);
+
+        telemetry.addLine("INTERP TUNER  |  " + ALLIANCE + "  |  " + distances.size() + " points");
+        alerts();
+        telemetry.addLine("> " + note);
+        telemetry.addLine();
+        telemetry.addLine(String.format(Locale.US, "DISTANCE   %.1f in   (%s cell)", distance, Goal.onScoringSide(follower.pose()) ? "scoring-side" : "audience-side"));
+        telemetry.addLine(String.format(Locale.US, "SPEED      %.0f", FLYWHEEL_VELOCITY));
+        telemetry.addLine(spinning ? String.format(Locale.US, "ACTUAL     %.0f   %s", actual, atSpeed ? "AT SPEED" : "spinning up") : "ACTUAL     flywheel OFF (B)");
+        telemetry.addLine(String.format(Locale.US, "TABLE      %s%s", table == table ? String.format(Locale.US, "%.0f  (you %+.0f)", table, FLYWHEEL_VELOCITY - table) : "-", mine == mine ? String.format(Locale.US, "   your fit %.0f", mine) : ""));
+        telemetry.addLine("READY      " + (still ? "still" : "MOVING") + "  |  turret " + (turret.isOnTarget() ? "on target" : "AIMING"));
+        telemetry.addLine();
+        telemetry.addLine("^v speed +/-" + Math.round(VELOCITY_STEP) + "  Y table speed");
+        telemetry.addLine("A record  X undo  START table");
+        telemetry.addLine("B flywheel  MAIN relocalize");
+        telemetry.addLine("LT intake  RT shoot  RB reverse  LB FIArm");
     }
 
-    private void showDataset() {
+    private void showTable() {
 
-        telemetry.addData("Note", note);
-        telemetry.addData("FLYWHEEL_DISTANCES", list(distances, "%.1f"));
-        telemetry.addData("FLYWHEEL_VELOCITIES", list(velocities, "%.0f"));
-        collected.velocity(distances, velocities, ShooterConstants.FLYWHEEL_FIT_DEGREE, 0, 0);
-        telemetry.addData("Fit through these", collected.describe());
-        Shooter.getFlywheelTargetVelocityFromInterpolation(distance);
-        telemetry.addData("Fit in ShooterConstants now", Shooter.flywheelModel().describe());
-        telemetry.addLine("Copy both lists into ShooterConstants (same order). Y: back.");
-    }
-
-    private static String list(List<Double> values, String format) {
-
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < values.size(); i++) {
-            if (i > 0) sb.append(", ");
-            sb.append(String.format(Locale.US, format, values.get(i)));
-        }
-        return sb.toString();
+        telemetry.addLine("TABLE  |  " + distances.size() + " points, by distance  |  START back");
+        alerts();
+        telemetry.addLine("> " + note);
+        telemetry.addLine();
+        if (tableRows.length == 0) telemetry.addLine("no points yet (A records)");
+        for (String row : tableRows) telemetry.addLine(row);
+        telemetry.addLine();
+        collected.velocity(distances, velocities, ShooterConstants.FLYWHEEL_FIT_DEGREE, 0, distance);
+        telemetry.addLine("Your fit:  " + collected.describe());
+        telemetry.addLine();
+        telemetry.addLine("Copy into ShooterConstants:");
+        telemetry.addLine("FLYWHEEL_DISTANCES = " + tableDistances);
+        telemetry.addLine("FLYWHEEL_VELOCITIES = " + tableVelocities);
+        telemetry.addLine("(or: python tools/robot_log.py interp <run>)");
+        telemetry.addLine();
+        telemetry.addLine("X undo last  |  all controls still work here");
     }
 
     private static String poseText(Pose p) {

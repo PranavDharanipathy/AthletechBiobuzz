@@ -76,3 +76,143 @@ Mechanism changes that left WIPTest as it was, and why (CONTEXT.md duty 1; conte
 - 2026-12-11
 - files: AthletechRobot.java, BallFlight.java, Blocker.java, BlockerConstants.java, BlueParkConstants.java, BluePreloadParkConstants.java, BlueTwoTipGardenConstants.java, CellGeometry.java, DeviceConstants.java, DrivetrainConstants.java, Dropdown.java, FIArm.java, FLYWHEEL.md, FieldConstants.java, Flywheel.java, FlywheelConstants.java, FlywheelEncoderCheck.java, FlywheelObserver.java, FlywheelPIDVSCoefficients.java, INTAKE.md, Intake.java, IntakeConstants.java, IntakeEncoderCheck.java, IntakeMotor.java, MatchLoadConstants.java, RedParkConstants.java, RedPreloadParkConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, TURRET.md, TunedConstants.java, TurretAbsolute.java, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java
 - why WIPTest still matches: triggers swapped in WIPTest too (left intake, right shoot); the other listed changes were reviewed before
+
+## a53a5876a0b8
+- 2026-12-11
+- files: AthletechRobot.java, BlueTwoTipGardenConstants.java, FLYWHEEL.md, FlywheelVelocityModel.java, RedTwoTipGardenConstants.java, ShooterConstants.java, ShotSolver.java, TURRET.md, TurretConstants.java, TurretController.java
+- why WIPTest still matches: 2026-12-11: no device/position/button change. Turret kp x0.6 + 0.03 s lead reach WIPTest through TurretConstants via the match Shooter; flywheel table via ShooterConstants (WIPTest default now the table's slowest); auto-only changes (2 Tips, AthletechRobot.shoot aim wait) don't touch WIPTest
+
+## 8b28016d3ea8
+- 2026-12-11
+- files: AthletechRobot.java, BlueTwoTipGardenConstants.java, FLYWHEEL.md, FlywheelVelocityModel.java, RedTwoTipGardenConstants.java, ShooterConstants.java, ShotSolver.java, TURRET.md, TurretConstants.java, TurretController.java
+- why WIPTest still matches: 2026-12-11 (2nd): auto-only changes (2 Tips re-plan, AthletechRobot.secondsLeft); no device/position/button change; WIPTest untouched by them
+
+## 15b6463b254b
+- 2026-12-11
+- files: AthletechRobot.java, BlueTwoTipGardenConstants.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelVelocityModel.java, RedTwoTipGardenConstants.java, ShooterConstants.java, ShotSolver.java, TURRET.md, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Already-uncommitted changes from before this session: auto-only shoot command (turret-on-target gate, shootHereLeaving) + TwoTipGarden auto constants, Pedro foresight drive gains (numbers only), FlywheelVelocityModel.distanceFor overload used by ShotSolver (WIPTest gets it through the match Shooter). No device, position, direction, button or mechanism change; WIPTest still matches the robot.
+
+## f4b7904ae385
+- 2026-12-11
+- files: AthletechRobot.java, BlueTwoTipGardenConstants.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelVelocityModel.java, RedTwoTipGardenConstants.java, ShooterConstants.java, ShotSolver.java, TURRET.md, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Auto-only changes: 2 Tips poses/route, autos start stowed (FIArm+dropdown up at INIT) and open the blocker at INIT for the preload, shootPreload keeps it open. No device, position, direction or button changed; TeleOp FIArm/dropdown/blocker behaviour unchanged, so WIPTest still matches.
+
+## ccd2112bccac
+- 2026-12-11
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelVelocityModel.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, TURRET.md, TurretConstants.java, TurretController.java
+- why WIPTest still matches: WIPTest relocalizes and aims through the match Shooter, so it gets the still-only relocalize and the -165 travel automatically; its blocker has no turret so no aim gate (plain). FIArm shot position change is auto-only. No device, direction or button changed.
+
+## 35ec5e1dceb2
+- 2026-12-11
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelVelocityModel.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, TURRET.md, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Only the 2 Tips auto poses changed (new SIDE_FLOWER_SHOT, back-out before the FIArm); no device, position, direction or button; WIPTest unchanged.
+
+## 9b84d0ec8b8c
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, TURRET.md, TurretConstants.java, TurretController.java
+- why WIPTest still matches: WIPTest shoots at SHOOT_INTAKE_VELOCITY, so it follows the 2300 feed automatically; the rest is auto-only (creeps, FIArm up for auto shots, poses) and turret pulse tuning it runs through TurretBase. No device, position, direction or button changed.
+
+## 4a33062ba073
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, TURRET.md, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Auto-only: 2 Tips sequence after the side FLOWER (dropdown down with FIArm down, intake, side shot) and the auto FIArm.dropdownDown command. TeleOp/WIPTest controls and positions unchanged.
+
+## 1486b1d9de6f
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, TURRET.md, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Auto-only: 2 Tips side-shot pose moved 6 in the other way (away from the goal). Nothing TeleOp/WIPTest uses changed.
+
+## 8543e60aa47c
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Drivetrain only records its turn command for the TeleOp turret's stick lead; WIPTest drives robot-centric without Drivetrain, so the lead stays off there (stale). Turret pulse settings apply through TurretBase as before. No device, direction or button changed.
+
+## 2418b63627b7
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Auto-only: 2 Tips park poses moved toward the field (1.5 in inside the zone edge). Nothing WIPTest uses changed.
+
+## 45fb074f1a7b
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Auto-only: 2 Tips park poses and FLOWER creep distances. The dropdown still uses DROPDOWN_UP 0.13 (Pranav confirmed), same as WIPTest/TeleOp.
+
+## 4ffb16be2a5a
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: FEED_GATE on: WIPTest's own blocker doesn't use the FeedGate (plain), match TeleOps do; the rest is 2 Tips auto routing. No device, position, direction or button changed.
+
+## 1a9cb6c69ee0
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Turret pulse-hold learning fix applies everywhere through TurretController (WIPTest included, same behaviour, safer); the homed-quiet rule is auto-only. No device, position, direction or button changed.
+
+## 798363957e59
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Auto-only: GARDEN corner approach (stage off the side wall, forward+sideways creeps), straight wall-shot moves. No device, direction or button changed.
+
+## 3058def4c634
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Auto-only: GARDEN approach arrives straight (no sideways creep), lane ends at the wall-shot spot. No device, direction or button changed.
+
+## 579d435206b3
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Auto-only: GARDEN strafe back, FLOWER stage 4 in farther, FIArm-down wall shot. No device, direction or button changed.
+
+## cb2612daa8fe
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Auto-only: GARDEN path strafes to 2 in off the wall, smaller side creep, deeper FLOWER creep. No device, direction or button changed.
+
+## 3c59d6c9cfba
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: TurretController pulse cut (control only, same devices/buttons) and auto creep power ramp; WIPTest unchanged in devices, directions, buttons.
+
+## 5687df9c2686
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Auto-only: FLOWER 4 shot from against the wall with the FIArm lifted at the stage. No device, direction or button changed.
+
+## ce04187c62a0
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TunedConstants.java, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Turret Autotuner encoder-mode choice (tuner only) + TurretBase.homeHereQuadratureOnly used only by it; WIPTest devices/buttons unchanged.
+
+## ce04187c62a0
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TunedConstants.java, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Flywheel Autotuner only (mode pick, HOLDS stage, TUNE cost); no device, position, direction or button change.
+
+## ca5263e407ac
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TunedConstants.java, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: TurretController feed-lead fade (control only); no device, direction or button change.
+
+## ac91c811724f
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TunedConstants.java, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Turret Autotuner only: keeps tuning on a small measured scale error; no device, direction or button change.
+
+## a8964d90cd7f
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TunedConstants.java, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Turret Autotuner CALIBRATE tap + first pulse length (control only); TunedConstants from the 04:46 autotune; no device, direction or button change.
+
+## 2ea736d61088
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TunedConstants.java, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Turret lead filter + autotuner tap only; no device, direction or button change.
+
+## f4eb025c2365
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TunedConstants.java, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: FlywheelConstants feedforward/observer from the Flywheel Autotuner; no device, direction or button change.
+
+## f4eb025c2365
+- 2026-12-12
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TunedConstants.java, TurretBase.java, TurretConstants.java, TurretController.java
+- why WIPTest still matches: Auto only: dropdown down at START for the preload; no device, direction or button change.

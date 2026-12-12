@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-//IDENTIFY -> TUNE (steps) -> FEED (spacing, from the wheel) -> LEVEL (target, from the person's counts) -> VERIFY -> DONE.
+//IDENTIFY -> HOLDS (feedforward from steady holds) -> TUNE (steps) -> [wheel only: DONE] -> FEED (spacing, from the wheel) -> LEVEL (target, from the person's counts) -> VERIFY -> DONE.
 //Why it is built like this (2028-06-10 run): FLYWHEEL_AGENT.md "Grounding"
 public final class FlywheelAgentEngine {
 
@@ -17,7 +17,7 @@ public final class FlywheelAgentEngine {
     }
 
     public enum Stage {
-        IDENTIFY, TUNE, READY_WAIT, SPIN, FIRE, SETTLE, REVIEW_WAIT, DONE
+        IDENTIFY, HOLDS, TUNE, READY_WAIT, SPIN, FIRE, SETTLE, REVIEW_WAIT, DONE
     }
 
     public enum Phase {
@@ -49,11 +49,21 @@ public final class FlywheelAgentEngine {
     private static final double TRIAL_SECONDS = 5.5;
     private static final String[] KNOBS = {"kp_far", "kp_close", "kd", "max_p"};
     private static final double SETTLE_SECONDS = 1.5, QUIET_SECONDS = 1.0;
+    //each hold: settle, then average the volts it really takes (power x filtered battery) and the speed
+    //each hold: wait until it has sat within HOLD_BAND for HOLD_SETTLED_SECONDS (it can't brake: after IDENTIFY it coasts down for
+    //seconds), then average HOLD_AVERAGE_SECONDS; not settled by HOLD_TIMEOUT_SECONDS = not used
+    private static final double HOLD_BAND = 25, HOLD_SETTLED_SECONDS = 0.4, HOLD_AVERAGE_SECONDS = 1.2, HOLD_TIMEOUT_SECONDS = 6;
 
     public double shotVelocity, band = 25, maxSpeed, stepUp = 250, stepDown = 100;
     public int ballsPerBurst = 4, tuneRounds = 3;
     public double fireSeconds = 2.5, spinTimeout = 3;
     public boolean skipIdentify, skipTune;
+    //wheel only: IDENTIFY, HOLDS, TUNE, then DONE (no balls, no counting)
+    public boolean wheelOnly, skipHolds;
+    //feedforward from steady holds (kv, ks): IDENTIFY's open-loop fit left ks 0.61 V, ~0.75 V too much; the observer carried
+    //-0.75 V of "load" every match after (TeleOps 2028-06-12). Runs with TUNE (skipTune skips it too)
+    public double[] holdSpeeds;
+    public double holdKv = Double.NaN, holdKs = Double.NaN, holdFitRms = Double.NaN, voltJitter = Double.NaN;
     public double[] tuneSpeeds;
 
     //feed spacing: bunched balls all hit a wheel that can't recover in between, and the observer merges contacts closer than
@@ -93,9 +103,13 @@ public final class FlywheelAgentEngine {
     private double trialCostSum, firstBaseline = Double.NaN;
     private boolean ready, cut, upFirst;
     private Counts pending;
-    private double[] trialStats = new double[6];
+    private double[] trialStats = new double[8];
     private double factor = 1.35, baseValue;
     private int fRep;
+    private int holdIndex;
+    private double holdSumV, holdSumW, holdN, holdInBandSince = Double.NaN, holdAverageFrom = Double.NaN;
+    private final double[] holdV = new double[8], holdW = new double[8];
+    private boolean[] holdSaturated = new boolean[8];
     private boolean fAllPass = true;
     private double fCostSum, fSpan, fBestCost = Double.POSITIVE_INFINITY, fBestVelocity = Double.NaN;
     private int lRep, lIn, lShort, lLong, lWide, lastDirection, vRep;
@@ -133,12 +147,15 @@ public final class FlywheelAgentEngine {
         if (Double.isNaN(stageStart)) {
 
             phase = feedTune && !feedTuneDone ? Phase.FEED : levelTune ? Phase.LEVEL : Phase.VERIFY;
-            begin(skipIdentify ? (skipTune ? Stage.READY_WAIT : Stage.TUNE) : Stage.IDENTIFY, now);
+            begin(skipIdentify ? afterIdentify() : Stage.IDENTIFY, now);
         }
         double t = now - stageStart;
         switch (stage) {
             case IDENTIFY:
                 identify(now, t);
+                break;
+            case HOLDS:
+                holds(now, t);
                 break;
             case TUNE:
                 tune(now, t);
@@ -200,6 +217,12 @@ public final class FlywheelAgentEngine {
             flywheel.runMotor(Flywheel.RunningMotor.DISABLE);
         }
         else flywheel.runMotor(Flywheel.RunningMotor.ENABLE);
+        if (s == Stage.HOLDS) {
+            holdIndex = 0;
+            holdSumV = holdSumW = holdN = 0;
+            holdInBandSince = holdAverageFrom = Double.NaN;
+            holdSaturated = new boolean[holdV.length];
+        }
         if (s == Stage.TUNE) {
             knobIndex = -1;
             candidate = 0;
@@ -207,7 +230,7 @@ public final class FlywheelAgentEngine {
             baselineRuns = 0;
             factor = 1.35;
             bestCost = Double.NaN;
-            trialStats = new double[] {0, 0, Double.NaN, 0, 0, 0};
+            trialStats = new double[] {0, 0, Double.NaN, 0, 0, 0, 0, 0};
         }
         if (s == Stage.DONE) phase = null;
         apply();
@@ -248,7 +271,7 @@ public final class FlywheelAgentEngine {
                 note("identified: " + plant.describe() + "; feedforward kv/ks set from it");
             }
             else note("identification failed (" + identifier.status + "): kept " + plant.describe());
-            begin(skipTune ? Stage.READY_WAIT : Stage.TUNE, now);
+            begin(afterIdentify(), now);
             return;
         }
         if (flywheel.getRawVelocity() > maxSpeed) cut = true;
@@ -256,6 +279,100 @@ public final class FlywheelAgentEngine {
         flywheel.setPower(power);
         identifier.add(now, power * flywheel.getFilteredVolts(), flywheel.getRawVelocity(), false);
         status = String.format(Locale.US, "identifying %d/%d: power %.2f, %.0f ticks/s%s", k + 1, IDENTIFY_PLAN.length, power, flywheel.getRawVelocity(), cut ? " (cut: over max speed)" : "");
+    }
+
+    private Stage afterIdentify() {
+        return skipTune ? afterTune() : skipHolds ? Stage.TUNE : Stage.HOLDS;
+    }
+
+    private Stage afterTune() {
+        return wheelOnly ? Stage.DONE : Stage.READY_WAIT;
+    }
+
+    public double[] holdSpeeds() {
+
+        if (holdSpeeds != null && holdSpeeds.length > 1) return holdSpeeds;
+        double low = target(), high = target();
+        if (tuneSpeeds != null) {
+            for (double v : tuneSpeeds) {
+                low = Math.min(low, v);
+                high = Math.max(high, v);
+            }
+        }
+        double top = Math.min(high + 100, 0.95 * maxSpeed);
+        double bottom = Math.max(0.5 * low, low - 300);
+        return new double[] {bottom, bottom + (top - bottom) / 3, bottom + 2 * (top - bottom) / 3, top};
+    }
+
+    private void holds(double now, double t) {
+
+        double[] speeds = holdSpeeds();
+        int k = Math.min(holdIndex, speeds.length - 1);
+        hold(speeds[k], false);
+        double power = flywheel.getMotorPower(), speed = flywheel.getRawVelocity();
+        if (Math.abs(speed - speeds[k]) > HOLD_BAND) holdInBandSince = Double.NaN;
+        else if (holdInBandSince != holdInBandSince) holdInBandSince = now; //exact ok: NaN test
+        if (holdAverageFrom != holdAverageFrom && holdInBandSince == holdInBandSince && now - holdInBandSince >= HOLD_SETTLED_SECONDS) holdAverageFrom = now; //exact ok: NaN test
+        boolean averaging = holdAverageFrom == holdAverageFrom; //exact ok: NaN test
+        if (averaging) {
+            holdSumV += power * flywheel.getFilteredVolts();
+            holdSumW += speed;
+            holdN++;
+            if (Math.abs(power) > 0.97) holdSaturated[k] = true;
+        }
+        status = String.format(Locale.US, "feedforward hold %d/%d at %.0f: %.0f ticks/s, %.2f V%s", k + 1, speeds.length, speeds[k], speed, power * flywheel.getFilteredVolts(), averaging ? "" : " (settling)");
+        boolean timedOut = !averaging && t >= HOLD_TIMEOUT_SECONDS;
+        if (!timedOut && !(averaging && now - holdAverageFrom >= HOLD_AVERAGE_SECONDS)) return;
+        if (timedOut) holdSaturated[k] = true;
+        holdV[k] = holdN > 0 ? holdSumV / holdN : Double.NaN;
+        holdW[k] = holdN > 0 ? holdSumW / holdN : Double.NaN;
+        note(timedOut ? String.format(Locale.US, "hold %.0f: never settled in %.0f s (not used)", speeds[k], HOLD_TIMEOUT_SECONDS) : String.format(Locale.US, "hold %.0f: %.0f ticks/s takes %.2f V%s", speeds[k], holdW[k], holdV[k], holdSaturated[k] ? " (full power: not used)" : ""));
+        holdSumV = holdSumW = holdN = 0;
+        holdInBandSince = holdAverageFrom = Double.NaN;
+        holdIndex++;
+        stageStart = now;
+        if (holdIndex < speeds.length) return;
+        fitHolds(speeds.length);
+        begin(Stage.TUNE, now);
+    }
+
+    //V = ks + kv w through the holds (least squares); kept only if it is a clean line
+    private void fitHolds(int n) {
+
+        double sw = 0, sv = 0, m = 0;
+        for (int k = 0; k < n; k++) {
+            if (holdSaturated[k] || holdV[k] != holdV[k] || holdW[k] != holdW[k]) continue; //exact ok: NaN test
+            sw += holdW[k];
+            sv += holdV[k];
+            m++;
+        }
+        if (m < 3) {
+            note("feedforward holds: fewer than 3 usable holds, kept kv " + String.format(Locale.US, "%.5f, ks %.2f", gains.kv, gains.ks));
+            return;
+        }
+        double mw = sw / m, mv = sv / m, cov = 0, var = 0;
+        for (int k = 0; k < n; k++) {
+            if (holdSaturated[k] || holdV[k] != holdV[k] || holdW[k] != holdW[k]) continue; //exact ok: NaN test
+            cov += (holdW[k] - mw) * (holdV[k] - mv);
+            var += (holdW[k] - mw) * (holdW[k] - mw);
+        }
+        double kv = var > 0 ? cov / var : Double.NaN, ks = mv - kv * mw, ss = 0;
+        for (int k = 0; k < n; k++) {
+            if (holdSaturated[k] || holdV[k] != holdV[k] || holdW[k] != holdW[k]) continue; //exact ok: NaN test
+            double r = holdV[k] - (ks + kv * holdW[k]);
+            ss += r * r;
+        }
+        double rms = Math.sqrt(ss / m);
+        holdKv = kv;
+        holdKs = ks;
+        holdFitRms = rms;
+        if (kv > 0 && ks > -0.5 && ks < 2 && rms < 0.3) {
+            note(String.format(Locale.US, "feedforward from holds: kv %.5f (was %.5f), ks %.2f V (was %.2f), fit %.2f V rms", kv, gains.kv, ks, gains.ks, rms));
+            gains.kv = plant.kv = kv;
+            gains.ks = plant.ks = ks;
+            apply();
+        }
+        else note(String.format(Locale.US, "feedforward holds didn't make a clean line (kv %.5f, ks %.2f, %.2f V rms): kept kv %.5f, ks %.2f", kv, ks, rms, gains.kv, gains.ks));
     }
 
     private double trialSpeed() {
@@ -291,8 +408,11 @@ public final class FlywheelAgentEngine {
                 if (Math.abs(e) > 15) trialStats[1] = t - 1.2;
                 if (Double.isNaN(trialStats[2]) && e > -15) trialStats[2] = t - 1.2;
                 if (t > 2.2) {
+                    double volts = flywheel.getMotorPower() * flywheel.getFilteredVolts();
                     trialStats[3] += e * e;
                     trialStats[4]++;
+                    trialStats[6] += volts;
+                    trialStats[7] += volts * volts;
                 }
             }
             if (t >= 4.0 && Math.abs(e) > 15) trialStats[5] = t - 4.0;
@@ -301,7 +421,10 @@ public final class FlywheelAgentEngine {
         }
         double rms = trialStats[4] > 0 ? Math.sqrt(trialStats[3] / trialStats[4]) : 0;
         double rise = Double.isNaN(trialStats[2]) ? 1.8 : trialStats[2];
-        trialCostSum += trialStats[1] + 0.5 * trialStats[5] + 0.3 * rise + trialStats[0] / 60 + rms / 10;
+        //holding shake in the volts sent: P chasing the hub's 20 ticks/s steps swung power 0.54-0.84 at a steady 1510 (TeleOp 2028-06-12)
+        double meanVolts = trialStats[4] > 0 ? trialStats[6] / trialStats[4] : 0;
+        voltJitter = trialStats[4] > 0 ? Math.sqrt(Math.max(0, trialStats[7] / trialStats[4] - meanVolts * meanVolts)) : 0;
+        trialCostSum += trialStats[1] + 0.5 * trialStats[5] + 0.3 * rise + trialStats[0] / 60 + rms / 10 + 0.5 * voltJitter;
         if (++trialSpeed < speedCount()) {
             resetTrial(now);
             return;
@@ -323,7 +446,7 @@ public final class FlywheelAgentEngine {
             }
             bestCost = baselineCost = 0.5 * (firstBaseline + trialCost);
             trialNoise = Math.abs(firstBaseline - trialCost);
-            note(String.format(Locale.US, "baseline twice: %.3f and %.3f (noise %.3f): settle %.2f s, overshoot %.0f, rise %.2f s, hold %.1f rms. A change must beat %.3f", firstBaseline, trialCost, trialNoise, trialStats[1], trialStats[0], rise, rms, keepBelow()));
+            note(String.format(Locale.US, "baseline twice: %.3f and %.3f (noise %.3f): settle %.2f s, overshoot %.0f, rise %.2f s, hold %.1f rms, volts shake %.2f V. A change must beat %.3f", firstBaseline, trialCost, trialNoise, trialStats[1], trialStats[0], rise, rms, voltJitter, keepBelow()));
             knobIndex = 0;
             startKnob(trialStats[0], rise, rms);
         }
@@ -345,7 +468,11 @@ public final class FlywheelAgentEngine {
         }
         if (round >= tuneRounds) {
             note(String.format(Locale.US, "plain tuning done, cost %.3f: ", bestCost) + gainsText());
-            begin(Stage.READY_WAIT, now);
+            if (wheelOnly) {
+                result = "wheel tuned (wheel only: no balls, target and feed unchanged). " + gainsText();
+                note(result);
+            }
+            begin(afterTune(), now);
             return;
         }
         resetTrial(now);
@@ -367,7 +494,8 @@ public final class FlywheelAgentEngine {
         String k = KNOBS[knobIndex];
         baseValue = get(k);
         candidate = 0;
-        boolean down = (k.equals("kp_close") && (overshoot > 25 || rms > 8)) || (k.equals("kd") && rms > 8 && overshoot < 25) || (k.equals("max_p") && overshoot > 40);
+        boolean shaky = voltJitter == voltJitter && voltJitter > 0.6; //exact ok: NaN test
+        boolean down = (k.equals("kp_close") && (overshoot > 25 || rms > 8 || shaky)) || (k.equals("kd") && (rms > 8 || shaky) && overshoot < 25) || (k.equals("max_p") && overshoot > 40);
         boolean up = (k.equals("kp_far") && rise > 0.5) || (k.equals("kd") && overshoot > 25) || (k.equals("max_p") && rise > 0.6);
         upFirst = up || !down;
         if (up || down) note(String.format(Locale.US, "%s: trying %s first (overshoot %.0f, rise %.2f s, hold %.1f rms)", k, upFirst ? "up" : "down", overshoot, rise, rms));
@@ -377,7 +505,7 @@ public final class FlywheelAgentEngine {
     private void resetTrial(double now) {
 
         stageStart = now;
-        trialStats = new double[] {0, 0, Double.NaN, 0, 0, 0};
+        trialStats = new double[] {0, 0, Double.NaN, 0, 0, 0, 0, 0};
         apply();
     }
 

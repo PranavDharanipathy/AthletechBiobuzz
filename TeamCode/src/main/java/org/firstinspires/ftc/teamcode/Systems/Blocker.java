@@ -107,6 +107,21 @@ public class Blocker extends Subsystem {
         return turret == null || !TurretConstants.TURRET_AIM_GATE_ENABLED || turret.isOnTarget();
     }
 
+    private double pressedSince = Double.NaN;
+
+    //a burst starts only once the turret is on target (or after TURRET_AIM_GATE_MAX_WAIT_SECONDS); open, it stays open while held.
+    //2028-06-11 TeleOps: 16 of 29 shots fed with the turret not on target, 9 over 2 deg off
+    private boolean aimGate(boolean pressed, double now) {
+
+        if (!pressed) {
+            pressedSince = Double.NaN;
+            return false;
+        }
+        if (pressedSince != pressedSince) pressedSince = now;
+        if (state == BlockerState.CLEAR || isAimReady()) return true;
+        return now - pressedSince >= TurretConstants.TURRET_AIM_GATE_MAX_WAIT_SECONDS;
+    }
+
     public boolean isFlywheelReady() {
 
         if (shotGate == null || !FlywheelConstants.SHOT_GATE_ENABLED) return true;
@@ -122,7 +137,8 @@ public class Blocker extends Subsystem {
             flywheel.setFeeding(state == BlockerState.CLEAR);
         }
 
-        boolean shoot = controller1.right_trigger(GeneralConstants.TRIGGER_THRESHOLD);
+        boolean pressed = controller1.right_trigger(GeneralConstants.TRIGGER_THRESHOLD);
+        boolean shoot = aimGate(pressed, Clock.seconds());
         if (feedGateOn && flywheel != null) {
             feedGate.commit = FlywheelConstants.FEED_GATE_COMMIT;
             feedGate.early = FlywheelConstants.FEED_GATE_EARLY;

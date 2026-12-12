@@ -78,6 +78,13 @@ POD_MIN_CHANGE = 0.3
 POD_MAX_CHANGE = 2.0
 
 
+
+def kp_scale():
+    """TurretConstants.TURRET_KP_SCALE (1 if absent): TurretConstants' kp = scale x TunedConstants'"""
+    src = open(os.path.join(ROOT, 'TeamCode', 'src', 'main', 'java', 'org', 'firstinspires', 'ftc', 'teamcode', 'Constants', 'TurretConstants.java'), encoding='utf-8').read()
+    m = re.search(r'TURRET_KP_SCALE\s*=\s*([0-9.]+)', src)
+    return float(m.group(1)) if m and float(m.group(1)) > 0 else 1.0
+
 def tool(script, *args, capture=False):
     cmd = [sys.executable, '-I', os.path.join(HERE, script)] + [str(a) for a in args]
     print('$', ' '.join(cmd[2:]))
@@ -590,8 +597,11 @@ def cmd_apply(a):
         open(FLYWHEEL, 'w', encoding='utf-8', newline='\n').write(src)
 
     tuned = open(TUNED, encoding='utf-8').read()
+    scale = kp_scale()
     for i in (i for i in items if i['kind'] == 'turret'):
-        tuned = set_tuned(tuned, i['key'].upper(), i['to'])
+        #the SHT tuned kp as TurretConstants runs them (x TURRET_KP_SCALE): TunedConstants holds them unscaled, or they compound
+        to = i['to'] / scale if i['key'].upper() in ('TURRET_KP_FAR', 'TURRET_KP_CLOSE') else i['to']
+        tuned = set_tuned(tuned, i['key'].upper(), to)
         done.append('%s %s -> %s' % (i['key'].upper(), fmt(i['from']), fmt(i['to'])))
     tuned = set_tuned(tuned, 'TUNE_LOOP_SHT', plan['sht'], string=True)
     open(TUNED, 'w', encoding='utf-8', newline='\n').write(tuned)

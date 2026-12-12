@@ -194,7 +194,7 @@ public abstract class TeleOpBaseOpMode extends OpMode {
         right_front.setDirection(DcMotorSimple.Direction.REVERSE);
         right_back.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        follower.setPose(fromAuto ? AutoHandoff.pose() : FieldConstants.START_POSE);
+        org.firstinspires.ftc.teamcode.Utility.PoseGuard.set(follower, fromAuto ? AutoHandoff.pose() : FieldConstants.START_POSE);
 
 
         flywheel.initVoltageSensor(hardwareMap);

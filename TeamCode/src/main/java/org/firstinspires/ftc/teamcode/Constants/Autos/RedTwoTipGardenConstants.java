@@ -5,31 +5,52 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public final class RedTwoTipGardenConstants {
 
+    //tip 1: the preload alone tips the HIVE (Pranav). Tip 2: GARDEN + side FLOWER into the other CELL, shot from its half
     public static boolean FIRST_CELL_SCORING_SIDE = false;
 
-    //back on the wall: the wall is 1.42 in inside 0 / 144 (field CAD 12-11) + 7.62 back
-    public static double[] START = {59.25, 9.04, 90};
-    public static double[] ALLIANCE_FLOWER_CONTROLS = {48, 24, 24, 40};
-    public static double[] ALLIANCE_FLOWER_STAGE = {20.47, 48, 180};
-    public static double[] ALLIANCE_FLOWER_TOUCH = {12.49, 48, 180};
-    public static double[] SIDE_FLOWER_CONTROLS = {24, 116, 40, 108};
-    public static double[] SIDE_FLOWER_STAGE = {48.75, 122.03, 90};
-    public static double[] SIDE_FLOWER_SHOT = {48.75, 124.51, 90};
-    public static double[] SIDE_FLOWER_TOUCH = {48.75, 131.01, 90};
-    public static double[] PARK_CONTROLS = {16, 108, 32, 116};
-    public static double[] PARK = {15, 108, 0};
+    //inside 18 in (FIArm + dropdown up, front 7.88) on the wall mid-tile next to the GARDEN's
+    public static double[] START = {36.71, 9.3, -90};
+    //strafes most of the way in the path, arrives driving straight forward 2 in off the side wall (mid-strafe it slid into the wall)
+    public static double[] GARDEN_CONTROLS = {33, 24, 11.07, 30};
+    public static double[] GARDEN_STAGE = {11.07, 20, -90};
+    //creeps straight in to the end wall, then right until the side touches the side wall (sweeps all 4, Pranav); the lane starts here
+    public static double[] GARDEN_TOUCH = {9.07, 9.53, -90};
+    //up the outside lane, no stop; turns round on the way to the wall-shot spot (no V)
+    public static double[] LANE_CONTROLS = {22, 32, 23, 100};
+    public static double[] LANE_END = {26, 112, -89};
+    //centered on the FLOWER (FIArm bar centered, CAD), 20.67 in off its tip: 6.2 in clear of the FIArm's 14.51 in swing (16.67 hit it, Pranav 12-12)
+    public static double[] SIDE_FLOWER_STAGE = {46.75, 117.03, 90};
+    //both tip 2 shots: front right against the wall beside the side FLOWER, on its side away from the goal (Pranav 12-12); drives to 3 in off, creeps
+    public static double[] WALL_SHOT_STAGE = {33.25, 131.47, 90};
+    //just inside the LOADING ZONE
+    public static double[] PARK = {17.15, 121, 90};
+    //only with ALLIANCE_FLOWER_NEEDS_SECONDS left after tip 2: carries its 4 into TELEOP
+    public static double[] ALLIANCE_FLOWER_CONTROLS = {24, 110, 22, 70};
+    public static double[] ALLIANCE_FLOWER_STAGE = {20.47, 47, 180};
+    public static double[] PARK_LOW_CONTROLS = {24, 66, 16, 86};
+    public static double[] PARK_LOW = {17.15, 93.6, 90};
 
-    public static double FLOWER_SPEED_INCHES_PER_SECOND = 6, FLOWER_STILL_INCHES_PER_SECOND = 1, FLOWER_STALL_SECONDS = 0.2, FLOWER_TOUCH_SECONDS = 3;
-    public static double FIARM_SETTLE_SECONDS = 0.4, FLOWER_DWELL_SECONDS = 1.2;
-    public static double FLOWER_SHOOT_SECONDS = 4;
+    public static double GARDEN_CREEP_INCHES_PER_SECOND = 12, GARDEN_CREEP_MAX_INCHES = 12.5, GARDEN_DWELL_SECONDS = 0.2;
+    public static double GARDEN_SIDE_INCHES_PER_SECOND = 8, GARDEN_SIDE_MAX_INCHES = 3;
+    public static double FLOWER_BACK_INCHES = 10, WALL_CREEP_MAX_INCHES = 4.5;
+    //creeps into the FLOWER by distance from the stage; stops on the stall if the FIArm bar meets the wall behind it
+    public static double SIDE_FLOWER_CREEP_INCHES = 13.5, ALLIANCE_FLOWER_CREEP_INCHES = 5;
+    public static double FLOWER_CREEP_INCHES_PER_SECOND = 8, BACK_OUT_INCHES_PER_SECOND = 18, CREEP_MAX_SECONDS = 3;
+    //the dropdown drops this far into the first path (it starts up, inside 18 in)
+    public static double DROPDOWN_DROP_DELAY_SECONDS = 0.6;
+    //the FIArm needs ~0.3 s more than it used to before moving (Pranav)
+    public static double FIARM_SETTLE_SECONDS = 0.4, FLOWER_DWELL_SECONDS = 1;
+    public static double DROPDOWN_DROP_BACK_DELAY_SECONDS = 0.3, INTAKE_FROM_FIARM_SECONDS = 1;
+    public static double FLOWER_SHOOT_SECONDS = 3, PARK_RESERVE_SECONDS = 3;
+    public static double ALLIANCE_FLOWER_NEEDS_SECONDS = 10.5;
 
     public static double AUTO_LIMIT_SECONDS = 29.5;
-    public static double PATH_TIMEOUT_SECONDS = 8;
+    public static double PATH_TIMEOUT_SECONDS = 6;
     public static double MAX_LOOP_SECONDS = 0.15;
     public static double POSITION_ERROR_INCHES = 1;
     public static double HEADING_ERROR_DEGREES = 3;
-    public static double SHOT_TIMEOUT_SECONDS = 4;
-    public static double SHOT_FEED_SECONDS = 2;
+    public static double SHOT_TIMEOUT_SECONDS = 2.5;
+    public static double SHOT_FEED_SECONDS = 1.5;
     public static double SHOT_SETTLE_SECONDS = 0.15;
     public static double FLYWHEEL_ERROR_TICKS_PER_SECOND = 50;
 

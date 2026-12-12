@@ -41,7 +41,8 @@ public class TurretAutotuneEngine {
         REST, KICK, CALIBRATE, RAMP, SETTLE, SPEED, TUNE, MATCH, DONE, CALIBRATED, FAULT
     }
 
-    private final double tpd;
+    private double tapLength = JOG_TAP;
+    private double tpd;
     private final TurretController controller = new TurretController();
     private final double[] knobs, startKnobs, step = STEP.clone();
     private int[] search = TUNE_KNOBS;
@@ -78,7 +79,7 @@ public class TurretAutotuneEngine {
     public int codeEncoderSign = 1;
     //a tap = one short push (fine, ~1 deg; stronger if it didn't move, weaker if it jumped), held = continuous
     //taps and holds adapt apart: a shared voltage that taps had pushed up made the next hold run away (Sim on sudoxE's 0.89 V turret)
-    static final double JOG_VOLTS = 1.5, JOG_MIN = 0.5, JOG_MAX = 4.5, JOG_STEP = 0.1, JOG_TAP = 0.06, JOG_HOLD = 0.25, CAL_TOLERANCE = 0.02;
+    static final double JOG_VOLTS = 1.5, JOG_MIN = 0.5, JOG_MAX = 4.5, JOG_STEP = 0.1, JOG_TAP = 0.06, JOG_TAP_MIN = 0.03, JOG_TAP_MAX = 0.25, JOG_HOLD = 0.25, CAL_TOLERANCE = 0.02, CAL_USE_SCALE = 0.10;
     private int encoderSign = 1, calStep, jog;
     private boolean markPressed;
     private final double[] marks = new double[3];
@@ -91,6 +92,10 @@ public class TurretAutotuneEngine {
 
         this.jog = jog;
         if (mark) markPressed = true;
+    }
+
+    public double getTicksPerDegree() {
+        return tpd;
     }
 
     public TurretAutotuneEngine(double ticksPerDegree, double[] startKnobs, double gainGuess, double kineticGuess, double breakawayGuess) {
@@ -242,8 +247,18 @@ public class TurretAutotuneEngine {
         status = String.format(Locale.US, "CALIBRATE %d/3: DPAD left/right to turn it until it points %s, then A. (%.1f deg by the code)", calStep + 1, where[calStep], position / tpd);
         if (tapUntil == tapUntil && now > tapUntil + 0.3) {
             double moved = Math.abs(position - tapFrom) / tpd;
-            if (moved == 0) jogVolts = Math.min(JOG_MAX, jogVolts + JOG_STEP);
-            else if (moved > 1.5) jogVolts = Math.max(JOG_MIN, jogVolts - JOG_STEP);
+            //a tap should move ~0.7 deg: volts only get it moving, the length sets how far. Volts alone jumped from no move to > 1.5 deg on
+            //the 04:46 turret (151 deg/s per V, 0.94 V breakaway), so the marks were never closer than ~2 deg (runs 43.48 / 44.80 / 44.88)
+            //no move: first longer (the servos ignore pushes shorter than ~0.1 s, first count 0.094-0.133 s), then harder
+            if (moved == 0) {
+                if (tapLength < JOG_TAP_MAX) tapLength = Math.min(JOG_TAP_MAX, tapLength * 1.25);
+                else jogVolts = Math.min(JOG_MAX, jogVolts + JOG_STEP);
+            }
+            else if (moved > 1.2) {
+                if (tapLength > JOG_TAP_MIN) tapLength = Math.max(JOG_TAP_MIN, tapLength * 0.7);
+                else jogVolts = Math.max(JOG_MIN, jogVolts - JOG_STEP);
+            }
+            else if (moved < 0.3) tapLength = Math.min(JOG_TAP_MAX, tapLength * 1.2);
             tapUntil = Double.NaN;
         }
         if (jog != 0 && jogSince != jogSince) {
@@ -251,7 +266,7 @@ public class TurretAutotuneEngine {
             jogFrom = heldAdapt = position;
             tapSign = jog;
             tapFrom = position;
-            tapUntil = now + JOG_TAP;
+            tapUntil = now + tapLength;
         }
         if (jog == 0) jogSince = Double.NaN;
         boolean held = jog != 0 && now - jogSince > JOG_HOLD;
@@ -295,9 +310,17 @@ public class TurretAutotuneEngine {
             history.add(status);
             return;
         }
+        //only the scale off (a few %, signs right): tune on the measured scale this run; the build pull still writes it (Pranav 12-12:
+        //stopping for a rebuild over 2% read as "the code is wrong, bs")
+        boolean scaleOnly = differs && aim == codeAimDirection && encoder == codeEncoderSign && Math.abs(measured / tpd - 1) <= CAL_USE_SCALE; //exact ok: +-1 signs
+        if (scaleOnly) {
+            history.add(String.format(Locale.US, "ticks/deg %.3f vs the code's %.3f: tuning on %.3f now (the build pull writes it into TunedConstants)", measured, tpd, measured));
+            tpd = measured;
+            differs = false;
+        }
         if (differs) {
             stage = Stage.CALIBRATED;
-            status = String.format(Locale.US, "CALIBRATED, code is wrong: TURRET_TICKS_PER_DEGREE %.3f, TURRET_AIM_DIRECTION %+.0f, encoder sign %+d. Build with the robot plugged in (the pull writes them), then run again to tune", measured, aim, encoder);
+            status = String.format(Locale.US, "CALIBRATED: the turret turns the other way or the scale is far off (ticks/deg %.3f, aim direction %+.0f, encoder sign %+d), so tuning now could swing it wrong. Plug in and build (it writes them by itself), then run again", measured, aim, encoder);
             history.add(status);
             return;
         }
@@ -730,6 +753,8 @@ public class TurretAutotuneEngine {
         for (int k = 0; k < KNOBS.length; k++) {
             if (k != 15 && k != 16) results.put(KNOBS[k], knobs[k]);
         }
+        //the kp above already carry TURRET_KP_SCALE (seeded from TurretConstants): the pull divides it out, or it compounds
+        results.put("kp_scale", TurretConstants.TURRET_KP_SCALE);
         results.put("score_before", firstCost);
         results.put("score_after", matching ? tuneCost : baseline);
         results.put("match_score_before", firstMatchCost);

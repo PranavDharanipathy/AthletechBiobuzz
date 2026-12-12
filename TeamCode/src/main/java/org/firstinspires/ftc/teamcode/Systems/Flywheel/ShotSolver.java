@@ -129,7 +129,8 @@ public class ShotSolver {
 
     public double missInches(double gx, double gy, double vx, double vy, double flywheelVelocity, double extrapolate) {
 
-        double d = model.distanceFor(flywheelVelocity, extrapolate), g = Math.hypot(gx, gy);
+        double g = Math.hypot(gx, gy), eq = Math.hypot(aimX, aimY);
+        double d = model.distanceFor(flywheelVelocity, extrapolate, eq > 0 ? eq : g);
         if (!(d == d) || !(g > 0)) return Double.NaN;
         flight.configure(Double.NaN);
         double s = flight.stillSpeed(d);

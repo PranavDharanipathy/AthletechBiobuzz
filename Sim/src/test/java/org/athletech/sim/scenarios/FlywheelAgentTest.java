@@ -159,13 +159,50 @@ public class FlywheelAgentTest {
         assertEquals(c.coast, p.coastVolts, 0.4 * c.coast);
     }
 
+    //the real wheel ran with ks 0.61 from IDENTIFY: ~0.75 V too much, the observer carried it as load (TeleOps 2028-06-12)
+    @Test
+    public void holdsFitTheFeedforward() {
+
+        FlywheelPIDVSCoefficients wrong = copy();
+        FlywheelBursts.Config c = new FlywheelBursts.Config();
+        wrong.ks = c.ks + c.startLoad + 0.75;
+        wrong.kv = 1.08 * c.kv;
+        Truth truth = new Truth();
+        truth.setup = e -> e.tuneSpeeds = new double[] {1400, 1520};
+        Run r = run(FlywheelPlant.fromConstants(), wrong, truth, false, true, 20, 0);
+        for (String line : r.engine.history) System.out.println("  " + line);
+        System.out.println("truth kv " + c.kv + ", ks+load " + (c.ks + c.startLoad) + "; fitted kv " + r.engine.holdKv + ", ks " + r.engine.holdKs + ", rms " + r.engine.holdFitRms);
+        assertTrue("holds finished: " + r.engine.stage, r.engine.stage == FlywheelAgentEngine.Stage.TUNE);
+        assertEquals(c.kv, r.engine.gains.kv, 0.05 * c.kv);
+        assertEquals(c.ks + c.startLoad, r.engine.gains.ks, 0.15);
+    }
+
+    @Test
+    public void wheelOnlyEndsAfterTuningWithoutBalls() {
+
+        Truth truth = new Truth();
+        truth.setup = e -> {
+            e.wheelOnly = true;
+            e.tuneRounds = 1;
+        };
+        Run r = run(FlywheelPlant.fromConstants(), copy(), truth, true, true, 400, 0);
+        for (String line : r.engine.history) System.out.println("  " + line);
+        assertEquals(FlywheelAgentEngine.Stage.DONE, r.engine.stage);
+        assertEquals(0, r.engine.bursts);
+        assertEquals(0, r.reviews);
+        assertTrue(r.engine.voltJitter == r.engine.voltJitter);
+    }
+
     @Test
     public void plainTuningFixesBadGains() {
 
         FlywheelPIDVSCoefficients bad = copy();
         bad.kpClose *= 0.3;
         bad.kpFar *= 0.3;
-        Run r = run(FlywheelPlant.fromConstants(), bad, new Truth(), false, true, 250, 1);
+        Truth truth = new Truth();
+        //TUNE alone on the code's feedforward, as before HOLDS existed (holdsFitTheFeedforward tests HOLDS)
+        truth.setup = e -> e.skipHolds = true;
+        Run r = run(FlywheelPlant.fromConstants(), bad, truth, false, true, 250, 1);
         for (String s : r.engine.history) System.out.println("  " + s);
         assertTrue(r.engine.stage.toString(), r.engine.stage != FlywheelAgentEngine.Stage.TUNE && r.engine.stage != FlywheelAgentEngine.Stage.IDENTIFY);
         assertTrue(r.engine.bestCost + " vs " + r.engine.baselineCost, r.engine.bestCost < 0.8 * r.engine.baselineCost);
@@ -176,7 +213,11 @@ public class FlywheelAgentTest {
     public void stepTuningCoversEveryTableSpeed() {
 
         Truth truth = new Truth();
-        truth.setup = e -> e.tuneSpeeds = new double[] {1400, 1520};
+        //TUNE alone on the code's feedforward, as before HOLDS existed (holdsFitTheFeedforward tests HOLDS)
+        truth.setup = e -> {
+            e.tuneSpeeds = new double[] {1400, 1520};
+            e.skipHolds = true;
+        };
         FlywheelPIDVSCoefficients bad = copy();
         bad.kpClose *= 0.3;
         bad.kpFar *= 0.3;

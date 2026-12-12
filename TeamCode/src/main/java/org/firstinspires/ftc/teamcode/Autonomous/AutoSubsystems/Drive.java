@@ -26,12 +26,14 @@ public final class Drive implements Mechanism {
 
         follower = DrivetrainConstants.createFollower(hardwareMap);
         follower.holdEnd.set(true);
-        follower.setPose(start);
+        org.firstinspires.ftc.teamcode.Utility.PoseGuard.set(follower, start);
     }
 
     @Override
     public void periodic() {
+
         follower.update();
+        org.firstinspires.ftc.teamcode.Utility.PoseGuard.check(follower);
     }
 
     private CommandBuilder start(final Path path) {
@@ -120,6 +122,61 @@ public final class Drive implements Mechanism {
                 });
     }
 
+    //straight forward (+) or back (-) at a set speed from wherever it is, until maxInches, a stall or maxSeconds. Pedro's path speed cap
+    //doesn't hold on short paths (its end controller is a P on position): a 12 in/s GARDEN creep hit 42 in/s (2028-06-11 23:38)
+    public Command creep(final double inchesPerSecond, final double maxInches, final double maxSeconds) {
+        return creep(inchesPerSecond, 0, maxInches, maxSeconds);
+    }
+
+    //robot frame: forward +, strafe + = left (Pedro). Into the GARDEN corner: forward to the wall, then right to the side wall (strafe -)
+    public Command creep(final double forwardInchesPerSecond, final double leftInchesPerSecond, final double maxInches, final double maxSeconds) {
+
+        final double speed = Math.hypot(forwardInchesPerSecond, leftInchesPerSecond);
+        final double uf = speed > 0 ? forwardInchesPerSecond / speed : 0, ul = speed > 0 ? leftInchesPerSecond / speed : 0;
+        final double[] started = {Double.NaN}, stillSince = {Double.NaN}, push = {0, 0};
+        final Pose[] from = {null};
+        return new CommandBuilder()
+                .requiring(this)
+                .setStart(() -> {
+                    started[0] = Clock.seconds();
+                    stillSince[0] = Double.NaN;
+                    push[0] = 0;
+                    push[1] = started[0];
+                    from[0] = follower.pose();
+                    status = String.format(java.util.Locale.US, "creeping %+.0f / %+.0f in/s", forwardInchesPerSecond, leftInchesPerSecond);
+                })
+                .setExecute(() -> {
+                    double now = Clock.seconds();
+                    double h = follower.pose().heading();
+                    Velocity v = follower.velocity();
+                    double vf = v.vx * Math.cos(h) + v.vy * Math.sin(h), vl = -v.vx * Math.sin(h) + v.vy * Math.cos(h);
+                    double along = vf * uf + vl * ul;
+                    double base = speed / DrivetrainConstants.AUTO_CREEP_FULL_POWER_INCHES_PER_SECOND + DrivetrainConstants.AUTO_CREEP_KS + DrivetrainConstants.AUTO_CREEP_KP * (speed - along);
+                    push[0] = Math.max(0, Math.min(DrivetrainConstants.AUTO_CREEP_MAX_POWER, push[0] + DrivetrainConstants.AUTO_CREEP_KI * (speed - along) * (now - push[1])));
+                    push[1] = now;
+                    double power = Math.max(0, Math.min(DrivetrainConstants.AUTO_CREEP_MAX_POWER, base + push[0]));
+                    follower.manual(power * uf, power * ul, 0);
+                    boolean pushingHard = power >= DrivetrainConstants.AUTO_CREEP_MAX_POWER - 1e-6;
+                    if (now - started[0] > DrivetrainConstants.AUTO_CREEP_START_SECONDS && pushingHard && Math.abs(along) < DrivetrainConstants.AUTO_CREEP_STALL_INCHES_PER_SECOND) {
+                        if (stillSince[0] != stillSince[0]) stillSince[0] = now;
+                    }
+                    else stillSince[0] = Double.NaN;
+                })
+                .setDone(() -> {
+                    if (started[0] != started[0]) return false;
+                    double now = Clock.seconds();
+                    boolean far = follower.pose().distance(from[0]) >= maxInches;
+                    boolean stalled = stillSince[0] == stillSince[0] && now - stillSince[0] >= DrivetrainConstants.AUTO_CREEP_STALL_SECONDS;
+                    if (stalled) Recorder.note("auto", String.format(java.util.Locale.US, "creep stalled after %.1f in", follower.pose().distance(from[0])));
+                    return far || stalled || now - started[0] >= maxSeconds;
+                })
+                .setEnd(condition -> {
+                    follower.hold(follower.pose());
+                    started[0] = Double.NaN;
+                    stillSince[0] = Double.NaN;
+                });
+    }
+
     public Command hold(final Pose pose) {
         return instant(() -> follower.hold(pose));
     }
@@ -157,6 +214,11 @@ public final class Drive implements Mechanism {
 
         if (controls == null || controls.length != 4) throw new IllegalArgumentException("Controls need {x1, y1, x2, y2}");
         return Paths.curve(from, new Pose(controls[0], controls[1]), new Pose(controls[2], controls[3]), to).linear(from, to);
+    }
+
+    //one continuous path (no stop between the parts), each part keeping its own heading
+    public static Path chain(Path... parts) {
+        return Paths.path(parts);
     }
 
     public static Path slow(Path path, double inchesPerSecond) {

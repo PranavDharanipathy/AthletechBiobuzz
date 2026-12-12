@@ -22,6 +22,7 @@ import org.firstinspires.ftc.teamcode.Systems.Turret.TurretRoute;
 import org.firstinspires.ftc.teamcode.Utility.BetterGamepad;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
 import org.firstinspires.ftc.teamcode.Utility.MathUtil;
+import org.firstinspires.ftc.teamcode.Utility.PoseGuard;
 import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
 import org.firstinspires.ftc.teamcode.Utility.Subsystem;
 
@@ -89,6 +90,8 @@ public class Shooter extends Subsystem {
 
     private double turretAimPosition;
     private final TurretRoute turretRoute = new TurretRoute();
+    private final org.firstinspires.ftc.teamcode.Systems.Turret.SpinPredictor spin = new org.firstinspires.ftc.teamcode.Systems.Turret.SpinPredictor();
+    private static final double STICK_MAX_AGE_SECONDS = 0.2;
 
     public double tt;
     public double rawAimDegrees = Double.NaN, aimRateDegrees;
@@ -118,8 +121,10 @@ public class Shooter extends Subsystem {
 
         goal = Goal.forAlliance(alliance.getAlliance());
 
-        if (controller1.main_buttonHasJustBeenPressed) relocalization(Garden.forAlliance(alliance.getAlliance()).relocalizationPose());
+        if (controller1.main_buttonHasJustBeenPressed) relocalizeRequestedAt = Clock.seconds();
+        relocalizeWhenStill();
 
+        PoseGuard.check(follower);
         currentRobotPose = follower.pose();
         goalAimUpdate();
         if (controller2.right_bumperHasJustBeenPressed) {
@@ -149,6 +154,7 @@ public class Shooter extends Subsystem {
     public void updateAutonomous(boolean rampUp, boolean aim) {
 
         goal = Goal.forAlliance(alliance.getAlliance());
+        PoseGuard.check(follower);
         currentRobotPose = follower.pose();
         updateMechanisms(rampUp, aim);
     }
@@ -211,7 +217,17 @@ public class Shooter extends Subsystem {
 
             double rawtt = MathUtil.normalizeAngleDeg(angleToGoal - Math.toDegrees(aimBotPose.heading()) - ShooterConstants.TURRET_HOME_HEADING_DEGREES + aimTrimDegrees);
             double turretNow = ShooterConstants.TURRET_AIM_DIRECTION * turret.getPosition() / ShooterConstants.TURRET_TICKS_PER_DEGREE;
-            double aimRate = getTurretAimRate(aimBotPose, robotVelocity, virtualGoal);
+            double now = Clock.seconds();
+            boolean stick = TurretConstants.TURRET_STICK_LEAD && now - org.firstinspires.ftc.teamcode.Systems.Drivetrain.Drivetrain.lastTurnCommandAt <= STICK_MAX_AGE_SECONDS;
+            Velocity rateVelocity = robotVelocity;
+            if (stick) {
+                spin.record(org.firstinspires.ftc.teamcode.Systems.Drivetrain.Drivetrain.lastTurnCommandAt, org.firstinspires.ftc.teamcode.Systems.Drivetrain.Drivetrain.lastTurnCommand);
+                spin.predict(now, robotVelocity.omega, TurretConstants.TURRET_STICK_LEAD_SECONDS, Math.toRadians(TurretConstants.TURRET_STICK_FULL_SPIN_DEGREES_PER_SECOND), TurretConstants.TURRET_STICK_SPIN_TAU_SECONDS, TurretConstants.TURRET_STICK_SPIN_DELAY_SECONDS);
+                //rate only: the aim's feedforward uses the spin the stick says comes in TURRET_STICK_LEAD_SECONDS (TurretStickLeadReplay)
+                rateVelocity = new Velocity(robotVelocity.vx, robotVelocity.vy, spin.futureOmega);
+            }
+            turret.rateLeadOff = stick && !TurretConstants.TURRET_STICK_LEAD_KEEPS_RATE_LEAD;
+            double aimRate = getTurretAimRate(aimBotPose, rateVelocity, virtualGoal);
             double min = ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES, max = ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES;
             tt = turretRoute.update(rawtt, aimRate, turretNow, min, max, ShooterConstants.TURRET_SWING_MARGIN_DEGREES, Clock.seconds());
             rawAimDegrees = rawtt;
@@ -327,10 +343,28 @@ public class Shooter extends Subsystem {
     public double aimTrimDegrees;
 
     private int relocalizations;
+    private double relocalizeRequestedAt = Double.NaN;
+
+    //a press while still driving into the corner set a wrong pose (2028-06-11 21:39: 18-52 in/s, x off 7-12 in): wait for the robot to stop
+    private void relocalizeWhenStill() {
+
+        if (relocalizeRequestedAt != relocalizeRequestedAt) return;
+        Velocity v = follower.velocity();
+        double speed = Math.hypot(v.vx, v.vy), spin = Math.abs(Math.toDegrees(v.omega));
+        if (speed <= ShooterConstants.RELOCALIZE_STILL_INCHES_PER_SECOND && spin <= ShooterConstants.RELOCALIZE_STILL_DEGREES_PER_SECOND) {
+            relocalizeRequestedAt = Double.NaN;
+            relocalization(Garden.forAlliance(alliance.getAlliance()).relocalizationPose());
+        }
+        else if (Clock.seconds() - relocalizeRequestedAt > ShooterConstants.RELOCALIZE_WAIT_SECONDS) {
+            relocalizeRequestedAt = Double.NaN;
+            Recorder.note("driver", "relocalize ignored: still moving", speed);
+            controller1.rumble(3 * GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME);
+        }
+    }
 
     private void relocalization(Pose reZeroPose) {
 
-        follower.setPose(reZeroPose);
+        PoseGuard.set(follower, reZeroPose);
         poseKnown = true;
         relocalizations++;
         Recorder.note("driver", "relocalized", relocalizations);

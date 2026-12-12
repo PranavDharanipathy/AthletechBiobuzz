@@ -36,7 +36,8 @@ import org.firstinspires.ftc.teamcode.Utility.Recording.RobotRecording;
 @TeleOp(group = "testing")
 public class WIPTest extends OpMode {
 
-    public static double FLYWHEEL_VELOCITY = ShooterConstants.FLYWHEEL_VELOCITIES.get(0);
+    //the table's slowest (its dip, ~42 in); the first entry is now the 33 in end
+    public static double FLYWHEEL_VELOCITY = java.util.Collections.min(ShooterConstants.FLYWHEEL_VELOCITIES);
     public static double AIM_TRIM_STEP = 0.5;
     private int aimMarks;
     public static Alliance ALLIANCE = Alliance.RED;
@@ -83,7 +84,7 @@ public class WIPTest extends OpMode {
         //pose for the turret's aim: from an auto if one just ran, else START_POSE and the turret holds home until relocalized
         follower = DrivetrainConstants.createFollower(hardwareMap);
         boolean fromAuto = AutoHandoff.take();
-        follower.setPose(fromAuto ? AutoHandoff.pose() : FieldConstants.START_POSE);
+        org.firstinspires.ftc.teamcode.Utility.PoseGuard.set(follower, fromAuto ? AutoHandoff.pose() : FieldConstants.START_POSE);
 
         flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false));
         flywheel.initVoltageSensor(hardwareMap);

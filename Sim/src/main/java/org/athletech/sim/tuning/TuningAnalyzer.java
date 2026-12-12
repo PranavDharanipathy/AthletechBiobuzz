@@ -307,6 +307,16 @@ public final class TuningAnalyzer {
             }
             parsed.put(key[1], v);
         }
+        //runs with kp_scale tuned the kp as TurretConstants scales them: store them unscaled (older runs: 1)
+        double kpScale = 1;
+        try {
+            if (r.containsKey("kp_scale")) kpScale = Double.parseDouble(r.get("kp_scale"));
+        } catch (RuntimeException ignored) {
+        }
+        if (finite(kpScale) && kpScale > 0) {
+            parsed.put("TURRET_KP_FAR", parsed.get("TURRET_KP_FAR") / kpScale);
+            parsed.put("TURRET_KP_CLOSE", parsed.get("TURRET_KP_CLOSE") / kpScale);
+        }
         for (Map.Entry<String, Double> e : parsed.entrySet()) put(e.getKey(), fmt(e.getValue()));
         //from the match course; runs before it have none, so those keep what's there
         String[][] course = {
