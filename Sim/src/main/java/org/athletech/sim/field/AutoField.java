@@ -76,12 +76,17 @@ public final class AutoField {
 
         //a trapezoid at the measured accel, decel and top speed (or the leg's own cap), from rest to rest
         public double seconds() {
-
-            double d = length(), v = Math.min(TOP_SPEED, speed), ramp = v * v / (2 * ACCEL) + v * v / (2 * DECEL);
-            if (d >= ramp) return d / v + v / (2 * ACCEL) + v / (2 * DECEL);
-            double peak = Math.sqrt(2 * d / (1 / ACCEL + 1 / DECEL));
-            return peak / ACCEL + peak / DECEL;
+            return AutoField.seconds(length(), speed);
         }
+    }
+
+    //d inches from rest to rest at the measured accel, decel and top speed (or a lower cap)
+    public static double seconds(double d, double speed) {
+
+        double v = Math.min(TOP_SPEED, speed), ramp = v * v / (2 * ACCEL) + v * v / (2 * DECEL);
+        if (d >= ramp) return d / v + v / (2 * ACCEL) + v / (2 * DECEL);
+        double peak = Math.sqrt(2 * d / (1 / ACCEL + 1 / DECEL));
+        return peak / ACCEL + peak / DECEL;
     }
 
     public static double[] corner(double[] p, double forward, double left) {

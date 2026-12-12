@@ -1,0 +1,18 @@
+package org.firstinspires.ftc.teamcode.Autonomous.PathLab.Stored;
+
+import org.firstinspires.ftc.teamcode.Autonomous.PathLab.StoredPath;
+
+//made by Huxstr Path Lab from docs/autos/paths/red_park.json: change the path there (or in Path Lab), then export again
+public final class RedParkPath {
+
+    public static final StoredPath PATH = new StoredPath("red_park", "Red Park", "red", new double[] {9.04, 64, 0}, 29.5,
+            new StoredPath.Step[] {
+                    StoredPath.leg("to the LOADING ZONE", new double[] {}, new double[] {15, 108, 0}, "linear", 89.31, null)
+            },
+            //the planner's own numbers: seconds, closest HIVE, FLOWER and wall (in); the Sim test recomputes them
+            new double[] {1.056, 19.424, 6.96, 0},
+            //the robot model it used: front, rear, side, roller, roller half width, top speed, accel, decel
+            new double[] {9.72, 7.62, 7.64, 12.19, 6.85, 89.31, 150, 170});
+
+    private RedParkPath() {}
+}

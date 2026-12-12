@@ -112,3 +112,21 @@ Sim only: not a robot run. What it found, kept as listed exceptions so a new one
 - **Blue 2 Tip side FLOWER touch pose** sits 0.65 in past the wall line: safe only because the roller stalls on the FLOWER first.
 `python -I tools/run_review.py day <yyyymmdd>` reviews a day's match logs (turret error at each shot) and autos (how long the
 turret sat still after the routine).
+
+## Path Lab (Huxstr, offline, 2026-12-11)
+
+Huxstr's Path Lab plans autos like the Pedro visualizer, with no internet: 1 page that opens from disk (`tools/ftcpath/pathlab.html`
+in Huxstr; `/ftc paths` in the Huxstr window) and a CLI for the agent (`node tools/ftc_path.mjs check|time|mirror|export ...`). Both
+run 1 core with this repo's field and robot model (`AutoField`: walls, the HIVE box, the 4 FLOWERS, the outline, 89.31 in/s,
+150 / 170 in/s2), so they check a path the same way `AutoPathTest` does.
+- **Stored here:** `export` writes `docs/autos/paths/<id>.json` (the source the page and CLI open again) and
+  `Autonomous/PathLab/Stored/<Name>Path.java` (plain values: legs, waits, actions, the planner's numbers), and rewrites
+  `Stored/StoredPaths.java`. Nothing is parsed or downloaded on the Control Hub.
+- **Run:** OpMode **Path Lab Runner** (group B_PathLab). dpad up / down in INIT picks the path (`PathLabConstants.PATH` is the
+  first); START runs it: a leg is `Drive.follow` (or `Drive.approach` for a leg that touches a FLOWER), at its speed cap
+  (`Drive.slow`), with Pedro's heading mode (linear, constant, tangent, reverse); actions are the robot's own commands (rampUp,
+  shoot at the last pose, shootHere, intake, intakeStop, deploy, retract). Its touch and shot numbers are the 2 Tip autos'.
+- **Checked:** `Sim/.../scenarios/StoredPathTest` (with `field/StoredPathField`): every stored path loads, stays on the field, clears
+  the HIVE and every FLOWER it isn't sent to, fits its time limit, and gives the planner's own seconds and closest calls from
+  `AutoField`'s model; `red_park` is Red Park and `red_2_tip_flowers` is Red 2 Tip Flowers + Park step for step (same constants).
+- **Not yet run on the robot.** The 6 match autos are unchanged; the runner sits beside them.
