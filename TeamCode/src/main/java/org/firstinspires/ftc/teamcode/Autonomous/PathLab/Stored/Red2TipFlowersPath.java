@@ -2,7 +2,8 @@ package org.firstinspires.ftc.teamcode.Autonomous.PathLab.Stored;
 
 import org.firstinspires.ftc.teamcode.Autonomous.PathLab.StoredPath;
 
-//made by Huxstr Path Lab from docs/autos/paths/red_2_tip_flowers.json: change the path there (or in Path Lab), then export again
+//made by Huxstr Path Lab from docs/autos/paths/red_2_tip_flowers.json: change it there or in Path Lab, then export again
+//(node tools/ftc_path.mjs export <file> in Huxstr writes this class and lists it in StoredPaths)
 public final class Red2TipFlowersPath {
 
     public static final StoredPath PATH = new StoredPath("red_2_tip_flowers", "Red 2 Tip Flowers", "red", new double[] {59.25, 9.04, 90}, 29.5,

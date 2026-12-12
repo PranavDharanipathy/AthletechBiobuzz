@@ -2,7 +2,8 @@ package org.firstinspires.ftc.teamcode.Autonomous.PathLab.Stored;
 
 import org.firstinspires.ftc.teamcode.Autonomous.PathLab.StoredPath;
 
-//made by Huxstr Path Lab from docs/autos/paths/hand_made.json: change the path there (or in Path Lab), then export again
+//made by Huxstr Path Lab from docs/autos/paths/hand_made.json: change it there or in Path Lab, then export again
+//(node tools/ftc_path.mjs export <file> in Huxstr writes this class and lists it in StoredPaths)
 public final class HandMadePath {
 
     public static final StoredPath PATH = new StoredPath("hand_made", "Hand Made", "red", new double[] {9.04, 64, 0}, 29.5,
