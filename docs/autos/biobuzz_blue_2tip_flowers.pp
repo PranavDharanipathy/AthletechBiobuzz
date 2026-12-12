@@ -8,13 +8,33 @@
  },
  "lines": [
   {
+   "id": "line-0",
+   "color": "#2563eb",
+   "name": "Back off the wall 7.5 in so the dropdown can drop",
+   "locked": false,
+   "waitBeforeMs": 0,
+   "waitAfterMs": 2450,
+   "waitBeforeName": "",
+   "waitAfterName": "Dropdown down, shoot 4 preload (blocker open)",
+   "kind": "atomic",
+   "endPoint": {
+    "x": 107.29,
+    "y": 127.2
+   },
+   "controlPoints": [],
+   "heading": {
+    "type": "constant",
+    "degrees": 90.0
+   }
+  },
+  {
    "id": "line-1",
    "color": "#2563eb",
    "name": "To GARDEN stage: strafes most of the way, arrives straight 2 in off the side wall",
    "locked": false,
-   "waitBeforeMs": 2450,
+   "waitBeforeMs": 0,
    "waitAfterMs": 0,
-   "waitBeforeName": "Shoot 4 preload (FIArm up, blocker open)",
+   "waitBeforeName": "",
    "waitAfterName": "",
    "kind": "atomic",
    "endPoint": {
@@ -79,7 +99,7 @@
   {
    "id": "line-4",
    "color": "#2563eb",
-   "name": "Up the outside lane, no stop (turret tracks the CELL)",
+   "name": "Out of the GARDEN along the end wall (off the partners' wall tiles)",
    "locked": false,
    "waitBeforeMs": 0,
    "waitAfterMs": 0,
@@ -87,29 +107,90 @@
    "waitAfterName": "",
    "kind": "atomic",
    "endPoint": {
-    "x": 118.0,
-    "y": 32.0
+    "x": 106.3,
+    "y": 129.2
    },
    "controlPoints": [
     {
-     "x": 122.0,
-     "y": 112.0
+     "x": 134.93,
+     "y": 131.0
     },
     {
-     "x": 121.0,
-     "y": 44.0
+     "x": 118.0,
+     "y": 131.0
     }
    ],
    "heading": {
+    "type": "constant",
+    "degrees": 90.0
+   }
+  },
+  {
+   "id": "line-4b",
+   "color": "#2563eb",
+   "name": "Straight, turning the first 90",
+   "locked": false,
+   "waitBeforeMs": 0,
+   "waitAfterMs": 0,
+   "waitBeforeName": "",
+   "waitAfterName": "",
+   "kind": "atomic",
+   "endPoint": {
+    "x": 106.3,
+    "y": 105.3
+   },
+   "controlPoints": [],
+   "heading": {
     "type": "linear",
     "startDeg": 90.0,
-    "endDeg": 91.0
+    "endDeg": 180.0
+   }
+  },
+  {
+   "id": "line-4c",
+   "color": "#2563eb",
+   "name": "Sideways past the HIVE, off the partners' tiles",
+   "locked": false,
+   "waitBeforeMs": 0,
+   "waitAfterMs": 0,
+   "waitBeforeName": "",
+   "waitAfterName": "",
+   "kind": "atomic",
+   "endPoint": {
+    "x": 110.0,
+    "y": 38.3
+   },
+   "controlPoints": [],
+   "heading": {
+    "type": "constant",
+    "degrees": 180.0
+   }
+  },
+  {
+   "id": "line-4d",
+   "color": "#2563eb",
+   "name": "Straight, turning the last 90",
+   "locked": false,
+   "waitBeforeMs": 0,
+   "waitAfterMs": 0,
+   "waitBeforeName": "",
+   "waitAfterName": "",
+   "kind": "atomic",
+   "endPoint": {
+    "x": 107.5,
+    "y": 20.8
+   },
+   "controlPoints": [],
+   "heading": {
+    "type": "linear",
+    "startDeg": 180.0,
+    "endDeg": -90.0
    }
   },
   {
    "id": "line-5",
    "color": "#2563eb",
-   "name": "Turn round on the way to the wall beside the FLOWER (creeps the last 3 in)",
+   "name": "Onto the wall beside the FLOWER (then creeps the last 3 in to the wall)",
    "locked": false,
    "waitBeforeMs": 0,
    "waitAfterMs": 1800,
@@ -118,13 +199,12 @@
    "kind": "atomic",
    "endPoint": {
     "x": 108.45,
-    "y": 9.53
+    "y": 12.53
    },
    "controlPoints": [],
    "heading": {
-    "type": "linear",
-    "startDeg": 91.0,
-    "endDeg": -90.0
+    "type": "constant",
+    "degrees": -90.0
    }
   },
   {
@@ -167,8 +247,8 @@
    "waitAfterName": "FIArm feeds",
    "kind": "atomic",
    "endPoint": {
-    "x": 94.47,
-    "y": 13.47
+    "x": 94.475,
+    "y": 12.47
    },
    "controlPoints": [],
    "heading": {
@@ -497,9 +577,61 @@
    ],
    "color": "#dc2626",
    "fillColor": "#ff6b6b"
+  },
+  {
+   "id": "partners-0",
+   "name": "Blue partners (wall tiles)",
+   "vertices": [
+    {
+     "x": 144,
+     "y": 120
+    },
+    {
+     "x": 120,
+     "y": 120
+    },
+    {
+     "x": 120,
+     "y": 48
+    },
+    {
+     "x": 144,
+     "y": 48
+    }
+   ],
+   "color": "#f59e0b",
+   "fillColor": "#fcd34d"
+  },
+  {
+   "id": "partners-1",
+   "name": "Blue partners (far wall tiles)",
+   "vertices": [
+    {
+     "x": 144,
+     "y": 24
+    },
+    {
+     "x": 120,
+     "y": 24
+    },
+    {
+     "x": 120,
+     "y": 0
+    },
+    {
+     "x": 144,
+     "y": 0
+    }
+   ],
+   "color": "#f59e0b",
+   "fillColor": "#fcd34d"
   }
  ],
  "sequence": [
+  {
+   "kind": "path",
+   "lineId": "line-0"
+  },
   {
    "kind": "path",
    "lineId": "line-1"
@@ -515,6 +647,18 @@
   {
    "kind": "path",
    "lineId": "line-4"
+  },
+  {
+   "kind": "path",
+   "lineId": "line-4b"
+  },
+  {
+   "kind": "path",
+   "lineId": "line-4c"
+  },
+  {
+   "kind": "path",
+   "lineId": "line-4d"
   },
   {
    "kind": "path",

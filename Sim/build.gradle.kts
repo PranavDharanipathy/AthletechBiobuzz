@@ -70,6 +70,7 @@ val teamCodeSources = tasks.register<Sync>("copyTeamCodeSources") {
         include("org/firstinspires/ftc/teamcode/Utility/DynamicTrapezoidalSum.java")
         include("org/firstinspires/ftc/teamcode/Utility/Clock.java")
         include("org/firstinspires/ftc/teamcode/Utility/HandoffState.java")
+        include("org/firstinspires/ftc/teamcode/Utility/PoseOffset.java")
         include("org/firstinspires/ftc/teamcode/Constants/TunedConstants.java")
         include("org/firstinspires/ftc/teamcode/Constants/FlywheelConstants.java")
         include("org/firstinspires/ftc/teamcode/Constants/ShooterConstants.java")

@@ -95,7 +95,8 @@ public class DrivetrainConstants {
     public static Follower createFollower(HardwareMap h) {
 
         return new Follower(
-                new PinpointLocalizer(h, localizerConfig),
+                //relocalizing moves a software offset, never writes the Pinpoint (SoftPoseLocalizer)
+                new org.firstinspires.ftc.teamcode.Utility.SoftPoseLocalizer(new PinpointLocalizer(h, localizerConfig)),
                 new Mecanum(h, driveConfig),
                 new Foresight(foresightConfig)
         );

@@ -8,13 +8,33 @@
  },
  "lines": [
   {
+   "id": "line-0",
+   "color": "#dc2626",
+   "name": "Back off the wall 7.5 in so the dropdown can drop",
+   "locked": false,
+   "waitBeforeMs": 0,
+   "waitAfterMs": 2450,
+   "waitBeforeName": "",
+   "waitAfterName": "Dropdown down, shoot 4 preload (blocker open)",
+   "kind": "atomic",
+   "endPoint": {
+    "x": 36.71,
+    "y": 16.8
+   },
+   "controlPoints": [],
+   "heading": {
+    "type": "constant",
+    "degrees": -90.0
+   }
+  },
+  {
    "id": "line-1",
    "color": "#dc2626",
    "name": "To GARDEN stage: strafes most of the way, arrives straight 2 in off the side wall",
    "locked": false,
-   "waitBeforeMs": 2450,
+   "waitBeforeMs": 0,
    "waitAfterMs": 0,
-   "waitBeforeName": "Shoot 4 preload (FIArm up, blocker open)",
+   "waitBeforeName": "",
    "waitAfterName": "",
    "kind": "atomic",
    "endPoint": {
@@ -79,7 +99,7 @@
   {
    "id": "line-4",
    "color": "#dc2626",
-   "name": "Up the outside lane, no stop (turret tracks the CELL)",
+   "name": "Out of the GARDEN along the end wall (off the partners' wall tiles)",
    "locked": false,
    "waitBeforeMs": 0,
    "waitAfterMs": 0,
@@ -87,29 +107,90 @@
    "waitAfterName": "",
    "kind": "atomic",
    "endPoint": {
-    "x": 26.0,
-    "y": 112.0
+    "x": 36.6,
+    "y": 15.1
    },
    "controlPoints": [
     {
-     "x": 22.0,
-     "y": 32.0
+     "x": 9.07,
+     "y": 13.0
     },
     {
-     "x": 23.0,
-     "y": 100.0
+     "x": 26.0,
+     "y": 13.0
     }
    ],
    "heading": {
+    "type": "constant",
+    "degrees": -90.0
+   }
+  },
+  {
+   "id": "line-4b",
+   "color": "#dc2626",
+   "name": "Straight, turning the first 90",
+   "locked": false,
+   "waitBeforeMs": 0,
+   "waitAfterMs": 0,
+   "waitBeforeName": "",
+   "waitAfterName": "",
+   "kind": "atomic",
+   "endPoint": {
+    "x": 36.6,
+    "y": 36.6
+   },
+   "controlPoints": [],
+   "heading": {
     "type": "linear",
     "startDeg": -90.0,
-    "endDeg": -89.0
+    "endDeg": 0.0
+   }
+  },
+  {
+   "id": "line-4c",
+   "color": "#dc2626",
+   "name": "Sideways past the HIVE, off the partners' tiles",
+   "locked": false,
+   "waitBeforeMs": 0,
+   "waitAfterMs": 0,
+   "waitBeforeName": "",
+   "waitAfterName": "",
+   "kind": "atomic",
+   "endPoint": {
+    "x": 35.4,
+    "y": 105.5
+   },
+   "controlPoints": [],
+   "heading": {
+    "type": "constant",
+    "degrees": 0.0
+   }
+  },
+  {
+   "id": "line-4d",
+   "color": "#dc2626",
+   "name": "Straight, turning the last 90",
+   "locked": false,
+   "waitBeforeMs": 0,
+   "waitAfterMs": 0,
+   "waitBeforeName": "",
+   "waitAfterName": "",
+   "kind": "atomic",
+   "endPoint": {
+    "x": 38.4,
+    "y": 121.2
+   },
+   "controlPoints": [],
+   "heading": {
+    "type": "linear",
+    "startDeg": 0.0,
+    "endDeg": 90.0
    }
   },
   {
    "id": "line-5",
    "color": "#dc2626",
-   "name": "Turn round on the way to the wall beside the FLOWER (creeps the last 3 in)",
+   "name": "Onto the wall beside the FLOWER (then creeps the last 3 in to the wall)",
    "locked": false,
    "waitBeforeMs": 0,
    "waitAfterMs": 1800,
@@ -118,13 +199,12 @@
    "kind": "atomic",
    "endPoint": {
     "x": 33.25,
-    "y": 134.47
+    "y": 131.47
    },
    "controlPoints": [],
    "heading": {
-    "type": "linear",
-    "startDeg": -89.0,
-    "endDeg": 90.0
+    "type": "constant",
+    "degrees": 90.0
    }
   },
   {
@@ -168,7 +248,7 @@
    "kind": "atomic",
    "endPoint": {
     "x": 46.75,
-    "y": 130.53
+    "y": 131.53
    },
    "controlPoints": [],
    "heading": {
@@ -497,9 +577,61 @@
    ],
    "color": "#dc2626",
    "fillColor": "#ff6b6b"
+  },
+  {
+   "id": "partners-0",
+   "name": "Red partners (wall tiles)",
+   "vertices": [
+    {
+     "x": 0,
+     "y": 24
+    },
+    {
+     "x": 24,
+     "y": 24
+    },
+    {
+     "x": 24,
+     "y": 96
+    },
+    {
+     "x": 0,
+     "y": 96
+    }
+   ],
+   "color": "#f59e0b",
+   "fillColor": "#fcd34d"
+  },
+  {
+   "id": "partners-1",
+   "name": "Red partners (far wall tiles)",
+   "vertices": [
+    {
+     "x": 0,
+     "y": 120
+    },
+    {
+     "x": 24,
+     "y": 120
+    },
+    {
+     "x": 24,
+     "y": 144
+    },
+    {
+     "x": 0,
+     "y": 144
+    }
+   ],
+   "color": "#f59e0b",
+   "fillColor": "#fcd34d"
   }
  ],
  "sequence": [
+  {
+   "kind": "path",
+   "lineId": "line-0"
+  },
   {
    "kind": "path",
    "lineId": "line-1"
@@ -515,6 +647,18 @@
   {
    "kind": "path",
    "lineId": "line-4"
+  },
+  {
+   "kind": "path",
+   "lineId": "line-4b"
+  },
+  {
+   "kind": "path",
+   "lineId": "line-4c"
+  },
+  {
+   "kind": "path",
+   "lineId": "line-4d"
   },
   {
    "kind": "path",

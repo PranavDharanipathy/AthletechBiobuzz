@@ -216,3 +216,23 @@ Mechanism changes that left WIPTest as it was, and why (CONTEXT.md duty 1; conte
 - 2026-12-12
 - files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, FlywheelConstants.java, FlywheelVelocityModel.java, INTAKE.md, IntakeConstants.java, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, ShotSolver.java, SpinPredictor.java, TURRET.md, TunedConstants.java, TurretBase.java, TurretConstants.java, TurretController.java
 - why WIPTest still matches: Auto only: dropdown down at START for the preload; no device, direction or button change.
+
+## 48585933557b
+- 2026-12-12
+- files: BlueTwoTipGardenConstants.java, RedTwoTipGardenConstants.java
+- why WIPTest still matches: auto-only constant: 2 Tips side FLOWER creep +1 in; WIPTest has no auto creep
+
+## af970359b28c
+- 2026-12-12
+- files: BlueTwoTipGardenConstants.java, RedTwoTipGardenConstants.java
+- why WIPTest still matches: auto-only path change: 2 Tips lane moved off the partners' wall tiles; WIPTest has no autos
+
+## 1a389231c1a3
+- 2026-12-12
+- files: BlueTwoTipGardenConstants.java, RedTwoTipGardenConstants.java
+- why WIPTest still matches: auto-only: 2 Tips preload backs off the wall before the dropdown drops, lane loop turn; WIPTest has no autos
+
+## 9a3c935b24c6
+- 2026-12-12
+- files: BlueTwoTipGardenConstants.java, DrivetrainConstants.java, RedTwoTipGardenConstants.java
+- why WIPTest still matches: auto-only lane change (straight lines) + SoftPoseLocalizer in createFollower: WIPTest uses the same follower, no mechanism change

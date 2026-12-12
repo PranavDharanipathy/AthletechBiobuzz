@@ -30,15 +30,20 @@ public final class BlueTwoTipGarden extends NextOpMode {
         this.robot = robot;
 
         Pose start = Drive.pose(START);
+        Pose preloadShot = Drive.pose(PRELOAD_SHOT);
         Pose gardenStage = Drive.pose(GARDEN_STAGE);
         Pose gardenTouch = Drive.pose(GARDEN_TOUCH);
+        Pose laneStart = Drive.pose(LANE_START);
+        Pose turnEnd = Drive.pose(TURN_END);
         Pose laneEnd = Drive.pose(LANE_END);
+        Pose stageTurnEnd = Drive.pose(STAGE_TURN_END);
         Pose sideStage = Drive.pose(SIDE_FLOWER_STAGE);
         Pose wallStage = Drive.pose(WALL_SHOT_STAGE);
         Pose park = Drive.pose(PARK);
         Pose allianceStage = Drive.pose(ALLIANCE_FLOWER_STAGE);
         Pose parkLow = Drive.pose(PARK_LOW);
         AthletechRobot.requireCell(start, FIRST_CELL_SCORING_SIDE, "START");
+        AthletechRobot.requireCell(preloadShot, FIRST_CELL_SCORING_SIDE, "PRELOAD_SHOT");
         AthletechRobot.requireCell(sideStage, !FIRST_CELL_SCORING_SIDE, "SIDE_FLOWER_STAGE");
         AthletechRobot.requireCell(wallStage, !FIRST_CELL_SCORING_SIDE, "WALL_SHOT_STAGE");
         robot.startStowed();
@@ -49,9 +54,9 @@ public final class BlueTwoTipGarden extends NextOpMode {
         robot.drive.configure(POSITION_ERROR_INCHES, HEADING_ERROR_DEGREES, PATH_TIMEOUT_SECONDS);
         robot.configureShots(SHOT_FEED_SECONDS, SHOT_SETTLE_SECONDS, SHOT_TIMEOUT_SECONDS, FLYWHEEL_ERROR_TICKS_PER_SECOND);
 
-        Path toGarden = Drive.curve(start, GARDEN_CONTROLS, gardenStage);
-        //the lane ends right at the wall-shot spot, turning round on the way (no stop at the FLOWER stage, no V)
-        Path toWallFromGarden = Drive.chain(Drive.curve(gardenTouch, LANE_CONTROLS, laneEnd), Drive.line(laneEnd, wallStage));
+        Path toGarden = Drive.curve(preloadShot, GARDEN_CONTROLS, gardenStage);
+        //off the partners' wall tiles, straight lines only: half the turn on the first straight, sideways past the HIVE, the rest on the last (no stop)
+        Path toWallFromGarden = Drive.chain(Drive.curve(gardenTouch, LANE_START_CONTROLS, laneStart), Drive.line(laneStart, turnEnd), Drive.line(turnEnd, laneEnd), Drive.line(laneEnd, stageTurnEnd), Drive.line(stageTurnEnd, wallStage));
         //straight there and back (Pranav: no L)
         //back: straight off the wall, then over (a straight diagonal's corner swept the FLOWER)
         double[] backOff = {wallStage.x(), wallStage.y() + 0.6 * (sideStage.y() - wallStage.y()), sideStage.x() + 0.4 * (wallStage.x() - sideStage.x()), sideStage.y()};
@@ -65,10 +70,12 @@ public final class BlueTwoTipGarden extends NextOpMode {
         //the turret aims at the CELL every loop of every path, so each shot only waits for the robot to stop
         routine = robot.autonomous(
                 robot.shooter.rampUp(),
-                //dropdown down at START, while the wheel spins up: with it up (inside 18 in at INIT) the intake's front roller misses the
-                //front preload balls, only 1-2 of 4 left the robot (06:09 auto: 2 wheel dips, intake spinning free at 2300)
+                //while the wheel spins up (~1.7 s): back off the wall, then the dropdown drops (its roller takes the front preload balls). Dropped at
+                //START it pressed on the wall and only 1-3 of 4 left (06-12 autos)
+                robot.drive.creep(-PRELOAD_BACK_INCHES_PER_SECOND, PRELOAD_BACK_INCHES, CREEP_MAX_SECONDS),
                 robot.fiArm.dropdownDown(),
-                robot.shootPreload(start),
+                waitMs(DROPDOWN_SETTLE_SECONDS * 1000),
+                robot.shootPreload(preloadShot),
                 robot.intake.run(),
                 parallel(robot.drive.follow(toGarden), sequential(waitMs(DROPDOWN_DROP_DELAY_SECONDS * 1000), robot.fiArm.retract())),
                 robot.drive.creep(GARDEN_CREEP_INCHES_PER_SECOND, GARDEN_CREEP_MAX_INCHES, CREEP_MAX_SECONDS),

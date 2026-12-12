@@ -4,9 +4,9 @@
   python -I tools/auto_clearance.py [red|blue]     (default both)
 
 Reads Constants/Autos/<Red|Blue>TwoTipGardenConstants.java, builds the same paths as the auto (cubic Bezier / line, Pedro linear
-heading = shortest turn; the GARDEN -> side FLOWER chain is checked part by part, timed as two moves: a little pessimistic), and checks the robot rectangle (front 8.11 with the dropdown down, 7.88 with it up for the FIArm, back
+heading = shortest turn; the GARDEN -> wall-shot chain is checked part by part, timed as one move), and checks the robot rectangle (front 8.11 with the dropdown down, 7.88 with it up for the FIArm, back
 7.62, sides 7.65; CAD 12-11) every 0.25 in. Obstacles: walls 1.42 in inside 0/144 (field CAD), FLOWERS and HIVE legs as in the
-Pedro visualizer's BIOBUZZ field. Touch paths are meant to end on a FLOWER / wall: they're reported, not failed.
+Pedro visualizer's BIOBUZZ field; the lane also clears the partners' wall tiles (PARTNERS). Touch paths are meant to end on a FLOWER / wall: they're reported, not failed.
 Time: trapezoid at MAX_SPEED / ACCEL (not measured on sudoxE yet: an estimate), slow paths at their cap, plus the waits.
 """
 import math
@@ -21,7 +21,12 @@ FRONT_DOWN, FRONT_UP, BACK, SIDE = 8.11, 7.88, 7.62, 7.65
 #FIArm four-bar (CAD 12-11, MISTAKES M13): lowering, the bar swings out to 14.51 in ahead of the center; at the shot position (0.6)
 #10.4-11.4 in at ~10 in high (autos shoot with it up: 6-7 in). Where it lowers, the FLOWER's tip must be past the sweep
 FIARM_SWEEP, FLOWER_TIP_FROM_STAGE, FIARM_DOWN_REACH = 14.51, 16.67, 13.47
+#dropdown dropping swings out to 13.77 in ahead of the center (docs/AUTOS.md); at START (7.88 to the wall) it pressed on the wall
+DROPDOWN_SWEEP = 13.77
 MAX_SPEED, ACCEL, TURN_RATE = 45.0, 40.0, 180.0
+#turning while driving throws the robot off the path: 179 deg in 20.8 in ran 8.3 in off it (06-12 11:11 blue auto, pose log), straights
+#at 80 in/s stayed within 0.5 in. A path that turns needs this much more room per deg/in it turns
+TURN_DRIFT_PER_DEG_PER_IN = 8.3 / (179 / 20.8)
 OBSTACLES = {
     'Red HIVE leg': [(46, 50), (48.6, 50), (48.6, 91.4), (46, 91.4)],
     'Blue HIVE leg': [(96.5, 91.4), (93.9, 91.4), (93.9, 50), (96.5, 50)],
@@ -29,6 +34,12 @@ OBSTACLES = {
     'Blue Alliance FLOWER': [(141.5, 98.1), (139.4, 98.1), (137.7, 94.75), (139.4, 91.4), (141.5, 91.4)],
     'Audience-Side FLOWER': [(91.15, 0), (97.8, 0), (97.8, 2.1), (94.5, 3.8), (91.15, 2.1)],
     'Red Alliance FLOWER': [(0, 50.35), (2.1, 50.35), (3.8, 47), (2.1, 43.65), (0, 43.65)],
+}
+#alliance partners set up against their wall (Pranav 12-12): the cross-field drive stays off the wall tiles (one tile, 24 in) outside
+#the GARDEN corner and the LOADING ZONE. Only the lane paths are checked against them (parking and the alliance FLOWER have to go there)
+PARTNERS = {
+    'red': {'Red partners (wall tiles)': [(0, 24), (24, 24), (24, 96), (0, 96)], 'Red partners (far wall tiles)': [(0, 120), (24, 120), (24, 144), (0, 144)]},
+    'blue': {'Blue partners (wall tiles)': [(144, 120), (120, 120), (120, 48), (144, 48)], 'Blue partners (far wall tiles)': [(144, 24), (120, 24), (120, 0), (144, 0)]},
 }
 
 
@@ -88,10 +99,12 @@ def clearance(rect, poly):
     return best
 
 
-def check(name, p0, ctrl, p1, front, touch=False, leaves=False, under=False):
+def check(name, p0, ctrl, p1, front, touch=False, leaves=False, under=False, extra=None):
     under = under and touch
     n = max(2, int(math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 0.25))
     worst = (float('inf'), '')
+    #the partners' tiles are already a 6 in buffer from a partner robot (18 in max, tile 24): 1 in from them, not the turn drift
+    worst_tile = (float('inf'), '')
     length, last = 0.0, None
     dh = turn(p0[2], p1[2])
     for k in range(n + 1):
@@ -114,8 +127,18 @@ def check(name, p0, ctrl, p1, front, touch=False, leaves=False, under=False):
             c = clearance(rect, poly)
             if c < worst[0]:
                 worst = (c, '%s at t %.2f' % (oname, t))
-    flag = 'touch' if touch else ('OK' if worst[0] >= 1.0 else 'TIGHT' if worst[0] > 0 else 'HIT')
-    print('  %-34s %5.1f in, turns %+4.0f deg, closest %5.2f in (%s)  %s' % (name, length, dh, worst[0], worst[1], flag))
+        for oname, poly in (extra or {}).items():
+            c = clearance(rect, poly)
+            if c < worst_tile[0]:
+                worst_tile = (c, '%s at t %.2f' % (oname, t))
+    need = 1.0 + TURN_DRIFT_PER_DEG_PER_IN * abs(dh) / max(length, 1e-9)
+    flag = 'touch' if touch else ('OK' if worst[0] >= need else 'TIGHT' if worst[0] > 0 else 'HIT')
+    tiles = ''
+    if extra:
+        tiles = ', partners\' tiles %.2f (%s)' % worst_tile
+        if not touch and worst_tile[0] < 1.0:
+            flag = 'TIGHT' if worst_tile[0] > 0 else 'HIT'
+    print('  %-34s %5.1f in, turns %+4.0f deg, closest %5.2f in (%s), needs %.1f%s  %s' % (name, length, dh, worst[0], worst[1], need, tiles, flag))
     return length, abs(dh), flag
 
 
@@ -146,12 +169,17 @@ def run(color):
     ahead('ALLIANCE_FLOWER_STAGE', c['ALLIANCE_FLOWER_CREEP_INCHES'], '_ATOUCH')
     creep, back = c['FLOWER_CREEP_INCHES_PER_SECOND'], c['BACK_OUT_INCHES_PER_SECOND']
     main = [
-        ('shoot preload at START (tip 1)', None, c['SHOT_TIMEOUT_SECONDS'] * 0.5 + feed),
-        ('START -> GARDEN stage', ('START', 'GARDEN_CONTROLS', 'GARDEN_STAGE', FRONT_DOWN, False, None), 0),
+
+        ('back off the wall, dropdown down', ('START', None, 'PRELOAD_SHOT', FRONT_UP, True, c['PRELOAD_BACK_INCHES_PER_SECOND']), c['DROPDOWN_SETTLE_SECONDS']),
+        ('shoot preload (tip 1)', None, c['SHOT_TIMEOUT_SECONDS'] * 0.5 + feed),
+        ('PRELOAD_SHOT -> GARDEN stage', ('PRELOAD_SHOT', 'GARDEN_CONTROLS', 'GARDEN_STAGE', FRONT_DOWN, False, None), 0),
         ('GARDEN creep straight in', ('GARDEN_STAGE', None, '_GFRONT', FRONT_DOWN, True, c['GARDEN_CREEP_INCHES_PER_SECOND']), 0.25),
         ('GARDEN creep right to the side wall', ('_GFRONT', None, 'GARDEN_TOUCH', FRONT_DOWN, True, c['GARDEN_SIDE_INCHES_PER_SECOND']), c['GARDEN_DWELL_SECONDS'] + 0.25),
-        ('GARDEN -> lane end (no stop)', ('GARDEN_TOUCH', 'LANE_CONTROLS', 'LANE_END', FRONT_DOWN, False, None), 0),
-        ('lane end -> wall shot stage (turn, no stop)', ('LANE_END', None, 'WALL_SHOT_STAGE', FRONT_DOWN, False, None), 0),
+        ('GARDEN -> lane start (no stop)', ('GARDEN_TOUCH', 'LANE_START_CONTROLS', 'LANE_START', FRONT_DOWN, False, None), 0),
+        ('first 90 deg along the straight', ('LANE_START', None, 'TURN_END', FRONT_DOWN, False, None), 0),
+        ('sideways past the HIVE', ('TURN_END', None, 'LANE_END', FRONT_DOWN, False, None), 0),
+        ('last 90 deg along the straight', ('LANE_END', None, 'STAGE_TURN_END', FRONT_DOWN, False, None), 0),
+        ('onto the wall shot stage', ('STAGE_TURN_END', None, 'WALL_SHOT_STAGE', FRONT_DOWN, False, None), 0),
         ('creep to the wall', ('WALL_SHOT_STAGE', None, '_WALL', FRONT_DOWN, True, c['GARDEN_CREEP_INCHES_PER_SECOND']), 0.25),
         ('shoot GARDEN 4 from the wall (tip 2)', None, feed + 0.3),
         ('wall -> side FLOWER stage (curve)', ('_WALL', '_BACKOFF', 'SIDE_FLOWER_STAGE', FRONT_DOWN, False, None), c['FIARM_SETTLE_SECONDS']),
@@ -171,14 +199,20 @@ def run(color):
     ]
 
     def walk(plan, total):
-        bad = 0
+        bad, carry = 0, 0.0
         for name, path, wait in plan:
             t = wait
             if path:
                 a, ctrl, b, front, touch, cap = path
-                length, dh, flag = check(name, P(a), C(ctrl) if ctrl else None, P(b), front, touch, a == 'START' or a.endswith('TOUCH') or a in ('_WALL', '_GFRONT'), front == FIARM_DOWN_REACH)
+                lane = a in ('GARDEN_TOUCH', 'LANE_START', 'TURN_END', 'LANE_END', 'STAGE_TURN_END')
+                length, dh, flag = check(name, P(a), C(ctrl) if ctrl else None, P(b), front, touch, a == 'START' or a == 'PRELOAD_SHOT' or a.endswith('TOUCH') or a in ('_WALL', '_GFRONT'), front == FIARM_DOWN_REACH, PARTNERS[color] if lane else None)
                 bad += flag == 'HIT' or flag == 'TIGHT'
-                t += move_time(length, dh, cap)
+                #the lane chain is one Pedro path: no stops between its parts
+                if lane and b != 'WALL_SHOT_STAGE':
+                    carry += length
+                    continue
+                t += move_time(carry + length, dh, cap)
+                carry = 0.0
             else:
                 print('  %-34s' % name)
             total += t
@@ -192,6 +226,11 @@ def run(color):
         ok = gap - FIARM_SWEEP >= 1.0
         print('  FIArm lowers %.2f in from the %s tip: sweep %.2f, %s' % (gap, where, FIARM_SWEEP, 'OK' if ok else 'HIT'))
         bad += not ok
+    x, y, h = c['PRELOAD_SHOT']
+    reach = (x + DROPDOWN_SWEEP * math.cos(math.radians(h)), y + DROPDOWN_SWEEP * math.sin(math.radians(h)))
+    gap = min(reach[0] - WALL, 144 - WALL - reach[0], reach[1] - WALL, 144 - WALL - reach[1])
+    print('  dropdown drops at PRELOAD_SHOT: sweep %.2f in off the wall, %s' % (gap, 'OK' if gap >= 1.0 else 'HIT'))
+    bad += gap < 1.0
     t_main, b0 = walk(main, 0.0)
     bad += b0
     t_park, b1 = walk(park, t_main)

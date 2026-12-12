@@ -8,8 +8,8 @@ import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
 
 import java.util.Locale;
 
-//Pedro's setPose is one unchecked Pinpoint setPosition = 3 separate I2C writes (x, y, heading). One lost write leaves part of the old pose
-//(in TeleOp without an auto: drift from START_POSE, off the field) and the turret aims there all run long. Read it back, re-send if wrong
+//reads every pose write back 2 loops later and re-sends it if wrong. The follower's localizer is SoftPoseLocalizer (no Pinpoint writes), so
+//this should never fire now; if it does, the log says so. Before: 3 unchecked I2C writes, one axis kept snapping back (06-12 12:44)
 public final class PoseGuard {
 
     public static int CHECK_AFTER_LOOPS = 2, MAX_RESENDS = 5;
