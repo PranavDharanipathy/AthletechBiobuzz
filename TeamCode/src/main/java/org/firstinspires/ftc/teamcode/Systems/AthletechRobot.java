@@ -23,6 +23,7 @@ import org.firstinspires.ftc.teamcode.Utility.Recording.RobotRecording;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
 import org.firstinspires.ftc.teamcode.Utility.Monitoring.HardwareMonitor;
 import org.firstinspires.ftc.teamcode.Utility.TickRateChecker;
+import org.firstinspires.ftc.teamcode.Utility.HubRecovery;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -91,6 +92,7 @@ public final class AthletechRobot implements NextRobot {
         fault = "";
         shotsTaken = shotTimeouts = 0;
         startRecording(hardwareMap);
+        HubRecovery.start(hardwareMap);
     }
 
     private void startRecording(HardwareMap hardwareMap) {
@@ -122,6 +124,9 @@ public final class AthletechRobot implements NextRobot {
     public Set<Mechanism> getMechanisms() {
         return mechanisms;
     }
+
+    private static final double HUNG_LOOP_SECONDS = 1.5, BLIND_SPIN_UP_SECONDS = 2.5;
+    private int slowLoops;
 
     private final TickRateChecker tickRate = new TickRateChecker();
 
@@ -207,7 +212,8 @@ public final class AthletechRobot implements NextRobot {
                     double now = Clock.seconds();
                     if (shotDone) return;
                     if (!feeding) {
-                        boolean fast = shooter.flywheel.getCurrentVelocity() >= shooter.flywheel.getTargetVelocity() - flywheelBand;
+                        //a dead flywheel encoder reads 0 forever: open loop is up to speed after a normal spin-up
+                        boolean fast = shooter.flywheel.isEncoderDead() ? now - startedAt >= BLIND_SPIN_UP_SECONDS : shooter.flywheel.getCurrentVelocity() >= shooter.flywheel.getTargetVelocity() - flywheelBand;
                         //the turret settles after the drive stops: a ball fed mid-swing goes wide
                         boolean aimed = shooter.turret.isOnTarget() && shooter.shooter.isAimSolutionUsable();
                         shotWaitingOn = !fast ? "flywheel speed" : !aimed ? "turret on target" : "";
@@ -230,7 +236,7 @@ public final class AthletechRobot implements NextRobot {
                         org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel fw = shooter.flywheel;
                         //feed time counts only while open, up to feedUntil; the preload's blocker stays open (closing it would hit a ball)
                         boolean done = feedDoneAt == feedDoneAt; //exact ok: NaN test
-                        boolean open = done || preload || !org.firstinspires.ftc.teamcode.Constants.FlywheelConstants.FEED_GATE || feedGate.update(now, true, fw.getTargetVelocity(), fw::predictVelocity, fw.expectedContact, fw.firstContactSeconds, fw.ballIntervalSeconds, fw.windowBelow, fw.windowAbove);
+                        boolean open = done || preload || fw.isEncoderDead() || !org.firstinspires.ftc.teamcode.Constants.FlywheelConstants.FEED_GATE || feedGate.update(now, true, fw.getTargetVelocity(), fw::predictVelocity, fw.expectedContact, fw.firstContactSeconds, fw.ballIntervalSeconds, fw.windowBelow, fw.windowAbove);
                         if (open) feedOpenTime += now - feedLast;
                         feedLast = now;
                         if (!done && (feedOpenTime >= feed[0] || now >= feedUntil)) {
@@ -282,7 +288,15 @@ public final class AthletechRobot implements NextRobot {
                 .setStart(() -> startedAt = lastLoop = Clock.seconds())
                 .setExecute(() -> {
                     double now = Clock.seconds();
-                    if (!Double.isFinite(now) || now < lastLoop || now - lastLoop > maxLoop) fault = "loop timing fault";
+                    double loop = now - lastLoop;
+                    if (loop > maxLoop) {
+                        slowLoops++;
+                        Recorder.note("auto", "slow loop", loop);
+                        HubRecovery.watch(shooter.flywheel.getRawVelocity(), 1000 * loop);
+                    }
+                    else HubRecovery.watch(shooter.flywheel.getRawVelocity(), 0);
+                    //one slow loop used to end the whole auto; the robot only runs away if the program really hangs
+                    if (!Double.isFinite(now) || loop < 0 || loop > HUNG_LOOP_SECONDS) fault = "loop timing fault";
                     lastLoop = now;
                     Pose p = drive.pose();
                     Velocity v = drive.follower.velocity();

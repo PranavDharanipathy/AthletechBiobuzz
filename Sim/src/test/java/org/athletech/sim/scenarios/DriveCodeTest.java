@@ -1,5 +1,6 @@
 package org.athletech.sim.scenarios;
 
+import org.athletech.sim.config.MeasuredPlant;
 import org.athletech.sim.config.ProfileDb;
 import org.athletech.sim.config.RobotParams;
 import org.athletech.sim.physics.Battery;
@@ -22,6 +23,13 @@ public class DriveCodeTest {
     static MecanumDrive.Params p;
     static DriveCodeScenario.Tune tune;
     static final double LOOP = 0.03;
+    //the same share of the sideways grip as 60 N was on the old plant (mu 0.9, 13 kg, strafe 0.8)
+    static final double SHOVE_OF_GRIP = 60 / sideGrip(0.9, 13, 0.8);
+    static double SHOVE;
+
+    static double sideGrip(double mu, double kg, double strafe) {
+        return mu * kg * 9.80665 / Math.sqrt(2) * strafe;
+    }
 
     static final DriveCodeScenario.Sticks STILL = (t, o) -> {
         o[0] = o[1] = o[2] = 0;
@@ -32,9 +40,11 @@ public class DriveCodeTest {
 
         Path dir = Files.createTempDirectory("drive-code-test");
         db = ProfileDb.open(dir.resolve("p.db"));
+        MeasuredPlant.writeTo(db, false);
         db.fillExamples();
         rp = new RobotParams(db);
         p = rp.drive();
+        SHOVE = SHOVE_OF_GRIP * sideGrip(p.frictionCoeff(), p.massKg(), p.strafeEfficiency());
         tune = DriveCodeScenario.autotune(p, battery(), LOOP, new DriveCodeScenario.Noise(), 9, 300);
     }
 
@@ -89,9 +99,9 @@ public class DriveCodeTest {
 
         DriveController c = tune.engine.getController();
         DriveCodeScenario.Noise n = new DriveCodeScenario.Noise();
-        double open = DriveCodeScenario.maxDisplacement(DriveCodeScenario.run(p, battery(), null, STILL, shove(0, 60, 0), 4, LOOP, n, 1), 1, 4);
-        DriveCodeScenario.Trace side = DriveCodeScenario.run(p, battery(), c, STILL, shove(0, 60, 0), 4, LOOP, n, 1);
-        DriveCodeScenario.Trace back = DriveCodeScenario.run(p, battery(), c, STILL, shove(60, 0, 0), 4, LOOP, n, 2);
+        double open = DriveCodeScenario.maxDisplacement(DriveCodeScenario.run(p, battery(), null, STILL, shove(0, SHOVE, 0), 4, LOOP, n, 1), 1, 4);
+        DriveCodeScenario.Trace side = DriveCodeScenario.run(p, battery(), c, STILL, shove(0, SHOVE, 0), 4, LOOP, n, 1);
+        DriveCodeScenario.Trace back = DriveCodeScenario.run(p, battery(), c, STILL, shove(SHOVE, 0, 0), 4, LOOP, n, 2);
         assertTrue("side " + DriveCodeScenario.maxDisplacement(side, 1, 4) + " vs open " + open, DriveCodeScenario.maxDisplacement(side, 1, 4) < 0.2 * open);
         assertTrue("back " + DriveCodeScenario.maxDisplacement(back, 1, 4) + " vs open " + open, DriveCodeScenario.maxDisplacement(back, 1, 4) < 0.2 * open);
         double[] end = side.at(4);
@@ -102,13 +112,30 @@ public class DriveCodeTest {
     }
 
     @Test
+    public void autotuneStaysInItsRoomAndHoldsOnEverySeed() {
+
+        DriveCodeScenario.Noise n = new DriveCodeScenario.Noise();
+        double open = DriveCodeScenario.maxDisplacement(DriveCodeScenario.run(p, battery(), null, STILL, shove(0, SHOVE, 0), 4, LOOP, n, 1), 1, 4);
+        for (int seed = 1; seed <= 40; seed++) {
+            DriveCodeScenario.Tune u = DriveCodeScenario.autotune(p, battery(), LOOP, n, seed, 300);
+            assertTrue("seed " + seed + " " + u.engine.getStatus(), u.engine.isDone());
+            assertTrue("seed " + seed + " travelled " + u.maxTravel, u.maxTravel < 40);
+            DriveCodeScenario.Trace side = DriveCodeScenario.run(p, battery(), u.engine.getController(), STILL, shove(0, SHOVE, 0), 4, LOOP, n, 1);
+            double moved = DriveCodeScenario.maxDisplacement(side, 1, 4);
+            assertTrue("seed " + seed + " side " + moved + " vs open " + open, moved < 0.25 * open);
+            double[] end = side.at(4);
+            assertTrue("seed " + seed + " came back to " + Math.hypot(end[1], end[2]), Math.hypot(end[1], end[2]) < 1);
+        }
+    }
+
+    @Test
     public void slowDriveKeepsItsSpeedWhenPushedFromBehind() {
 
         DriveCodeScenario.Trace tr = DriveCodeScenario.run(p, battery(), tune.engine.getController(), (t, o) -> {
             o[0] = 0.3;
             o[1] = o[2] = 0;
         }, (t, o) -> {
-            o[0] = t > 2 && t < 3.5 ? 60 : 0;
+            o[0] = t > 2 && t < 3.5 ? SHOVE : 0;
             o[1] = o[2] = 0;
         }, 4.5, LOOP, new DriveCodeScenario.Noise(), 3);
         double before = DriveCodeScenario.meanForward(tr, 1.2, 2), during = DriveCodeScenario.meanForward(tr, 2.2, 3.5);
@@ -160,13 +187,13 @@ public class DriveCodeTest {
     @Test
     public void noisySensingGetsASofterHoldThatStillWorks() {
 
-        DriveCodeScenario.Noise bad = new DriveCodeScenario.Noise().scaled(4, 0.03);
+        DriveCodeScenario.Noise bad = new DriveCodeScenario.Noise().scaled(4, 0.15);
         DriveCodeScenario.Tune rough = DriveCodeScenario.autotune(p, battery(), 0.04, bad, 11, 300);
         assertTrue(rough.engine.getStatus(), rough.engine.isDone());
         DriveController c = rough.engine.getController();
         assertTrue("bandwidth " + c.bandwidth[0] + " vs clean " + tune.engine.getController().bandwidth[0], c.bandwidth[0] <= tune.engine.getController().bandwidth[0]);
-        double open = DriveCodeScenario.maxDisplacement(DriveCodeScenario.run(p, battery(), null, STILL, shove(0, 60, 0), 4, 0.04, bad, 1), 1, 4);
-        double side = DriveCodeScenario.maxDisplacement(DriveCodeScenario.run(p, battery(), c, STILL, shove(0, 60, 0), 4, 0.04, bad, 1), 1, 4);
+        double open = DriveCodeScenario.maxDisplacement(DriveCodeScenario.run(p, battery(), null, STILL, shove(0, SHOVE, 0), 4, 0.04, bad, 1), 1, 4);
+        double side = DriveCodeScenario.maxDisplacement(DriveCodeScenario.run(p, battery(), c, STILL, shove(0, SHOVE, 0), 4, 0.04, bad, 1), 1, 4);
         assertTrue("side " + side + " vs open " + open, side < 0.4 * open);
         double wander = DriveCodeScenario.maxDisplacement(DriveCodeScenario.run(p, battery(), c, STILL, shove(0, 0, 0), 4, 0.04, bad, 2), 0.5, 4);
         assertTrue("idle wander " + wander, wander < 0.3);

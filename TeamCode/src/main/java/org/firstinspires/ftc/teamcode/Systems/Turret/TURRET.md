@@ -24,3 +24,7 @@ shaft (4 turns per turret turn).
   turret holding/tracking under match load). Offline: `tools/turret_fit.py`.
 - `SpinPredictor` (pure): robot spin from the drive's turn command (`Drivetrain.lastTurnCommand`, 0.06 s delay, 0.13 s lag); Shooter feeds
   the turret the spin due in `TURRET_STICK_LEAD_SECONDS` (TeleOp only; `TurretBase.rateLeadOff` drops the controller's own rate lead).
+- Aim gate (`Blocker.aimGate`): within `TURRET_AIM_GATE_ENTER_DEGREES` 1.5 feeds at once; after 0.4 s 4 deg is enough; after 1.2 s, or with the encoder dead, it feeds anyway.
+- Pose: `SoftPoseLocalizer` -> `PoseFilter` (zeros, jumps, pod skew). Walls correct it: `WallFix` (gamepad 1 A, and by itself when the pose is through a wall).
+- Hub reset: `TurretBase` keeps the angle, `HubRecovery` turns the outputs back on.
+- Pulses: longest `TURRET_PULSE_LONGEST_SECONDS`, shorter near the travel ends; learned friction also raises the cutoff's threshold.

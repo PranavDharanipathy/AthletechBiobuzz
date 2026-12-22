@@ -36,6 +36,9 @@ import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredServo;
 import org.firstinspires.ftc.teamcode.Utility.Monitoring.HardwareMonitor;
 import org.firstinspires.ftc.teamcode.Utility.TickRateChecker;
+import org.firstinspires.ftc.teamcode.Utility.HubRecovery;
+import org.firstinspires.ftc.teamcode.Utility.SoftPoseLocalizer;
+import org.firstinspires.ftc.teamcode.Utility.Clock;
 
 import java.util.List;
 import java.util.Locale;
@@ -88,6 +91,8 @@ public abstract class TeleOpBaseOpMode extends OpMode {
             Pose pose = follower.pose();
             return String.format(Locale.US, "x %.1f  y %.1f  heading %.0f deg", pose.x(), pose.y(), Math.toDegrees(pose.heading()));
         });
+        telemetry.addData("Position", () -> SoftPoseLocalizer.problem() != null ? SoftPoseLocalizer.problem() : shooter.isPoseKnown() ? "ok (gamepad 1 A flat against a wall fixes it)" : "UNKNOWN: relocalize before shooting");
+        telemetry.addData("Auto aim", () -> shooter.isAutoAimOn() ? "on" : "OFF (gamepad 2 right bumper turns it on)");
         telemetry.addData("Start", () -> AutoHandoff.lastResult);
         telemetry.addData("Log", () -> recorder != null ? recorder.status() : "off");
         telemetry.addData("Turret", () -> !TurretConstants.TURRET_ENABLED ? "DISABLED (TurretConstants.TURRET_ENABLED)" : turret.isEncoderFrozen() ? "STOPPED: pushed but not moving (jammed, or encoder cable). Free it, then gamepad 1 Y re-arms" : shooter.isTurretLocked() ? "LOCKED at 0 (gamepad 1 Y to aim again)" : !shooter.isPoseKnown() ? "HOLDING HOME: pose unknown (no auto). Relocalize (gamepad 1 PS) to aim" : "aiming (gamepad 1 Y locks it at 0)");
@@ -123,12 +128,17 @@ public abstract class TeleOpBaseOpMode extends OpMode {
         }
     }
 
+    private double lastLoop = Double.NaN;
+
     public void clearCacheOfLynxModule() {
 
         clearCaches();
         tickRate.tick();
 
         HardwareMonitor.get().update();
+        double now = Clock.seconds();
+        if (flywheel != null && lastLoop == lastLoop) HubRecovery.watch(flywheel.getRawVelocity(), 1000 * (now - lastLoop));
+        lastLoop = now;
         if (recorder != null) recorder.sample();
     }
 
@@ -197,6 +207,7 @@ public abstract class TeleOpBaseOpMode extends OpMode {
         org.firstinspires.ftc.teamcode.Utility.PoseGuard.set(follower, fromAuto ? AutoHandoff.pose() : FieldConstants.START_POSE);
 
 
+        HubRecovery.start(hardwareMap);
         flywheel.initVoltageSensor(hardwareMap);
         flywheel.setVelocityPIDVSCoefficients(FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS);
     }

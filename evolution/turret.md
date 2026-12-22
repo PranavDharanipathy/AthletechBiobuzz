@@ -4,7 +4,6 @@ learned-through: 2026-12-12
 sources: logs/RobotLog (through 20280611-213906), logs/TurretAutotune, tuning-data/match-logs, logs/ShooterHyperTuning
 
 DN = DEV_NOTES entry of that date. Old turret logs 2028-05-xx; sudoxE from 2028-06-10.
-
 ## Versions
 - 10-31 Diagnostic OpMode (friction/play/inertia/timing rig): never run on robot.
 - pre-11-05 hand PIDF (~15 numbers, position-interpolated gains, i-zones, no delay model, a `reverse()` bug): removed 11-06.
@@ -85,6 +84,8 @@ DN = DEV_NOTES entry of that date. Old turret logs 2028-05-xx; sudoxE from 2028-
 - **T9** [sim] Dead encoder mid-move: 0.3 s cutoff ran 200 deg; + fast tier (1 V over, 0.22 s) -> 140 (a strong push counts in 0.11-0.15 s).
 - **T10b** [assumed] Ideas that help mid-travel moves often hurt holds: test both (steps AND hold course). Error grows with robot spin (1.6 still, 8-22 deg spinning, 11-07).
 
+- **T33** [measured, M3 + M8] Most match presses fed on the 0.4 s timeout at 2-6 deg, some 15-72. Gate is now 4 deg after 0.4 s, anyway after 1.2 s. Robot: unverified.
+
 ## Worked / failed
 - Kept: pulse hold (sim 5× fewer swings, half the error); friction trim (15% weak push: holds ~0.5° vs 3-4° off + 13-33° lurches);
   swing hysteresis; end-coast cap (sim hit 209° vs 205° limit); relocalization re-pick (~1 s saved on half the relocalizations);
@@ -94,7 +95,7 @@ DN = DEV_NOTES entry of that date. Old turret logs 2028-05-xx; sudoxE from 2028-
 - Rejected in sim: stuck push everywhere (26-39° overshoot), speed loop near target (rings 15-37°), friction learned while moving,
   terminal integral (5-10° overshoot), bandwidth 5/6.5, in-loop error filter, high-pass shake detector, stepping volts up for
   sticky turrets, dead-time correction from a sine test (101 -> 61 ms, wrong).
-- Off by default: aim gate; SOTM (aim ~30 in off at 40 in/s, 11-07).
+- Off by default: SOTM (aim ~30 in off at 40 in/s, 11-07).
 
 ## Cost-benefit
 - Controller + engine pure Java, no per-loop allocation; cheap.
@@ -116,5 +117,4 @@ DN = DEV_NOTES entry of that date. Old turret logs 2028-05-xx; sudoxE from 2028-
 1. Measure the real aim offset on the robot: WIPTest gamepad 2 aim marks (X/B trim, A mark) at several spots, after a clean reloc (T22).
 2. Turn the turret 90° by hand at INIT: ~4000 ticks (CPR) and counting up toward +aim (direction)?
 3. ±200° by hand with the cable chain in. Re-measure lag, friction, wake delay with Axon Max on the new geartrain.
-4. Does every auto end close enough to home for TeleOp's zero?
-5. Profile `turret.ticks_per_degree` still 68.27: update when measured.
+4. Does the 4 deg / 1.2 s aim gate cost cycles? Compare trigger-to-first-ball with LM3's ~0.8 s.

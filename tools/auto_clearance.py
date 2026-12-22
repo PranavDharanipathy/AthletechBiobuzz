@@ -21,7 +21,7 @@ FRONT_DOWN, FRONT_UP, BACK, SIDE = 8.11, 7.88, 7.62, 7.65
 #FIArm four-bar (CAD 12-11, MISTAKES M13): lowering, the bar swings out to 14.51 in ahead of the center; at the shot position (0.6)
 #10.4-11.4 in at ~10 in high (autos shoot with it up: 6-7 in). Where it lowers, the FLOWER's tip must be past the sweep
 FIARM_SWEEP, FLOWER_TIP_FROM_STAGE, FIARM_DOWN_REACH = 14.51, 16.67, 13.47
-#dropdown dropping swings out to 13.77 in ahead of the center (docs/AUTOS.md); at START (7.88 to the wall) it pressed on the wall
+#dropdown dropping: 13.77 in ahead of the center is the old robot's swing, kept because sudoxE's isn't measured (its down pose is 8.11); at START (7.88 to the wall) it pressed on the wall
 DROPDOWN_SWEEP = 13.77
 MAX_SPEED, ACCEL, TURN_RATE = 45.0, 40.0, 180.0
 #turning while driving throws the robot off the path: 179 deg in 20.8 in ran 8.3 in off it (06-12 11:11 blue auto, pose log), straights

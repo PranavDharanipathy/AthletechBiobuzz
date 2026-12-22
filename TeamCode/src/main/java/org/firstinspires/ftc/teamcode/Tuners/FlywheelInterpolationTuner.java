@@ -156,6 +156,7 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
     private void localize() {
 
         org.firstinspires.ftc.teamcode.Utility.PoseGuard.set(follower, Garden.forAlliance(alliance.getAlliance()).relocalizationPose());
+        shooter.wallSnapButton = false;
         if (!localized) shooter.start(alliance);
         localized = true;
         note = "localized at " + poseText(follower.pose());

@@ -9,15 +9,16 @@ import java.util.Map;
 public class DriveAutotuneEngine {
 
     public double travelLimit = 30, safetyRadius = 72, safetyHeading = Math.toRadians(45);
-    public double rampRate = 0.2, stepTime = 0.8, burstTime = 0.3, stillTime = 0.3;
+    public double rampRate = 0.2, stepTime = 0.8, burstTime = 0.2, stillTime = 0.3;
     public final double[] stepPowers = {0.3, 0.6};
     public double kickPower = 0.45, kickTime = 0.12, watchTime = 1.3;
     public double maxOvershoot = 0.15, maxChatter = 0.05, bandwidthMargin = 0.85;
     public final double[] bandwidthTrials = {4, 5, 6.25, 7.8, 9.8, 12.2, 15.3};
 
-    private enum Stage { STATIC, STEP, BURST, BRAKE, HOLD, DONE, FAULT }
+    private enum Stage { STATIC, STEP, BURST, BRAKE, CENTER, HOLD, DONE, FAULT }
 
     private static final int SAMPLES = 256;
+    private static final double STOP_SECONDS = 0.28;
 
     private final DriveController controller = new DriveController();
     private final double[] power = new double[3], command = new double[3];
@@ -26,13 +27,14 @@ public class DriveAutotuneEngine {
     private final double[] tau = new double[3], good = new double[3];
     private final double[] sampleT = new double[SAMPLES], sampleV = new double[SAMPLES];
     private int samples;
+    private double fitSpeed, fitTau;
 
     private Stage stage = Stage.STATIC;
     private int axis, dir = 1, step, trial, kickDir = 1;
     private double startX = Double.NaN, startY, axisX, axisY, axisH, stageStart, stillSince = Double.NaN;
-    private double brakeFrom, burstSpeed, burstAt, lastPower, chatterSum, chatterN, peak, overshoot, smooth;
+    private double burstAccel, burstAt, lastPower, chatterSum, chatterN, peak, overshoot, smooth;
     private double lastT = Double.NaN, unwrapped, lastHeading;
-    private boolean settling = true, newAxis = true;
+    private boolean settling = true, newAxis = true, retried;
     private String status = "starting", fault = "";
 
     public DriveAutotuneEngine() {
@@ -120,7 +122,7 @@ public class DriveAutotuneEngine {
         }
         double sideways = axis == DriveController.LEFT ? Math.PI / 2 : 0;
         double along = axis == DriveController.TURN ? unwrapped - axisH : Math.cos(axisH + sideways) * (x - axisX) + Math.sin(axisH + sideways) * (y - axisY);
-        boolean far = axis != DriveController.TURN && Math.abs(along) > travelLimit;
+        boolean far = axis != DriveController.TURN && Math.abs(along) + STOP_SECONDS * Math.abs(speed) > travelLimit;
         double elapsed = now - stageStart;
         switch (stage) {
             case STATIC: {
@@ -138,14 +140,12 @@ public class DriveAutotuneEngine {
             case STEP: {
                 status = String.format(Locale.US, "%s: step %.2f %s", name(axis), stepPowers[step], dir > 0 ? "+" : "-");
                 power[axis] = dir * stepPowers[step];
-                if (samples < SAMPLES) {
-                    sampleT[samples] = elapsed;
-                    sampleV[samples++] = Math.abs(speed);
-                }
+                sample(elapsed, Math.abs(speed));
                 if (far || elapsed > stepTime) {
                     int k = 2 * step + (dir > 0 ? 0 : 1);
-                    steadySpeed[axis][k] = Math.abs(smooth);
-                    if (step == 0) tau[axis] = Double.isNaN(tau[axis]) ? riseTime(steadySpeed[axis][k]) : 0.5 * (tau[axis] + riseTime(steadySpeed[axis][k]));
+                    fitStep(Math.abs(smooth));
+                    steadySpeed[axis][k] = fitSpeed;
+                    if (step == 0) tau[axis] = Double.isNaN(tau[axis]) ? fitTau : 0.5 * (tau[axis] + fitTau);
                     if (dir > 0) next(Stage.STEP, -1);
                     else if (step + 1 < stepPowers.length) {
                         step++;
@@ -158,26 +158,38 @@ public class DriveAutotuneEngine {
             case BURST: {
                 status = name(axis) + ": full power burst (traction)";
                 power[axis] = dir;
-                if (Double.isNaN(burstAt) && elapsed >= 0.15) {
-                    burstAt = elapsed;
-                    burstSpeed = Math.abs(speed);
-                }
-                if (elapsed > burstTime || far) {
+                sample(elapsed, speed * dir);
+                if (Double.isNaN(burstAt) && speed * dir > moving) burstAt = elapsed;
+                if (elapsed - burstAt > burstTime || elapsed > burstTime + 0.5 || far) {
+                    burstAccel = slope(false);
+                    samples = 0;
                     stage = Stage.BRAKE;
                     stageStart = now;
-                    brakeFrom = Math.abs(speed);
                 }
                 break;
             }
             case BRAKE: {
                 status = name(axis) + ": full reverse brake";
                 power[axis] = -dir;
+                sample(elapsed, speed * dir);
                 if (speed * dir <= 0 || elapsed > 1) {
-                    record(axis, Double.isNaN(burstAt) ? Double.NaN : burstSpeed / burstAt, brakeFrom / Math.max(elapsed, 0.02));
+                    record(axis, burstAccel, -slope(true));
                     trial = 0;
                     kickDir = 1;
-                    next(Stage.HOLD, 1);
+                    next(axis == DriveController.TURN ? Stage.HOLD : Stage.CENTER, 1);
                 }
+                break;
+            }
+            case CENTER: {
+                //back to the start line, so the next axis doesn't begin at the edge of its room
+                status = name(axis) + ": back to the middle";
+                double off = Math.cos(heading + sideways) * (startX - x) + Math.sin(heading + sideways) * (startY - y) - STOP_SECONDS * speed;
+                if (elapsed < 2 && Math.abs(off) > 2 && off * dir >= 0) power[axis] = dir * stepPowers[0];
+                else if (elapsed < 0.05 && Math.abs(off) > 2) {
+                    dir = -dir;
+                    power[axis] = dir * stepPowers[0];
+                }
+                else next(Stage.HOLD, 1);
                 break;
             }
             case HOLD:
@@ -211,6 +223,13 @@ public class DriveAutotuneEngine {
         double chatter = chatterN > 0 ? Math.sqrt(chatterSum / chatterN) : 0;
         boolean ok = peak > 0 && overshoot <= maxOvershoot * peak && chatter <= maxChatter;
         results.put(name(axis) + "_trial_" + fmt(bw) + (kickDir > 0 ? "_plus" : "_minus"), String.format(Locale.US, "peak %.3f overshoot %.3f chatter %.3f %s", peak, overshoot, chatter, ok ? "ok" : "no"));
+        if (!ok && !retried) {
+            //one bad shove can be noise or a tile seam: it only counts if it happens again
+            retried = true;
+            settling = true;
+            return;
+        }
+        retried = false;
         if (!ok) finishAxis();
         else if (kickDir > 0) {
             kickDir = -1;
@@ -251,10 +270,63 @@ public class DriveAutotuneEngine {
         burstAt = Double.NaN;
     }
 
-    private double riseTime(double steady) {
+    private void sample(double t, double v) {
 
-        for (int k = 0; k < samples; k++) if (sampleV[k] >= 0.632 * steady) return Math.max(sampleT[k], 0.02);
-        return Double.NaN;
+        if (samples >= SAMPLES) return;
+        sampleT[samples] = t;
+        sampleV[samples++] = v;
+    }
+
+    //only while the speed really changes: the command lands ~0.12 s late, and that wait isn't acceleration
+    private double slope(boolean braking) {
+
+        int top = 0;
+        for (int k = 1; k < samples; k++) if (sampleV[k] > sampleV[top]) top = k;
+        double max = samples > 0 ? sampleV[top] : 0, n = 0, t1 = 0, v1 = 0, tt = 0, tv = 0;
+        for (int k = braking ? top : 0; k < (braking ? samples : top + 1); k++) {
+            if (sampleV[k] < 0.1 * max || sampleV[k] > 0.9 * max) continue;
+            n++;
+            t1 += sampleT[k];
+            v1 += sampleV[k];
+            tt += sampleT[k] * sampleT[k];
+            tv += sampleT[k] * sampleV[k];
+        }
+        double det = n * tt - t1 * t1;
+        return n >= 3 && det > 1e-9 ? (n * tv - t1 * v1) / det : Double.NaN;
+    }
+
+    //v = V - C * e^(-t / tau) from half speed on: a fast robot runs out of travelLimit before it reaches V, and slips off the line
+    private void fitStep(double last) {
+
+        fitSpeed = last;
+        fitTau = 0.15;
+        int from = 0;
+        while (from < samples && sampleV[from] < 0.5 * last) from++;
+        int n = samples - from;
+        if (n < 6) return;
+        double best = Double.POSITIVE_INFINITY;
+        for (double tc = 0.03; tc <= 0.5; tc += 0.01) {
+            double e1 = 0, ee = 0, v1 = 0, ve = 0;
+            for (int k = from; k < samples; k++) {
+                double e = Math.exp(-(sampleT[k] - sampleT[from]) / tc);
+                e1 += e;
+                ee += e * e;
+                v1 += sampleV[k];
+                ve += sampleV[k] * e;
+            }
+            double det = n * ee - e1 * e1;
+            if (det < 1e-6) continue;
+            double steady = (v1 * ee - ve * e1) / det, c = (n * ve - e1 * v1) / det, miss = 0;
+            for (int k = from; k < samples; k++) {
+                double r = sampleV[k] - steady - c * Math.exp(-(sampleT[k] - sampleT[from]) / tc);
+                miss += r * r;
+            }
+            if (miss < best && steady > 0.8 * last && steady < 1.5 * last) {
+                best = miss;
+                fitSpeed = steady;
+                fitTau = tc;
+            }
+        }
     }
 
     private void record(int a, double accel, double decel) {
@@ -267,7 +339,7 @@ public class DriveAutotuneEngine {
         controller.kV[a] = kv;
         controller.kA[a] = ka;
         controller.maxAccel[a] = Double.isNaN(accel) ? Double.POSITIVE_INFINITY : accel;
-        controller.maxDecel[a] = decel;
+        controller.maxDecel[a] = Double.isNaN(decel) ? controller.maxAccel[a] : decel;
         results.put(key(a, "ks"), fmt(ks));
         results.put(key(a, "static_ks"), fmt(0.5 * (staticPower[a][0] + staticPower[a][1])));
         results.put(key(a, "kv"), fmt(kv));

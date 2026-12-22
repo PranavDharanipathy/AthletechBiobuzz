@@ -1,5 +1,6 @@
 package org.athletech.sim.scenarios;
 
+import org.athletech.sim.config.MeasuredPlant;
 import org.athletech.sim.config.ProfileDb;
 import org.athletech.sim.config.SourceKind;
 import org.junit.Rule;
@@ -19,7 +20,8 @@ public class LauncherCapabilityTest {
 
         Path root = temporary.getRoot().toPath();
         try (ProfileDb db = ProfileDb.open(root.resolve("profile.db"))) {
-            db.fillExamples();
+            MeasuredPlant.writeTo(db, false);
+        db.fillExamples();
             long example = db.addSource(SourceKind.PLACEHOLDER, "old example sim", null);
             long manual = db.addSource(SourceKind.MANUAL, "documented pollen-only shooter", null);
             long measured = db.addSource(SourceKind.MEASURED, "historical nectar observations", null);

@@ -17,6 +17,10 @@ stored in the tracked `logs/` folder, moved off the robot with `tools/logs.py mo
 and tell the user its last line ("ALL LOGS LOADED ... Safe to unplug" or what failed).** All md/txt files: "Every doc in the
 repo" below. Check the docs with `python -I tools/context_check.py` before ending a turn; `route <file>` names a file's docs.
 
+**Claude skills:** `.claude/skills/` (power, transients, dt, vibration, control, tuning, estimation, motors, Pedro 3, Pinpoint, Limelight,
+slothboard, 17 ftc-*). Only descriptions load until used; how loading/unloading works: [.claude/skills/README.md](./.claude/skills/README.md).
+Lint/test/switch: `python -I tools/skills.py check|test|focus|all`.
+
 **Agent mistakes are blocked, not just remembered: [MISTAKES.md](./MISTAKES.md).** Every mistake Pranav had to catch has an entry
 and a check in `tools/context_check.py` (WIPTest coverage that expires, mechanism change -> WIPTest, `tools/safety_lint.py`, test
 guard); the Claude Code Stop hook runs it and an ERROR means the turn can't end. Read it before robot-code or robot-data work.
@@ -233,6 +237,8 @@ and anything new in the CAD.
   expire by age (50 ms) and no loop timing is recorded.
 - Before adding a dependency, add it to `build.dependencies.gradle` (shared) unless
   it is sim-only, in which case it belongs in `Sim/build.gradle.kts`.
+- The Sim's robot is `Sim/data/sudoxe_plant.properties` (measured numbers, each with its source; `MeasuredPlant`). Change it only from robot data, then
+  `profile import-plant`; `SimPlantSyncTest` fails when it, the profile DB and the robot code disagree.
 - The robot profile DB is a contract with game-sim authors. Add or change entries only in
   `Sim/.../config/Catalog.java` (naming `category.name_unit`), then run `profile init` and
   `profile docs` so the DB and `Sim/PROFILE.md` follow. Never edit the DB schema by hand.
@@ -404,7 +410,11 @@ and the robot may spin forever. `TurretRoute` follows the aim round continuously
 and swings a full turn only once the aim is past an end (`TURRET_SWING_MARGIN_DEGREES`). An aim that jumps over 90° in one
 loop (a relocalization) is re-picked as the in-travel angle nearest the turret: following it round sent the turret to the far
 end and then a full turn back (~1 s lost, half the logged relocalizations).
-In the match TeleOps a trigger press feeds once the turret is on target (`Blocker.aimGate`, at most `TURRET_AIM_GATE_MAX_WAIT_SECONDS` 0.4 s), and relocalizing waits up to 1 s for the robot to be still (else ignored, long rumble). Pose writes never touch the Pinpoint: the follower's localizer is `Utility/SoftPoseLocalizer`, which keeps a software offset (its `setPosition` let one axis snap back, turret aimed off the field, MISTAKES M15); `Utility/PoseGuard` still reads every write back. In the match TeleOps (`Shooter.update`), **gamepad 1 Y** toggles a turret lock: held still at home (0 deg, straight forward) instead of aiming.
+In the match TeleOps a trigger press feeds once the turret is on target (`Blocker.aimGate`: within 1.5 deg for `TURRET_AIM_GATE_MAX_WAIT_SECONDS` 0.4 s, then within 4 deg, then anyway after 1.2 s), and relocalizing waits up to 1 s for the robot to be still (else ignored, long rumble). Pose writes never touch the Pinpoint: the follower's localizer is `Utility/SoftPoseLocalizer`, which keeps a software offset (its `setPosition` let one axis snap back, turret aimed off the field, MISTAKES M15); `Utility/PoseGuard` still reads every write back. **Pose drift is the main thing that made us miss** (LM3 audit, [REPORT](./tuning-data/match-reviews/USTXCEGDM3/REPORT.md)): ~4.6 in per axis between
+relocalizations and none in any match. So `configurePinpoint`'s pod skew is taken out in software (`tools/pod_skew.py`), `PoseFilter` drops Pinpoint
+zeros and jumps, and **gamepad 1 A = wall snap**: drive square against a wall, press A, and that wall fixes its axis and the heading
+(`WallFix`; a pose outside a wall is pushed back in by itself). Do it once per cycle. `HubRecovery` re-enables outputs after a hub reset.
+In the match TeleOps (`Shooter.update`), **gamepad 1 Y** toggles a turret lock: held still at home (0 deg, straight forward) instead of aiming.
 The flywheel runs from START until the OpMode stops (no toggle). Intake, dropdown and FIArm are three mechanisms:
 - the **FIArm** (flower-intaking arm, 1 Speed Servo `flower`) is down (0.222) while **gamepad 1 left bumper** is held, at 0.6
   while shooting (right trigger), else up (0.8);
@@ -435,6 +445,7 @@ So shoves, pushes from behind and twists get pushed back against, and slow means
 - While the sticks slow it down, only speed is held, so stops are as short as open loop with no rollback.
 - The reference never asks for more than traction allows.
 - A leash stops it lunging after being pinned.
+- It works from where the robot will be when the power lands (`commandDelay`, 0.12 s), and drops what it built up against a shove fast once the shove ends (`unwind`).
 - Pinpoint relocalization jumps are carried over.
 - The model and hold stiffness come from the **Drivetrain Autotuner** (SD card, build pull, `TunedConstants.DRIVE_*`).
 - `DrivetrainConstants.DRIVE_*` holds the knobs. The hold is optional (`DRIVE_HOLD_ENABLED`, off by default for now); gamepad 1 back turns it on and off.
@@ -474,7 +485,8 @@ one self-contained class in `Autonomous/Autos/` with its own `Constants/Autos/<A
   - Ignored if older than `AutoHandoff.MAX_AGE_SECONDS`. The DS "Start" line and meta `start_from` say what was used.
 - **Paths that can't quite finish:** `Drive.follow` also counts a path done once it's at the end within `AUTO_ARRIVE_INCHES` /
   `AUTO_ARRIVE_DEGREES` and stopped for `AUTO_STILL_SECONDS` (`DrivetrainConstants`), noting it in the log. Before, a robot pressed into
-  a wall or POLLEN sat until the 8 s path timeout, which faulted and stopped the whole auto.
+  a wall or POLLEN sat until the 8 s path timeout. A timeout no longer faults the auto (2026-12-21): it's noted and the routine goes on;
+  2 Tips fixes its pose on a wall it touches (`Drive.fixAtWall`) instead of trusting drift.
 - **Visualizer projects:** `docs/autos/*.pp`.
 - **Rules, routes and field checks:** `docs/AUTOS.md`.
 
@@ -704,6 +716,8 @@ Every md and txt file, so none gets lost (generated; `context_check.py` flags it
   - [turret.md](./evolution/turret.md)
 - **tuning-data**
   - [REPORT.md](./tuning-data/REPORT.md)
+- **tuning-data/match-reviews/USTXCEGDM3**
+  - [REPORT.md](./tuning-data/match-reviews/USTXCEGDM3/REPORT.md)
 - **tuning-data/video-reviews**
   - [CHANGES.md](./tuning-data/video-reviews/CHANGES.md)
 - **tuning-data/video-reviews/sht-20280515**

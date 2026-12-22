@@ -56,6 +56,8 @@ public class WIPTest extends OpMode {
 
     private BetterGamepad controller1, controller2;
 
+    private double lastLoop = Double.NaN;
+
     @Override
     public void init() {
 
@@ -93,6 +95,8 @@ public class WIPTest extends OpMode {
         turret = new TurretBase(hardwareMap);
         if (AutoHandoff.turretFresh()) AutoHandoff.lastResult += "; turret " + turret.continueFrom(AutoHandoff.state);
         shooter.provideComponents(flywheel, turret, follower, controller1, controller2);
+        org.firstinspires.ftc.teamcode.Utility.HubRecovery.start(hardwareMap);
+        lastLoop = Double.NaN;
 
         intake = new IntakeMotor(hardwareMap);
 
@@ -133,6 +137,9 @@ public class WIPTest extends OpMode {
     public void loop() {
 
         HardwareMonitor.get().update();
+        double now = org.firstinspires.ftc.teamcode.Utility.Clock.seconds();
+        if (lastLoop > 0) org.firstinspires.ftc.teamcode.Utility.HubRecovery.watch(flywheel.getRawVelocity(), 1000 * (now - lastLoop));
+        lastLoop = now;
         controller1.getInformation();
         controller2.getInformation();
 

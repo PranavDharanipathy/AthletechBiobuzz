@@ -241,6 +241,7 @@ def cmd_summary(a):
         if s:
             print('flywheel while on: error median %.0f ticks/s, p90 %.0f' % (pct(s, .5), pct(s, .9)))
     power_check(run)
+    pose_check(run)
     odometry_check(run)
     turret_turns(run, meta)
     for enc, pw in (('intake_motor.velocity', 'intake_motor.power'), ('turret.position', 'turret.volts')):
@@ -266,6 +267,25 @@ def power_check(run):
     if under7 > 1 or resets:
         print('POWER: battery under 9 V for %.0f s, under 7 V for %.0f s%s. Brownouts reset the hubs: charge/replace the battery, check the '
               'main connector and switch' % (under9, under7, ('; hub reset (counts zeroed after a stall) at ' + ', '.join(resets)) if resets else ''))
+
+
+#the pose was 4-5 in off all through LM3 and nothing said so (MISTAKES M17)
+def pose_check(run):
+    if not (run.has('pose.x') and run.has('pose.y') and run.has('time.t')):
+        return
+    t, x, y = run.col('time.t'), run.col('pose.x'), run.col('pose.y')
+    #the center can't be nearer a wall than half the robot: 1.4 in of field edge + 7.6
+    low, high, worst, zeros = 9.0, 144 - 9.0, 0, []
+    for i in range(1, run.rows):
+        if not (finite(x[i]) and finite(y[i]) and finite(x[i - 1]) and finite(y[i - 1])):
+            continue
+        if (x[i] == 0 and abs(x[i - 1]) > 2) or (y[i] == 0 and abs(y[i - 1]) > 2):
+            zeros.append('%.1f s' % t[i])
+        elif x[i] != 0 and y[i] != 0:
+            worst = max(worst, low - x[i], x[i] - high, low - y[i], y[i] - high)
+    fixes = [e for e in run.events() if any(w in str(e).lower() for w in ('relocaliz', 'wall snap: moved'))]
+    print('POSE: %d relocalizations / wall snaps%s%s%s' % (len(fixes), '' if fixes or t[run.rows - 1] < 60 else ' in %.0f s: it drifts ~4.6 in, so aim is off by degrees' % t[run.rows - 1],
+          '; center got %.1f in past where a wall allows' % worst if worst > 1 else '', '; ZERO reads at ' + ', '.join(zeros[:6]) if zeros else ''))
 
 
 def odometry_check(run):

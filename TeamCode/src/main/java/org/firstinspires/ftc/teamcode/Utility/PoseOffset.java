@@ -24,6 +24,12 @@ public final class PoseOffset {
         ty = fy - (sin * rx + cos * ry);
     }
 
+    public void shift(double dx, double dy) {
+
+        tx += dx;
+        ty += dy;
+    }
+
     public double x(double rx, double ry) {
         return cos * rx - sin * ry + tx;
     }

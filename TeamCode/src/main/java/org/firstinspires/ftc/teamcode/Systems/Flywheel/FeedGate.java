@@ -18,6 +18,10 @@ public final class FeedGate {
     //the first ball of an opening only counts as past the blocker this long after `commit` says so: shutting for the next ball
     //while the first one isn't really through stops both, and a gate that does that every time never lets a ball out
     public double firstGuard = 0.04;
+    //infinite: no limit (the SHT and the Sim judge the gate itself)
+    public double maxHold = Double.POSITIVE_INFINITY;
+    public int forced;
+    private double heldSince = Double.NaN, forcedUntil = Double.NEGATIVE_INFINITY;
     public double predictedError = Double.NaN, judgedIn = Double.NaN;
     public boolean open;
     public int holds, committed, starved;
@@ -55,6 +59,8 @@ public final class FeedGate {
         committed = balls;
         if (!wanted || !(target > 0)) {
             close(now, balls);
+            heldSince = Double.NaN;
+            forcedUntil = Double.NEGATIVE_INFINITY;
             predictedError = Double.NaN;
             return false;
         }
@@ -62,6 +68,15 @@ public final class FeedGate {
         predictedError = predictor.speedIn(judgedIn, hits, balls) - target;
         boolean stay = predictedError >= -(below - stayMargin) && predictedError <= above - stayMargin;
         boolean enter = predictedError >= -(below - enterMargin) && predictedError <= above - enterMargin;
+        if (open) heldSince = Double.NaN;
+        else if (Double.isNaN(heldSince)) heldSince = now;
+        else if (now - heldSince >= maxHold && !enter) {
+            enter = true;
+            forced++;
+            //long enough for that one ball to get past the blocker
+            forcedUntil = now + firstContact - commit + firstGuard;
+        }
+        if (now < forcedUntil) stay = true;
         if (open && !stay) {
             close(now, balls);
             holds++;
@@ -95,5 +110,7 @@ public final class FeedGate {
         last = pressStart = openedAt = Double.NaN;
         wasWanted = false;
         pendingCount = committed = 0;
+        heldSince = Double.NaN;
+        forcedUntil = Double.NEGATIVE_INFINITY;
     }
 }

@@ -236,3 +236,8 @@ Mechanism changes that left WIPTest as it was, and why (CONTEXT.md duty 1; conte
 - 2026-12-12
 - files: BlueTwoTipGardenConstants.java, DrivetrainConstants.java, RedTwoTipGardenConstants.java
 - why WIPTest still matches: auto-only lane change (straight lines) + SoftPoseLocalizer in createFollower: WIPTest uses the same follower, no mechanism change
+
+## 5e25ce7ff705
+- 2026-12-21
+- files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, Dropdown.java, FIArm.java, FeedGate.java, FieldConstants.java, Flywheel.java, FlywheelConstants.java, INTAKE.md, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretRoute.java, TurretSafety.java
+- why WIPTest still matches: live CAD read 12-21 found no mechanism change; only DriveController/DriveAutotuneEngine/drive hold gains changed since the last review and WIPTest drives with RobotCentricDrive, no hold

@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.Systems.Turret.TurretBase;
 import org.firstinspires.ftc.teamcode.Utility.BetterGamepad;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
 import org.firstinspires.ftc.teamcode.Utility.Subsystem;
+import org.firstinspires.ftc.teamcode.Utility.HubRecovery;
 
 public class Blocker extends Subsystem {
 
@@ -46,11 +47,13 @@ public class Blocker extends Subsystem {
     }
 
     private BlockerState state;
+    private int resets = HubRecovery.count;
 
     public void setState(BlockerState state) {
 
-        if (this.state == state) return;
+        if (this.state == state && resets == HubRecovery.count) return;
 
+        resets = HubRecovery.count;
         this.state = state;
 
         if (isSubsystem) {
@@ -119,7 +122,10 @@ public class Blocker extends Subsystem {
         }
         if (pressedSince != pressedSince) pressedSince = now;
         if (state == BlockerState.CLEAR || isAimReady()) return true;
-        return now - pressedSince >= TurretConstants.TURRET_AIM_GATE_MAX_WAIT_SECONDS;
+        double waited = now - pressedSince;
+        if (turret.isEncoderFrozen() || waited >= TurretConstants.TURRET_AIM_GATE_GIVE_UP_SECONDS) return true;
+        //2-6 deg off fed at 0.4 s in most LM3 presses, some 15-70 deg off: past MAX_ERROR it can't go in, keep waiting
+        return waited >= TurretConstants.TURRET_AIM_GATE_MAX_WAIT_SECONDS && !turret.aimBlocked && Math.abs(turret.getAimErrorDegrees()) <= TurretConstants.TURRET_AIM_GATE_MAX_ERROR_DEGREES;
     }
 
     public boolean isFlywheelReady() {
@@ -139,7 +145,9 @@ public class Blocker extends Subsystem {
 
         boolean pressed = controller1.right_trigger(GeneralConstants.TRIGGER_THRESHOLD);
         boolean shoot = aimGate(pressed, Clock.seconds());
-        if (feedGateOn && flywheel != null) {
+        //no speed reading: the prediction is meaningless and would hold every ball
+        if (feedGateOn && flywheel != null && !flywheel.isEncoderDead()) {
+            feedGate.maxHold = FlywheelConstants.FEED_GATE_MAX_HOLD_SECONDS;
             feedGate.commit = FlywheelConstants.FEED_GATE_COMMIT;
             feedGate.early = FlywheelConstants.FEED_GATE_EARLY;
             shoot = feedGate.update(Clock.seconds(), shoot, flywheel.getTargetVelocity(), predictor, flywheel.expectedContact, flywheel.firstContactSeconds, flywheel.ballIntervalSeconds, flywheel.windowBelow, flywheel.windowAbove);

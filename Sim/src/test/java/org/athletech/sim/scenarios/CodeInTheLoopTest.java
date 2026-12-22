@@ -1,5 +1,6 @@
 package org.athletech.sim.scenarios;
 
+import org.athletech.sim.config.MeasuredPlant;
 import org.athletech.sim.config.ProfileDb;
 import org.athletech.sim.config.RobotParams;
 import org.athletech.sim.robot.CrServoTurret;
@@ -31,6 +32,7 @@ public class CodeInTheLoopTest {
 
         dir = Files.createTempDirectory("code-loop-test");
         db = ProfileDb.open(dir.resolve("p.db"));
+        MeasuredPlant.writeTo(db, false);
         db.fillExamples();
         ctx = new SimContext(db, dir, false, false, 1, 10, new PrintStream(new ByteArrayOutputStream()), "test");
         ctx.args = new Args(new String[] {"--loop-ms", "15"});

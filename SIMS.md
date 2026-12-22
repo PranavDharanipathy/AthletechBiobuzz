@@ -7,7 +7,7 @@ What the sims know, where that knowledge comes from, and how to keep them honest
 
 - **Physics + predictions** (`Sim/src/main/.../physics`, `robot`, `predict`): drive, launcher, ball flight, battery, odometry,
   loop timing, static/disconnects. Read numbers from `Sim/data/robot_profile.db` (source-ranked: measured > manual > sim >
-  placeholder; never `--force`).
+  placeholder; never `--force` except for `import-plant` replacing the old robot's measurements).
 - **Code in the loop**: TeamCode's own pure-Java classes (list in `Sim/build.gradle.kts` `copyTeamCodeSources`) run on
   `SimClock` against sim hardware (`robotcode/`). This is the one that tests our code. A class added to that list must not call
   hardware beyond `Sim/src/ftcStubs`.
@@ -16,8 +16,21 @@ What the sims know, where that knowledge comes from, and how to keep them honest
   - flywheel/shots: `FlywheelBurstTest`, `FlywheelAgentTest`, `FlywheelVelocityModelTest`, `ShotSolverTest`,
     `LauncherCapabilityTest`, `HyperTuningTest`;
   - drive: `DriveCodeTest`; general: `CodeInTheLoopTest`, `PhysicsTest`, `PredictTest`, `ProfileDbTest`, `UndeterminablesTest`.
-  - Known failing (pre-existing, not regressions): `FlywheelBurstTest.oldSystemMissesLikeTheVideo`,
-    `TurretControllerTest.deadEncoderIsCaught`. Any other failure is yours.
+  - Nothing is known failing (2026-12-21). Any failure is yours.
+
+## The robot in the Sim is sudoxE as measured
+
+`Sim/data/sudoxe_plant.properties` holds every plant number with the runs it came from: wheel, balls, battery, loops, turret, drive delay, and the frame,
+drivetrain, mass, inertia and launcher from CAD (`cad.` keys, profile `manual`; `db.` = measured). Nothing else
+may hold one (`MeasuredPlant.get`). `Config.geeg()` in the flywheel tests is the old robot, only for replays of its own video. `SimPlantSyncTest` fails if
+the plant, the robot code's models and the profile DB drift apart.
+
+**What the Sim still doesn't run** (so a green suite says nothing about them): `Shooter`, `Blocker`, `TurretBase`, `Intake*`, `Dropdown`, `FIArm`,
+`Drivetrain`, `SoftPoseLocalizer`, `PoseGuard`, `HubRecovery`, `AutoHandoff`, the Pedro follower, `AthletechRobot`, the autos and the TeleOps. Their pure parts are run: `PoseFilter`,
+`WallFix`, `TurretSafety`, `TurretRoute`, `FeedGate`, `Flywheel`, `DriveController`.
+
+**Still not measured on sudoxE** (guesses or CAD): drive motor model (needs a Drivetrain Autotuner run), weight on a scale, battery resistance from V and I
+read together, the FIArm's drag on the turret, launch angle and spin.
 
 ## Where models come from (reality in)
 
@@ -25,11 +38,11 @@ What the sims know, where that knowledge comes from, and how to keep them honest
 |---|---|---|
 | flywheel plant (accel/V, coast, lag, kv, balls) | robot logs, Agent Tuner identify | `flywheel_fit.py fit` -> `tuning-data/flywheel-fit/plant.properties` |
 | distance -> speed table | geeg's table + CAD exit heights + ball flight + where it scored | `flywheel_table.py table` (docs/FLYWHEEL_TABLE.md) |
-| turret plant | turret logs, Turret Autotuner | `turret_fit.py fit/export`, `profile import-autotune`; the tests' `TurretPlants` = sudoxE's 2026-12-10 autotune (speed/accel/coast still the old robot's, in degrees) |
+| turret plant | turret logs, Turret Autotuner | `turret_fit.py fit/export`, `profile import-autotune`; the tests' `TurretPlants` reads sudoxe_plant.properties |
 | shot window | field figures + video marks | `field_geometry.py`, `shot_video.py` |
 | robot build numbers | CAD / measured | profile `manual` / `measured` entries |
 
-The old robot's logs (2028-05-xx) are still the flywheel/turret data: sudoxE has none yet. Say so when quoting a sim number.
+sudoxE's logs start 2028-06-09; 2028-05-xx are geeg's. Say which when quoting a number.
 
 ## Rules
 - A mechanical change (wheel count, inertia, gearing, motor) invalidates the plant a sim was fitted on: record it in REALITY.md

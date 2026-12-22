@@ -24,7 +24,14 @@ public class ShooterConstants {
     public static double RELOCALIZE_STILL_INCHES_PER_SECOND = 2, RELOCALIZE_STILL_DEGREES_PER_SECOND = 5, RELOCALIZE_WAIT_SECONDS = 1;
 
     //from the Turret Autotuner's CALIBRATE (build pull); 44.44 = 4000 CPR x 4 encoder turns / 360 until it has run
-    public static double TURRET_TICKS_PER_DEGREE = TunedConstants.TURRET_TICKS_PER_DEGREE;
+    public static double TURRET_TICKS_PER_DEGREE = geared(TunedConstants.TURRET_TICKS_PER_DEGREE);
+
+    //the teeth are exact, the calibration is by eye: within 2% of the gears it is the gears (44.8 pointed 1.6 deg off at 200)
+    private static double geared(double calibrated) {
+
+        double gears = 4000 * 4 / 360.0;
+        return Math.abs(calibrated / gears - 1) <= 0.02 ? gears : calibrated;
+    }
 
     public static double GOAL_NUDGE_INCHES = 1;
 

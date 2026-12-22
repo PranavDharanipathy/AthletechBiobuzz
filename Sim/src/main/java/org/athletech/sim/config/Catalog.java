@@ -386,6 +386,7 @@ public final class Catalog {
         p.add(in("drive.encoder_ticks_per_rev", "ticks", false, "Encoder counts per motor output-shaft revolution (needed to turn HardwareMonitor velocity into m/s).", 1, 100000, 537.7));
         p.add(new Param("drive.motor_names", "text", Role.INPUT, false, "Comma-separated drive motor names in the robot configuration (used by profile import-monitor), e.g. leftFront,rightFront,leftBack,rightBack.", NA, NA, null, null));
         p.add(in("drive.path_overhead_factor", "ratio", true, "Real path-following time divided by the physics-limited time from the sims (>= 1). Measure: time a real path / sim prediction.", 1, 5, 1.3));
+        p.add(meas("drive.command_delay_s", "s", false, "From a drive motor command to the pose moving.", 0, 0.5, null));
         p.add(der("drive.max_speed_mps", "m/s", true, "Top forward speed on a full battery."));
         p.add(der("drive.max_strafe_speed_mps", "m/s", true, "Top sideways speed on a full battery."));
         p.add(der("drive.max_turn_rate_dps", "deg/s", true, "Top turning rate on a full battery."));
@@ -484,6 +485,7 @@ public final class Catalog {
         p.add(in("localization.gyro_bias_std_dps", "deg/s", true, "1-sigma gyro bias left after calibration.", 0, 1, 0.005));
         p.add(in("localization.gyro_noise_deg_per_sqrt_s", "deg/sqrt(s)", false, "Gyro random walk.", 0, 1, 0.02));
         p.add(in("localization.gyro_scale_std", "fraction", false, "1-sigma gyro scale error (heading error per degree turned).", 0, 0.1, 0.002));
+        p.add(in("localization.pod_leak_std", "fraction", false, "1-sigma share of forward travel an odometry pod reads as sideways travel (and back) because it sits a little off square. tools/pod_skew.py.", 0, 0.1, null));
         p.add(in("localization.vision_std_m", "m", false, "1-sigma position error of an AprilTag relocalization. Empty = no vision correction.", 0, 1, null));
         p.add(in("localization.vision_interval_s", "s", false, "Typical time between vision relocalizations.", 0.1, 200, null));
         p.add(der("localization.position_error_after_match_m", "m", false, "RMS position error at the end of a full match of driving."));

@@ -82,8 +82,9 @@ public final class RedTwoTipGarden extends NextOpMode {
                 robot.drive.creep(0, -GARDEN_SIDE_INCHES_PER_SECOND, GARDEN_SIDE_MAX_INCHES, CREEP_MAX_SECONDS),
                 waitMs(GARDEN_DWELL_SECONDS * 1000),
                 //GARDEN 4 from against the wall beside the FLOWER (away from the goal)
-                robot.drive.follow(toWallFromGarden),
+                robot.drive.follow(toWallFromGarden, LANE_TIMEOUT_SECONDS),
                 robot.drive.creep(GARDEN_CREEP_INCHES_PER_SECOND, WALL_CREEP_MAX_INCHES, CREEP_MAX_SECONDS),
+                robot.drive.fixAtWall(),
                 robot.shootHere(SHOT_FEED_SECONDS),
                 robot.drive.follow(wallToStage),
                 robot.intake.run(),
@@ -99,6 +100,7 @@ public final class RedTwoTipGarden extends NextOpMode {
                 waitMs(FIARM_SETTLE_SECONDS * 1000),
                 robot.drive.follow(toWallShot),
                 robot.drive.creep(GARDEN_CREEP_INCHES_PER_SECOND, WALL_CREEP_MAX_INCHES, CREEP_MAX_SECONDS),
+                robot.drive.fixAtWall(),
                 robot.shootHereLeaving(FLOWER_SHOOT_SECONDS, PARK_RESERVE_SECONDS),
                 //the first CELL is up again now: the alliance FLOWER's 4 start tip 3 in TELEOP, if there's time to fetch them and still PARK
                 conditional(() -> robot.secondsLeft() >= ALLIANCE_FLOWER_NEEDS_SECONDS,

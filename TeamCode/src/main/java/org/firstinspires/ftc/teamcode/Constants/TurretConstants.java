@@ -40,7 +40,7 @@ public class TurretConstants {
     //flips); hand-over stays 2.5 deg (8 settled 0.05 s faster but lurched 12-16 deg on a 15% slippier turret, TurretBatteryTest)
     public static boolean TURRET_PULSE_ENABLED = true;
     public static double TURRET_PULSE_ZONE_DEGREES = TunedConstants.TURRET_PULSE_ZONE_DEGREES, TURRET_PULSE_AIM_RATE_DEGREES_PER_SECOND = 6, TURRET_PULSE_STILL_DEGREES_PER_SECOND = 4, TURRET_PULSE_ENTER_DEGREES_PER_SECOND = 30;
-    public static double TURRET_PULSE_OVER_BREAKAWAY_VOLTS = TunedConstants.TURRET_PULSE_OVER_BREAKAWAY_VOLTS, TURRET_PULSE_SECONDS = 0.07, TURRET_PULSE_MIN_SECONDS = 0.03, TURRET_PULSE_MAX_SECONDS = 0.15;
+    public static double TURRET_PULSE_OVER_BREAKAWAY_VOLTS = TunedConstants.TURRET_PULSE_OVER_BREAKAWAY_VOLTS, TURRET_PULSE_SECONDS = 0.07, TURRET_PULSE_MIN_SECONDS = 0.03, TURRET_PULSE_MAX_SECONDS = 0.15, TURRET_PULSE_LONGEST_SECONDS = 0.24, TURRET_PULSE_NEAR_END_SECONDS = 0.08;
     public static double TURRET_PULSE_WAIT_SECONDS = TunedConstants.TURRET_PULSE_WAIT_SECONDS;
     public static int TURRET_PULSE_DEAD_ENCODER_PUSHES = 8;
     //step 0.03 -> 0.06: a pulse hold 2-4 deg short near -150 never learned enough in an auto shot's 2.5 s (2028-06-11)
@@ -59,11 +59,11 @@ public class TurretConstants {
     public static boolean TURRET_STICK_LEAD = true, TURRET_STICK_LEAD_KEEPS_RATE_LEAD = false;
     public static double TURRET_STICK_LEAD_SECONDS = 0.1, TURRET_STICK_FULL_SPIN_DEGREES_PER_SECOND = 340, TURRET_STICK_SPIN_TAU_SECONDS = 0.13, TURRET_STICK_SPIN_DELAY_SECONDS = 0.06;
     public static boolean TURRET_AIM_GATE_ENABLED = true;
-    public static double TURRET_AIM_GATE_ENTER_DEGREES = 1.0, TURRET_AIM_GATE_HOLD_DEGREES = 2.0;
+    public static double TURRET_AIM_GATE_ENTER_DEGREES = 1.5, TURRET_AIM_GATE_HOLD_DEGREES = 2.0;
     public static double TURRET_AIM_GATE_DWELL = 0.06;
     public static double TURRET_AIM_GATE_SMOOTHING = 0.05;
     //TeleOp: the longest a trigger press waits for the turret before feeding anyway
-    public static double TURRET_AIM_GATE_MAX_WAIT_SECONDS = 0.4;
+    public static double TURRET_AIM_GATE_MAX_WAIT_SECONDS = 0.4, TURRET_AIM_GATE_MAX_ERROR_DEGREES = 4, TURRET_AIM_GATE_GIVE_UP_SECONDS = 1.2;
 
     //ELC Encoder V2 quadrature on a motor port, on the 18T shaft (4 turns a turret turn)
     public static double TURRET_ENCODER_TICKS_PER_REV = 4000;

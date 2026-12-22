@@ -143,6 +143,7 @@ Mecanum drivetrain build, motors, traction, and the resulting speed/acceleration
 | parameter | `drive.encoder_ticks_per_rev` | ticks | input |  | Encoder counts per motor output-shaft revolution (needed to turn HardwareMonitor velocity into m/s). |
 | parameter | `drive.motor_names` | text | input |  | Comma-separated drive motor names in the robot configuration (used by profile import-monitor), e.g. leftFront,rightFront,leftBack,rightBack. |
 | parameter | `drive.path_overhead_factor` | ratio | input | yes | Real path-following time divided by the physics-limited time from the sims (>= 1). Measure: time a real path / sim prediction. |
+| parameter | `drive.command_delay_s` | s | measured |  | From a drive motor command to the pose moving. |
 | parameter | `drive.max_speed_mps` | m/s | derived | yes | Top forward speed on a full battery. |
 | parameter | `drive.max_strafe_speed_mps` | m/s | derived | yes | Top sideways speed on a full battery. |
 | parameter | `drive.max_turn_rate_dps` | deg/s | derived | yes | Top turning rate on a full battery. |
@@ -349,6 +350,7 @@ How the robot's believed position drifts from the truth.
 | parameter | `localization.gyro_bias_std_dps` | deg/s | input | yes | 1-sigma gyro bias left after calibration. |
 | parameter | `localization.gyro_noise_deg_per_sqrt_s` | deg/sqrt(s) | input |  | Gyro random walk. |
 | parameter | `localization.gyro_scale_std` | fraction | input |  | 1-sigma gyro scale error (heading error per degree turned). |
+| parameter | `localization.pod_leak_std` | fraction | input |  | 1-sigma share of forward travel an odometry pod reads as sideways travel (and back) because it sits a little off square. tools/pod_skew.py. |
 | parameter | `localization.vision_std_m` | m | input |  | 1-sigma position error of an AprilTag relocalization. Empty = no vision correction. |
 | parameter | `localization.vision_interval_s` | s | input |  | Typical time between vision relocalizations. |
 | parameter | `localization.position_error_after_match_m` | m | derived |  | RMS position error at the end of a full match of driving. |

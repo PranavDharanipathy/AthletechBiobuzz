@@ -254,7 +254,7 @@ public final class RobotParams {
         double noise = opt("localization.gyro_noise_deg_per_sqrt_s", 0), gscale = opt("localization.gyro_scale_std", 0);
         double vis = opt("localization.vision_std_m", Double.NaN), visT = opt("localization.vision_interval_s", Double.NaN);
         if (anyNaN(scale, slip, bias)) return null;
-        return new OdometryErrorModel.Params(scale, slip, bias, noise, gscale, vis, Double.isNaN(visT) ? 0 : visT);
+        return new OdometryErrorModel.Params(scale, slip, bias, noise, gscale, vis, Double.isNaN(visT) ? 0 : visT, opt("localization.pod_leak_std", 0));
     }
 
     private static boolean anyNaN(double... v) {

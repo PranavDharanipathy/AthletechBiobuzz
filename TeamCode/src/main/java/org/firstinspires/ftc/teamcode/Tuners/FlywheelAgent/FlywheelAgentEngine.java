@@ -397,12 +397,24 @@ public final class FlywheelAgentEngine {
         return bestCost - Math.max(0.03 * bestCost, 1.5 * (trialNoise == trialNoise ? trialNoise : 0));
     }
 
+    private double tuneSpeed = Double.NaN, tuneSpeedAt;
+
+    private double tuneError(double now, double speed, double target) {
+
+        double dt = now - tuneSpeedAt;
+        tuneSpeedAt = now;
+        if (!(dt > 0 && dt < 0.5) || Double.isNaN(tuneSpeed)) tuneSpeed = speed;
+        else tuneSpeed += (speed - tuneSpeed) * dt / (0.08 + dt);
+        return tuneSpeed - target;
+    }
+
     private void tune(double now, double t) {
 
         if (t < TRIAL_SECONDS) {
             double target = trialTarget(t);
             hold(target, false);
-            double e = flywheel.getCurrentVelocity() - target;
+            //the hub reads in 20 ticks/s steps: one late step used to add ~1 s of "settle", so no gain change ever beat the noise
+            double e = tuneError(now, flywheel.getCurrentVelocity(), target);
             if (t >= 1.2 && t < 3.0) {
                 trialStats[0] = Math.max(trialStats[0], e);
                 if (Math.abs(e) > 15) trialStats[1] = t - 1.2;

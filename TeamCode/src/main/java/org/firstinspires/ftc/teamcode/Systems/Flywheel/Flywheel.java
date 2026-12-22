@@ -102,6 +102,8 @@ public final class Flywheel {
     public double boost = 0;
     public int shotsSeen = 0;
     public double preKickVolts = FlywheelConstants.FLYWHEEL_PRE_KICK_VOLTS, preKickLead = FlywheelConstants.FLYWHEEL_PRE_KICK_LEAD, preKickHold = FlywheelConstants.FLYWHEEL_PRE_KICK_HOLD;
+    //later than this the balls weren't at the blocker yet when it opened (both triggers pressed at once): not the feed's own delay
+    private static final double FIRST_BALL_LATEST = 0.7;
     public double firstContactSeconds = FlywheelConstants.FLYWHEEL_FIRST_CONTACT_SECONDS, ballIntervalSeconds = FlywheelConstants.FLYWHEEL_BALL_INTERVAL_SECONDS;
     public double expectedContact = Double.NaN;
     private double feedStart = Double.NaN, lastContact = Double.NaN;
@@ -313,7 +315,7 @@ public final class Flywheel {
             double at = contact ? observer.contactTime : now;
             if (ball && (burstContacts == 0 || at - lastContact > 0.08)) {
                 if (burstContacts == 0) {
-                    if (cleanStart) firstContactSeconds += 0.3 * (MathUtil.clamp(at - feedStart, 0.05, 1.5) - firstContactSeconds);
+                    if (cleanStart && at - feedStart <= FIRST_BALL_LATEST) firstContactSeconds += 0.3 * (MathUtil.clamp(at - feedStart, 0.05, 1.5) - firstContactSeconds);
                 }
                 else ballIntervalSeconds += 0.3 * (MathUtil.clamp(at - lastContact, 0.08, 1.5) - ballIntervalSeconds);
                 burstContacts++;

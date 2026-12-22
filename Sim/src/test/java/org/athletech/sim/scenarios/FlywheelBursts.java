@@ -1,5 +1,6 @@
 package org.athletech.sim.scenarios;
 
+import org.athletech.sim.config.MeasuredPlant;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -26,13 +27,13 @@ final class FlywheelBursts {
         boolean observer = true, gate;
         long seed = 1;
         double seconds = 300, burstsEvery = 6, balls = 3;
-        //the real wheel, which the code's model may not match
-        double accel = 165, kv = 0.00475, ks = 0.42, coast = 0.7, readAgeMax = 0.012, rInternal = 0.035, rMotor = 0.3;
-        double startVolts = 13.3, endVolts = 11.0, startLoad = -0.2, endLoad = -0.7, driveAmps = 25, drivePerSecond = 0.5;
-        double ballDrop = 95, ballDropSpread = 15, ballSeconds = 0.025;
+        //sudoxE as measured (Sim/data/sudoxe_plant.properties), which the code's model may not match
+        double accel = MeasuredPlant.get("fly.accel"), kv = MeasuredPlant.get("fly.kv"), ks = MeasuredPlant.get("fly.ks"), coast = MeasuredPlant.get("fly.coast"), readAgeMax = MeasuredPlant.get("fly.readAgeMax"), rInternal = MeasuredPlant.get("fly.rInternal"), rMotor = MeasuredPlant.get("fly.rMotor");
+        double startVolts = MeasuredPlant.get("fly.startVolts"), endVolts = MeasuredPlant.get("fly.endVolts"), startLoad = MeasuredPlant.get("fly.startLoad"), endLoad = MeasuredPlant.get("fly.endLoad"), driveAmps = MeasuredPlant.get("fly.driveAmps"), drivePerSecond = 0.5;
+        double ballDrop = MeasuredPlant.get("fly.ballDrop"), ballDropSpread = MeasuredPlant.get("fly.ballDropSpread"), ballSeconds = 0.025;
         double contactSeconds = org.firstinspires.ftc.teamcode.Constants.FlywheelConstants.FLYWHEEL_CONTACT_SECONDS;
-        double firstContact = 0.24, interval = 0.30, intervalSpread = 0.03, commit = 0.10;
-        double loopMedian = 0.034, loopSpread = 0.35;
+        double firstContact = MeasuredPlant.get("fly.firstContact"), interval = MeasuredPlant.get("fly.interval"), intervalSpread = MeasuredPlant.get("fly.intervalSpread"), commit = 0.10;
+        double loopMedian = MeasuredPlant.get("loop.median"), loopSpread = MeasuredPlant.get("loop.spread");
         //the CELL's room under / over the aim-point speed at exit gain 0.6 (docs/FIELD.md: 0.3-1 all fit the 2028-05-15 video)
         double below = 39, above = 28, windowSpread = 0.15;
         //the table's speed - the speed that hits the aim point; each ball's own exit difference, as wheel speed
@@ -41,10 +42,36 @@ final class FlywheelBursts {
         double settle = 1.5;
         boolean trace;
 
-        //the wheel, balls, battery and loops the robot logs show (tools/flywheel_fit.py); the defaults above where there's no fit
-        static Config fitted() {
+        //the OLD robot (geeg, 2028-05): only for the replays of its own video
+        static Config geeg() {
 
             Config c = new Config();
+            c.accel = 165;
+            c.kv = 0.00475;
+            c.ks = 0.42;
+            c.coast = 0.7;
+            c.readAgeMax = 0.012;
+            c.rInternal = 0.035;
+            c.rMotor = 0.3;
+            c.startVolts = 13.3;
+            c.endVolts = 11.0;
+            c.startLoad = -0.2;
+            c.endLoad = -0.7;
+            c.driveAmps = 25;
+            c.ballDrop = 95;
+            c.ballDropSpread = 15;
+            c.firstContact = 0.24;
+            c.interval = 0.30;
+            c.intervalSpread = 0.03;
+            c.loopMedian = 0.034;
+            c.loopSpread = 0.35;
+            return c;
+        }
+
+        //geeg with the balls, battery and loops its logs show (tools/flywheel_fit.py)
+        static Config fitted() {
+
+            Config c = geeg();
             java.io.File file = new java.io.File("../tuning-data/flywheel-fit/plant.properties");
             if (!file.isFile()) file = new java.io.File("tuning-data/flywheel-fit/plant.properties");
             if (!file.isFile()) return c;

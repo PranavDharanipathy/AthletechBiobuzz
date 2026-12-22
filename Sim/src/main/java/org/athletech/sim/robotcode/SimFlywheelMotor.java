@@ -65,7 +65,8 @@ public final class SimFlywheelMotor implements DcMotorEx {
         }
         double span = ringTime[newest] - ringTime[oldest];
         if (span <= 0) return 0;
-        return sign() * Math.round((ringTicks[newest] - ringTicks[oldest]) / span);
+        //the hub counts whole ticks: 20 ticks/s a step over 50 ms
+        return sign() * Math.round((Math.floor(ringTicks[newest]) - Math.floor(ringTicks[oldest])) / span);
     }
 
     @Override

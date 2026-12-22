@@ -77,6 +77,7 @@ public class TurretTuning {
 
         double apply(double now, double volts, double position) {
 
+            safety.learnedFriction = controller != null ? controller.frictionTrim : 0;
             volts = safety.apply(now, volts, position, controller != null ? controller.pulsesWithoutCounts : 0);
             frozen = safety.frozen;
             counted = safety.counted;

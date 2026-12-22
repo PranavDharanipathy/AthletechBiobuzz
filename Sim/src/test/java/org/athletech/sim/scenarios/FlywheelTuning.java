@@ -56,8 +56,8 @@ public class FlywheelTuning {
 
     static Result run(int scenario, double[] knobs, boolean gate, double seconds, long seed, double interval) {
 
-        //FLYWHEEL_PLANT=default: the Sim's own guess at the balls (95 +- 15, 0.30 s apart) instead of the logs'
-        Config c = "default".equals(System.getenv("FLYWHEEL_PLANT")) ? new Config() : Config.fitted();
+        //sudoxE; FLYWHEEL_PLANT=geeg: the old robot
+        Config c = "geeg".equals(System.getenv("FLYWHEEL_PLANT")) ? Config.fitted() : new Config();
         c.observer = true;
         c.gate = gate;
         c.seconds = seconds;

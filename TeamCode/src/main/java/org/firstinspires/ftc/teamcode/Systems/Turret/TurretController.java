@@ -195,7 +195,7 @@ public class TurretController {
                 if (moved <= pulseNoise) pulseLength *= 1.25;
                 else if (overshot) pulseLength *= 0.75;
                 else if (moved < 0.5 * pulseError) pulseLength *= clamp(Math.sqrt(pulseError / moved), 1.1, 2);
-                pulseLength = clamp(pulseLength, pulseMin, pulseMax * clamp(pulseError / pulseScale, 1, TurretConstants.TURRET_PULSE_MAX_SCALE));
+                pulseLength = clamp(pulseLength, pulseMin, longest(pulseError));
                 pulsed = false;
             }
             if (magnitude > frictionDeadband) {
@@ -204,7 +204,7 @@ public class TurretController {
                 pulseSign = Math.signum(error);
                 pulseError = magnitude;
                 boolean outwardNearEnd = pulseSign > 0 ? travelMax - position < pulseZone : position - travelMin < pulseZone;
-                pulseUntil = clock + (outwardNearEnd ? pulseMin : Math.min(pulseLength, pulseMax * clamp(magnitude / pulseScale, 1, TurretConstants.TURRET_PULSE_MAX_SCALE)));
+                pulseUntil = clock + Math.min(pulseLength, outwardNearEnd ? Math.max(pulseMin, TurretConstants.TURRET_PULSE_NEAR_END_SECONDS) : longest(magnitude));
             }
         }
         pulsing = true;
@@ -218,6 +218,14 @@ public class TurretController {
         prevError = error;
         first = false;
         return s;
+    }
+
+    //a push hard enough for the dead-encoder cutoff to count must end before it trips: 0.6 s ones on a sticky turret were cut as jams
+    private double longest(double error) {
+
+        double scale = clamp(error / pulseScale, 1, TurretConstants.TURRET_PULSE_MAX_SCALE), length = pulseMax * scale;
+        if (pulseOverBreakaway * scale < TurretConstants.TURRET_FROZEN_ENCODER_OVER_BREAKAWAY_VOLTS) return length;
+        return Math.min(length, Math.max(pulseMax, TurretConstants.TURRET_PULSE_LONGEST_SECONDS));
     }
 
     private void endPulses() {

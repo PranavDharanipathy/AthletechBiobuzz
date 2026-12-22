@@ -50,7 +50,7 @@ public final class FlywheelCodeScenario {
         s.energyLoss = rp.opt("launcher.pollen.energy_loss_factor", 1.6);
         s.feedInterval = rp.req("launcher.feed_interval_s");
         s.balls = (int) Math.max(1, Math.round(rp.opt("robot.max_pollen_held", 4)));
-        s.velocityWindow = 1 / rp.opt("launcher.hub_velocity_hz", 50);
+        s.velocityWindow = 0.05; //the hub counts ticks over 50 ms
         s.ticksPerRev = FlywheelConstants.FLYWHEEL_TICKS_PER_REV;
         rp.requireAll();
         s.physics = new Flywheel.Params(moi, dia / 2, gear, (int) Math.round(count), MotorSpec.fromRpm(t, is, w, i0, v), friction, 0, true);

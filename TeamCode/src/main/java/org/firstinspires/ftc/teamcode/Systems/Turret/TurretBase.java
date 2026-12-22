@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 import org.firstinspires.ftc.teamcode.Utility.MathUtil;
 import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
 import org.firstinspires.ftc.teamcode.Utility.VoltageCompensator;
+import org.firstinspires.ftc.teamcode.Utility.HubRecovery;
 
 public class TurretBase {
 
@@ -109,7 +110,10 @@ public class TurretBase {
     }
 
     private double absoluteHomeDegrees = Double.NaN;
-    private int lastRaw = Integer.MIN_VALUE, hubResets;
+    private int lastRaw = Integer.MIN_VALUE, hubResets, rawBeforeReset = Integer.MIN_VALUE, offsetBeforeReset;
+    private double resetAt;
+    //the aim is past an end of the travel or swinging round: clamped, so its error says nothing (Shooter sets it)
+    public boolean aimBlocked;
 
     public int getHubResets() {
         return hubResets;
@@ -262,6 +266,7 @@ public class TurretBase {
         v = controller.v - (controller.p + controller.i + controller.d) / controller.gain;
 
         int auto = safety.autoRearms;
+        safety.learnedFriction = controller.frictionTrim;
         volts = safety.apply(MathUtil.millisecondsToSeconds(currTime), volts, currentPosition, controller.pulsesWithoutCounts);
         if (safety.justWoke) controller.reset();
         if (safety.autoRearms != auto) {
@@ -312,12 +317,27 @@ public class TurretBase {
         int raw = encoder.getRawPosition();
         //a brownout resets the hub: after a loop stall its count reads ~0 (2028-06-11 01:07 / 01:12: +114 / +122 deg -> exactly 0 after
         //a 0.3-0.6 s freeze, the flywheel to 0 with it). The turret didn't move in that stall: keep its angle
-        if (lastRaw != Integer.MIN_VALUE && dt > TurretConstants.TURRET_HUB_RESET_GAP_MS && Math.abs(raw) <= 2 && Math.abs(lastRaw) > 50) {
+        //the turret may be moving as it comes back, and a single 0 read (cable) is undone once the old count is back
+        double tpd = ShooterConstants.TURRET_TICKS_PER_DEGREE;
+        boolean zeroed = lastRaw != Integer.MIN_VALUE && Math.abs(raw) <= 2 && Math.abs(lastRaw) > 50;
+        boolean jumpedToZero = lastRaw != Integer.MIN_VALUE && Math.abs(raw) <= 5 * tpd && Math.abs(raw - lastRaw) > (dt > TurretConstants.TURRET_HUB_RESET_GAP_MS ? 50 : 30) * tpd;
+        if (rawBeforeReset != Integer.MIN_VALUE && currTime - resetAt < 500 && Math.abs(raw - rawBeforeReset) < 20 * tpd && Math.abs(raw - lastRaw) > 20 * tpd) { //exact ok: our own 'none', not a reading
+            encoder.setOffset(offsetBeforeReset);
+            currentPosition = getCurrentPosition();
+            rawBeforeReset = Integer.MIN_VALUE;
+            safety.rebase();
+            Recorder.note("turret", "count came back: it was a bad read, not a reset", hubResets);
+        }
+        else if (zeroed && dt > TurretConstants.TURRET_HUB_RESET_GAP_MS || jumpedToZero) {
+            rawBeforeReset = lastRaw;
+            offsetBeforeReset = encoder.getOffset();
+            resetAt = currTime;
             encoder.setOffset(encoder.getOffset() + (int) Math.round(lastCurrentPosition - currentPosition));
             currentPosition = lastCurrentPosition;
             hubResets++;
             safety.rebase();
             Recorder.note("turret", "hub reset (count zeroed after a stall): kept the angle", hubResets);
+            if (dt > TurretConstants.TURRET_HUB_RESET_GAP_MS) HubRecovery.happened();
         }
         lastRaw = raw;
 
@@ -364,7 +384,7 @@ public class TurretBase {
     }
 
     public boolean isOnTarget() {
-        return aimReady;
+        return aimReady && !aimBlocked;
     }
 
     public double getErrorMagnitude() {

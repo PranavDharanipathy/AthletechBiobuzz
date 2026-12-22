@@ -78,6 +78,10 @@ DN = DEV_NOTES entry of that date. Old robot (geeg) logs: 2028-05-xx robot clock
 - **F33** [CAD] The undershooter spins the ball forward (topspin, Magnus down); `BallFlight` models backspin (lift up) and only the
   coming-down crossing, so `SHOT_*` stay 72 / 48.58 until it does both (fitted 69 / 54.69). SOTM off: matches don't use it.
 
+- **F38** [measured, 550 gaps] Balls come 0.14-0.19 s apart at any intake speed 900-2400, so slowing the intake doesn't space them; recovery needs ~0.3 s.
+- **F39** [sim on the measured wheel] Observer + gate still miss ~1 in 6 burst balls on sudoxE's wheel (accel 100/V); geeg's (165) missed ~0. The SHT can't
+  beat it (8/528 tuned, 9/544 not, with the gate at 0.55 s a ball). Fix is hardware (F12).
+- **F40** [sim] The Autotuner judged gains on 20 ticks/s reading steps: no gain ever beat the noise. Now a 0.08 s low-pass before judging. Robot: unverified.
 ## Worked / failed
 - Observer: sim misses 11/150 -> 0 (40/150 -> 0 in AGENTS framing), p95 46 -> 9, robust to every model mismatch the logs allow.
   Kept, ON. Robot: unverified.
@@ -89,24 +93,20 @@ DN = DEV_NOTES entry of that date. Old robot (geeg) logs: 2028-05-xx robot clock
   gains are model-sensitive; judge on robot.
 - Table: −23 cut (assumed exit gain 1) sat under every scoring ball: failed. Trust-bounded re-fit `[1442,1442,1452,1477,1512]`,
   modeled score 0.972 -> 0.989.
-
 ## Cost-benefit
 - Shot solve ~110 µs/loop desktop (~10× on Control Hub); v2 still-shot table 80 ms desktop at init.
 - Each voltage read is a hub transaction (1-2 ms): sample at 20 ms, tau 40 ms.
 - FeedGate: accuracy for rate (0.29 -> 0.39 s/ball). User wants max feed rate: spacing balls to 0.30 s (0.4% misses) rejected.
-
 ## Accuracy & precision
 - Old SHT video: ~17 misses / ~95 balls; first balls 8/41 (20%), later balls 5/7 (71%); 2nd balls +21..+42; one −101 short.
 - Window at exit gain 0.6: −39/+28 ticks/s (≈110 wide at gain 1). Video only pins the fast edge; old table +5..+15 over it.
 - With the 14 ticks/s scatter: still 4-5% misses (gain 0.6-1), 14% (gain 0.4).
 - 12-06 review of old logs: hold within 9 ticks/s; spin-up modeled 37 too slow; code's ball drop +16 too big.
-
 ## Superseded
 - Linear braking -> coast only (F1). 0.30 s / 95±15 balls -> 0.17 s / 70 (F4, F5). Table −23 -> −8; aim CELL middle -> top middle.
 - F13 "a line beats curves" (noisy hand points, LOO 16 vs cubic 30) -> F31: the shape comes from flight (dips ~42 in), cubic.
 - Gate/boost fixes dips -> can't touch balls past the blocker (F6). Loop-timed velocity -> overspeed (11-05). 10-21 energy banking: sim only.
 - IDENTIFY's ks (0.61) -> HOLDS fit (F36).
-
 ## Open questions & next experiments
 - 3-wheel flywheel: IDENTIFY accel/V, coast, ball drop, FEED, LEVEL. First: a wheel-only Autotuner run (HOLDS ks, volts shake).
 - FEED to the end (971, 728, ...): which feed spaces balls ~0.3 s, what burst time (F27: 1294 wasn't enough)?

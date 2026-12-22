@@ -11,6 +11,20 @@ Newest notes at the top.
 - flywheel agent + human tuner, wheel model, sim-vs-real review: `TeamCode/.../Tuners/FlywheelAgent/FLYWHEEL_AGENT.md`.
 - turret: `TeamCode/.../Systems/Turret/TURRET.md`. Cross-cutting: CONTEXT, ARCHITECTURE, FTC, SIMS, REALITY (root).
 
+**2026-12-21 (latest): whole-robot audit after LM3** ([REPORT](./tuning-data/match-reviews/USTXCEGDM3/REPORT.md)). Misses came from pose drift nothing corrected, shots fed before the
+turret arrived, and a one-motor wheel slower than the feed, not from gains. Decisions:
+- Pod skew is corrected in software (leaks 0.018 / 0.027), not by moving the pods: re-run `tools/pod_skew.py` if they're touched, and set both to 0 if re-mounted.
+- No absolute sensor on the robot (no Limelight in the config), so walls are the reference: gamepad 1 A, and automatic push-back through walls.
+- A stick release now drops the drive hold's integral: with the measured 0.12 s delay it rolled back.
+- Auto timeouts and slow loops no longer fault. Only a hung loop (1.5 s) or lost localization stops the routine.
+- `HubRecovery` re-runs the SDK's controller setup after a brownout. Unproven until a reset happens; `HubRecovery.enabled = false` turns it off.
+- Live Onshape read (same day): no mechanism changed since 12-11/12-12 and every ratio, travel and pod offset matches the code. The Sim's frame, mass and launcher now come from it (`cad.` keys in
+  `Sim/data/sudoxe_plant.properties`).
+- Drive hold (off by default): `DriveController` predicts 0.12 s ahead, pushes through friction toward the hold point and unwinds its integral 6x faster; damping 1.6, integral ratio 0.8 (best worst case
+  of 6 pairs over 40 Sim tuner seeds). Feeding the estimated shove straight back (disturbance observer) made sideways holds worse; not kept.
+- Drive autotuner: least-squares fit, accel/decel from 10-90% of peak, re-centers after braking, retries a failed hold trial once, burst 0.3 -> 0.2 s (one seed ran 67.6 in; now under 40 in on 40 seeds).
+- The Sim's burst claim of 1% misses holds for geeg's wheel only. On sudoxE's it is not reachable by tuning.
+
 **2026-12-06 PID review (no sudoxE logs yet):** the Sim says sudoxE's two motors double accel per volt and the old gains then
 oscillate (overshoot 130, hold 48 ticks/s rms). The structure isn't the problem yet; the numbers are the old robot's. Run the
 Flywheel Agent Tuner, then a Human Tuner session, then `flywheel_fit.py compare` before deciding on any controller change.

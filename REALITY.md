@@ -20,9 +20,12 @@ date, the same turn it goes into Constants** (CONTEXT.md duty 2).
 |---|---|---|
 | Drive directions | lf FORWARD, rf REVERSE, lb FORWARD, rb REVERSE | Pranav 2026-12-09 |
 | Field (official CAD am-5850, 12-11) | tiles ±70.58 in from the center = 141.17 in wall to wall; walls 1.42 in inside the code's 0/144 (`FIELD_WALL_INSET`); HIVE x 59.26 / 84.76 (code 59.25 / 84.75); CELL y depends on the HIVE arm's tilt | relocalization and the 6 autos' back-on-wall STARTs now include it (9.04 / 134.96, were 7.62 / 136.38) |
-| Robot outline (12-11 CAD) | frame front 7.63, back 7.62, sides 7.65 (outer plate; wheels 7.53) from the drive center; dropdown drawn up (rollers 7.88 ahead); Flower Bar 13.47 ahead | code: SIDE 7.65, FRONT 8.11 = Intake Dropdown plates with the dropdown DOWN (the CAD pose is the down dead point, 12-06 linkage read) |
+| Robot outline (12-11 CAD) | frame front 7.63, back 7.62, sides 7.65 (outer plate; wheels 7.41, re-read live 12-21) from the drive center; with the FIArm up its linkage is 0.18 past the left plate and its bar 0.26 past the right: **tape-measure, it may touch a side wall first**; dropdown drawn up (rollers 7.88 ahead); Flower Bar 13.47 ahead | code: SIDE 7.65, FRONT 8.11 = Intake Dropdown plates with the dropdown DOWN (the CAD pose is the down dead point, 12-06 linkage read) |
 | Pinpoint pods | xPodOffset −3.31, yPodOffset −6.55; x FORWARD, **y REVERSED** (12-11) | offsets CAD 12-06; y direction from logs: turns read 13.1 in/rad sideways = 2 × 6.55 (reversed), stick-right read as left. x direction right (turn leak < 1 in/s forward) |
 | Pinpoint position writes | `setPosition` doesn't reliably stick: one axis read the new value ~2 loops, then the old one, 5 re-sends in a row (06-12 12:44 TeleOps) | so the code never writes it: `SoftPoseLocalizer` keeps a software offset (MISTAKES M15) |
+| Pinpoint drift | ~4.6 in rms per axis between relocalizations (18 clean intervals); driving forward leaks sideways 0.018, strafing leaks forward 0.027: taken out in software (`POD_*_PER_*`), leaves ~3.1 in. The CAD pods are square, so the real mount is ~1-1.5 deg off or a pod scrubs: **check the pod mounts** | `tools/pod_skew.py`, 2026-12-21 |
+| Balls | 0.145 s apart at any intake speed 900-2400 (0.14-0.19); the wheel needs ~0.3 s | 550 gaps, 2026-12-21 |
+| Battery on match day | low 8.9-11.0 V under load; hub reset at ~5-7 V seen in practice (pose and counts go to 0, outputs stay off) | logs 2028-06-11/12 |
 | Blocker | FORWARD, clear 0, block 0.29 | Pranav 2026-12-08 |
 | Intake | 2 motors opposite ways, encoder on `leftintake`; left REVERSE, right FORWARD; free speed ~2440 ticks/s at full power; tuned 2300, PDF {0.001, 0.00002, 0.00044} (runs ~full power) | Pranav 2026-12-08/09 (`c1a70a1`); monitor 12-09 |
 | Dropdown | both REVERSE, down 0.0, up 0.13 | Pranav 2026-12-09 |
@@ -46,7 +49,7 @@ Unknown yet: bumper/flag colours, shape, team number placement. Fill it from the
 - **Flywheel / shooter**: the sudoxE CAD's shooter (2 motors, 20T->40T, axle 10.24 in) is not built; the robot has geeg's
   one-motor undershooter (above, Pranav 12-11). Two-motor code is on `v2shooter`.
 - **Dropdown / FIArm**: CAD linkage dead points gave degree math; replaced by measured plain positions (above).
-- **Turret travel** ±200° is unchecked: the cable chain isn't constrained in CAD. Check by hand with wiring in.
+- **Turret travel**: CAD can't give it (3 chain links, no stops modeled, 12-21). Measured: the chain stops it at −177..−187°; the code uses −165..+200.
 - **Battery** (2028-06-10 23:00): 10.4 V median under ~10 A, collapsed to 4.7 V; 13.2 V at 22:01. Charge/replace it and check the
   connector and main switch (~0.2 ohm seen).
 - **Intake encoder** (`leftintake`) works: 1300-2380 ticks/s at 22:01 (feed 1294-2300 held). WIPTest logged 0 only because it never

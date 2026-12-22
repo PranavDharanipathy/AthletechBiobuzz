@@ -40,7 +40,7 @@ final class DriveCodeScenario {
     static final class Noise {
 
         double positionIn = 0.02, headingRad = Math.toRadians(0.1), velocityIn = 0.5, omegaRad = Math.toRadians(0.5);
-        double commandDelay = 0.01;
+        double commandDelay = org.athletech.sim.config.MeasuredPlant.get("drive.commandDelay");
         double jumpAt = Double.NaN, jumpX;
 
         Noise scaled(double scale, double delay) {
@@ -80,10 +80,12 @@ final class DriveCodeScenario {
         MecanumDrive d = new MecanumDrive(p);
         d.reset(0, 0, 0);
         Random rnd = new Random(seed);
-        CodeLoop loop = new CodeLoop(loopSeconds, 0.3, seed + 3);
+        CodeLoop loop = new CodeLoop(loopSeconds, CodeLoop.SPREAD, seed + 3);
         Trace trace = new Trace();
-        double[] cmd = new double[3], push = new double[3], wheels = new double[4], pending = new double[4], applied = new double[4];
-        double t = 0, next = 0, last = 0, applyAt = Double.NaN;
+        double[] cmd = new double[3], push = new double[3], wheels = new double[4], applied = new double[4];
+        double t = 0, next = 0, last = 0;
+        //every command still on its way: the delay is longer than a loop
+        java.util.ArrayDeque<double[]> late = new java.util.ArrayDeque<>();
         if (controller != null) controller.reset();
         while (t < seconds) {
             if (t >= next) {
@@ -100,15 +102,11 @@ final class DriveCodeScenario {
                     DriveController.wheels(controller.power[0], controller.power[1], controller.power[2], wheels);
                 }
                 else DriveController.wheels(cmd[0], cmd[1], cmd[2], wheels);
-                System.arraycopy(wheels, 0, pending, 0, 4);
-                applyAt = t + noise.commandDelay;
+                late.add(new double[] {t + noise.commandDelay, wheels[0], wheels[1], wheels[2], wheels[3]});
                 double c = Math.cos(d.heading()), s = Math.sin(d.heading());
                 trace.rows.add(new double[] {t, d.x() * IN, d.y() * IN, d.heading(), d.vx() * IN, d.vy() * IN, d.omega(), (c * d.vx() + s * d.vy()) * IN, (-s * d.vx() + c * d.vy()) * IN});
             }
-            if (t >= applyAt) {
-                System.arraycopy(pending, 0, applied, 0, 4);
-                applyAt = Double.NaN;
-            }
+            while (!late.isEmpty() && t >= late.peek()[0]) System.arraycopy(late.poll(), 1, applied, 0, 4);
             d.setPowers(applied[0], applied[1], applied[2], applied[3]);
             shove.force(t, push);
             d.push(push[0], push[1], push[2]);
@@ -129,24 +127,22 @@ final class DriveCodeScenario {
         MecanumDrive d = new MecanumDrive(p);
         d.reset(0, 0, 0);
         Random rnd = new Random(seed);
-        CodeLoop loop = new CodeLoop(loopSeconds, 0.3, seed + 3);
+        CodeLoop loop = new CodeLoop(loopSeconds, CodeLoop.SPREAD, seed + 3);
         Tune r = new Tune();
         r.engine = new DriveAutotuneEngine();
-        double[] wheels = new double[4], pending = new double[4], applied = new double[4];
-        double t = 0, next = 0, applyAt = Double.NaN;
+        double[] wheels = new double[4], applied = new double[4];
+        double t = 0, next = 0;
+        //every command still on its way: the delay is longer than a loop
+        java.util.ArrayDeque<double[]> late = new java.util.ArrayDeque<>();
         while (t < maxSeconds && !r.engine.isDone() && !r.engine.isFaulted()) {
             if (t >= next) {
                 next += loop.next();
                 r.engine.update(t, d.x() * IN + noise.positionIn * rnd.nextGaussian(), d.y() * IN + noise.positionIn * rnd.nextGaussian(), d.heading() + noise.headingRad * rnd.nextGaussian(), d.vx() * IN + noise.velocityIn * rnd.nextGaussian(), d.vy() * IN + noise.velocityIn * rnd.nextGaussian(), d.omega() + noise.omegaRad * rnd.nextGaussian(), battery.lastVolts() > 1 ? battery.lastVolts() : 12.5);
                 double[] u = r.engine.getPower();
                 DriveController.wheels(u[0], u[1], u[2], wheels);
-                System.arraycopy(wheels, 0, pending, 0, 4);
-                applyAt = t + noise.commandDelay;
+                late.add(new double[] {t + noise.commandDelay, wheels[0], wheels[1], wheels[2], wheels[3]});
             }
-            if (t >= applyAt) {
-                System.arraycopy(pending, 0, applied, 0, 4);
-                applyAt = Double.NaN;
-            }
+            while (!late.isEmpty() && t >= late.peek()[0]) System.arraycopy(late.poll(), 1, applied, 0, 4);
             d.setPowers(applied[0], applied[1], applied[2], applied[3]);
             d.step(H, battery, 0);
             r.maxTravel = Math.max(r.maxTravel, Math.hypot(d.x(), d.y()) * IN);

@@ -1,5 +1,6 @@
 package org.athletech.sim.scenarios;
 
+import org.athletech.sim.config.MeasuredPlant;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.athletech.sim.robotcode.SimClock;
@@ -20,7 +21,7 @@ public class FlywheelAgentTest {
 
     static final class Truth {
         //aim: the wheel speed that lands a ball dead center; window: how far off still goes in
-        double aim = 1460, window = 25, contact = 0.04, firstContact = 0.24, interval = 0.3;
+        double aim = 1460, window = 25, contact = 0.04, firstContact = MeasuredPlant.get("fly.firstContact"), interval = MeasuredPlant.get("fly.interval");
         //> 0: interval is at this intake speed and grows as the feed slows (balls pushed in a line)
         double feedFull;
         //a person miscounts this share of balls (any category); this share of balls goes wide whatever the speed

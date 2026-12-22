@@ -23,6 +23,8 @@ import org.firstinspires.ftc.teamcode.Utility.BetterGamepad;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
 import org.firstinspires.ftc.teamcode.Utility.MathUtil;
 import org.firstinspires.ftc.teamcode.Utility.PoseGuard;
+import org.firstinspires.ftc.teamcode.Utility.SoftPoseLocalizer;
+import org.firstinspires.ftc.teamcode.Utility.WallFix;
 import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
 import org.firstinspires.ftc.teamcode.Utility.Subsystem;
 
@@ -125,11 +127,13 @@ public class Shooter extends Subsystem {
         relocalizeWhenStill();
 
         PoseGuard.check(follower);
+        fixAtWalls();
         currentRobotPose = follower.pose();
         goalAimUpdate();
         if (controller2.right_bumperHasJustBeenPressed) {
             autoAim = !autoAim;
             Recorder.note("driver", autoAim ? "auto aim on" : "auto aim off");
+            controller2.rumble(autoAim ? GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME : 3 * GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME);
         }
         if (controller1.yHasJustBeenPressed && turret.isEncoderFrozen()) {
             //cut off (jam or encoder): Y re-arms it once the driver sees it free, instead of toggling the lock
@@ -139,6 +143,10 @@ public class Shooter extends Subsystem {
         else if (controller1.yHasJustBeenPressed) {
             turretLocked = !turretLocked;
             Recorder.note("driver", turretLocked ? "turret locked at 0" : "turret aiming");
+        }
+        if (!poseKnown && controller1.right_triggerHasJustBeenPressed) {
+            Recorder.note("driver", "shot with the pose unknown: relocalize first");
+            controller1.rumble(3 * GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME);
         }
         updateMechanisms(true, autoAim && !turretLocked && poseKnown);
     }
@@ -230,6 +238,7 @@ public class Shooter extends Subsystem {
             double aimRate = getTurretAimRate(aimBotPose, rateVelocity, virtualGoal);
             double min = ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES, max = ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES;
             tt = turretRoute.update(rawtt, aimRate, turretNow, min, max, ShooterConstants.TURRET_SWING_MARGIN_DEGREES, Clock.seconds());
+            turret.aimBlocked = turretRoute.isOutside(min, max) || turretRoute.hasSwung();
             rawAimDegrees = rawtt;
             aimRateDegrees = aimRate;
             if (turretRoute.hasSwung()) {
@@ -243,6 +252,7 @@ public class Shooter extends Subsystem {
         }
         else {
             turretRoute.reset();
+            turret.aimBlocked = false;
             tt = 0;
             rawAimDegrees = Double.NaN;
             aimRateDegrees = 0;
@@ -344,6 +354,7 @@ public class Shooter extends Subsystem {
 
     private int relocalizations;
     private double relocalizeRequestedAt = Double.NaN;
+    private final WallFix walls = new WallFix(FieldConstants.FIELD_SIZE, FieldConstants.FIELD_WALL_INSET, FieldConstants.ROBOT_CENTER_TO_FRONT, FieldConstants.ROBOT_CENTER_TO_BACK, FieldConstants.ROBOT_CENTER_TO_SIDE);
 
     //a press while still driving into the corner set a wrong pose (2028-06-11 21:39: 18-52 in/s, x off 7-12 in): wait for the robot to stop
     private void relocalizeWhenStill() {
@@ -371,6 +382,43 @@ public class Shooter extends Subsystem {
         controller1.rumble(GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME);
     }
 
+    //off where A does something else (FlywheelInterpolationTuner)
+    public boolean wallSnapButton = true;
+    private double wallShift;
+
+    private void fixAtWalls() {
+
+        if (!FieldConstants.WALL_FIX_ENABLED) return;
+        Pose p = follower.pose();
+        if (wallSnapButton && controller1.aHasJustBeenPressed) {
+            Velocity v = follower.velocity();
+            boolean slow = Math.hypot(v.vx, v.vy) <= 3 * ShooterConstants.RELOCALIZE_STILL_INCHES_PER_SECOND;
+            if (poseKnown && slow && walls.snap(p.x(), p.y(), p.heading(), Math.toRadians(FieldConstants.WALL_SNAP_MAX_TILT_DEGREES), FieldConstants.WALL_SNAP_MAX_GAP_INCHES)) {
+                Recorder.note("driver", String.format(java.util.Locale.US, "wall snap: moved (%.1f, %.1f) in, %.1f deg", walls.x - p.x(), walls.y - p.y(), Math.toDegrees(walls.heading - p.heading())));
+                relocalization(new Pose(walls.x, walls.y, walls.heading));
+            }
+            else {
+                Recorder.note("driver", "wall snap refused: moving, not square, no wall near or pose unknown");
+                controller1.rumble(3 * GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME);
+            }
+            return;
+        }
+        if (!poseKnown) return;
+        double dx = walls.shiftX(p.x(), p.heading()), dy = walls.shiftY(p.y(), p.heading()), tolerance = FieldConstants.WALL_FIX_TOLERANCE_INCHES;
+        dx = Math.abs(dx) > tolerance ? dx - Math.signum(dx) * tolerance : 0;
+        dy = Math.abs(dy) > tolerance ? dy - Math.signum(dy) * tolerance : 0;
+        if (dx == 0 && dy == 0) return;
+        SoftPoseLocalizer.shift(dx, dy);
+        wallShift += Math.hypot(dx, dy);
+        if (wallShift < 1) return;
+        Recorder.note("pose", "was through a wall: moved back in", wallShift);
+        wallShift = 0;
+    }
+
+    public boolean isAutoAimOn() {
+        return autoAim;
+    }
+
     public boolean isScoringSideCell() {
         return scoringSideCell;
     }
@@ -389,9 +437,5 @@ public class Shooter extends Subsystem {
 
     public boolean isShooterOn() {
         return true;
-    }
-
-    public boolean isAutoAimOn() {
-        return autoAim;
     }
 }

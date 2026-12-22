@@ -2,13 +2,14 @@ package org.firstinspires.ftc.teamcode.Systems.Turret;
 
 public class TurretRoute {
 
-    private double unwrapped = Double.NaN, outsideSince = Double.NaN, lastSwing = Double.NEGATIVE_INFINITY, lastAim = Double.NaN;
+    private double unwrapped = Double.NaN, outsideSince = Double.NaN, slowSince = Double.NaN, lastSwing = Double.NEGATIVE_INFINITY, lastAim = Double.NaN;
     private boolean swung;
 
     public void reset() {
 
         unwrapped = Double.NaN;
         outsideSince = Double.NaN;
+        slowSince = Double.NaN;
         lastSwing = Double.NEGATIVE_INFINITY;
         lastAim = Double.NaN;
     }
@@ -29,6 +30,12 @@ public class TurretRoute {
         boolean past = outside > margin && inward * RETURN_SECONDS < outside - margin;
         if (!past) outsideSince = Double.NaN;
         else if (Double.isNaN(outsideSince)) outsideSince = now;
+        //stopped just past an end: it sat clamped up to `margin` off and called itself on target
+        boolean parked = outside > PARKED_DEGREES && Math.abs(aimRate) < PARKED_RATE;
+        if (!parked) slowSince = Double.NaN;
+        else if (Double.isNaN(slowSince)) slowSince = now;
+        past |= parked;
+        if (parked) outsideSince = Double.isNaN(outsideSince) ? slowSince : outsideSince;
         boolean farPast = outside > FAR_PAST;
         swung = farPast || past && now - outsideSince >= SWING_DELAY && now - lastSwing >= SWING_COOLDOWN;
         if (swung) {
@@ -39,7 +46,7 @@ public class TurretRoute {
         return clamp(unwrapped, min, max);
     }
 
-    public static final double RETURN_SECONDS = 1, SWING_DELAY = 0.25, SWING_COOLDOWN = 1, FAR_PAST = 45, JUMP_DEGREES = 90;
+    public static final double RETURN_SECONDS = 1, SWING_DELAY = 0.25, SWING_COOLDOWN = 1, FAR_PAST = 45, PARKED_DEGREES = 0.5, PARKED_RATE = 5, JUMP_DEGREES = 90;
 
     public boolean isOutside(double min, double max) {
         return unwrapped < min || unwrapped > max;

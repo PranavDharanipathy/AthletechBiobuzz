@@ -93,7 +93,8 @@ public class Drivetrain {
         command[DriveController.FORWARD] = forwardRatio * shape(-controller1.left_stick_y());
         command[DriveController.LEFT] = -strafeRatio * shape(controller1.left_stick_x());
         command[DriveController.TURN] = -turnRatio * shape(controller1.right_stick_x());
-        lastTurnCommand = command[DriveController.TURN];
+        //what the wheels get after they're scaled down to full power: with full forward the robot turns slower than the stick asks
+        lastTurnCommand = command[DriveController.TURN] / DriveController.divisor(command[DriveController.FORWARD], command[DriveController.LEFT], command[DriveController.TURN]);
         lastTurnCommandAt = org.firstinspires.ftc.teamcode.Utility.Clock.seconds();
         drive(command);
     }

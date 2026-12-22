@@ -54,7 +54,7 @@ public final class RedTwoTipGardenConstants {
     public static double ALLIANCE_FLOWER_NEEDS_SECONDS = 10.5;
 
     public static double AUTO_LIMIT_SECONDS = 29.5;
-    public static double PATH_TIMEOUT_SECONDS = 6;
+    public static double PATH_TIMEOUT_SECONDS = 6, LANE_TIMEOUT_SECONDS = 8;
     public static double MAX_LOOP_SECONDS = 0.15;
     public static double POSITION_ERROR_INCHES = 1;
     public static double HEADING_ERROR_DEGREES = 3;

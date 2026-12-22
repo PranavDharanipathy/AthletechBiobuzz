@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.Constants.IntakeConstants;
 import org.firstinspires.ftc.teamcode.Utility.BetterGamepad;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredServo;
 import org.firstinspires.ftc.teamcode.Utility.Subsystem;
+import org.firstinspires.ftc.teamcode.Utility.HubRecovery;
 
 public class FIArm extends Subsystem {
 
@@ -50,11 +51,13 @@ public class FIArm extends Subsystem {
     }
 
     private FIArmState state;
+    private int resets = HubRecovery.count;
 
     public void setState(FIArmState state) {
 
-        if (this.state == state) return;
+        if (this.state == state && resets == HubRecovery.count) return;
 
+        resets = HubRecovery.count;
         this.state = state;
 
         if (isSubsystem) {

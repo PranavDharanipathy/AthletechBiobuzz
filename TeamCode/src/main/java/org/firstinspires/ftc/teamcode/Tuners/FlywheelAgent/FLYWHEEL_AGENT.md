@@ -51,9 +51,9 @@ LONG / WIDE (DPAD up/down row, left/right count, all start at 0, Y once they add
 
 ## Sim (`FlywheelAgentTest`, real `Flywheel` on the burst-sim wheel; a counting person with miscounts/wide balls)
 - Identifies accel/kv/coast within 15/15/40%. Bad gains (kp x0.3) tuned well under the twice-run baseline.
+- TUNE judges the error after a 0.08 s low-pass (`tuneError`, 2026-12-21): on the raw reading's 20 ticks/s steps no gain could beat the noise.
 - June-10 replay (0.05 s apart, table 40 low): feed 2300 -> 782, target +35, 12/12 in, 18 bursts. Centered + 25% miscounts:
   stays put. 40% wide: speed unmoved, says aim. No counts for 2 min: still waiting.
-
 ## After an Autotuner session: is the PID right? (agents do this)
 1. Build with the robot on adb (pulls the robot log + session). `python -I tools/flywheel_fit.py fit RUN` (fits the Sim wheel) and `compare RUN`: code / Sim / agent models flown open-loop on the real volts, bias per regime (spin-up, hold, slow-down, coast, ball) with the likely wrong parameter.
 2. Fix the worst-regime model first, re-fit, re-run `FlywheelBurstTest` + `FlywheelAgentTest`: the Sim must reproduce the real session before any controller change is trusted.

@@ -1,5 +1,6 @@
 package org.athletech.sim;
 
+import org.athletech.sim.config.MeasuredPlant;
 import org.athletech.sim.physics.Battery;
 import org.athletech.sim.physics.DcMotor;
 import org.athletech.sim.predict.LoopControlSim;
@@ -54,7 +55,7 @@ public class UndeterminablesTest {
     public void slowLoopsTurnWorse() {
 
         MecanumDrive.Params dp = PhysicsTest.drive(0.9, 0.04, 0.8);
-        Supplier<Battery> bat = () -> new Battery(13, 0.07, 0);
+        Supplier<Battery> bat = () -> new Battery(MeasuredPlant.get("db.battery.open_circuit_v"), MeasuredPlant.get("db.battery.internal_resistance_ohm"), 0);
         double tol = Math.toRadians(1);
         LoopControlSim.Gains g = LoopControlSim.tune(dp, bat, 0.8, true, Math.PI / 2, tol, 200, new Rng(1));
         LoopControlSim.StepResult fast = LoopControlSim.step(dp, bat, 0.8, LoopTimingModel.synthetic(3, 0.5, 0.3, 0.3), g.kp, g.kd, 200, true, Math.PI / 2, tol, 2.5, new Rng(1));
@@ -133,7 +134,7 @@ public class UndeterminablesTest {
         b.autoS = 10;
         b.transitionS = 2;
         b.teleopS = 30;
-        MatchDriver.Trace tr = MatchDriver.simulate(dp, new Battery(13, 0.07, 0.6), 0.8, null, b, new Rng(4));
+        MatchDriver.Trace tr = MatchDriver.simulate(dp, new Battery(MeasuredPlant.get("db.battery.open_circuit_v"), MeasuredPlant.get("db.battery.internal_resistance_ohm"), 0.6), 0.8, null, b, new Rng(4));
         assertTrue("drove somewhere: " + tr.distanceM, tr.distanceM > 5);
         ChargeSim.Params p = new ChargeSim.Params();
         p.autoS = b.autoS;
@@ -205,7 +206,7 @@ public class UndeterminablesTest {
         b.wallHitsPerMatch = 8;
         b.robotContactsPerMatch = 6;
         b.metalContactsPerMatch = 4;
-        MatchDriver.Trace tr = MatchDriver.simulate(dp, new Battery(13, 0.07, 0.6), 0.8, null, b, new Rng(9));
+        MatchDriver.Trace tr = MatchDriver.simulate(dp, new Battery(MeasuredPlant.get("db.battery.open_circuit_v"), MeasuredPlant.get("db.battery.internal_resistance_ohm"), 0.6), 0.8, null, b, new Rng(9));
         assertTrue("pushing walls makes the wheels slip: " + tr.slipM + " m", tr.slipM > 0);
         ChargeSim.Params p = new ChargeSim.Params();
         p.autoS = b.autoS;

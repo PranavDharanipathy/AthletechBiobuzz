@@ -11,6 +11,8 @@ public final class TurretSafety {
     public boolean frozen, counted, justWoke;
     //NaN = ShooterConstants.TURRET_TICKS_PER_DEGREE (a Sim scenario can run another turret)
     public double tpd = Double.NaN;
+    //what the controller learned over TURRET_BREAKAWAY_FRICTION: a stickier turret needs more push before "not moving" means jammed
+    public double learnedFriction;
     private boolean wasAwake;
     private double frozenSince = Double.NaN, fastSince = Double.NaN, lastVolts, lastPosition = Double.NaN, firstPosition = Double.NaN, firstTime = Double.NaN, stillFrom = Double.NaN;
 
@@ -52,7 +54,7 @@ public final class TurretSafety {
         boolean still = stillFrom == stillFrom && Math.abs(position - stillFrom) <= TurretConstants.TURRET_FROZEN_ENCODER_STILL_DEGREES * tpd;
         if (!still) stillFrom = position;
         double push = Math.abs(lastVolts);
-        double breakaway = TurretConstants.TURRET_BREAKAWAY_FRICTION;
+        double breakaway = TurretConstants.TURRET_BREAKAWAY_FRICTION + MathUtil.clamp(learnedFriction, 0, TurretConstants.TURRET_FRICTION_LEARN_MAX_VOLTS);
         if (!awake || !still || push < breakaway + TurretConstants.TURRET_FROZEN_ENCODER_OVER_BREAKAWAY_VOLTS) frozenSince = Double.NaN;
         else if (Double.isNaN(frozenSince)) frozenSince = now;
         else if (now - frozenSince >= TurretConstants.TURRET_FROZEN_ENCODER_SECONDS) frozen = true;

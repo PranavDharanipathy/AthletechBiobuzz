@@ -79,11 +79,12 @@ public class TurretAutotuneEngine {
     public int codeEncoderSign = 1;
     //a tap = one short push (fine, ~1 deg; stronger if it didn't move, weaker if it jumped), held = continuous
     //taps and holds adapt apart: a shared voltage that taps had pushed up made the next hold run away (Sim on sudoxE's 0.89 V turret)
-    static final double JOG_VOLTS = 1.5, JOG_MIN = 0.5, JOG_MAX = 4.5, JOG_STEP = 0.1, JOG_TAP = 0.06, JOG_TAP_MIN = 0.03, JOG_TAP_MAX = 0.25, JOG_HOLD = 0.25, CAL_TOLERANCE = 0.02, CAL_USE_SCALE = 0.10;
+    static final double JOG_VOLTS = 1.5, JOG_MIN = 0.5, JOG_MAX = 4.5, JOG_STEP = 0.1, JOG_TAP = 0.06, JOG_TAP_MIN = 0.03, JOG_TAP_MAX = 0.25, JOG_HOLD = 0.25, JOG_BACK = 3, CAL_TOLERANCE = 0.02, CAL_USE_SCALE = 0.10;
     private int encoderSign = 1, calStep, jog;
     private boolean markPressed;
     private final double[] marks = new double[3];
-    private double jogSince = Double.NaN, jogFrom, jogVolts = JOG_VOLTS, holdVolts = JOG_VOLTS, kickFirstMove, tapUntil = Double.NaN, tapFrom, tapSign, heldAdapt;
+    private double jogSince = Double.NaN, jogFrom, jogVolts = JOG_VOLTS, holdVolts = JOG_VOLTS, kickFirstMove, tapUntil = Double.NaN, tapFrom, tapSign, heldAdapt, tapEnd = Double.NEGATIVE_INFINITY;
+    private boolean tapBack;
     private final double[] delays = new double[KICK_SECONDS.length + 2];
     private int delayCount;
 
@@ -258,12 +259,18 @@ public class TurretAutotuneEngine {
                 if (tapLength > JOG_TAP_MIN) tapLength = Math.max(JOG_TAP_MIN, tapLength * 0.7);
                 else jogVolts = Math.max(JOG_MIN, jogVolts - JOG_STEP);
             }
-            else if (moved < 0.3) tapLength = Math.min(JOG_TAP_MAX, tapLength * 1.2);
+            else if (moved < 0.3 && !tapBack) tapLength = Math.min(JOG_TAP_MAX, tapLength * 1.2);
             tapUntil = Double.NaN;
         }
         if (jog != 0 && jogSince != jogSince) {
             jogSince = now;
             jogFrom = heldAdapt = position;
+            //tapping back = the last tap went past the mark: shorter ones from here (11 ticks/deg went back and forth over it forever)
+            if (tapSign * jog < 0 && now - tapEnd < JOG_BACK) {
+                tapLength = Math.max(JOG_TAP_MIN, tapLength * 0.7);
+                tapBack = true;
+            }
+            tapEnd = now;
             tapSign = jog;
             tapFrom = position;
             tapUntil = now + tapLength;
@@ -274,7 +281,10 @@ public class TurretAutotuneEngine {
             holdVolts = Math.min(JOG_MAX, holdVolts + 5 * JOG_STEP);
             jogSince = now - JOG_HOLD;
         }
-        if (held) heldAdapt = position;
+        if (held) {
+            heldAdapt = position;
+            tapBack = false;
+        }
         volts = held ? jog * holdVolts : tapUntil == tapUntil && now < tapUntil ? tapSign * jogVolts : 0;
         if (!markPressed) return;
         markPressed = false;

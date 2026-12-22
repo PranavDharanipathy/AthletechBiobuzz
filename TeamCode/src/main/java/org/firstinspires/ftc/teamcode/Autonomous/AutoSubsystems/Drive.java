@@ -10,8 +10,11 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.Constants.DrivetrainConstants;
+import org.firstinspires.ftc.teamcode.Constants.FieldConstants;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
+import org.firstinspires.ftc.teamcode.Utility.PoseGuard;
 import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
+import org.firstinspires.ftc.teamcode.Utility.WallFix;
 
 import dev.nextftc.robot.Mechanism;
 
@@ -21,6 +24,9 @@ public final class Drive implements Mechanism {
     private double positionTolerance = 1, headingTolerance = 3, timeout = 8;
     public String fault = "";
     public String status = "";
+    //missed: the last path ended far from where it should. touched: the last creep ended against something
+    private boolean missed, touched;
+    private final WallFix walls = new WallFix(FieldConstants.FIELD_SIZE, FieldConstants.FIELD_WALL_INSET, FieldConstants.ROBOT_CENTER_TO_FRONT, FieldConstants.ROBOT_CENTER_TO_BACK, FieldConstants.ROBOT_CENTER_TO_SIDE);
 
     public Drive(HardwareMap hardwareMap, Pose start) {
 
@@ -52,6 +58,11 @@ public final class Drive implements Mechanism {
     }
 
     public Command follow(final Path path) {
+        return follow(path, Double.NaN);
+    }
+
+    //timeoutSeconds NaN = the configured one
+    public Command follow(final Path path, final double timeoutSeconds) {
 
         final Pose end = path.endPose();
         final double[] started = {Double.NaN}, stillSince = {Double.NaN};
@@ -61,6 +72,7 @@ public final class Drive implements Mechanism {
                     double now = Clock.seconds();
                     if (started[0] != started[0]) {
                         started[0] = now;
+                        missed = false;
                         status = String.format(java.util.Locale.US, "to (%.0f, %.0f)", end.x(), end.y());
                     }
                     Velocity v = follower.velocity();
@@ -78,8 +90,10 @@ public final class Drive implements Mechanism {
                         Recorder.note("auto", String.format(java.util.Locale.US, "stopped %.1f in short of (%.0f, %.0f), going on", follower.pose().distance(end), end.x(), end.y()));
                         return true;
                     }
-                    if (now - started[0] >= timeout) {
-                        fault = "path to (" + Math.round(end.x()) + ", " + Math.round(end.y()) + ") timed out";
+                    //it used to stop the whole auto here (no PARK, no second tip): go on with the next step instead
+                    if (now - started[0] >= (timeoutSeconds == timeoutSeconds ? timeoutSeconds : timeout)) {
+                        missed = follower.pose().distance(end) > DrivetrainConstants.AUTO_MISSED_INCHES;
+                        Recorder.note("auto", String.format(java.util.Locale.US, "path timed out %.1f in from (%.0f, %.0f), going on", follower.pose().distance(end), end.x(), end.y()));
                         return true;
                     }
                     return false;
@@ -133,6 +147,7 @@ public final class Drive implements Mechanism {
 
         final double speed = Math.hypot(forwardInchesPerSecond, leftInchesPerSecond);
         final double uf = speed > 0 ? forwardInchesPerSecond / speed : 0, ul = speed > 0 ? leftInchesPerSecond / speed : 0;
+        final double full = speed > 0 ? 1 / Math.hypot(uf / DrivetrainConstants.AUTO_CREEP_FULL_POWER_INCHES_PER_SECOND, ul / DrivetrainConstants.AUTO_CREEP_FULL_POWER_STRAFE_INCHES_PER_SECOND) : 1;
         final double[] started = {Double.NaN}, stillSince = {Double.NaN}, push = {0, 0};
         final Pose[] from = {null};
         return new CommandBuilder()
@@ -143,19 +158,24 @@ public final class Drive implements Mechanism {
                     push[0] = 0;
                     push[1] = started[0];
                     from[0] = follower.pose();
+                    touched = false;
                     status = String.format(java.util.Locale.US, "creeping %+.0f / %+.0f in/s", forwardInchesPerSecond, leftInchesPerSecond);
                 })
                 .setExecute(() -> {
+                    if (missed) return;
                     double now = Clock.seconds();
                     double h = follower.pose().heading();
                     Velocity v = follower.velocity();
                     double vf = v.vx * Math.cos(h) + v.vy * Math.sin(h), vl = -v.vx * Math.sin(h) + v.vy * Math.cos(h);
                     double along = vf * uf + vl * ul;
-                    double base = speed / DrivetrainConstants.AUTO_CREEP_FULL_POWER_INCHES_PER_SECOND + DrivetrainConstants.AUTO_CREEP_KS + DrivetrainConstants.AUTO_CREEP_KP * (speed - along);
+                    double base = speed / full + DrivetrainConstants.AUTO_CREEP_KS + DrivetrainConstants.AUTO_CREEP_KP * (speed - along);
                     push[0] = Math.max(0, Math.min(DrivetrainConstants.AUTO_CREEP_MAX_POWER, push[0] + DrivetrainConstants.AUTO_CREEP_KI * (speed - along) * (now - push[1])));
                     push[1] = now;
                     double power = Math.max(0, Math.min(DrivetrainConstants.AUTO_CREEP_MAX_POWER, base + push[0]));
-                    follower.manual(power * uf, power * ul, 0);
+                    //nothing held the heading: one front corner touching first turned it
+                    double off = Math.atan2(Math.sin(from[0].heading() - h), Math.cos(from[0].heading() - h));
+                    double turn = Math.max(-DrivetrainConstants.AUTO_CREEP_MAX_TURN, Math.min(DrivetrainConstants.AUTO_CREEP_MAX_TURN, DrivetrainConstants.AUTO_CREEP_TURN_KP * off));
+                    follower.manual(power * uf, power * ul, turn);
                     boolean pushingHard = power >= DrivetrainConstants.AUTO_CREEP_MAX_POWER - 1e-6;
                     if (now - started[0] > DrivetrainConstants.AUTO_CREEP_START_SECONDS && pushingHard && Math.abs(along) < DrivetrainConstants.AUTO_CREEP_STALL_INCHES_PER_SECOND) {
                         if (stillSince[0] != stillSince[0]) stillSince[0] = now;
@@ -165,8 +185,11 @@ public final class Drive implements Mechanism {
                 .setDone(() -> {
                     if (started[0] != started[0]) return false;
                     double now = Clock.seconds();
+                    //from the wrong place it would creep into whatever is there
+                    if (missed) return true;
                     boolean far = follower.pose().distance(from[0]) >= maxInches;
                     boolean stalled = stillSince[0] == stillSince[0] && now - stillSince[0] >= DrivetrainConstants.AUTO_CREEP_STALL_SECONDS;
+                    touched = stalled;
                     if (stalled) Recorder.note("auto", String.format(java.util.Locale.US, "creep stalled after %.1f in", follower.pose().distance(from[0])));
                     return far || stalled || now - started[0] >= maxSeconds;
                 })
@@ -175,6 +198,23 @@ public final class Drive implements Mechanism {
                     started[0] = Double.NaN;
                     stillSince[0] = Double.NaN;
                 });
+    }
+
+    //right after a creep that ended flat on a field wall with nothing in between: the wall fixes that axis and the heading
+    public Command fixAtWall() {
+
+        return instant(() -> {
+            if (!touched || missed || !FieldConstants.WALL_FIX_ENABLED) return;
+            Pose p = follower.pose();
+            if (!walls.snap(p.x(), p.y(), p.heading(), Math.toRadians(FieldConstants.AUTO_WALL_SNAP_MAX_TILT_DEGREES), FieldConstants.AUTO_WALL_SNAP_MAX_GAP_INCHES)) {
+                Recorder.note("auto", String.format(java.util.Locale.US, "no wall fix at (%.1f, %.1f, %.0f)", p.x(), p.y(), Math.toDegrees(p.heading())));
+                return;
+            }
+            Pose fixed = new Pose(walls.x, walls.y, walls.heading);
+            Recorder.note("auto", String.format(java.util.Locale.US, "wall fix: moved (%.1f, %.1f) in, %.1f deg", fixed.x() - p.x(), fixed.y() - p.y(), Math.toDegrees(fixed.heading() - p.heading())));
+            PoseGuard.set(follower, fixed);
+            follower.hold(fixed);
+        });
     }
 
     public Command hold(final Pose pose) {

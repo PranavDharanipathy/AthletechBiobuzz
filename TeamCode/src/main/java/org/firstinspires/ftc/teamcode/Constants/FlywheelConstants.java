@@ -49,6 +49,8 @@ public class FlywheelConstants {
     //at the blocker until the wheel is back in that shot's window (intake keeps spinning). Autos: up to FEED_GATE_AUTO_EXTRA_SECONDS more
     public static boolean FEED_GATE = true;
     public static double FEED_GATE_AUTO_EXTRA_SECONDS = 1.0;
+    //the gate can be wrong (bad reading, tired battery): a ball it has held this long goes anyway
+    public static double FEED_GATE_MAX_HOLD_SECONDS = 0.8;
     public static double FEED_GATE_COMMIT = 0.12, FEED_GATE_EARLY = 0.05;
     public static double FEED_GATE_WINDOW_SCALE = 0.6, FEED_GATE_MIN_BAND = 25, FEED_GATE_MAX_BAND = 80;
     public static double FEED_GATE_DEFAULT_BELOW = 60, FEED_GATE_DEFAULT_ABOVE = 40;
@@ -57,7 +59,7 @@ public class FlywheelConstants {
     public static double FLYWHEEL_BURST_LIFT_SHARE = 0;
     public static double FLYWHEEL_BURST_FEED_SHARE = 0, FLYWHEEL_BURST_FEED_LEAD = 0.02;
     public static double FLYWHEEL_PRE_KICK_VOLTS = 0, FLYWHEEL_PRE_KICK_LEAD = 0.04, FLYWHEEL_PRE_KICK_HOLD = 0.08;
-    public static double FLYWHEEL_FIRST_CONTACT_SECONDS = 0.24, FLYWHEEL_BALL_INTERVAL_SECONDS = 0.34;
+    public static double FLYWHEEL_FIRST_CONTACT_SECONDS = 0.34, FLYWHEEL_BALL_INTERVAL_SECONDS = 0.15;
 
     public static double FLYWHEEL_VELOCITY_MARGIN_OF_ERROR = 50;
     public static double FLYWHEEL_STABILITY_MARGIN_OF_ERROR = 20;

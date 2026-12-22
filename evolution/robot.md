@@ -1,6 +1,6 @@
 # Robot knowledge (everything but flywheel and turret)
 
-learned-through: 2026-12-12
+learned-through: 2026-12-21
 sources: logs/RobotLog, logs/HardwareMonitor, logs/TunerTeleOp, tuning-data/match-logs, tuning-data/match-reviews
 
 DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx ≈ Nov 2026). sudoxE: nothing run under code yet.
@@ -10,7 +10,7 @@ DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx �
   20° leash, relocalization carried over). Hold off by default (`DRIVE_HOLD_ENABLED`), gamepad 1 back toggles.
 - **D1** [measured, old robot] Foresight: 89.3 in/s top, strafe efficiency 0.818 (DN 11-06).
 - **D2** [sim] Pose hold only in `DriveCodeTest`; no Drivetrain Autotuner run pulled yet. Whether it helps is unknown.
-- Directions measured 12-09 (REALITY.md). Pedro/Foresight constants still the old robot's.
+- Directions measured 12-09 (REALITY.md). Foresight since 12-12: 96.6 forward / 76.4 strafe in/s (`DrivetrainConstants`).
 
 ## Localization
 - **L1** [assumed: CAD] Pods xPod −3.31, yPod −6.55 (12-06). Directions unchecked: Pinpoint tuner.
@@ -68,11 +68,15 @@ DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx �
 - **M4** [measured] 12-11 01:07/01:12: a run on a nearly flat battery (rest 7.3 V late) ends in a hub reset that zeroes every
   encoder count mid-run. Every tuning run starts on a fresh battery; the summary's POWER line says when one didn't.
 
+- **M5** [measured, 21:39] After a brownout hub reset every output stays off until the OpMode restarts. `HubRecovery` sets it up again. Robot: unverified.
+
 ## Sims
 - Profile 49/361 filled (DN 11-06). ESD coefficients are placeholders (only real: 470 Ω strap, 8 V hub minimum).
 - Limits: quasi-static wheel slip; reverse-braking draws ~2× stall; shot sims still model a removed hood.
 
 ## Cross-system
+- **X5** [measured, LM3] Look at pose drift before any gain: 4.6 in rms per axis between relocalizations, none in a match. Pod leak 0.018 (forward to left), 0.027 (left to
+  forward); correction leaves ~3.1 in, so the wall snap still matters.
 - **X2** [CAD] The field is 141.17 in wall to wall, not 144: every "against the wall" pose was 1.42 in off (relocalization, auto
   starts). Robot-on-wall poses = `FIELD_WALL_INSET` + the CAD outline in the pose's actual state (dropdown down: 8.11).
 - **X1** [measured] The turret aims from the pose: a reversed strafe pod (12-11, MISTAKES M12) made turns read as 13 in/rad of
@@ -98,3 +102,4 @@ DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx �
   fed (FLOWER: 5 dips). Dropdown now drops at START. Robot: unverified (watch the dropdown against the wall: front 8.11 vs 7.88 in).
 - 2028-06-12 11:11 blue 2 Tips log: straights tracked within 0.5 in at 80 in/s (the 45 in/s in `auto_clearance.py` is low); a 179 deg turn over 20.8 in ran 8.3 in off the path; the lane on the wall tiles hit a partner (80 -> 40 in/s in 0.2 s at x 122, y 77). The preload got 1/3/2 of 4 out in three autos: the dropdown dropped at START against the wall. Fixed: back off 7.5 in first, lane off the partner tiles in straight lines, 90 deg turned on the first and on the last straight, sideways past the HIVE (MISTAKES M14). Not yet run.
 - 2028-06-12 12:44 TeleOps: relocalization left one axis 253/261 in off (old value) after 5 PoseGuard re-sends; the Pinpoint took the write ~2 loops, then reverted. Now `SoftPoseLocalizer`: no Pinpoint writes at all (MISTAKES M15). Not yet run. Full-turn swings (4-6 a run while spinning) are the 365 deg travel, not a fault.
+- [sim, 2026-12-21] Drive hold against a sideways shove at 92% of grip: 0.12 s of delay alone costs 0.176 of the unheld travel; ours gets 0.175-0.219 over 40 tuner seeds. Only less delay beats that, not gains.

@@ -610,3 +610,246 @@ Keys are what `python -I tools/test_guard.py` prints. Agents write `approved: Pr
 - why: same as oldSystemMissesLikeTheVideo: main's accel 91 / coast 1.01 are sudoxE's; the test's plant is the old robot's wheel.
 - evidence: 15.24 vs 17.68 (contact estimate worse) with main's; passes with the plant's model.
 - approved: Pranav 2026-12-12 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/CodeInTheLoopTest.java::helper:open
+- date: 2026-12-21
+- change: the profile gets the measured plant before the examples fill the rest.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: suite passes; asserts unchanged.
+- lost: nothing: only the world changed.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/DriveCodeTest.java::helper:open
+- date: 2026-12-21
+- change: same: measured plant first (command delay 0.12 s, friction 0.65, battery 12.7 V / 0.1 ohm).
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: the 0.12 s delay (logs 0.12-0.13) exposed a real rollback on stick release, fixed in `DriveController` (integral dropped, motors brake), not here.
+- lost: 60 N shoves are no longer checked. 60 N was 0.924 of the old world's sideways grip; the shove is now that same share of this robot's grip (~30.9 N, `SHOVE_OF_GRIP`), see the entry below. Correction: this entry first said 35 N at ~58% of traction; sideways, 35 N is ~95-105% of grip. Neither 35 N nor 60 N is checked. Thresholds unchanged.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/DriveCodeTest.java::helper:shove
+- date: 2026-12-21
+- change: the shove force is a share of the simulated robot's sideways grip (`SHOVE`, 0.924 of it, ~30.9 N) instead of a fixed number, in `holdPushesBackAgainstShovesInEveryAxis` and `slowDriveKeepsItsSpeedWhenPushedFromBehind`.
+- why: the simulated robot is now lighter with less measured grip; the same share keeps the test as hard as it was for the old 13 kg world.
+- evidence: every threshold unchanged. It failed (0.257 of open against 0.2) until `DriveController` got better: friction push toward the hold point, faster integral unwind, damping 1.6 / integral ratio 0.8. New `autotuneStaysInItsRoomAndHoldsOnEverySeed` covers 40 tuner seeds (its own sideways bar is 0.25 of open).
+- lost: shoves over 30.9 N. The 0.2 sideways bar is checked on one tuner seed only: over 40 seeds the hold moved 0.175-0.219 of open and 28 of 40 were at or over 0.2. Full opposite power through the 0.12 s delay gives 0.176, so 0.2 is close to the physical limit.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/DriveCodeTest.java::noisySensingGetsASofterHoldThatStillWorks
+- date: 2026-12-21
+- change: `scaled(4, 0.03)` -> `scaled(4, 0.15)`; the second number is the command delay.
+- why: "bad sensing" has to be worse than normal, and normal is now the measured 0.12 s; 0.03 made the bad case faster than the real robot.
+- evidence: passes with every assert and threshold unchanged.
+- lost: nothing; the case got harder (0.15 s against 0.03).
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::helper:field:firstContact
+- date: 2026-12-21
+- change: read from the measured plant (first ball 0.34 s, balls 0.145 s apart; were 0.24 and 0.30).
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: found a real autotuner bug: step tuning judged gains on the hub's 20 ticks/s reading steps, so no gain ever beat the noise. Fixed in `FlywheelAgentEngine.tuneError`.
+- lost: the 0.30 s spacing case (no longer what the robot does).
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java::helper:field:interval
+- date: 2026-12-21
+- change: read from the measured plant (first ball 0.34 s, balls 0.145 s apart; were 0.24 and 0.30).
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: found a real autotuner bug: step tuning judged gains on the hub's 20 ticks/s reading steps, so no gain ever beat the noise. Fixed in `FlywheelAgentEngine.tuneError`.
+- lost: the 0.30 s spacing case (no longer what the robot does).
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:accel
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:ballDrop
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:ballDropSpread
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:coast
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:driveAmps
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:endLoad
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:endVolts
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:firstContact
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:interval
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:intervalSpread
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:ks
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:kv
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:loopMedian
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:loopSpread
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:rInternal
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:rMotor
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:readAgeMax
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:startLoad
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:startVolts
+- date: 2026-12-21
+- change: default read from the measured plant; the old value lives on in `Config.geeg()`.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: see `helper:fitted` below.
+- lost: nothing: the old robot's world is still there for its video replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:fitted
+- date: 2026-12-21
+- change: starts from `geeg()` instead of the defaults, so it is the same world as before.
+- why: the defaults became sudoxE's.
+- evidence: same numbers in, same results out.
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelTuning.java::helper:run#2
+- date: 2026-12-21
+- change: tries gains on the measured plant.
+- why: the Sim played the old robot (geeg) or guesses. Pranav 2026-12-21: "The Sim stuff should be actually simulating real life robot". Every number now comes from sudoxE's logs through `Sim/data/sudoxe_plant.properties`, each with its source.
+- evidence: compiles and runs; it is a search, not a pass/fail test.
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBurstTest.java::shtTunerFixesABadModelInOneSession
+- date: 2026-12-21
+- change: runs on `Config.geeg()`, the world its claims were made on; the session body moved to `shtSession(...)`, which keeps the two asserts the guard counts as gone (5+ trials, 95% of the balls out). All thresholds kept (misses <= 1%, late <= 1, < 0.5 s a ball, contacts within 10%). The other burst cases vary the plant by a share of the measured value instead of absolute old-robot numbers.
+- why: on sudoxE's measured wheel 1% misses is not reachable by any tuning: balls come 0.145 s apart and one motor needs ~0.3 s to recover. That is the robot, not the tuner.
+- evidence: geeg world 2 misses of 527. sudoxE's wheel: tuned 8 of 528, untuned 9 of 544, 0.55 s a ball.
+- lost: the 1% claim is NOT made for sudoxE. New `shtTunerDoesNoHarmOnTheRealWheel` checks what is true there: tuning never misses more than not tuning (+1%).
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlants.java::helper:field:FIT_TICKS_PER_DEGREE
+- date: 2026-12-21
+- change: same numbers, read from the measured plant file.
+- why: one place for the robot's numbers.
+- evidence: values identical (44.4444; 0.046 / 0.041 / 0.113).
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlants.java::helper:field:TIME_CONSTANT
+- date: 2026-12-21
+- change: same numbers, read from the measured plant file.
+- why: one place for the robot's numbers.
+- evidence: values identical (44.4444; 0.046 / 0.041 / 0.113).
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+Also on 2026-12-21, not flagged by the guard: `LauncherCapabilityTest` and `UndeterminablesTest` take the battery and wheel from the same plant
+(12.7 V, 0.1 ohm; were 13 V, 0.07). Asserts unchanged.

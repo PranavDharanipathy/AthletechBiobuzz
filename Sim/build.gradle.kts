@@ -57,6 +57,7 @@ tasks.test {
     useJUnit()
     workingDir = projectDir
     jvmArgs("--enable-native-access=ALL-UNNAMED")
+    maxParallelForks = minOf(4, maxOf(1, Runtime.getRuntime().availableProcessors() / 4))
 }
 
 //the robot's own control code, so sims and the tuning analyzer run the real thing, not a copy that drifts.
@@ -71,6 +72,8 @@ val teamCodeSources = tasks.register<Sync>("copyTeamCodeSources") {
         include("org/firstinspires/ftc/teamcode/Utility/Clock.java")
         include("org/firstinspires/ftc/teamcode/Utility/HandoffState.java")
         include("org/firstinspires/ftc/teamcode/Utility/PoseOffset.java")
+        include("org/firstinspires/ftc/teamcode/Utility/PoseFilter.java")
+        include("org/firstinspires/ftc/teamcode/Utility/WallFix.java")
         include("org/firstinspires/ftc/teamcode/Constants/TunedConstants.java")
         include("org/firstinspires/ftc/teamcode/Constants/FlywheelConstants.java")
         include("org/firstinspires/ftc/teamcode/Constants/ShooterConstants.java")
@@ -100,7 +103,7 @@ val teamCodeSources = tasks.register<Sync>("copyTeamCodeSources") {
         include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FlywheelPlant.java")
         include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FlywheelIdentifier.java")
         include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FlywheelAgentEngine.java")
-    include("org/firstinspires/ftc/teamcode/Tuners/Load/LoadSchedule.java")
+        include("org/firstinspires/ftc/teamcode/Tuners/Load/LoadSchedule.java")
         include("org/firstinspires/ftc/teamcode/Tuners/Load/AimProfile.java")
         include("org/firstinspires/ftc/teamcode/Tuners/Load/MatchLoadMeter.java")
     }

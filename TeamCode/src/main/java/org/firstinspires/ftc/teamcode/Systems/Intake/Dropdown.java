@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
 import org.firstinspires.ftc.teamcode.Constants.IntakeConstants;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredServo;
+import org.firstinspires.ftc.teamcode.Utility.HubRecovery;
 
 public class Dropdown {
 
@@ -15,6 +16,7 @@ public class Dropdown {
 
     private final Servo[] servos;
     private DropdownState state;
+    private int resets = HubRecovery.count;
 
     public Dropdown(Servo left, Servo right) {
 
@@ -38,7 +40,8 @@ public class Dropdown {
 
     public void setState(DropdownState state) {
 
-        if (this.state == state) return;
+        if (this.state == state && resets == HubRecovery.count) return;
+        resets = HubRecovery.count;
         this.state = state;
         for (int k = 0; k < servos.length; k++) servos[k].setPosition(position(state));
     }
