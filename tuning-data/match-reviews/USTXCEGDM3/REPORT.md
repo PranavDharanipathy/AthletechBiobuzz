@@ -7,7 +7,7 @@
 |---|---|---|
 | M3 (11:11 auto, 11:12 TeleOp) | won 101-47 | 1 auto + 3 teleop tips |
 | M8 (11:56, 11:57) | **lost 83-100** | a 20-point MAJOR on our alliance; auto stopped early, no auto tip or park |
-| M10 | no-show + DQ | reason unknown (ask) |
+| M10 | no-show + DQ | 5 balls held/shot instead of 4 (G407), Pranav 12-21 |
 | M14 | won 121-41 | 1 + 4 tips, one MAJOR, no TELEOP park |
 | M16 | won 63-11 | 1 + 1 tips |
 
@@ -24,8 +24,8 @@ The shot has about +-10-12 deg of aim (45 in) and a speed window, and errors no 
 2. **Shots went out before the turret arrived** [measured]. Most presses fed at the 0.4 s timeout with 2-6 deg left, some 15-72. Stacked on (1) and on home
    set by eye (+-5 deg), that passes the CELL's window.
 3. **The one-motor wheel can't keep up with a burst** [measured]. Balls come 0.145 s apart whatever the intake speed (900-2400); the wheel needs ~0.3 s.
-   First balls -1..-25 ticks/s, second -9..-93. In the Sim, with the real wheel, about 1 ball in 6 of a burst still misses with everything on.
-   **No gain fixes this**: heavier wheel, second motor (`v2shooter`), or feeding slower.
+   First balls -1..-25 ticks/s, second -9..-93. In the Sim, with the real wheel, about 1 ball in 5 of a 4-ball burst still missed with the old gate.
+   No gain fixes this. Waiting for each ball's dip does part of it (Bursts below); the rest needs a second 1:1 flywheel motor (a heavier wheel alone doesn't help).
 4. **The tools were judging the wrong thing** [code]. The Sim simulated geeg and guesses (turret 68.27 ticks/deg against 44.44, wheel 165 against 100
    ticks/s^2 per V, battery 0.035 against 0.1 ohm, balls 0.30 s apart against 0.145), and the Flywheel Autotuner compared gains on the hub's
    20 ticks/s reading steps, so its choices were noise.
@@ -40,7 +40,7 @@ The shot has about +-10-12 deg of aim (45 in) and a speed window, and errors no 
 | Drift | pod skew taken out (`POD_*_PER_*`, leaves ~3.1 in of 4.6); **gamepad 1 A = wall snap**; a pose through a wall is pushed back in; 2 Tips fixes its pose on walls it touches |
 | Bad reads | `PoseFilter` drops zeros and jumps |
 | Early shots | aim gate: 1.5 deg, after 0.4 s 4 deg, after 1.2 s anyway; shooting with the pose unknown rumbles |
-| Bursts | feed gate never holds over 0.8 s, first ball/gap times measured on sudoxE, wheel model from its logs |
+| Bursts | feed gate never holds over 0.8 s, first ball/gap times measured on sudoxE, wheel model from its logs; in TeleOp it now waits for the last ball's dip (sim: misses 19.8 -> 11.6%, 0.28 -> 0.40 s a ball) |
 | Hub reset | `HubRecovery` sets motors and servos up again |
 | Autos | timeouts and slow loops are noted, not faults; dead flywheel encoder feeds after 2.5 s |
 | Turret | pulse caps, less push near the travel ends, learned friction in the cutoff, parked past an end swings back |

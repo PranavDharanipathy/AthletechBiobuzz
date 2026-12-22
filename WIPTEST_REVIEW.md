@@ -241,3 +241,8 @@ Mechanism changes that left WIPTest as it was, and why (CONTEXT.md duty 1; conte
 - 2026-12-21
 - files: AthletechRobot.java, Blocker.java, BlueTwoTipGardenConstants.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, Dropdown.java, FIArm.java, FeedGate.java, FieldConstants.java, Flywheel.java, FlywheelConstants.java, INTAKE.md, RedTwoTipGardenConstants.java, Shooter.java, ShooterConstants.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretRoute.java, TurretSafety.java
 - why WIPTest still matches: live CAD read 12-21 found no mechanism change; only DriveController/DriveAutotuneEngine/drive hold gains changed since the last review and WIPTest drives with RobotCentricDrive, no hold
+
+## fb25f6955190
+- 2026-12-21
+- files: Blocker.java, FLYWHEEL.md, FeedGate.java, FlywheelConstants.java
+- why WIPTest still matches: FeedGate/Blocker only: WIPTest has no feed gate on purpose (WIPTEST_REVIEW.md), no device, position or button changed

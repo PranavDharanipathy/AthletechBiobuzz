@@ -11,7 +11,17 @@ Newest notes at the top.
 - flywheel agent + human tuner, wheel model, sim-vs-real review: `TeamCode/.../Tuners/FlywheelAgent/FLYWHEEL_AGENT.md`.
 - turret: `TeamCode/.../Systems/Turret/TURRET.md`. Cross-cutting: CONTEXT, ARCHITECTURE, FTC, SIMS, REALITY (root).
 
-**2026-12-21 (latest): whole-robot audit after LM3** ([REPORT](./tuning-data/match-reviews/USTXCEGDM3/REPORT.md)). Misses came from pose drift nothing corrected, shots fed before the
+**2026-12-21 (latest): slow later balls in a burst, from the Sim** (Pranav: "figure out from pure simulation work"). Unverified on the robot.
+- Why: the gate judged ball 2 on the average drop before ball 1's dip showed, but drops vary ~34 ticks/s. Now it waits for the dip (`FEED_GATE_WAIT_FOR_DIP`). Held-out seeds:
+  misses 42.7% no gate / 19.8% old / 11.6% new; balls in per 4 asked 2.3 / 3.2 / 3.5; 0.20 / 0.28 / 0.40 s a ball. Better than the old gate in all 11 worlds tried.
+- `FEED_GATE_FIRST_GUARD` 0.02: at 0 each reopening shut just before its ball was through (SHT 0.52 s a ball); more is faster but lets more slow balls go.
+- Autos keep the old gate. 2 Tips has ~1.75 s for the FLOWER shot: old+old puts 6.4 of 8 in, new+new 6.4; with 1.25 s, 6.2 against 5.5. New also leaves a ball inside more often
+  (98.6% out against 99.5), and one left + 4 more is G407. New GARDEN + old FLOWER is 6.7 / 6.0: not worth a third behaviour.
+- Hardware, same Sim, with the new gate at guard 0 (as is 8.6%): 2 motors 7.4%; 2 motors + 2x wheel inertia 1.5% at 0.34 s a ball (7.5% ungated at 0.20 s); 2x wheel alone 10.4%, so not alone. One motor
+  port is free. It must be 1:1: V2's 2:1 belts cap the wheel ~3000 rpm, the table needs up to 3409. After fitting: Flywheel Autotuner (IDENTIFY), then the plant file.
+- LM3 M10's DQ was 5 balls instead of 4 (Pranav): nothing to change in code. The FIArm works properly (Pranav): 0.6 while shooting stays.
+
+**2026-12-21: whole-robot audit after LM3** ([REPORT](./tuning-data/match-reviews/USTXCEGDM3/REPORT.md)). Misses came from pose drift nothing corrected, shots fed before the
 turret arrived, and a one-motor wheel slower than the feed, not from gains. Decisions:
 - Pod skew is corrected in software (leaks 0.018 / 0.027), not by moving the pods: re-run `tools/pod_skew.py` if they're touched, and set both to 0 if re-mounted.
 - No absolute sensor on the robot (no Limelight in the config), so walls are the reference: gamepad 1 A, and automatic push-back through walls.

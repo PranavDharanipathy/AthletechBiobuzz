@@ -52,6 +52,14 @@ public class FlywheelConstants {
     //the gate can be wrong (bad reading, tired battery): a ball it has held this long goes anyway
     public static double FEED_GATE_MAX_HOLD_SECONDS = 0.8;
     public static double FEED_GATE_COMMIT = 0.12, FEED_GATE_EARLY = 0.05;
+    //on (2026-12-21, sim): with a ball still on its way in, the next one waits until that one's dip is seen. false = the old gate,
+    //which the autos keep: slower shots there cost more FLOWER balls than they save
+    public static boolean FEED_GATE_WAIT_FOR_DIP = true;
+    public static double FEED_GATE_UNSEEN_MARGIN = 34;
+    //reopened mid-burst to the next ball hitting: logs 0.17-0.28
+    public static double FEED_GATE_REOPEN_CONTACT_SECONDS = 0.24;
+    //how much longer than expected an opening lasts, so its first ball is surely through
+    public static double FEED_GATE_FIRST_GUARD = 0.02;
     public static double FEED_GATE_WINDOW_SCALE = 0.6, FEED_GATE_MIN_BAND = 25, FEED_GATE_MAX_BAND = 80;
     public static double FEED_GATE_DEFAULT_BELOW = 60, FEED_GATE_DEFAULT_ABOVE = 40;
 

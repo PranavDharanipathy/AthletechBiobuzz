@@ -148,8 +148,7 @@ public class Blocker extends Subsystem {
         //no speed reading: the prediction is meaningless and would hold every ball
         if (feedGateOn && flywheel != null && !flywheel.isEncoderDead()) {
             feedGate.maxHold = FlywheelConstants.FEED_GATE_MAX_HOLD_SECONDS;
-            feedGate.commit = FlywheelConstants.FEED_GATE_COMMIT;
-            feedGate.early = FlywheelConstants.FEED_GATE_EARLY;
+            feedGate.configure(flywheel.getContacts());
             shoot = feedGate.update(Clock.seconds(), shoot, flywheel.getTargetVelocity(), predictor, flywheel.expectedContact, flywheel.firstContactSeconds, flywheel.ballIntervalSeconds, flywheel.windowBelow, flywheel.windowAbove);
         }
         if (shoot) {

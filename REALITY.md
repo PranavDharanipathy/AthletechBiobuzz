@@ -29,7 +29,7 @@ date, the same turn it goes into Constants** (CONTEXT.md duty 2).
 | Blocker | FORWARD, clear 0, block 0.29 | Pranav 2026-12-08 |
 | Intake | 2 motors opposite ways, encoder on `leftintake`; left REVERSE, right FORWARD; free speed ~2440 ticks/s at full power; tuned 2300, PDF {0.001, 0.00002, 0.00044} (runs ~full power) | Pranav 2026-12-08/09 (`c1a70a1`); monitor 12-09 |
 | Dropdown | both REVERSE, down 0.0, up 0.13 | Pranav 2026-12-09 |
-| FIArm (`flower`) | FORWARD, up 0.8, shooting 0.6 (precaution), flower-feed 0.222 (dropdown goes up then) | Pranav 2026-12-09 |
+| FIArm (`flower`) | FORWARD, up 0.8, shooting 0.6 (precaution), flower-feed 0.222 (dropdown goes up then). **Working properly** | Pranav 2026-12-09, confirmed 12-21 |
 | FIArm bar (CAD) | centered: -7.91..+7.83 in across, reaches 13.47 in ahead of the drive center when down; FIArm is slow, ~0.4 s to drop (Pranav) | sudoxE CAD 12-11, Pranav 12-11 |
 | FIArm four-bar (CAD) | crank pivot (fwd 3.80, up 6.28), crank 4.10 in, coupler 5.05, plate pivot (6.45, 3.26), rocker 5.22; down (0.222) = CAD pose. Lowering sweeps the bar to 14.51 in ahead; at 0.6 (shot) ~10.4-11.4 in ahead ~10 in high; at 0.8 (up) 6-7 in ahead, ~11 in high. Servo 270-300 deg range assumed | sudoxE CAD 12-12 (mates via API) |
 | Flywheel voltage filter | sample period 0.026 s, tau 0.040 s (read 2.54 ms, sag seen 2.03 V, 781 samples; tracking 0.072 V vs 0.067 V at 0.020 s: reads kept under the loop budget) | Voltage Filter Tuner 2026-12-10 |

@@ -26,7 +26,7 @@ DN = DEV_NOTES entry of that date. Old robot (geeg) logs: 2028-05-xx robot clock
 - **F4** [measured] Ball drop median 70 ticks/s, spread 34; 120-180 drops = two balls at once (guess was 95±15).
 - **F5** [measured] Balls: first 0.25 s after the blocker opens, then every 0.17 s (0.12-0.20). Sim had assumed 0.30.
 - **F6** [sim] Observer sees a contact 60-85 ms late, so at 0.17 s spacing later balls are past the blocker before the first dip
-  shows: no gate can stop them. The fix space is the wheel (inertia/power) or the feed spacing, not gating.
+  shows. A gate can only stop them by shutting after each ball and waiting for its dip (F41); past that it's the wheel (F12).
 - **F7** [measured] Old-robot plant: accel 153/V, coast 0.40 V, kv 0.00467 (code 165/0.70/0.00475 only 4% worse, kept).
 - **F8** [measured] Battery 12.9 -> 11.5 V a session, dips 1.6 V (3.2 worst); loops ~30-34 ms (p95 42). **F9** shake 13.2 RMS @ 1.7 Hz.
 - **F10** [assumed] Launch angle 72° is a fit (68-76° fit nearly as well). **F12** [sim] heavier wheel / 2nd motor beats any gain (13.7% -> 8.0%).
@@ -79,14 +79,14 @@ DN = DEV_NOTES entry of that date. Old robot (geeg) logs: 2028-05-xx robot clock
   coming-down crossing, so `SHOT_*` stay 72 / 48.58 until it does both (fitted 69 / 54.69). SOTM off: matches don't use it.
 
 - **F38** [measured, 550 gaps] Balls come 0.14-0.19 s apart at any intake speed 900-2400, so slowing the intake doesn't space them; recovery needs ~0.3 s.
-- **F39** [sim on the measured wheel] Observer + gate still miss ~1 in 6 burst balls on sudoxE's wheel (accel 100/V); geeg's (165) missed ~0. The SHT can't
-  beat it (8/528 tuned, 9/544 not, with the gate at 0.55 s a ball). Fix is hardware (F12).
+- **F39** [sim, measured wheel + feed] Old gate misses 19.8% of 4-ball bursts on sudoxE (accel 100/V; geeg's 165 ~0). SHT barely helps (86/531 vs 107/553).
+- **F41** [sim] It judged ball 2 on the average drop before ball 1's dip showed (drops vary 34). Waiting for the dip: 11.6%, 0.28 -> 0.40 s a ball; TeleOp + SHT only (autos: the clock costs more). 2 motors 1:1 + 2x inertia: 1.5% gated, 7.5% not. Robot: unverified.
 - **F40** [sim] The Autotuner judged gains on 20 ticks/s reading steps: no gain ever beat the noise. Now a 0.08 s low-pass before judging. Robot: unverified.
 ## Worked / failed
 - Observer: sim misses 11/150 -> 0 (40/150 -> 0 in AGENTS framing), p95 46 -> 9, robust to every model mismatch the logs allow.
   Kept, ON. Robot: unverified.
 - FeedGate: 10 V + sags 4-7 -> 1 miss; at 0.17 s only 19% -> 13.5%. First version starved (9.4 s/ball) -> `firstGuard` fix
-  (0.42 s/ball, 540/540 out). Off in matches (old ShotGate stuttered autos).
+  (0.42 s/ball, 540/540 out). On in matches since 12-12; waits for the dip in TeleOp since 12-21 (F41).
 - ShotGate: contact err −80±54 -> 0±25 but fire rate 9 -> 3 balls/s; can't stop balls past the blocker. Legacy.
 - Boost/kick knobs: never kept by SHT, removed 11-14.
 - Gain search (kp_close .072->.09 etc.): 19.1% -> 16.0% at 0.17 s, but 7 -> 16 misses in 10,800 on the old ball model:
@@ -96,7 +96,7 @@ DN = DEV_NOTES entry of that date. Old robot (geeg) logs: 2028-05-xx robot clock
 ## Cost-benefit
 - Shot solve ~110 µs/loop desktop (~10× on Control Hub); v2 still-shot table 80 ms desktop at init.
 - Each voltage read is a hub transaction (1-2 ms): sample at 20 ms, tau 40 ms.
-- FeedGate: accuracy for rate (0.29 -> 0.39 s/ball). User wants max feed rate: spacing balls to 0.30 s (0.4% misses) rejected.
+- FeedGate: accuracy for rate (none 0.20, old 0.28, waiting 0.40 s/ball; sudoxE sim). User wants max feed rate: spacing balls to 0.30 s (0.4% misses) rejected.
 ## Accuracy & precision
 - Old SHT video: ~17 misses / ~95 balls; first balls 8/41 (20%), later balls 5/7 (71%); 2nd balls +21..+42; one −101 short.
 - Window at exit gain 0.6: −39/+28 ticks/s (≈110 wide at gain 1). Video only pins the fast edge; old table +5..+15 over it.
@@ -105,7 +105,7 @@ DN = DEV_NOTES entry of that date. Old robot (geeg) logs: 2028-05-xx robot clock
 ## Superseded
 - Linear braking -> coast only (F1). 0.30 s / 95±15 balls -> 0.17 s / 70 (F4, F5). Table −23 -> −8; aim CELL middle -> top middle.
 - F13 "a line beats curves" (noisy hand points, LOO 16 vs cubic 30) -> F31: the shape comes from flight (dips ~42 in), cubic.
-- Gate/boost fixes dips -> can't touch balls past the blocker (F6). Loop-timed velocity -> overspeed (11-05). 10-21 energy banking: sim only.
+- Gate/boost fixes dips -> can't touch balls past the blocker (F6); waits for the dip (F41). Loop-timed velocity -> overspeed (11-05). 10-21 energy banking: sim only.
 - IDENTIFY's ks (0.61) -> HOLDS fit (F36).
 ## Open questions & next experiments
 - 3-wheel flywheel: IDENTIFY accel/V, coast, ball drop, FEED, LEVEL. First: a wheel-only Autotuner run (HOLDS ks, volts shake).

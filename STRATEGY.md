@@ -38,7 +38,7 @@ test and tune time. Sources: Competition Manual TU12 [CM] (ftc-resources.firstin
 - **So: TIPS are the game.** Elite alliances reach ~13 TIPS (288 points: AUTO 56-76, TELEOP 212-232, FLOWER 0). A TIP every
   ~9 s of TELEOP per alliance is the bar. Escape Velocity: 8-POLLEN TIP in 4.76 s from first ball, ~44% bounce-outs with
   backspin.
-- Cycle limit: **≤ 4 elements controlled** (G407). A TIP is 2 loads of POLLEN (or 1 load + NECTAR). Cycle time = drive +
+- Cycle limit: **≤ 4 elements controlled** (G407; our LM3 M10 DQ was a 5th). A TIP is 2 loads of POLLEN (or 1 load + NECTAR). Cycle time = drive +
   collect 4 + shoot; our shooting is fast (balls 0.17 s apart), so **collecting and driving decide our TIP rate**.
 
 ## The upward CELL alternates halves (affects code and driving)

@@ -853,3 +853,35 @@ Keys are what `python -I tools/test_guard.py` prints. Agents write `approved: Pr
 
 Also on 2026-12-21, not flagged by the guard: `LauncherCapabilityTest` and `UndeterminablesTest` take the battery and wheel from the same plant
 (12.7 V, 0.1 ohm; were 13 V, 0.07). Asserts unchanged.
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:run#2
+- date: 2026-12-21
+- change: how late balls hit after the blocker shuts, and how soon after it reopens, now vary as in sudoxE's logs (`fly.reopenContact`, `*Spread`, `commit`); the gate is set up by `FeedGate.configure` as in `Blocker`; a shot can end after its open time as in an auto.
+- why: the harness fed every ball at the same delay, so the gate looked better than it is.
+- evidence: logs: reopen to hit median 0.188 s, sd 0.075; shut to last hit 0.11 +-0.05. Full suite 205 run, 0 failed, 6 skipped.
+- lost: nothing: harder than before, no assert or tolerance changed. New `FeedGateTest` added (its auto test first asserted the waiting gate; autos kept the old gate, so it asserts that one).
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:field:commit
+- date: 2026-12-21
+- change: 0.10 s fixed -> `fly.commit` 0.11 s from the plant, plus its spread and the reopening times.
+- why: 0.10 was a guess; the logs give 0.11 +-0.05.
+- evidence: full suite 205 run, 0 failed, 6 skipped; no assert or tolerance changed.
+- lost: nothing: more balls get past a shutting blocker than before.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:geeg
+- date: 2026-12-21
+- change: sets the new timing fields to what the harness always used (0.10 s commit, 0.24 s reopening, 0.015 s spread).
+- why: the new defaults are sudoxE's logs; geeg's tests must stay on geeg's world.
+- evidence: full suite 205 run, 0 failed, 6 skipped; no assert or tolerance changed.
+- lost: nothing: geeg's world is as it was.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:copy
+- date: 2026-12-21
+- change: copies the new fields (spreads, reopening, press, open time).
+- why: a copied config would silently fall back to defaults.
+- evidence: full suite 205 run, 0 failed, 6 skipped; no assert or tolerance changed.
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)

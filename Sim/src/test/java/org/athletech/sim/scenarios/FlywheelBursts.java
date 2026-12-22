@@ -32,7 +32,9 @@ final class FlywheelBursts {
         double startVolts = MeasuredPlant.get("fly.startVolts"), endVolts = MeasuredPlant.get("fly.endVolts"), startLoad = MeasuredPlant.get("fly.startLoad"), endLoad = MeasuredPlant.get("fly.endLoad"), driveAmps = MeasuredPlant.get("fly.driveAmps"), drivePerSecond = 0.5;
         double ballDrop = MeasuredPlant.get("fly.ballDrop"), ballDropSpread = MeasuredPlant.get("fly.ballDropSpread"), ballSeconds = 0.025;
         double contactSeconds = org.firstinspires.ftc.teamcode.Constants.FlywheelConstants.FLYWHEEL_CONTACT_SECONDS;
-        double firstContact = MeasuredPlant.get("fly.firstContact"), interval = MeasuredPlant.get("fly.interval"), intervalSpread = MeasuredPlant.get("fly.intervalSpread"), commit = 0.10;
+        double firstContact = MeasuredPlant.get("fly.firstContact"), interval = MeasuredPlant.get("fly.interval"), intervalSpread = MeasuredPlant.get("fly.intervalSpread"), commit = MeasuredPlant.get("fly.commit"), commitSpread = MeasuredPlant.get("fly.commitSpread");
+        //a ball held by a shut blocker, from it opening again; how much an opening's first ball varies
+        double firstContactSpread = MeasuredPlant.get("fly.firstContactSpread"), reopenContact = MeasuredPlant.get("fly.reopenContact"), reopenSpread = MeasuredPlant.get("fly.reopenSpread");
         double loopMedian = MeasuredPlant.get("loop.median"), loopSpread = MeasuredPlant.get("loop.spread");
         //the CELL's room under / over the aim-point speed at exit gain 0.6 (docs/FIELD.md: 0.3-1 all fit the 2028-05-15 video)
         double below = 39, above = 28, windowSpread = 0.15;
@@ -40,6 +42,10 @@ final class FlywheelBursts {
         double tableError, ballSpread;
         //how long before the trigger the robot got to its spot (the target jumps then)
         double settle = 1.5;
+        //how long the trigger is held, unless the balls run out first
+        double press = 3;
+        //an auto's shot also ends after this long with the blocker open (AthletechRobot.shoot)
+        double openSeconds = Double.POSITIVE_INFINITY;
         boolean trace;
 
         //the OLD robot (geeg, 2028-05): only for the replays of its own video
@@ -61,6 +67,11 @@ final class FlywheelBursts {
             c.ballDrop = 95;
             c.ballDropSpread = 15;
             c.firstContact = 0.24;
+            c.firstContactSpread = 0.015;
+            c.reopenContact = 0.24;
+            c.reopenSpread = 0.015;
+            c.commit = 0.10;
+            c.commitSpread = 0;
             c.interval = 0.30;
             c.intervalSpread = 0.03;
             c.loopMedian = 0.034;
@@ -126,6 +137,10 @@ final class FlywheelBursts {
             c.interval = interval;
             c.intervalSpread = intervalSpread;
             c.commit = commit;
+            c.commitSpread = commitSpread;
+            c.firstContactSpread = firstContactSpread;
+            c.reopenContact = reopenContact;
+            c.reopenSpread = reopenSpread;
             c.loopMedian = loopMedian;
             c.loopSpread = loopSpread;
             c.below = below;
@@ -134,6 +149,8 @@ final class FlywheelBursts {
             c.tableError = tableError;
             c.ballSpread = ballSpread;
             c.settle = settle;
+            c.press = press;
+            c.openSeconds = openSeconds;
             c.trace = trace;
             return c;
         }
@@ -157,7 +174,9 @@ final class FlywheelBursts {
         final List<Ball> balls = new ArrayList<>();
         //t, true error, estimate error, open, predicted error, judged in, committed, expected contact - t, ball drop, volts
         final List<double[]> trace = new ArrayList<>();
-        int holds, contactsSeen;
+        int holds, contactsSeen, bursts;
+        //an auto's shots, start to end: it doesn't know when the balls ran out
+        double shotSeconds;
         double triggerSeconds, steadySquares, steadyCount, overshootSum, overshootCount;
 
         int misses() {
@@ -355,7 +374,9 @@ final class FlywheelBursts {
             double target = 1460, nextLoop = 0, nextBurst = 3, triggerUntil = -1, burstEnd = -1;
             double driveUntil = -1, nextContact = Double.NaN;
             int burst = 0, ballsLeft = 0, index = 0;
-            boolean open = false, wasOpen = false;
+            boolean open = false, wasOpen = false, shot = false;
+            double shotStart = 0, openTime = 0;
+            double heldUntil = Double.NEGATIVE_INFINITY, passUntil = Double.NEGATIVE_INFINITY;
             double below = c.below, above = c.above, trueBelow = below, trueAbove = above;
             for (double t = 0; t < c.seconds; t += H) {
                 double f = t / c.seconds;
@@ -369,7 +390,10 @@ final class FlywheelBursts {
                     burst++;
                     ballsLeft = (int) c.balls;
                     index = 0;
-                    triggerUntil = t + 3;
+                    triggerUntil = t + c.press;
+                    shot = true;
+                    shotStart = t;
+                    openTime = 0;
                     burstEnd = Double.NaN;
                     below = c.below * (0.85 + 0.3 * rnd.nextDouble());
                     above = c.above * (0.85 + 0.3 * rnd.nextDouble());
@@ -377,7 +401,12 @@ final class FlywheelBursts {
                     trueAbove = above * (1 + c.windowSpread * (2 * rnd.nextDouble() - 1));
                     nextBurst = t + c.burstsEvery * (0.7 + 0.6 * rnd.nextDouble());
                 }
-                boolean trigger = t < triggerUntil && ballsLeft > 0;
+                boolean trigger = t < triggerUntil && ballsLeft > 0 && openTime < c.openSeconds;
+                if (trigger && open) openTime += H;
+                if (shot && !trigger) {
+                    shot = false;
+                    r.shotSeconds += Math.min(c.press, t - shotStart + (ballsLeft > 0 ? 0 : c.openSeconds - openTime));
+                }
                 if (trigger) r.triggerSeconds += H;
 
                 if (t >= nextLoop) {
@@ -387,6 +416,7 @@ final class FlywheelBursts {
                     plant.readTime = t;
                     if (c.gate) {
                         final Flywheel fw = code;
+                        gate.configure(code.getContacts());
                         open = gate.update(t, trigger, target, fw::predictVelocity, code.expectedContact, code.firstContactSeconds, code.ballIntervalSeconds, below, above);
                     }
                     else open = trigger;
@@ -421,8 +451,14 @@ final class FlywheelBursts {
 
                 //the blocker: a ball reaches the wheel firstContact after it opens, then every interval; shut, the next one waits
                 //unless it's already within commit of the wheel
-                if (open && !wasOpen && ballsLeft > 0 && !(nextContact == nextContact)) nextContact = t + c.firstContact + 0.015 * rnd.nextGaussian();
-                if (!open && wasOpen && nextContact == nextContact && nextContact - t > c.commit) nextContact = Double.NaN;
+                if (open && !wasOpen) {
+                    heldUntil = index == 0 ? t + Math.max(0.15, c.firstContact + c.firstContactSpread * rnd.nextGaussian()) : t + Math.max(0.11, c.reopenContact + c.reopenSpread * rnd.nextGaussian());
+                    if (ballsLeft > 0 && !(nextContact == nextContact)) nextContact = heldUntil;
+                }
+                if (!open && wasOpen) {
+                    passUntil = t + Math.max(0.03, c.commit + c.commitSpread * rnd.nextGaussian());
+                    if (nextContact == nextContact && nextContact > passUntil) nextContact = Double.NaN;
+                }
                 wasOpen = open;
                 if (nextContact == nextContact && t >= nextContact && ballsLeft > 0) {
                     Ball b = new Ball();
@@ -440,7 +476,10 @@ final class FlywheelBursts {
                     b.onWheel = c.contactSeconds > 0;
                     plant.ball(b.drop);
                     ballsLeft--;
-                    nextContact = ballsLeft > 0 && open ? t + Math.max(0.08, c.interval + c.intervalSpread * rnd.nextGaussian()) : Double.NaN;
+                    //shut, one right behind it can be past the blocker too; one that wasn't left when it opened again
+                    nextContact = t + Math.max(0.08, c.interval + c.intervalSpread * rnd.nextGaussian());
+                    if (open && nextContact > passUntil) nextContact = Math.max(nextContact, heldUntil);
+                    if (ballsLeft == 0 || !open && nextContact > passUntil) nextContact = Double.NaN;
                     if (ballsLeft == 0) burstEnd = t;
                 }
                 if (ballsLeft == 0 && burstEnd == burstEnd && t - burstEnd > 0.05 && t - burstEnd < 1.0) {
@@ -452,6 +491,7 @@ final class FlywheelBursts {
                 }
             }
             r.holds = gate.holds;
+            r.bursts = burst;
             r.contactsSeen = code.getContacts();
         }
         return r;

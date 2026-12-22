@@ -6,7 +6,7 @@ The two-motor flywheel stays on branch `v2shooter`. Units: wheel ticks/s; ball i
 ## Classes
 - `Flywheel`: one motor `shooter` (`FLYWHEEL_MOTOR_DIRECTION`), PIDVS + observer + kicks/boosts. Learns first-ball time and ball interval. `FlywheelEncoderCheck`: a reading that falls to ~0 faster than the wheel can, or ~0 while pushed, runs feedforward only (no blind full power) until it reads near target again (evolution F28). `lastContact*` = the last ball (`Speed` = what it got, `WheelSpeed` just before, `Accel`).
 - `FlywheelObserver`: carries the hub's late reading to now with the volts sent (coast-only model). Disturbance = load; a reading far under the model while feeding = a contact. Learns `ballDrop`.
-- `FeedGate`: holds a ball the wheel won't be inside the shot window for when it arrives.
+- `FeedGate`: holds a ball the wheel won't be inside the shot window for when it arrives. In TeleOp and the SHT it also waits for the dip of a ball still on its way (`FEED_GATE_WAIT_FOR_DIP`, `configure`); autos don't.
 - `ShotGate`: legacy speed band gate (Blocker).
 - `FlywheelVelocityModel`: polynomial fit of the distance -> speed table (cubic: it dips ~42 in, docs/FLYWHEEL_TABLE.md); `distanceFor(v, extra, near)` inverts it on the side of the dip `near` is on (a speed a bit under the dip -> the dip).
 - `BallFlight`: the ball in the air (below). One per `ShotSolver`; `CellGeometry` shares it in Shooter.

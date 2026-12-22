@@ -518,6 +518,9 @@ recovery). Second balls came in a median +21 fast and went long, slow ones went 
   - It never shuts for a later ball before the first ball of an opening is surely past the blocker (`firstGuard`). Doing
     that stopped both, every time, and a badly tuned wheel got almost no balls out (SHT sim: 9.4 s a ball → 0.42).
   - `Flywheel` learns the first ball's time only from openings with nothing still in flight.
+  - **TeleOp and SHT wait for the dip** (`FEED_GATE_WAIT_FOR_DIP`, 2026-12-21, sim only): while a ball is past the blocker but not seen yet, the
+    next is judged with `FEED_GATE_UNSEEN_MARGIN` (34, the drop's spread) off the window. sudoxE sim, 4-ball bursts: misses 19.8 -> 11.6%,
+    0.28 -> 0.40 s a ball (`FeedGateTest`). False = the old gate. Autos keep the old gate: on their clock the slower shot cost FLOWER balls.
   - `starved` counts trigger presses it let no ball out of. The SHT scores those against the knob value on trial.
   - Off in matches until an SHT run backs it: the old ShotGate stuttered the autos.
 - **Gains from the logs** (docs/VIDEO_SHOT_REVIEW.md):
