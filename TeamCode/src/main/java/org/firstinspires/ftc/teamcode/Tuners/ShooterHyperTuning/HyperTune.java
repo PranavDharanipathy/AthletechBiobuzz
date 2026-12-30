@@ -47,7 +47,7 @@ public final class HyperTune {
         public FlywheelTune(FlywheelPIDVSCoefficients start, double observerGain, double observerLag, double accelPerVolt, double observerLoadGain) {
 
             stability = new OnlineTuner("flywheel stability", 2, new OnlineTuner.Knob("kd", start.kd, 0, Math.max(5 * start.kd, 0.002), Math.max(0.3 * start.kd, 0.0002), 0.00002), new OnlineTuner.Knob("observer_load_gain", observerLoadGain, 0, 0.003, 0.0003, 0.00005));
-            shots = new OnlineTuner("flywheel shots", 2, new OnlineTuner.Knob("kp_close", start.kpClose, 0.2 * start.kpClose, 3 * start.kpClose, 0.2 * start.kpClose, 0.02 * start.kpClose), new OnlineTuner.Knob("accel_per_volt", accelPerVolt, 100, 260, 20, 5), new OnlineTuner.Knob("observer_lag", observerLag, 0, 0.08, 0.012, 0.003), new OnlineTuner.Knob("kp_far", start.kpFar, 0.3 * start.kpFar, 3 * start.kpFar, 0.2 * start.kpFar, 0.02 * start.kpFar), new OnlineTuner.Knob("observer_gain", observerGain, 0.1, 0.8, 0.1, 0.02), new OnlineTuner.Knob("max_p", start.maxP, 2, 12, 1, 0.25), new OnlineTuner.Knob("burst_lift", FlywheelConstants.FLYWHEEL_BURST_LIFT_SHARE, 0, 0.7, 0.1, 0.02), new OnlineTuner.Knob("burst_feed", FlywheelConstants.FLYWHEEL_BURST_FEED_SHARE, 0, 1.2, 0.2, 0.05));
+            shots = new OnlineTuner("flywheel shots", 2, new OnlineTuner.Knob("kp_close", start.kpClose, 0.2 * start.kpClose, 3 * start.kpClose, 0.2 * start.kpClose, 0.02 * start.kpClose), new OnlineTuner.Knob("accel_per_volt", accelPerVolt, 0.6 * accelPerVolt, 1.6 * accelPerVolt, 0.12 * accelPerVolt, 0.03 * accelPerVolt), new OnlineTuner.Knob("observer_lag", observerLag, 0, 0.08, 0.012, 0.003), new OnlineTuner.Knob("kp_far", start.kpFar, 0.3 * start.kpFar, 3 * start.kpFar, 0.2 * start.kpFar, 0.02 * start.kpFar), new OnlineTuner.Knob("observer_gain", observerGain, 0.1, 0.8, 0.1, 0.02), new OnlineTuner.Knob("max_p", start.maxP, 2, 12, 1, 0.25), new OnlineTuner.Knob("burst_lift", FlywheelConstants.FLYWHEEL_BURST_LIFT_SHARE, 0, 0.7, 0.1, 0.02), new OnlineTuner.Knob("burst_feed", FlywheelConstants.FLYWHEEL_BURST_FEED_SHARE, 0, 1.2, 0.2, 0.05));
         }
 
         public void apply(Flywheel flywheel, FlywheelPIDVSCoefficients coefficients) {
@@ -57,7 +57,7 @@ public final class HyperTune {
             flywheel.kd = stability.value("kd");
             flywheel.observer.loadGain = stability.value("observer_load_gain");
             flywheel.maxP = shots.value("max_p");
-            flywheel.observer.accelPerVolt = shots.value("accel_per_volt");
+            flywheel.getModel().accelPerVolt = shots.value("accel_per_volt");
             flywheel.observer.lag = shots.value("observer_lag");
             flywheel.observer.gain = shots.value("observer_gain");
             flywheel.burstLiftShare = shots.value("burst_lift");

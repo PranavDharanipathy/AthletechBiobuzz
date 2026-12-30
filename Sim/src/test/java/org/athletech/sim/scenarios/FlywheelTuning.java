@@ -26,12 +26,12 @@ public class FlywheelTuning {
         void apply(Config c);
     }
 
-    static final String[] CASES = {"as logged", "accel 130", "accel 200", "coast 0.4", "battery 11.5->10.3", "drive sags x2", "balls 100", "loops 50 ms"};
+    static final String[] CASES = {"as logged", "accel 130", "accel 200", "friction 40%", "battery 11.5->10.3", "drive sags x2", "balls 100", "loops 50 ms"};
     static final Change[] CHANGES = {
             c -> {},
             c -> c.accel = 130,
             c -> c.accel = 200,
-            c -> c.coast = 0.4,
+            c -> c.friction(0.4),
             c -> {
                 c.startVolts = 11.5;
                 c.endVolts = 10.3;

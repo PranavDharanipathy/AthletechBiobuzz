@@ -1,42 +1,46 @@
-# Flywheel + shot system (v1 flywheel)
+# Flywheel + shot system (two motors, 2026-12-29)
 
-`main` runs the v1 flywheel (one motor, v1 gains/table) with `v2shooter`'s observer plant and shot predictor (ported 2026-12-10).
-The two-motor flywheel stays on branch `v2shooter`. Units: wheel ticks/s; ball inches, seconds, field frame, z up.
+Motors `shooter` + `shooter2`, 1:2 (`FLYWHEEL_MOTOR_TO_WHEEL` 0.5), both FORWARD. All speeds are WHEEL ticks/s (28 a turn).
+**Nothing has run on the new shooter.** Constants are guesses until the Autotuner and Shot Tuner pass (`Tuners/FlywheelAgent/FLYWHEEL_AGENT.md`).
+
+## Wheel model (`FlywheelModel`, one for observer, feedforward, tuner, Sim)
+- V = power x battery. Power > 0: drive = V - ks - load - kv w, softly clipped at 0 over `softness` (a PWM motor can't brake).
+  Power 0: coasts. Negative power: hub brake.
+- accel = `accelPerVolt` x (drive - friction), friction = f0 + f1 (w/1500) + f2 (w/1500)^2 volts. Feedforward = `holdVolts(aim, 0)` + observer load.
+- Gains from A = accelPerVolt: kpClose 10.5/A, kpFar 15.8/A, kd 0.041/A. Total volts never below 0 (`FLYWHEEL_BRAKE` off).
+- Old-shooter logs, replayed (fit on IDENTIFY only): 0.3 s-ahead rms 47 -> 10 ticks/s, another day 37 -> 11; one log got a bit worse.
 
 ## Classes
-- `Flywheel`: one motor `shooter` (`FLYWHEEL_MOTOR_DIRECTION`), PIDVS + observer + kicks/boosts. Learns first-ball time and ball interval. `FlywheelEncoderCheck`: a reading that falls to ~0 faster than the wheel can, or ~0 while pushed, runs feedforward only (no blind full power) until it reads near target again (evolution F28). `lastContact*` = the last ball (`Speed` = what it got, `WheelSpeed` just before, `Accel`).
-- `FlywheelObserver`: carries the hub's late reading to now with the volts sent (coast-only model). Disturbance = load; a reading far under the model while feeding = a contact. Learns `ballDrop`.
-- `FeedGate`: holds a ball the wheel won't be inside the shot window for when it arrives. In TeleOp and the SHT it also waits for the dip of a ball still on its way (`FEED_GATE_WAIT_FOR_DIP`, `configure`); autos don't.
-- `ShotGate`: legacy speed band gate (Blocker).
-- `FlywheelVelocityModel`: polynomial fit of the distance -> speed table (cubic: it dips ~42 in, docs/FLYWHEEL_TABLE.md); `distanceFor(v, extra, near)` inverts it on the side of the dip `near` is on (a speed a bit under the dip -> the dip).
-- `BallFlight`: the ball in the air (below). One per `ShotSolver`; `CellGeometry` shares it in Shooter.
-- `ShotSolver`: moving-shot aim, flight time, miss gate.
-- `CellGeometry`: speed window (slow/fast fraction of the aim-point speed) through the tipped CELL's pentagon.
+- `Flywheel`: both motors (`FlywheelActuator`), PIDVS + observer. Counts, live model (`getModel` / `setModel`), overspeed cut at 2400.
+  `FlywheelEncoderCheck`: dead reading = feedforward only, never blind full power.
+- `FlywheelSpeedReader`: average of both encoders. One dies (even silent from INIT) = runs on the other and every flywheel
+  OpMode says which cable. A backward encoder 2 is never used.
+- `FlywheelObserver`: carries the late reading to now with the volts sent; load = disturbance; a dip far under the model = a ball.
+- `FlywheelCounts` (`FLYWHEEL_COUNT_OBSERVER`, on): the observer's speed comes from both encoders' counts and when they were read (`HubReads` dates the
+  bulk read), not the hub's 50 ms speed. A count no wheel can make (failed read = zeros, hub reset, skips) is left out. Contacts still come from the hub speed.
+  Balls 0.08 s apart count as two. With one encoder the contact drop is 52, not 38, and fewer balls are seen (68-76%, Sim).
+- `FeedGate`: holds a ball the wheel won't be in the window for. TeleOp waits for the last ball's dip; autos don't.
+- `ShotGate`: legacy band gate. `FlywheelVelocityModel`: cubic through the distance table (speed vs distance is U-shaped).
+- `BallFlight` (ball in the air), `ShotSolver` (moving-shot aim), `CellGeometry` (speed window through the CELL pentagon).
+  All handle a ball entering still rising or near its peak.
+- `ShotTableFit`: distance -> speed from counted balls (posterior over launch angle 58-76 deg and exit gain), on `ShotLaunchGrid`
+  (made by `python -I tools/shot_table.py grid`; rerun if `BallFlight` or `field_geometry.py` `Flight` changes).
 
-## Uses
-- Goal: each HIVE has 2 CELLs (Scoring +y, Audience -y); Shooter aims at the one facing the robot's half (`HIVE_CENTER_Y`, 3 in hysteresis).
-- Tuning: Flywheel Autotuner / Flywheel Manual Tuner (`Tuners/FlywheelAgent/FLYWHEEL_AGENT.md`), SHT (`Tuners/ShooterHyperTuning/SHT.md`).
+## What the ball gets
+- A ball rides the wheel `FLYWHEEL_CONTACT_SECONDS` (0.04) and leaves with the mean speed over it.
+- Anything about a shot uses `getBallSpeed()` / `getBallSpeedIn(s)`. `getCurrentVelocity()` is control/display only.
 
-## What the ball gets (acceleration)
-- A ball rides the wheel `FLYWHEEL_CONTACT_SECONDS` (~0.04 s) and leaves with the wheel's mean speed over it.
-- Observer contact speed = wheel just before + 0.5 * accel (last 30 ms slope) * contact time. `predict` = mean over the contact.
-  `felt()` = the same for a ball touching now.
-- Rule: anything about the shot uses `getBallSpeed()` (due ball if feeding, else now) or `getBallSpeedIn(s)`. `getCurrentVelocity()`
-  is for control/display only.
-- Sim (`contactSpeedIsWhatTheBallGets`): code vs true ball speed 14.8 -> 11.7 ticks/s, with the observer lag matching the plant.
+## Feeding (Sim only)
+- Balls ~0.115 s apart, feed 2300. Balls outside the window, 4-ball bursts: no gate 45%, old gate 28%, wait for dip 17%;
+  0.31 s a ball instead of 0.16. `FEED_GATE_UNSEEN_MARGIN` 34 is from the old wheel, probably too careful.
 
-## The ball in the air (`BallFlight`)
-- Launch at `SHOT_LAUNCH_ANGLE_DEGREES` from aim height - `SHOT_RISE_INCHES` (48.58, v1), plus robot velocity. RK4, 0.01 s.
-- Drag: 0.5 rho Cd A / m. Backspin: spin ratio r w / v = `SHOT_SPIN_RATIO`, decays over `SHOT_SPIN_DECAY_SECONDS`. Lift coeff =
-  `SHOT_LIFT_MAX` (1 - exp(-ratio / `SHOT_LIFT_SPIN_SCALE`)), across the path.
-- Still-shot table rebuilt only when a `SHOT_*` constant changes (~80 ms desktop, ~10x on the Control Hub).
-- `SHOT_PHYSICS` off = old drag-free arc exactly. Mass, Cd, lift, spin are estimates: weigh POLLEN, measure flight time on video.
-- `tools/field_geometry.py` `Flight` is the same model. Keep them equal; `FlywheelBurstTest.cellGeometryMatchesTheTool` checks.
+## Ball in the air
+- Launch `SHOT_LAUNCH_ANGLE_DEGREES` 72, `SHOT_RISE_INCHES` 49.02, plus robot velocity, RK4 with drag and backspin lift (`SHOT_*`).
+  Angle, exit height, mass, Cd, lift, spin are guesses. After a Shot Tuner run the gate windows still assume 72.
 
-## Aim (`ShotSolver`)
-- The table is truth for still shots. Moving shot = solve launch speed + heading that brings the ball down through the aim height
-  on the goal, then turn that speed back into its still distance for the table.
-- Damped Newton on (speed, heading); seeds: last loop's answer, virtual-goal guesses, then an 8 x 9 scan (only when driving hard).
-- No solution -> aims as if still, `converged = false`, logged `shooter.shot_solved`.
-- Turret aims along the solved heading: `virtualGoal` = turret + (aimX, aimY).
-- `missInches`: launches along the last heading at the ball speed's table distance; + long, - short.
+## Aim
+- The table is truth for still shots. A moving shot solves launch speed + heading, then turns the speed into its still distance.
+  No solution = aims as if still (`shooter.shot_solved`). Goal = the CELL on the robot's half (3 in hysteresis).
+
+## Code vs tools
+- `tools/field_geometry.py` `Flight` = `BallFlight`; `tools/shot_table.py fit` = `ShotTableFit`. Keep them equal.

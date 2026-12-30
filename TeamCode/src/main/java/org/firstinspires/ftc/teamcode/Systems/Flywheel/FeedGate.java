@@ -121,6 +121,7 @@ public final class FeedGate {
             forcedUntil = now + arrival - commit + firstGuard + extra;
         }
         if (now < forcedUntil) stay = true;
+        if (through) pressFed = true;
         if (open && !stay) {
             close(now, balls);
             holds++;
@@ -132,7 +133,6 @@ public final class FeedGate {
             if (reopenContact != reopenContact) pendingCount = 0;
         }
         if (!open) heldSeconds += dt;
-        else if (through) pressFed = true;
         return open;
     }
 

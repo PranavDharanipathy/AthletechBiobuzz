@@ -23,6 +23,7 @@ import org.firstinspires.ftc.teamcode.Utility.Recording.RobotRecording;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
 import org.firstinspires.ftc.teamcode.Utility.Monitoring.HardwareMonitor;
 import org.firstinspires.ftc.teamcode.Utility.TickRateChecker;
+import org.firstinspires.ftc.teamcode.Utility.HubReads;
 import org.firstinspires.ftc.teamcode.Utility.HubRecovery;
 
 import java.util.Collections;
@@ -134,14 +135,14 @@ public final class AthletechRobot implements NextRobot {
     public void periodic() {
 
         tickRate.tick();
-        clearCaches();
+        for (LynxModule hub : hubs) HubReads.refresh(hub);
         HardwareMonitor.get().update();
         recordHandoff();
         if (recorder != null) recorder.sample();
     }
 
     private void clearCaches() {
-        for (LynxModule hub : hubs) hub.clearBulkCache();
+        for (LynxModule hub : hubs) HubReads.clear(hub);
     }
 
     public void configureShots(double feedSeconds, double settleSeconds, double timeoutSeconds, double flywheelBand) {
@@ -236,6 +237,7 @@ public final class AthletechRobot implements NextRobot {
                         org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel fw = shooter.flywheel;
                         //feed time counts only while open, up to feedUntil; the preload's blocker stays open (closing it would hit a ball)
                         boolean done = feedDoneAt == feedDoneAt; //exact ok: NaN test
+                        feedGate.configure(fw.getContacts());
                         boolean open = done || preload || fw.isEncoderDead() || !org.firstinspires.ftc.teamcode.Constants.FlywheelConstants.FEED_GATE || feedGate.update(now, true, fw.getTargetVelocity(), fw::predictVelocity, fw.expectedContact, fw.firstContactSeconds, fw.ballIntervalSeconds, fw.windowBelow, fw.windowAbove);
                         if (open) feedOpenTime += now - feedLast;
                         feedLast = now;
@@ -351,6 +353,8 @@ public final class AthletechRobot implements NextRobot {
         Telemetry.log("Pose", drive.pose());
         Telemetry.log("Shots", shotsTaken + " (" + shotTimeouts + " fed before the flywheel was up)");
         Telemetry.log("Shot waiting on", shotWaitingOn);
+        String encoders = !shooter.flywheel.getWheelFault().isEmpty() ? shooter.flywheel.getWheelFault() : shooter.flywheel.isEncoderDead() ? "FLYWHEEL: no encoder reading, feedforward only" : shooter.flywheel.getSpeedReader().driverLine();
+        if (!encoders.isEmpty()) Telemetry.log(encoders);
         Telemetry.log("Loop", tickRate.describe());
     }
 }

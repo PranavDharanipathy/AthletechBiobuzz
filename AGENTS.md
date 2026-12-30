@@ -25,6 +25,9 @@ Lint/test/switch: `python -I tools/skills.py check|test|focus|all`.
 and a check in `tools/context_check.py` (WIPTest coverage that expires, mechanism change -> WIPTest, `tools/safety_lint.py`, test
 guard); the Claude Code Stop hook runs it and an ERROR means the turn can't end. Read it before robot-code or robot-data work.
 
+**Big coding jobs run in parallel:** Opus leads and reviews, several Sonnet 5.6 `robot-coder` agents code at once, one owner per
+file. How: [CONTEXT.md](./CONTEXT.md) "Coding goes to several agents at once".
+
 **Test integrity is a forced regulation: [TESTING.md](./TESTING.md).** Never weaken, skip, delete or re-fit a test to make it
 pass, never tune the Sim's world to suit the code, never report a pass that wasn't. Every weakened/removed/rewritten test needs a
 [TEST_LEDGER.md](./TEST_LEDGER.md) entry (`approved: pending`; only the user approves). `tools/test_guard.py` enforces it: the git
@@ -91,7 +94,7 @@ Sim/
     undeterminables/ error distributions, odometry drift, LoopTimingModel, static charge
                      (RobotCharge, TileChargeGrid, ChargeSim, Electrostatics), Disconnects
     predict/         AimSolver, ShotPredictor (Monte Carlo), DriveTimePredictor, LoopControlSim
-    robotcode/       adapters that let TeamCode classes run on sim time and sim hardware (SimClock, SimFlywheelMotor)
+    robotcode/       adapters that let TeamCode classes run on sim time and sim hardware (SimClock, SimFlywheelMotor, SimFollowerMotor)
     scenarios/       drive / launcher / localization / loop / esd sims that save results, plus code-in-the-loop
                      turret (TurretScenario) and flywheel (FlywheelCodeScenario) sims that run TeamCode's own classes
     input/           HardwareMonitor + shot/pose/disconnect log importers
@@ -420,20 +423,16 @@ The flywheel runs from START until the OpMode stops (no toggle). Intake, dropdow
   while shooting (right trigger), else up (0.8);
 - the **dropdown** (2 Axon Minis, `dropdownleft` / `dropdownright`) is **always down**, UP only while the FIArm is down taking from a FLOWER (`Dropdown.stateFor`, Pranav 12-11);
 - the **intake** is 2 motors spinning opposite ways (`leftintake`, `rightintake`) in `IntakeMotor` (P + D + FF, encoder on `leftintake`); tune with the Intake Tuner.
-  While shooting (both triggers, auto `shoot`) it runs at `SHOOT_INTAKE_VELOCITY` (2300 = the intake speed since 2028-06-11, Pranav: at 860 the last ball stayed in; the Flywheel Autotuner's FEED stage can still set it) so
+  While shooting (both triggers, auto `shoot`) it runs at `SHOOT_INTAKE_VELOCITY` (2300 = the intake speed since 2028-06-11, Pranav: at 860 the last ball stayed in; no tuner sets it now) so
   balls come spaced enough for the one-motor wheel to recover between them.
 - See [Systems/Intake/INTAKE.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Intake/INTAKE.md). The autos
   follow the same rule.
 
 **WIPTest** (`Testing/WIPTest`, group testing) is **always** the plain TeleOp of whatever works on the robot right now. Any
 mechanism change (device, position, direction, button, a mechanism working or removed) updates it in the same turn, unasked
-(CONTEXT.md duty 1); devices it leaves out on purpose are `WIP_SKIP` in `tools/context_check.py`, with the reason. Now: robot-centric drive,
-intake on speed control like the match (shooting at `SHOOT_INTAKE_VELOCITY`), flywheel on its PIDVS controller (`Flywheel`, dashboard `FLYWHEEL_VELOCITY`, default the table's slowest speed;
-observer and feeding flag as in the match), blocker, dropdown, FIArm, and the turret aiming through the match `Shooter` (Pinpoint
-pose; dashboard `ALLIANCE`; pose/turret from an auto if one just ran, else it holds home until relocalized). Gamepad 1: left
-trigger intake, right bumper reverse, right trigger shoot (blocker open, FIArm 0.6, intake at the shooting feed), left bumper FIArm
-down (dropdown up), **main button relocalizes**, Y locks the turret home (or re-arms it after a cutoff). Gamepad 2 **aim marks**:
-X / B trim the aim 0.5° left / right until it's dead on the goal, A records "on target here" (`robot_log.py aim-marks` fits them). Records a RobotLog like the match TeleOps. No drive PID.
+(CONTEXT.md duty 1); devices it leaves out on purpose are `WIP_SKIP` in `tools/context_check.py`, with the reason.
+**Now (2026-12-29, flywheel tuned): the full one again.** Robot-centric drive, intake (left trigger in, right bumper reverse), blocker (right trigger opens it and
+feeds), dropdown, FIArm, turret aiming with pose, flywheel at a fixed `FLYWHEEL_VELOCITY` (the table's slowest, right for ~51 in only). Records a RobotLog.
 
 ## Drivetrain pose hold
 
@@ -490,57 +489,32 @@ one self-contained class in `Autonomous/Autos/` with its own `Constants/Autos/<A
 - **Visualizer projects:** `docs/autos/*.pp`.
 - **Rules, routes and field checks:** `docs/AUTOS.md`.
 
+## Flywheel control" section
+
 ## Flywheel control
 
-**v1 flywheel on `main`** (one motor, `shooter`, v1 gains and table from commit `6b43323`), with the `v2shooter` observer plant and
-shot predictor ported on 2026-12-10: contact acceleration (`FLYWHEEL_CONTACT_SECONDS`, `getBallSpeed`) and ball physics
-(`BallFlight`, `SHOT_PHYSICS`: drag, backspin, moving-shot solve). The two-motor flywheel (`FlywheelActuator`) stays on `v2shooter`.
+**Two-motor shooter** (2026-12-29): `shooter` + `shooter2`, both FORWARD, motor:wheel 1:2, both encoders (averaged; one only as
+fallback, with a warning naming the cable). Speeds are wheel ticks/s. Tuned on the robot
+2028-06-29 (robot clock) with worn belts: wheel run 185133 PASS, table from shot run 185540 (hood 59 deg, exit gain 0.50). The 33 in shots are Pranav's word, the 54 in check wasn't shot.
 
-The wheel **can't be braked**: with the power cut it only coasts down (~100 ticks/s², 2028-05-15 logs). So any overshoot
-lasts ~0.4 s, and the old controller overshot +30..+55 after every ball (its filter lags and runs past the end of a
-recovery). Second balls came in a median +21 fast and went long, slow ones went short (old SHT video, 49 balls marked).
-
-- **`FlywheelObserver`** (`FLYWHEEL_OBSERVER`, on) is what the controller runs on. It carries the hub's reading (a 50 ms count
-  read ~35 ms late) to now with the volts sent and the coast-only model. Its disturbance is the load, and a reading far under
-  the model while a ball can hit is a contact. It also dates each ball and learns how much speed one takes.
-  - It always runs (contacts, logs, the gate), even with the switch off.
-  - Sim (`FlywheelBurstTest`, real `Flywheel` on the logged wheel, windows at exit gain 0.6): 40 misses in 150 balls → 0, p95
-    46 → 9 ticks/s. 0 misses with the wheel off from the model every way the logs allow (accel 120-210, coast, lag, kv ±5%,
-    10 V, sags, 50 ms loops). Balls 0.2 s apart still miss: they're past the blocker before the dip shows.
-  - **Not fixed by the wheel:** the old video's first balls missed as if balls varied ~14 ticks/s on their own. If that's
-    real, the sim says ~4-5% still miss (`oldSystemMissesLikeTheVideo`).
-- **`FeedGate`** (`FEED_GATE`, **on** since 2026-12-12 in the match TeleOps, the SHT and the autos' shots except the preload: balls 2-3 of a full-speed burst came 57-66 ticks/s slow) holds a ball the wheel won't be inside the shot's
-  window for when it arrives. Balls already past the blocker (`FEED_GATE_COMMIT`) count against the prediction.
-  - The window is `CellGeometry`'s (the CELL pentagon, drag-free, `Shooter.cell`) for where the turret is, ×
-    `FEED_GATE_WINDOW_SCALE` (0.6, the exit gain until the SHT probes measure it), kept in 25..80 ticks/s.
-  - In normal shooting it holds a few times in 150 balls. At 10 V with sags and heavy balls: 22 misses → 0, 0.29 → 0.39 s
-    a ball.
-  - It never shuts for a later ball before the first ball of an opening is surely past the blocker (`firstGuard`). Doing
-    that stopped both, every time, and a badly tuned wheel got almost no balls out (SHT sim: 9.4 s a ball → 0.42).
-  - `Flywheel` learns the first ball's time only from openings with nothing still in flight.
-  - **TeleOp and SHT wait for the dip** (`FEED_GATE_WAIT_FOR_DIP`, 2026-12-21, sim only): while a ball is past the blocker but not seen yet, the
-    next is judged with `FEED_GATE_UNSEEN_MARGIN` (34, the drop's spread) off the window. sudoxE sim, 4-ball bursts: misses 19.8 -> 11.6%,
-    0.28 -> 0.40 s a ball (`FeedGateTest`). False = the old gate. Autos keep the old gate: on their clock the slower shot cost FLOWER balls.
-  - `starved` counts trigger presses it let no ball out of. The SHT scores those against the knob value on trial.
-  - Off in matches until an SHT run backs it: the old ShotGate stuttered the autos.
-- **Gains from the logs** (docs/VIDEO_SHOT_REVIEW.md):
-  - `tools/flywheel_fit.py` fits the wheel and the balls from the logged speed, power and supply into the Sim.
-  - `FlywheelTuning` (`FLYWHEEL_TUNE=1`) tries small gain steps there.
-  - The 2028-05-15 logs show balls **0.17 s apart**, and feeding stays that fast (the user's call). No gain, gate, kick, burst
-    lift (`FLYWHEEL_BURST_LIFT_SHARE`) or continuous burst push (`FLYWHEEL_BURST_FEED_SHARE`) scores those reliably. Both are
-    off, and the SHT tries them: the balls scatter (gaps 0.08-0.25 s, drops 40-180), and those only move the average.
-  - The Sim's miss rate on those balls runs from 2% to 29%, depending on the window width the SHT probes will measure.
-    At 0.30 s it would be 0.3%.
-- **Aim point:** the top middle of the opening's rectangle (7.61 in up the face, `FieldConstants` goals), not its middle.
-  `docs/FIELD.md`.
-- **Flywheel Autotuner** (gamepad 1 picks X = wheel only (no balls) or Y = full first; identify, feedforward from steady holds, step-tune
-  past measured noise (volts shake counts), find the fastest feed whose balls all go in (by your count), set the
-  target from your counts of where balls land, verify with a confidence range; you load balls, press A and count IN/SHORT/LONG/WIDE)
-  and **Flywheel Manual Tuner** (the old simple dashboard tuner), the wheel model, why the old review loop was wrong, the apply tool
-  and the "is the PID right" review after a session:
-  [Tuners/FlywheelAgent/FLYWHEEL_AGENT.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FLYWHEEL_AGENT.md).
-- **How every flywheel/shot class works** (`Flywheel`, observer, `ShotSolver`, `CellGeometry`): [Systems/Flywheel/FLYWHEEL.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Flywheel/FLYWHEEL.md).
-  Read it before touching that package.
+- **`FlywheelModel`** (pure): accel per volt, kv, ks, friction f0 + f2, softness. Feedforward and observer share it. Volts
+  never go below 0 (no accidental braking; `FLYWHEEL_BRAKE` off). Gains: kpClose 10.5/A, kpFar 15.8/A, kd 0.041/A.
+- **`FlywheelObserver`** (on): carries the late reading to now, dates each ball contact (same ball within 0.08 s).
+- **`FeedGate`** (on): TeleOp, SHT and (since the worn belts, 12-29) autos wait for the last ball's dip (`FEED_GATE_WAIT_FOR_DIP`). Sim only on this
+  wheel: balls in of 4, none 1.96, old gate 2.79, wait 3.18; 0.155 / 0.22 / 0.31 s a ball. Margin 34 is likely too big.
+- Feed while shooting stays 2300 (user's choice).
+- **Tune in this order:**
+  1. **Flywheel Autotuner** (no balls): each motor, open-loop fit, holds, step check. DONE only if all pass; else FAILED in
+     plain words. Needs a charged battery.
+  2. **Flywheel Shot Tuner** (`Tuners/FlywheelInterpolationTuner`): refuses without a wheel result; relocalize; you stand
+     where told (45, 66, 33 in), shoot 4, count; then check bursts at 54 in. Writes the table and fits angle + exit gain.
+  3. **Flywheel Manual Tuner** for dashboard tweaks.
+- **Into the code:** the build pulls the newest valid `two_motor_1_2` results (wheel -> `TunedConstants.FLYWHEEL_*`, shots ->
+  `ShooterConstants` table). `tools/flywheel_agent.py list|show|apply`; `tools/shot_table.py` (the fit offline; `grid` remakes
+  `ShotLaunchGrid`, rerun it if `BallFlight` changes).
+- **Aim point:** the top middle of the opening's rectangle (7.61 in up the face, `FieldConstants` goals). `docs/FIELD.md`.
+- Docs: [Tuners/FlywheelAgent/FLYWHEEL_AGENT.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FLYWHEEL_AGENT.md),
+  [Systems/Flywheel/FLYWHEEL.md](./TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Systems/Flywheel/FLYWHEEL.md) (read before touching the package).
 
 ## Hypertuning and system evolution
 
@@ -569,7 +543,7 @@ While it's played it keeps tuning, with `OnlineTuner`:
   - **paired trials:** each trial alternates the new and old value burst by burst (ABBA) and judges the differences, so the
     battery running down can't fake a better knob (the 2028-05-15 baseline drifted 9.1 → 11.3 while 6 changes were kept). It
     measures until clearly better or clearly not (1.5 sigma, noise learned across trials);
-  - sessions only resume from ones with `format.txt` = `ShooterHyperTuner.FORMAT` (2), so older gains don't come back;
+  - sessions only resume from ones with `format.txt` = `ShooterHyperTuner.FORMAT` (3), so older gains don't come back;
   - a trigger press the gate let no ball out of counts as a burst at the window's edge plus the wait, so a value the gate
     won't feed can't stay on unjudged;
   - **probes** (`PROBE`, on): some bursts shoot off the table (`PROBE_OFFSETS`, −35..+12) so the video measures the window
@@ -630,7 +604,7 @@ profile, `Sim/data/robot_profile.db` (binary, tracked on purpose), and `Sim/data
 
 **Branches:** `main` is the working branch. `v2shooter` (pushed 2026-12-08) = `main` at `c1a70a1` (sudoxE V2: flywheel, shot
 physics, agent/human/intake tuners, match load, intake + dropdown + FIArm split) plus one `Testing/FlywheelTest.java` change
-(`b28ff93`) that is only on `v2shooter`. For now the robot uses the v1 flywheel; the v2 shooter work waits on `v2shooter`.
+(`b28ff93`) that is only on `v2shooter`. Merged into `main` 2026-12-29, which now drives the two-motor shooter with its own model and tuners.
 
 **Do not add:**
 

@@ -62,6 +62,19 @@ folder, don't grow. `context_check.py` reports sizes.
 12. Before ending: `python -I tools/context_check.py` (the Stop hook runs it too) and fix every ERROR; a warning you can't fix, tell
    Pranav.
 
+## Coding goes to several agents at once (Pranav, 2026-12-29)
+
+**Opus swarms command, Sonnet 5.6 swarms code**, so big changes finish faster. Small fixes (one file, a few lines) the lead does alone.
+1. **Lead (Opus)** studies first (parallel Opus agents if there are several questions) and writes one contract file: units,
+   interfaces, numbers, rules. Every agent reads it first.
+2. **Squads**: one Opus commander each, with 2-4 Sonnet coders (`.claude/agents/robot-coder.md`) working at once. Split by files:
+   every file has one owner.
+3. The commander reads its coders' files line by line, fixes them and tests them hard. Only one agent runs gradle in this tree.
+4. **Integrate**: one Opus agent makes everything build and pass. **Attack**: Opus agents that wrote nothing try to break it.
+5. The lead runs the whole suite itself, reads the diff and answers for it. Docs, ledger and git stay with the lead.
+
+Run it as one Workflow (squads in parallel). The `orchestrating-swarms` skill describes the same patterns for the older team tools.
+
 ## Where a doc goes
 
 - **Root** (`*.md`): cross-cutting guides only (this file, ARCHITECTURE, FTC, SIMS, REALITY, EVOLUTION, STRATEGY,

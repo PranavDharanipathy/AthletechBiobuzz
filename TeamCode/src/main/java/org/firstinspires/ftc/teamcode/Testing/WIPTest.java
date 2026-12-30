@@ -88,7 +88,7 @@ public class WIPTest extends OpMode {
         boolean fromAuto = AutoHandoff.take();
         org.firstinspires.ftc.teamcode.Utility.PoseGuard.set(follower, fromAuto ? AutoHandoff.pose() : FieldConstants.START_POSE);
 
-        flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false));
+        flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false), new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotor2DeviceName, false));
         flywheel.initVoltageSensor(hardwareMap);
         flywheel.setVelocityPIDVSCoefficients(FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS);
 
@@ -172,6 +172,7 @@ public class WIPTest extends OpMode {
         recorder.sample();
 
         telemetry.addData("Flywheel", "%.0f / %.0f ticks/s, power %.2f", flywheel.getCurrentVelocity(), flywheel.getTargetVelocity(), flywheel.getPower());
+        if (!flywheel.getWheelFault().isEmpty()) telemetry.addData("Flywheel fault", flywheel.getWheelFault());
         if (flywheel.isEncoderDead()) telemetry.addData("Flywheel", "NO ENCODER READING (cable / battery): feedforward only");
         telemetry.addData("Aim trim", "%+.1f deg, %d marks (gamepad 2 X left / B right, A = on target)", shooter.aimTrimDegrees, aimMarks);
         telemetry.addData("Turret", turret.isEncoderFrozen() ? "STOPPED: pushed but not moving (jam or encoder). Free it, then Y re-arms" : shooter.isTurretLocked() ? "LOCKED home (Y)" : !shooter.isPoseKnown() ? "HOLDING HOME: relocalize (gamepad 1 main button)" : "aiming");

@@ -1,5 +1,6 @@
 package org.athletech.sim.scenarios;
 
+import org.firstinspires.ftc.teamcode.Systems.Flywheel.FlywheelActuator;
 import org.athletech.sim.config.MeasuredPlant;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -8,6 +9,7 @@ import org.athletech.sim.robotcode.SimClock;
 import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.FeedGate;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel;
+import org.firstinspires.ftc.teamcode.Systems.Flywheel.FlywheelModel;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.FlywheelPIDVSCoefficients;
 
 import java.util.ArrayList;
@@ -15,9 +17,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
-//a match's worth of bursts against the real Flywheel (and FeedGate), on the wheel the 2028-05-15 logs show: it speeds up at
-//accel per volt over what holds it but can't be braked (only coasts down), the hub reports a 50 ms count read a bit late, the
-//command lands mid-loop, loops jitter, the battery drops over the match and sags when the drive pulls, balls take speed
+//a match's worth of bursts against the real Flywheel (and FeedGate). The wheel is written here from the physics, not taken from
+//FlywheelModel: two motors on the battery through the PWM (no current backward while pushing, full braking on negative power, open at
+//0), belt friction, a sagging battery, a 50 ms count on each encoder read a bit late, the command landing mid-loop, jittery loops
 final class FlywheelBursts {
 
     static final double H = 0.001, WINDOW = 0.05;
@@ -28,9 +30,21 @@ final class FlywheelBursts {
         long seed = 1;
         double seconds = 300, burstsEvery = 6, balls = 3;
         //sudoxE as measured (Sim/data/sudoxe_plant.properties), which the code's model may not match
-        double accel = MeasuredPlant.get("fly.accel"), kv = MeasuredPlant.get("fly.kv"), ks = MeasuredPlant.get("fly.ks"), coast = MeasuredPlant.get("fly.coast"), readAgeMax = MeasuredPlant.get("fly.readAgeMax"), rInternal = MeasuredPlant.get("fly.rInternal"), rMotor = MeasuredPlant.get("fly.rMotor");
+        double accel = MeasuredPlant.get("fly.accel"), kv = MeasuredPlant.get("fly.kv"), ks = MeasuredPlant.get("fly.ks"), coast, readAgeMax = MeasuredPlant.get("fly.readAgeMax"), rInternal = MeasuredPlant.get("fly.rInternal"), rMotor = MeasuredPlant.get("fly.rMotor");
         double startVolts = MeasuredPlant.get("fly.startVolts"), endVolts = MeasuredPlant.get("fly.endVolts"), startLoad = MeasuredPlant.get("fly.startLoad"), endLoad = MeasuredPlant.get("fly.endLoad"), driveAmps = MeasuredPlant.get("fly.driveAmps"), drivePerSecond = 0.5;
         double ballDrop = MeasuredPlant.get("fly.ballDrop"), ballDropSpread = MeasuredPlant.get("fly.ballDropSpread"), ballSeconds = 0.025;
+        double f0 = MeasuredPlant.get("fly.f0"), f1 = MeasuredPlant.get("fly.f1"), f2 = MeasuredPlant.get("fly.f2"), fade = MeasuredPlant.get("fly.fade"), readNoise = MeasuredPlant.get("fly.readNoise");
+        double doubleShare = MeasuredPlant.get("fly.doubleShare"), doubleGap = MeasuredPlant.get("fly.doubleGap"), minDrop = 10, minInterval = 0.03;
+        //s sd: how wrong the time the code has for a count is (~0.8-1 in the 2028-06-29 Autotuner log)
+        double countJitter;
+        //a belt that catches: how often a second, most volts of drag for 0.04-0.12 s
+        double catches, catchVolts;
+        //false: the second motor's encoder is unplugged
+        boolean secondEncoder = true;
+        //the old robot: one motor 1:1 that only coasts when the power drops, on accel/kv/ks/coast
+        boolean oneMotor;
+        //encoder counts per wheel tick: the motors turn half as fast as the wheel
+        double countsPerWheelTick = FlywheelConstants.FLYWHEEL_MOTOR_TO_WHEEL;
         double contactSeconds = org.firstinspires.ftc.teamcode.Constants.FlywheelConstants.FLYWHEEL_CONTACT_SECONDS;
         double firstContact = MeasuredPlant.get("fly.firstContact"), interval = MeasuredPlant.get("fly.interval"), intervalSpread = MeasuredPlant.get("fly.intervalSpread"), commit = MeasuredPlant.get("fly.commit"), commitSpread = MeasuredPlant.get("fly.commitSpread");
         //a ball held by a shut blocker, from it opening again; how much an opening's first ball varies
@@ -52,6 +66,7 @@ final class FlywheelBursts {
         static Config geeg() {
 
             Config c = new Config();
+            c.oldRobot();
             c.accel = 165;
             c.kv = 0.00475;
             c.ks = 0.42;
@@ -77,6 +92,39 @@ final class FlywheelBursts {
             c.loopMedian = 0.034;
             c.loopSpread = 0.35;
             return c;
+        }
+
+        private void oldRobot() {
+
+            oneMotor = true;
+            secondEncoder = false;
+            countsPerWheelTick = 1;
+            readNoise = 0;
+            doubleShare = 0;
+            minDrop = 40;
+            minInterval = 0.08;
+        }
+
+        //the one-motor wheel of 2028-06-12 with the balls and battery as measured since (study 2026-12-29)
+        static Config june12() {
+
+            Config c = new Config();
+            c.oneMotor = true;
+            c.secondEncoder = false;
+            c.countsPerWheelTick = 1;
+            c.accel = MeasuredPlant.get("old.accel");
+            c.kv = MeasuredPlant.get("old.kv");
+            c.ks = MeasuredPlant.get("old.ks");
+            c.coast = MeasuredPlant.get("old.coast");
+            return c;
+        }
+
+        //friction (or the old wheel's coasting) off by this factor
+        void friction(double factor) {
+
+            coast *= factor;
+            f0 *= factor;
+            f2 *= factor;
         }
 
         //geeg with the balls, battery and loops its logs show (tools/flywheel_fit.py)
@@ -116,6 +164,21 @@ final class FlywheelBursts {
             c.seconds = seconds;
             c.burstsEvery = burstsEvery;
             c.balls = balls;
+            c.f0 = f0;
+            c.f1 = f1;
+            c.f2 = f2;
+            c.fade = fade;
+            c.readNoise = readNoise;
+            c.doubleShare = doubleShare;
+            c.doubleGap = doubleGap;
+            c.minDrop = minDrop;
+            c.minInterval = minInterval;
+            c.secondEncoder = secondEncoder;
+            c.countJitter = countJitter;
+            c.catches = catches;
+            c.catchVolts = catchVolts;
+            c.oneMotor = oneMotor;
+            c.countsPerWheelTick = countsPerWheelTick;
             c.accel = accel;
             c.kv = kv;
             c.ks = ks;
@@ -231,48 +294,145 @@ final class FlywheelBursts {
         }
     }
 
-    //the hub, motor and wheel
+    //the hub, motors and wheel. This is motor 1; hand the code `second` as motor 2
     static final class Plant implements DcMotorEx {
 
         final Config c;
-        double w, pos, duty, bus, load, openVolts, otherAmps;
-        double pending = Double.NaN, pendingAt, readTime;
+        double w, pos, duty, duty2, bus, load, openVolts, otherAmps;
+        double pending = Double.NaN, pending2 = Double.NaN, pendingAt, readTime;
         double ballLeft, ballRate;
         private final int ring = 400;
         private final double[] times = new double[ring], positions = new double[ring];
         private int newest = -1, count;
+        private double age, ageFor = Double.NaN;
+        private double caught, caughtUntil;
+        private final Random belt = new Random(11);
+
+        private double caught(double t) {
+
+            if (!(c.catches > 0)) return 0;
+            if (t > caughtUntil && belt.nextDouble() < c.catches * H) {
+                caught = c.catchVolts * (0.4 + 0.6 * belt.nextDouble());
+                caughtUntil = t + 0.04 + 0.08 * belt.nextDouble();
+            }
+            return t < caughtUntil ? caught : 0;
+        }
+
+        private double late, lateFor = Double.NaN;
+        private final Random lates = new Random(7);
+        private final double phase, phase2;
         private Direction direction = Direction.FORWARD;
         private RunMode mode = RunMode.RUN_WITHOUT_ENCODER;
         private final Random rnd;
+
+        final DcMotorEx second = new DcMotorEx() {
+
+            private Direction direction2 = Direction.FORWARD;
+            private RunMode mode2 = RunMode.RUN_WITHOUT_ENCODER;
+
+            @Override
+            public double getVelocity() {
+                return c.secondEncoder ? FlywheelActuator.secondEncoderSign() * reading(phase2) : 0;
+            }
+
+            @Override
+            public int getCurrentPosition() {
+                return c.secondEncoder ? FlywheelActuator.secondEncoderSign() * position(phase2) : 0;
+            }
+
+            @Override
+            public void setPower(double power) {
+                pending2 = Math.max(-1, Math.min(1, power));
+            }
+
+            @Override
+            public double getPower() {
+                return duty2;
+            }
+
+            @Override
+            public void setDirection(Direction d) {
+                direction2 = d;
+            }
+
+            @Override
+            public Direction getDirection() {
+                return direction2;
+            }
+
+            @Override
+            public void setMode(RunMode m) {
+                mode2 = m;
+            }
+
+            @Override
+            public RunMode getMode() {
+                return mode2;
+            }
+
+            @Override
+            public void setZeroPowerBehavior(ZeroPowerBehavior zeroPowerBehavior) {}
+        };
 
         Plant(Config c, Random rnd) {
 
             this.c = c;
             this.rnd = rnd;
             bus = openVolts = c.startVolts;
+            //where in a count each encoder starts, on its own generator so the match's dice don't move
+            Random phases = new Random(c.seed ^ 0x5eedL);
+            phase = phases.nextDouble();
+            phase2 = phases.nextDouble();
         }
 
         void step(double t) {
 
-            if (pending == pending && t >= pendingAt) {
-                duty = pending;
-                pending = Double.NaN;
+            if (t >= pendingAt) {
+                if (pending == pending) {
+                    duty = pending;
+                    pending = Double.NaN;
+                }
+                if (pending2 == pending2) {
+                    duty2 = pending2;
+                    pending2 = Double.NaN;
+                }
             }
-            double u = duty * bus;
-            double net = u - c.kv * w - c.ks * Math.signum(w) - load;
-            w += c.accel * Math.max(net, -c.coast) * H;
+            double amps;
+            if (c.oneMotor) {
+                double u = duty * bus;
+                double net = u - c.kv * w - c.ks * Math.signum(w) - load;
+                w += c.accel * Math.max(net, -c.coast) * H;
+                amps = Math.max(0, (u - c.kv * w) / c.rMotor);
+            }
+            else {
+                //each motor's current x its resistance, the volts that make torque
+                double one = torqueVolts(duty), two = torqueVolts(duty2);
+                double r = w / 1500;
+                double friction = (c.f0 + c.f1 * r + c.f2 * r * r + load + caught(t)) * Math.min(1, w / 20);
+                w = Math.max(0, w + c.accel * (0.5 * (one + two) - friction) * H);
+                //the battery only feeds a motor for the share of the time the PWM connects it
+                amps = (duty * one + duty2 * two) / c.rMotor;
+            }
             if (ballLeft > 0) {
                 double take = Math.min(ballLeft, ballRate * H);
                 w -= take;
                 ballLeft -= take;
             }
             pos += w * H;
-            double amps = Math.max(0, (u - c.kv * w) / c.rMotor);
             bus = openVolts - c.rInternal * (amps + otherAmps);
             newest = (newest + 1) % ring;
             times[newest] = t;
             positions[newest] = pos;
             count = Math.min(count + 1, ring);
+        }
+
+        //pushing, the motor can't send current back: it fades out over about `fade` volts. Negative power brakes on all of the back-EMF
+        private double torqueVolts(double p) {
+
+            if (p == 0) return 0; //exact ok: a command compared to 0
+            if (p < 0) return p * bus - c.kv * w;
+            double x = p * bus - c.ks - c.kv * w;
+            return 0.5 * (x + Math.sqrt(x * x + c.fade * c.fade));
         }
 
         void ball(double drop) {
@@ -291,16 +451,40 @@ final class FlywheelBursts {
             return positions[(newest - count + 1 + ring) % ring];
         }
 
+        //the hub's speed: whole motor counts over 50 ms, both encoders as old as the same bulk read
+        private double reading(double startPhase) {
+
+            if (!(readTime == ageFor)) { //exact ok: the same loop
+                ageFor = readTime;
+                age = rnd.nextDouble() * c.readAgeMax;
+            }
+            double at = readTime - age;
+            double k = c.countsPerWheelTick;
+            //vibration moves the edges: readNoise ticks/s of the wheel on top of the whole counts
+            double jitter = c.readNoise * k * WINDOW / Math.sqrt(2);
+            double newer = Math.floor(positionAt(at) * k + startPhase + (jitter > 0 ? jitter * rnd.nextGaussian() : 0));
+            double older = Math.floor(positionAt(at - WINDOW) * k + startPhase + (jitter > 0 ? jitter * rnd.nextGaussian() : 0));
+            return (newer - older) / WINDOW * FlywheelConstants.FLYWHEEL_MOTOR_TO_WHEEL / k;
+        }
+
+        private int position(double startPhase) {
+
+            double k = c.countsPerWheelTick;
+            if (c.countJitter > 0 && !(readTime == lateFor)) { //exact ok: the same loop
+                lateFor = readTime;
+                late = c.countJitter * lates.nextGaussian();
+            }
+            return (int) Math.floor(Math.floor((positionAt(readTime) - w * late) * k + startPhase) * FlywheelConstants.FLYWHEEL_MOTOR_TO_WHEEL / k);
+        }
+
         @Override
         public double getVelocity() {
-
-            double at = readTime - rnd.nextDouble() * c.readAgeMax;
-            return (Math.floor(positionAt(at)) - Math.floor(positionAt(at - WINDOW))) / WINDOW;
+            return reading(phase);
         }
 
         @Override
         public int getCurrentPosition() {
-            return (int) Math.floor(positionAt(readTime));
+            return position(phase);
         }
 
         @Override
@@ -343,6 +527,27 @@ final class FlywheelBursts {
         return new FlywheelPIDVSCoefficients(k.kpFar, k.kpClose, k.kiFar, k.kiClose, k.kd, k.kv, k.ks, k.ksSignWidth, k.iSwitch, k.pSwitch, k.kISmash, k.minP, k.maxP, k.minI, k.maxI, k.minD, k.maxD);
     }
 
+    //geeg(), fitted() and june12() are the one-motor robot: the code gets the model and gains of that wheel, as the constants were then
+    static void oldWheelCode(Flywheel f, Config c) {
+
+        f.setVelocityPIDVSCoefficients(new FlywheelPIDVSCoefficients(0.151057, 0.100795, 0, 0.002, 0.00039, 0.00449623, 0.00154157, 35, 110, 110, 0.05, -2, 8, -0.3, 0.3, -0.4, 0.4));
+        oldModel(f, c.accel, c.kv, c.ks, c.coast);
+    }
+
+    //accel x max(volts - kv w - ks - load, -coast), written as a FlywheelModel
+    static void oldModel(Flywheel f, double accel, double kv, double ks, double coast) {
+
+        FlywheelModel m = new FlywheelModel();
+        m.accelPerVolt = accel;
+        m.kv = kv;
+        m.ks = ks - coast;
+        m.f0 = coast;
+        m.f1 = 0;
+        m.f2 = 0;
+        m.softness = 0.001;
+        f.setModel(m);
+    }
+
     interface Tweak {
         void apply(Flywheel f, FeedGate g);
     }
@@ -365,8 +570,9 @@ final class FlywheelBursts {
         try (SimClock clock = new SimClock()) {
             HardwareMap map = new HardwareMap();
             map.simVoltageSensor = () -> plant.bus + 0.02 * rnd.nextGaussian();
-            Flywheel code = new Flywheel(plant);
+            Flywheel code = new Flywheel(plant, plant.second);
             code.setVelocityPIDVSCoefficients(copyCoefficients());
+            if (c.oneMotor) oldWheelCode(code, c);
             code.initVoltageSensor(map);
             code.useObserver = c.observer;
             if (tweak != null) tweak.apply(code, gate);
@@ -472,12 +678,14 @@ final class FlywheelBursts {
                     b.shift = c.tableError + (c.ballSpread > 0 ? c.ballSpread * rnd.nextGaussian() : 0);
                     if (c.trace) r.trace.add(new double[] {t, b.error, Double.NaN, -1, b.below, b.above, b.index, 0, 0, 0});
                     r.balls.add(b);
-                    b.drop = Math.max(40, c.ballDrop + c.ballDropSpread * rnd.nextGaussian());
+                    b.drop = Math.max(c.minDrop, c.ballDrop + c.ballDropSpread * rnd.nextGaussian());
                     b.onWheel = c.contactSeconds > 0;
                     plant.ball(b.drop);
                     ballsLeft--;
                     //shut, one right behind it can be past the blocker too; one that wasn't left when it opened again
-                    nextContact = t + Math.max(0.08, c.interval + c.intervalSpread * rnd.nextGaussian());
+                    nextContact = t + Math.max(c.minInterval, c.interval + c.intervalSpread * rnd.nextGaussian());
+                    //two nearly together
+                    if (c.doubleShare > 0 && rnd.nextDouble() < c.doubleShare) nextContact = t + c.doubleGap;
                     if (open && nextContact > passUntil) nextContact = Math.max(nextContact, heldUntil);
                     if (ballsLeft == 0 || !open && nextContact > passUntil) nextContact = Double.NaN;
                     if (ballsLeft == 0) burstEnd = t;

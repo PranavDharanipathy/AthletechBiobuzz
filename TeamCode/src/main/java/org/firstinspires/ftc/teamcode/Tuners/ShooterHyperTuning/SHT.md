@@ -17,6 +17,6 @@ The full RED TeleOp with the feed gate on, tuning flywheel and turret gains whil
 
 ## Sessions
 - `gains.csv` gets a row on every keep, so its last row = the kept values.
-- Resume: newest session with `format.txt` = `FORMAT` (2), except sessions at or before `TunedConstants.TUNE_LOOP_SHT`: those are already in the code (tools/tune_loop.py applied them after a video review), so it starts from the code.
+- Resume: newest session with `format.txt` = `FORMAT` (3), except sessions at or before `TunedConstants.TUNE_LOOP_SHT`: those are already in the code (tools/tune_loop.py applied them after a video review), so it starts from the code.
 - Probes (`PROBE`): some bursts shoot off the table (`PROBE_OFFSETS`) so a video can measure the window; some miss on purpose.
 - After a session: docs/TUNE_LOOP.md (logs + video -> code).

@@ -79,12 +79,18 @@ val teamCodeSources = tasks.register<Sync>("copyTeamCodeSources") {
         include("org/firstinspires/ftc/teamcode/Constants/ShooterConstants.java")
         include("org/firstinspires/ftc/teamcode/Constants/TurretConstants.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/Flywheel.java")
+        include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelModel.java")
+        include("org/firstinspires/ftc/teamcode/Systems/Flywheel/ShotTableFit.java")
+        include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelActuator.java")
+        include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelSpeedReader.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelPIDVSCoefficients.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelVelocityModel.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/ShotSolver.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/BallFlight.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/ShotGate.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelObserver.java")
+        include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelCounts.java")
+        include("org/firstinspires/ftc/teamcode/Utility/CountStamps.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FlywheelEncoderCheck.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/FeedGate.java")
         include("org/firstinspires/ftc/teamcode/Systems/Flywheel/CellGeometry.java")
@@ -100,9 +106,10 @@ val teamCodeSources = tasks.register<Sync>("copyTeamCodeSources") {
         include("org/firstinspires/ftc/teamcode/Tuners/ShooterHyperTuning/OnlineTuner.java")
         include("org/firstinspires/ftc/teamcode/Tuners/ShooterHyperTuning/HyperTune.java")
         include("org/firstinspires/ftc/teamcode/Tuners/FlywheelVoltageFilterFit.java")
-        include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FlywheelPlant.java")
         include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FlywheelIdentifier.java")
-        include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/FlywheelAgentEngine.java")
+        include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/WheelTuneEngine.java")
+        include("org/firstinspires/ftc/teamcode/Tuners/FlywheelAgent/ShotTuneEngine.java")
+        include("org/firstinspires/ftc/teamcode/**/ShotLaunchGrid.java")
         include("org/firstinspires/ftc/teamcode/Tuners/Load/LoadSchedule.java")
         include("org/firstinspires/ftc/teamcode/Tuners/Load/AimProfile.java")
         include("org/firstinspires/ftc/teamcode/Tuners/Load/MatchLoadMeter.java")
@@ -128,6 +135,8 @@ tasks.register<JavaExec>("analyzeTuning") {
         "tuning-data/REPORT.md",
         "logs/TurretAutotune",
         "logs/DriveAutotune",
-        "tuning-data/tune-loop/accepted.csv"
+        "tuning-data/tune-loop/accepted.csv",
+        "logs/FlywheelAgent",
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Constants/ShooterConstants.java"
     )
 }

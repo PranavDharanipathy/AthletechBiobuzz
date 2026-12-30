@@ -84,11 +84,10 @@ POLLEN about 2.8 in. NECTAR about 3.6 in.
 
 ## What the pentagon does to a shot (`tools/field_geometry.py`)
 
-- **On `main` (v1 flywheel) the code and the tools use the drag-free arc**: the table with the drag-free numbers in brackets. The model
-  below is on branch `v2shooter`.
+- **On `main` the code and the tools use the physics below** (`SHOT_PHYSICS`); drag-free numbers in brackets.
 - **The model** (`Systems/Flywheel/BallFlight` in Java, `Flight` in `tools/field_geometry.py`, kept equal; `FlywheelBurstTest`
   checks they agree):
-  - the ball leaves at `SHOT_LAUNCH_ANGLE_DEGREES` (72) from `SHOT_RISE_INCHES` below the aim point (exit ≈ 12.5 in up);
+  - the ball leaves at `SHOT_LAUNCH_ANGLE_DEGREES` (72) from `SHOT_RISE_INCHES` below the aim point (exit ≈ 11.07 in up, predicted);
   - **drag:** Cd `SHOT_DRAG_COEFF` 0.5 on a 2.8 in, `SHOT_BALL_MASS_GRAMS` 20 g ball (the mass isn't in the manual: weigh a few);
   - **backspin lift (Magnus):** the ball rolls between the spinning wheel and the still hood, so it leaves with backspin of about
     its own speed (spin ratio r·ω/v = `SHOT_SPIN_RATIO` 0.8, a pure roll is 1). Lift coefficient
@@ -143,18 +142,13 @@ POLLEN about 2.8 in. NECTAR about 3.6 in.
 
 ### Not known yet (check before trusting the numbers)
 
-- **Launch angle and exit height.** Fitted 2026-12-11: ~69° (68-72), exit ~5.40 in on sudoxE (docs/FLYWHEEL_TABLE.md); `ShooterConstants` still has 72° / rise 48.58, not measured. The window scales with
-  them: steeper arcs come down more vertically, which changes how much a speed error moves the crossing.
-  - `python -I tools/field_geometry.py fit-angle` finds the angle that makes launch speed most nearly proportional to wheel
-    speed over the flywheel table. On the old bot's table (still in the code): 66.5° drag-free, 63.5° with the physics.
-  - Both imply a launch speed of ~0.9 of the wheel's surface speed, where a ball rolling off a fixed hood should get ~0.5. That
-    table can't pin the angle: re-run it on sudoxE's table before changing 72.
+- **Launch angle and exit height.** New shooter: 59° / rise 48.46, fitted from counted balls (2026-12-29, docs/FLYWHEEL_TABLE.md), not measured directly.
+  The shot tuner fits the angle from counted bursts. The window scales with it: steeper arcs come down more vertically.
+  - Launch speed is ~0.5 of the wheel's surface speed (old shooter, inferred 0.49-0.52; a ball rolling on a fixed hood).
+    The earlier "~0.9" was wrong (it divided by a gear of 2 on a 1:1 wheel).
 - **Drag, backspin, ball mass.** Weigh POLLEN (`SHOT_BALL_MASS_GRAMS`). A slow-motion video of a shot from the side gives the
   spin and the flight time; the measured flight time against `shooter.shot_time` tunes drag and lift.
-- **Exit gain** (the window in wheel speed over the window in exit speed; 1 = exit speed proportional to wheel speed).
-  - 72° with gain ~0.45, or ~68° with gain 1, both fit the table's slope.
-  - The 2028-05-15 video fits 0.35-1 about equally: its balls sat near the table's speed, so they only pin the fast edge.
-  - So `fit` keeps the whole range and picks the table that scores across it.
-  - The SHT probes (`ShooterHyperTuner.PROBE`) measure it.
+- **Exit gain** (launch speed / wheel surface speed; new shooter guess 0.485, range 0.42-0.53). The shot tuner fits it with the
+  angle; in the video fit it also sets how wide the window is in wheel speed, and the SHT probes (`ShooterHyperTuner.PROBE`) measure that.
 - **Not modeled:** wind from the robot's motion on the spin axis (the robot's velocity is in the flight, its effect on spin isn't),
   and the other HIVE, the frame or the arm being in the way.

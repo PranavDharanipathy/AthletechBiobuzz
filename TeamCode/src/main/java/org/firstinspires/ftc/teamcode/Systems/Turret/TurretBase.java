@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 import org.firstinspires.ftc.teamcode.Utility.MathUtil;
 import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
 import org.firstinspires.ftc.teamcode.Utility.VoltageCompensator;
+import org.firstinspires.ftc.teamcode.Utility.HubReads;
 import org.firstinspires.ftc.teamcode.Utility.HubRecovery;
 
 public class TurretBase {
@@ -129,7 +130,7 @@ public class TurretBase {
 
     private static CRServo leftServo(HardwareMap hardwareMap) {
 
-        for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) hub.clearBulkCache(); //MANUAL bulk cache still has the old reading
+        for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) HubReads.clear(hub); //MANUAL bulk cache still has the old reading
         return new MonitoredCRServo(hardwareMap, DeviceConstants.leftTurretCRServoDeviceName, false);
     }
 

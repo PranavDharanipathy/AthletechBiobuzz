@@ -789,7 +789,8 @@ def cmd_compare(a):
 
 
 def cmd_fit(a):
-    names = a.names or sorted(n for n in os.listdir(REVIEWS) if os.path.isfile(os.path.join(REVIEWS, n, 'shots.csv'))) if os.path.isdir(REVIEWS) else []
+    # sht-20280515 is the old one-motor shooter: its balls say nothing about today's table
+    names = a.names or sorted(n for n in os.listdir(REVIEWS) if n != 'sht-20280515' and os.path.isfile(os.path.join(REVIEWS, n, 'shots.csv'))) if os.path.isdir(REVIEWS) else []
     shots = []
     for n in names:
         for r in read_shots(n):

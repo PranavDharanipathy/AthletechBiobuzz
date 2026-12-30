@@ -36,6 +36,7 @@ import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredServo;
 import org.firstinspires.ftc.teamcode.Utility.Monitoring.HardwareMonitor;
 import org.firstinspires.ftc.teamcode.Utility.TickRateChecker;
+import org.firstinspires.ftc.teamcode.Utility.HubReads;
 import org.firstinspires.ftc.teamcode.Utility.HubRecovery;
 import org.firstinspires.ftc.teamcode.Utility.SoftPoseLocalizer;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
@@ -97,7 +98,7 @@ public abstract class TeleOpBaseOpMode extends OpMode {
         telemetry.addData("Log", () -> recorder != null ? recorder.status() : "off");
         telemetry.addData("Turret", () -> !TurretConstants.TURRET_ENABLED ? "DISABLED (TurretConstants.TURRET_ENABLED)" : turret.isEncoderFrozen() ? "STOPPED: pushed but not moving (jammed, or encoder cable). Free it, then gamepad 1 Y re-arms" : shooter.isTurretLocked() ? "LOCKED at 0 (gamepad 1 Y to aim again)" : !shooter.isPoseKnown() ? "HOLDING HOME: pose unknown (no auto). Relocalize (gamepad 1 PS) to aim" : "aiming (gamepad 1 Y locks it at 0)");
         telemetry.addData("Turret encoder", turret::encoderStatus);
-        telemetry.addData("Flywheel encoder", () -> flywheel != null && flywheel.isEncoderDead() ? "NO READING (cable / battery): running feedforward only, speed not checked" : "ok");
+        telemetry.addData("Flywheel encoder", () -> flywheel != null && !flywheel.getWheelFault().isEmpty() ? flywheel.getWheelFault() : flywheel != null && flywheel.isOverspeed() ? "OVERSPEED, power cut" : flywheel != null && flywheel.isEncoderDead() ? "NO READING (cable / battery): running feedforward only, speed not checked" : flywheel != null && !flywheel.getSpeedReader().driverLine().isEmpty() ? flywheel.getSpeedReader().driverLine() : "ok");
         telemetry.addData("Intake encoder", () -> intake != null && intake.isEncoderDead() ? "NO COUNTS (leftintake cable): running feedforward only" : "ok");
         telemetry.addData("Relocalize (gamepad 1 PS/guide)", () -> (controller1.curr_main_button ? "button DOWN" : "button up") + ", done " + shooter.getRelocalizations() + "x, to the " + Garden.forAlliance(alliance.getAlliance()) + " GARDEN corner");
     }
@@ -112,7 +113,7 @@ public abstract class TeleOpBaseOpMode extends OpMode {
     private void clearCaches() {
 
         if (robotHubs == null) return;
-        for (LynxModule hub : robotHubs) hub.clearBulkCache();
+        for (LynxModule hub : robotHubs) HubReads.clear(hub);
     }
 
     public void addLoopTimeTelemetry() {
@@ -132,7 +133,7 @@ public abstract class TeleOpBaseOpMode extends OpMode {
 
     public void clearCacheOfLynxModule() {
 
-        clearCaches();
+        if (robotHubs != null) for (LynxModule hub : robotHubs) HubReads.refresh(hub);
         tickRate.tick();
 
         HardwareMonitor.get().update();
@@ -160,7 +161,7 @@ public abstract class TeleOpBaseOpMode extends OpMode {
         fiArm = new FIArm(hardwareMap);
         dropdown = new Dropdown(hardwareMap);
 
-        flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false));
+        flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false), new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotor2DeviceName, false));
 
         fromAuto = AutoHandoff.take();
         turret = new TurretBase(hardwareMap);

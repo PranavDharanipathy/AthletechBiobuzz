@@ -7,10 +7,13 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
+import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
 import org.firstinspires.ftc.teamcode.Tuners.Load.MatchLoad;
 import org.firstinspires.ftc.teamcode.Utility.GeneralVeloMotor;
 
@@ -36,12 +39,25 @@ public class GeneralVeloMotorTuner extends OpMode {
 
     private MatchLoad load;
 
+    //the other flywheel motor: same wheel, so it gets the same power. null for any other motor
+    private DcMotorEx partner;
+
     @Override
     public void init() {
 
         motor = new GeneralVeloMotor(hardwareMap, motorName);
         boolean intake = motorName.equals(DeviceConstants.leftIntakeMotorDeviceName) || motorName.equals(DeviceConstants.rightIntakeMotorDeviceName);
-        boolean flywheel = motorName.equals(DeviceConstants.flywheelMotorDeviceName);
+        boolean second = motorName.equals(DeviceConstants.flywheelMotor2DeviceName);
+        boolean flywheel = second || motorName.equals(DeviceConstants.flywheelMotorDeviceName);
+        partner = null;
+        if (flywheel) {
+
+            partner = hardwareMap.get(DcMotorEx.class, second ? DeviceConstants.flywheelMotorDeviceName : DeviceConstants.flywheelMotor2DeviceName);
+            partner.setDirection(second ? FlywheelConstants.FLYWHEEL_MOTOR_DIRECTION : FlywheelConstants.FLYWHEEL_MOTOR_2_DIRECTION);
+            partner.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            motor.getMotor().setDirection(second ? FlywheelConstants.FLYWHEEL_MOTOR_2_DIRECTION : FlywheelConstants.FLYWHEEL_MOTOR_DIRECTION);
+            motor.getMotor().setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        }
         load = (intake ? MatchLoad.tuning(MatchLoad.Part.INTAKE) : flywheel ? MatchLoad.tuning(MatchLoad.Part.FLYWHEEL) : MatchLoad.tuning()).build(hardwareMap);
 
         telemetry = new MultipleTelemetry(super.telemetry, FtcDashboard.getInstance().getTelemetry());
@@ -57,13 +73,21 @@ public class GeneralVeloMotorTuner extends OpMode {
     @Override
     public void loop() {
 
-        motor.setDirection(DIRECTION);
+        //flywheel: VELOCITY is wheel ticks/s, the directions come from FlywheelConstants
+        double scale = partner == null ? 1 : FlywheelConstants.FLYWHEEL_MOTOR_TO_WHEEL;
+        if (partner == null) motor.setDirection(DIRECTION);
+        else {
+
+            boolean over = Math.max(Math.abs(motor.getMotor().getVelocity()), Math.abs(partner.getVelocity())) / scale > FlywheelConstants.FLYWHEEL_MAX_SPEED;
+            motor.setMotorActivity(over ? GeneralVeloMotor.MotorActivity.STOP : GeneralVeloMotor.MotorActivity.RUN);
+        }
         motor.setVelocityPDFCoefficients(KP, KD, KFF);
-        motor.setVelocity(VELOCITY);
+        motor.setVelocity(VELOCITY * scale);
         motor.update();
+        if (partner != null) partner.setPower(motor.getPower());
         load.update();
 
-        telemetry.addData("velocity", motor.getVelocity());
+        telemetry.addData("velocity", motor.getVelocity() / scale);
         telemetry.addData("power", motor.getPower());
         telemetry.addData("p", motor.p);
         telemetry.addData("d", motor.d);

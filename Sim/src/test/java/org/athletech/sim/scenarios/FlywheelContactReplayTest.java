@@ -61,17 +61,23 @@ public class FlywheelContactReplayTest {
 
     static FlywheelObserver observer(double accel, double kv, double ks, double coast, double lag) {
 
+        //the observer as the robot ran it for this log: accel x max(volts - kv w - ks - load, -coast), load learned at any power
         FlywheelObserver o = new FlywheelObserver();
-        o.accelPerVolt = accel;
-        o.kv = kv;
-        o.ks = ks;
-        o.coastVolts = coast;
+        o.model.accelPerVolt = accel;
+        o.model.kv = kv;
+        o.model.ks = ks - coast;
+        o.model.f0 = coast;
+        o.model.f1 = 0;
+        o.model.f2 = 0;
+        o.model.softness = 0.001;
+        o.loadPower = Double.NEGATIVE_INFINITY;
         o.lag = lag;
-        o.gain = FlywheelConstants.FLYWHEEL_OBSERVER_GAIN;
-        o.loadGain = FlywheelConstants.FLYWHEEL_OBSERVER_LOAD_GAIN;
-        o.maxLoad = FlywheelConstants.FLYWHEEL_MAX_LOAD_VOLTS;
-        o.contactDrop = FlywheelConstants.FLYWHEEL_CONTACT_DROP;
-        o.contactSeconds = FlywheelConstants.FLYWHEEL_CONTACT_SECONDS;
+        o.gain = 0.35;
+        o.loadGain = 0.0005;
+        o.maxLoad = 1.5;
+        o.contactDrop = 45;
+        o.contactSeconds = 0.04;
+        o.sameBall = 0.12;
         return o;
     }
 
@@ -92,7 +98,7 @@ public class FlywheelContactReplayTest {
                 logStart = (int) l.contactsLogged[r];
             }
             o.update(l.t[r], l.raw[r], l.t[r] - feedEnd <= FlywheelConstants.FLYWHEEL_CONTACT_AFTER_CLOSE);
-            o.setVolts(l.power[r] * l.supply[r]);
+            o.setDrive(l.power[r], l.supply[r]);
         }
         if (start >= 0) out.add(o.contacts - start);
         if (loggedOut != null) loggedOut[0] = (int) l.contactsLogged[l.t.length - 1];

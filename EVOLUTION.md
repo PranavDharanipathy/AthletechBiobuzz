@@ -45,7 +45,7 @@ next experiments**. Budget 120 lines: merge and supersede instead of growing.
 4. **Evolve the system** when a lesson calls for it, by the protocol in
    `Tuners/ShooterHyperTuning/SYSTEM_EVOLUTION.md`: evidence first, switchable, sim-tested, the robot decides. Record the cost
    (loop ms, complexity, tuning time, risk) against the benefit (misses, error, time) before and after.
-5. **Carry across versions**: when hardware changes, sort lessons into *physics that transfers* (coast-only wheel, read lag,
+5. **Carry across versions**: when hardware changes, sort lessons into *physics that transfers* (friction that grows with speed, read lag,
    servo dead time) and *numbers that don't* (gains, tables, ratios). The new version's file starts from the first kind.
 
 ## Cross-system lessons

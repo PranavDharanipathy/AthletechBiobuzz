@@ -6,6 +6,7 @@ import org.firstinspires.ftc.teamcode.Utility.Encoder;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -16,6 +17,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class TuningAnalyzer {
 
@@ -61,11 +65,15 @@ public final class TuningAnalyzer {
         File driveDir = new File(args.length > 4 ? args[4] : "logs/DriveAutotune");
         File accepted = new File(args.length > 5 ? args[5] : "tuning-data/tune-loop/accepted.csv");
 
+        File flywheelDir = new File(args.length > 6 ? args[6] : "logs/FlywheelAgent");
+        File shooterFile = new File(args.length > 7 ? args[7] : "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Constants/ShooterConstants.java");
+
         List<Session> sessions = load(sessionsDir);
+        List<FlywheelRun> flywheel = flywheelRuns(flywheelDir);
         File autotune = latestAutotune(autotuneDir, "kp_far");
         File drive = latestAutotune(driveDir);
-        if (sessions.isEmpty() && autotune == null && latestCalibration(autotuneDir) == null && drive == null && !accepted.isFile()) {
-            System.out.println("tuning: no TunerTeleOp sessions or Turret / Drivetrain Autotuner results, TunedConstants left alone");
+        if (sessions.isEmpty() && autotune == null && latestCalibration(autotuneDir) == null && drive == null && !accepted.isFile() && flywheel.isEmpty()) {
+            System.out.println("tuning: no TunerTeleOp sessions or Turret / Drivetrain / Flywheel tuner results, TunedConstants left alone");
             return;
         }
 
@@ -76,6 +84,8 @@ public final class TuningAnalyzer {
         analyzer.turretCalibration(latestCalibration(autotuneDir));
         analyzer.turretModel(autotune);
         analyzer.reviewed(accepted, autotune);
+        analyzer.flywheelModel(flywheel);
+        analyzer.flywheelShots(flywheel, shooterFile);
 
         boolean changed = writeIfChanged(constantsFile, analyzer.constantsSource());
         writeIfChanged(reportFile, analyzer.reportText(sessions));
@@ -363,6 +373,168 @@ public final class TuningAnalyzer {
         report.add("- **Tune loop** " + r.get("loop") + " (SHT " + session + ", video-reviewed): " + applied + " turret gains.");
     }
 
+    static final class FlywheelRun {
+        String name;
+        Properties result = new Properties();
+
+        String get(String key) {
+            return result.getProperty(key, "").trim();
+        }
+    }
+
+    private static final String FLYWHEEL_SHOOTER = "two_motor_1_2";
+    //result key, TunedConstants key, lowest, highest
+    private static final Object[][] WHEEL_KEYS = {
+            {"accel_per_volt", "FLYWHEEL_ACCEL_PER_VOLT", 20.0, 500.0},
+            {"kv", "FLYWHEEL_KV", 0.0008, 0.009},
+            {"ks", "FLYWHEEL_KS", -0.3, 3.0},
+            {"friction_f0", "FLYWHEEL_FRICTION_F0", 0.0, 6.0},
+            {"friction_f1", "FLYWHEEL_FRICTION_F1", 0.0, 8.0},
+            {"friction_f2", "FLYWHEEL_FRICTION_F2", 0.0, 6.0},
+            {"softness", "FLYWHEEL_SOFTNESS", 0.4, 1.8},
+            {"kp_far", "FLYWHEEL_KP_FAR", Double.MIN_VALUE, Double.MAX_VALUE},
+            {"kp_close", "FLYWHEEL_KP_CLOSE", Double.MIN_VALUE, Double.MAX_VALUE},
+            {"kd", "FLYWHEEL_KD", Double.MIN_VALUE, Double.MAX_VALUE}
+    };
+
+    //two-motor shooter sessions only, newest first. anything else was the old shooter
+    static List<FlywheelRun> flywheelRuns(File dir) {
+
+        List<FlywheelRun> out = new ArrayList<>();
+        File[] folders = new File(dir, "agent").listFiles();
+        if (folders == null) return out;
+        Arrays.sort(folders);
+        for (int k = folders.length - 1; k >= 0; k--) {
+            File result = new File(folders[k], "result.properties");
+            if (new File(folders[k], "IGNORED").isFile() || !result.isFile()) continue;
+            FlywheelRun run = new FlywheelRun();
+            run.name = folders[k].getName();
+            try (Reader reader = Files.newBufferedReader(result.toPath(), StandardCharsets.UTF_8)) {
+                run.result.load(reader);
+            }
+            catch (IOException | IllegalArgumentException e) {
+                System.out.println("tuning: flywheel run " + run.name + " skipped: can't read result.properties (" + e + ")");
+                continue;
+            }
+            if (FLYWHEEL_SHOOTER.equals(run.get("shooter"))) out.add(run);
+        }
+        return out;
+    }
+
+    private void flywheelSkipped(FlywheelRun run, String why) {
+
+        report.add("- Flywheel run " + run.name + " skipped: " + why + ".");
+        System.out.println("tuning: flywheel run " + run.name + " skipped: " + why);
+    }
+
+    private void flywheelDefaults() {
+
+        String[][] defaults = {
+                {"FLYWHEEL_AUTOTUNE", "\"\""},
+                {"FLYWHEEL_ACCEL_PER_VOLT", "105"},
+                {"FLYWHEEL_KV", "0.0019"},
+                {"FLYWHEEL_KS", "0.6"},
+                {"FLYWHEEL_FRICTION_F0", "1.6"},
+                {"FLYWHEEL_FRICTION_F1", "3.2"},
+                {"FLYWHEEL_FRICTION_F2", "0.5"},
+                {"FLYWHEEL_SOFTNESS", "1"},
+                {"FLYWHEEL_KP_FAR", "0.15"},
+                {"FLYWHEEL_KP_CLOSE", "0.1"},
+                {"FLYWHEEL_KD", "0.00039"},
+                {"FLYWHEEL_SHOT_TUNE", "\"\""}
+        };
+        for (String[] d : defaults) if (!values.containsKey(d[0])) put(d[0], d[1]);
+    }
+
+    //each wheel run is written once too, so gains the tune loop or a person changed after it stay
+    void flywheelModel(List<FlywheelRun> runs) {
+
+        flywheelDefaults();
+        String applied = values.get("FLYWHEEL_AUTOTUNE").replace("\"", "");
+        for (FlywheelRun run : runs) {
+            if (!run.get("kind").equals("wheel")) continue;
+            if (run.name.compareTo(applied) <= 0) {
+                report.add("- Flywheel model and gains kept: " + applied + " is already in, nothing newer is usable.");
+                return;
+            }
+            if (!run.get("valid").equals("true")) {
+                flywheelSkipped(run, "the tuner marked it not valid (" + run.get("failure") + ")");
+                continue;
+            }
+            double[] parsed = new double[WHEEL_KEYS.length];
+            String bad = null;
+            for (int i = 0; i < WHEEL_KEYS.length && bad == null; i++) {
+                String key = (String) WHEEL_KEYS[i][0];
+                parsed[i] = parse(run.get(key));
+                if (!finite(parsed[i]) || parsed[i] < (Double) WHEEL_KEYS[i][2] || parsed[i] > (Double) WHEEL_KEYS[i][3]) bad = key + " = '" + run.get(key) + "' is missing or out of range";
+            }
+            if (bad != null) {
+                flywheelSkipped(run, bad);
+                continue;
+            }
+            for (int i = 0; i < WHEEL_KEYS.length; i++) put((String) WHEEL_KEYS[i][1], fmt(parsed[i]));
+            put("FLYWHEEL_AUTOTUNE", "\"" + run.name + "\"");
+            report.add("- **Flywheel model and gains** from " + run.name + ": " + run.get("accel_per_volt") + " ticks/s2 per V, kv " + run.get("kv") + ", ks " + run.get("ks") + ".");
+            System.out.println("tuning: flywheel model and gains from " + run.name);
+            return;
+        }
+        report.add("- Flywheel model and gains kept: no usable two-motor wheel run pulled.");
+    }
+
+    //each shot session is written into ShooterConstants once, so later hand edits to the table stay
+    void flywheelShots(List<FlywheelRun> runs, File shooterFile) throws IOException {
+
+        String applied = values.get("FLYWHEEL_SHOT_TUNE").replace("\"", "");
+        for (FlywheelRun run : runs) {
+            if (!run.get("kind").equals("shots")) continue;
+            if (run.name.compareTo(applied) <= 0) return;
+            if (!run.get("valid").equals("true")) {
+                flywheelSkipped(run, "the tuner marked it not valid (" + run.get("failure") + ")");
+                continue;
+            }
+            String[] distances = run.get("distances").split(",");
+            String[] velocities = run.get("velocities").split(",");
+            if (distances.length < 2 || distances.length != velocities.length) {
+                flywheelSkipped(run, "the shot table needs 2+ distances and one speed each, got " + distances.length + " and " + velocities.length);
+                continue;
+            }
+            StringBuilder d = new StringBuilder(), v = new StringBuilder();
+            double last = 0;
+            String bad = null;
+            for (int i = 0; i < distances.length && bad == null; i++) {
+                double distance = round(parse(distances[i].trim()), 1), speed = parse(velocities[i].trim());
+                if (!finite(parse(distances[i].trim())) || distance <= last) bad = "distances must be numbers that rise, got '" + run.get("distances") + "'";
+                else if (!finite(speed) || speed < 800 || speed > 2300) bad = "speed '" + velocities[i].trim() + "' is outside 800-2300";
+                last = distance;
+                d.append(i == 0 ? "" : ", ").append(String.format(Locale.US, "%.1f", distance));
+                v.append(i == 0 ? "" : ", ").append(String.format(Locale.US, "%.1f", speed));
+            }
+            if (bad != null) {
+                flywheelSkipped(run, bad);
+                continue;
+            }
+            String out = shooterFile.isFile() ? new String(Files.readAllBytes(shooterFile.toPath()), StandardCharsets.UTF_8) : "";
+            out = replaceList(out, "FLYWHEEL_DISTANCES", d.toString());
+            if (out != null) out = replaceList(out, "FLYWHEEL_VELOCITIES", v.toString());
+            if (out == null) {
+                flywheelSkipped(run, "couldn't find the FLYWHEEL_DISTANCES / FLYWHEEL_VELOCITIES lines in " + shooterFile);
+                return;
+            }
+            writeIfChanged(shooterFile, out);
+            put("FLYWHEEL_SHOT_TUNE", "\"" + run.name + "\"");
+            report.add("- **Shot table** from " + run.name + ": " + distances.length + " distances written into ShooterConstants.");
+            System.out.println("tuning: shot table from " + run.name + " written into " + shooterFile);
+            return;
+        }
+    }
+
+    static String replaceList(String source, String name, String list) {
+
+        Matcher m = Pattern.compile("\\b" + name + " = new ArrayList<>\\(Arrays\\.asList\\(([^)]*)\\)\\)").matcher(source);
+        if (!m.find()) return null;
+        return source.substring(0, m.start(1)) + list + source.substring(m.end(1));
+    }
+
     static double positiveOrZero(String text) {
 
         try {
@@ -633,6 +805,7 @@ public final class TuningAnalyzer {
                 {"FLYWHEEL_FILTER_MIN_BANDWIDTH"}, {"FLYWHEEL_FILTER_MAX_BANDWIDTH"}, {"FLYWHEEL_FILTER_SCORE_MEMORY"}, {"FLYWHEEL_FILTER_STALE_TIME"}, {""},
                 {"TURRET_FILTER_MIN_BANDWIDTH"}, {"TURRET_FILTER_MAX_BANDWIDTH"}, {"TURRET_FILTER_SCORE_MEMORY"}, {"TURRET_FILTER_STALE_TIME"}, {""},
                 {"SHOT_GATE_ENTER_BAND"}, {"SHOT_GATE_HOLD_BAND"}, {"SHOT_GATE_DWELL"}, {""},
+                {"FLYWHEEL_AUTOTUNE", "String"}, {"FLYWHEEL_ACCEL_PER_VOLT"}, {"FLYWHEEL_KV"}, {"FLYWHEEL_KS"}, {"FLYWHEEL_FRICTION_F0"}, {"FLYWHEEL_FRICTION_F1"}, {"FLYWHEEL_FRICTION_F2"}, {"FLYWHEEL_SOFTNESS"}, {"FLYWHEEL_KP_FAR"}, {"FLYWHEEL_KP_CLOSE"}, {"FLYWHEEL_KD"}, {"FLYWHEEL_SHOT_TUNE", "String"}, {""},
                 {"TURRET_TICKS_PER_DEGREE"}, {"TURRET_AIM_DIRECTION"}, {"TURRET_ENCODER_SIGN"}, {"TURRET_CALIBRATION", "String"}, {"TURRET_ABSOLUTE_FRONT_VOLTS"}, {"TURRET_ABSOLUTE_SIGN"}, {""},
                 {"TURRET_GAIN"}, {"TURRET_KINETIC_FRICTION"}, {"TURRET_BREAKAWAY_FRICTION"}, {"TURRET_KP_FAR"}, {"TURRET_KP_CLOSE"}, {"TURRET_KI_FAR"}, {"TURRET_KI_CLOSE"}, {"TURRET_KD_FAR"}, {"TURRET_KD_CLOSE"}, {"TURRET_K_HOLD_VOLTS"}, {"TURRET_FRICTION_DEADBAND_DEGREES"}, {"TURRET_MAX_I"}, {"TURRET_STRIBECK_DEGREES_PER_SECOND"}, {"TURRET_PULSE_OVER_BREAKAWAY_VOLTS"}, {"TURRET_PULSE_WAIT_SECONDS"}, {"TURRET_PULSE_ZONE_DEGREES"}, {"TURRET_FRICTION_RAMP_DEGREES_PER_SECOND"}, {"TURRET_RATE_FEEDFORWARD_SCALE"}, {"TURRET_AUTOTUNE", "String"}, {"TUNE_LOOP_SHT", "String"}, {""},
                 {"DRIVE_FORWARD_KS"}, {"DRIVE_FORWARD_KV"}, {"DRIVE_FORWARD_KA"}, {"DRIVE_FORWARD_MAX_ACCEL"}, {"DRIVE_FORWARD_MAX_DECEL"}, {"DRIVE_FORWARD_BANDWIDTH"},
@@ -663,7 +836,7 @@ public final class TuningAnalyzer {
 
         StringBuilder b = new StringBuilder("# Tuning report\n\nFrom TunerTeleOp sessions:");
         for (Session s : sessions) b.append(' ').append(s.name).append(String.format(Locale.US, " (%d rows)", s.rows));
-        b.append("\n\nWritten into `TeamCode/.../Constants/TunedConstants.java`. Flywheel gains are never changed, the turret model comes from the Turret Autotuner.\n\n");
+        b.append("\n\nWritten into `TeamCode/.../Constants/TunedConstants.java`. The flywheel model, gains and shot table come from the two-motor flywheel tuners, the turret model from the Turret Autotuner.\n\n");
         for (String line : report) b.append(line).append('\n');
         return b.toString();
     }

@@ -121,7 +121,8 @@ def cmd_move(delete=True):
         newest = sorted(k for k in items if k.count('/') == 1 and '.' not in k.split('/')[1])[-1:] if kind in KEEP_NEWEST else []
         for item in sorted(items):
             group = items[item]
-            if any(now - f.get('mtime', 0) < ACTIVE_SECONDS for f in group.values()):
+            # under 0 = 'from the future': the hub's clock was reset, not an OpMode running
+            if any(0 <= now - f.get('mtime', 0) < ACTIVE_SECONDS for f in group.values()):
                 active.append(item)
                 continue
             if any(local_file(rel) is None or md5_local(local_file(rel)) != f['md5'] for rel, f in group.items()):

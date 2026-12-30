@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.Utility;
 
 public class VoltageCompensator {
 
-    public static final double MIN_SANE_VOLTAGE = 8.0;
+    public static final double MIN_SANE_VOLTAGE = 5.5;
     public static final double MAX_SANE_VOLTAGE = 14.5;
 
     private double samplePeriod;

@@ -1,0 +1,63 @@
+index	group	name	unit	what
+0	time	t	s	since the recorder started
+1	loop	loop_ms	ms	last loop (HardwareMonitor)
+2	loop	loop_avg_ms	ms	average loop so far
+3	power	battery_v	V	battery (sampled)
+4	power	current_a	A	all hubs (sampled)
+5	power	energy_wh	Wh	used so far
+6	loop	heap_mb	MB	Java heap in use
+7	flywheel	target	ticks/s	
+8	flywheel	count1	ticks	shooter's encoder, wheel ticks since the OpMode built the flywheel
+9	flywheel	count2	ticks	shooter2's encoder, wheel ticks
+10	flywheel	count_time	s	when the counts were read, on the same clock as time.t
+11	flywheel	load_volts	V	load the controller adds
+12	flywheel	hold_volts	V	model: volts that hold the target with this load
+13	flywheel	braking	0/1	negative power sent
+14	flywheel	velocity	ticks/s	what the controller uses (observer or filtered)
+15	flywheel	filtered	ticks/s	encoder's adaptive filter
+16	flywheel	observer	ticks/s	FlywheelObserver: volts sent + hub reading, lag removed
+17	flywheel	observer_load	V	
+18	flywheel	observer_innovation	ticks/s	reading - model
+19	flywheel	contacts		balls the observer saw hit
+20	flywheel	contact_error	ticks/s	last ball's speed - target
+21	flywheel	contact_speed	ticks/s	what the last ball got: the wheel over its contact (acceleration included)
+22	flywheel	contact_wheel_speed	ticks/s	the wheel just before the last ball hit
+23	flywheel	contact_accel	ticks/s^2	the wheel's acceleration just before the last ball hit
+24	flywheel	contact_ago	s	how long ago the last ball hit
+25	flywheel	ball_drop	ticks/s	speed a ball takes, learned
+26	flywheel	window_below	ticks/s	this shot's room slow (CellGeometry)
+27	flywheel	window_above	ticks/s	this shot's room fast
+28	flywheel	raw_velocity	ticks/s	both encoders together (FlywheelSpeedReader)
+29	flywheel	raw_velocity_1	ticks/s	shooter's encoder, wheel ticks
+30	flywheel	raw_velocity_2	ticks/s	shooter2's encoder, wheel ticks
+31	flywheel	encoder_2_present	0/1	shooter2's encoder has agreed with shooter's
+32	flywheel	encoder_1_dead	0/1	shooter's encoder read 0 while shooter2's turned
+33	flywheel	encoder_2_dead	0/1	shooter2's encoder read 0 while shooter's turned
+34	flywheel	overspeed	0/1	over FLYWHEEL_MAX_SPEED: power cut
+35	flywheel	estimate	ticks/s	
+36	flywheel	error	ticks/s	
+37	flywheel	power		sent
+38	flywheel	encoder_dead	0/1	reading died (fell to 0 faster than the wheel can, or 0 while pushed): feedforward only
+39	flywheel	volts	V	filtered supply
+40	flywheel	p		
+41	flywheel	i		
+42	flywheel	d		
+43	flywheel	kp		proportional gain in use (far or close zone)
+44	flywheel	v		
+45	flywheel	s		
+46	flywheel	load		
+47	flywheel	boost		
+48	flywheel	feed_boost_v	V	
+49	flywheel	feeding	0/1	
+50	flywheel	shots_seen		count
+51	flywheel	loop_dt	s	
+52	flywheel	filter_hz	Hz	
+53	blocker	clear	0/1	open: balls go to the flywheel
+54	blocker	position		servo (its state's)
+55	agent	stage		WheelTuneEngine.Stage ordinal, -1 before it begins
+56	model	accel_per_volt	ticks/s^2/V	
+57	model	kv	V/(tick/s)	
+58	model	ks	V	
+59	model	friction_f0	V	
+60	model	friction_f2	V	
+61	model	softness	V	

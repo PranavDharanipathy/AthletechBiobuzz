@@ -188,8 +188,8 @@ python -I tools/shot_video.py report M3
   as if balls varied ~14 on their own).
   - **Trust:** it never puts the table more than `--trust` (10) ticks/s outside the speeds seen to score within 3 in of each
     scored ball. Nothing says what's past them. A table already outside that moves back in.
-  - The change is added to every table point. The robot fits a line (`FLYWHEEL_FIT_DEGREE` 1) through them, so this moves
-    that line exactly. It prints what the line runs at (38-58 in): read that, not the points.
+  - The change is added to every table point. The robot fits a curve (`FLYWHEEL_FIT_DEGREE` 6) through them, so this moves
+    that curve exactly. It prints what the curve runs at: read that, not the points.
 - **Self-test:** synthetic balls from the real 2028-05-13 TeleOp positions, judged with pentagon windows, true center speed
   table +20: found +28 (80% +19..+37). The old fixed ±12 window on the same balls said +2.
 - **What it says about the old SHT video** (sht-20280515, 48 balls): the aim-point speed at 47.5 in is 1443 at gain 1 and
@@ -199,8 +199,8 @@ python -I tools/shot_video.py report M3
   65-81% of later balls at every gain, as the video did (5 of 7). Its first balls only miss as often as the video's (8 of
   41, half low-confidence rims) with ~14 ticks/s of ball-to-ball spread the wheel can't see. With that spread the new
   system still misses ~4-5% (gain 0.6-1) to 14% (gain 0.4). The SHT video says which.
-- **Old reviews stay valid.** Every review counts toward the fit, because it's the wheel's real speed against what
-  happened, not the table at the time. Start over only if the shooter hardware changed (hood, wheel, compression).
+- **Old reviews are the old shooter's.** The new two-motor shooter (2026-12-29) starts over: don't fit its table with balls from
+  before it. After that, start over only if the hardware changes (hood, wheel, compression).
 - **When it changes the table:**
   - Each point moves by at most 25 ticks/s (`--max-step`).
   - It doesn't move when under 8 balls are marked, when the change is under 3 (`--min-change`), or when it scores less
@@ -226,22 +226,13 @@ will miss on purpose: that's the measurement.
 The video says which balls missed; the logs' flywheel speed, power and supply say why. After marking:
 
 1. `python -I tools/flywheel_fit.py fit <runs>`:
-   - **What it does:** runs `FlywheelObserver`'s model over every logged loop with the volts that were sent, and fits the
-     wheel (accel per volt, coast, kv, hub lag) so the hub's readings surprise it least.
-   - **What it also measures:** each ball's drop, the first ball's time after the blocker opens, the gap between balls, the
-     battery, and the loop times.
-   - **Where it goes:** `tuning-data/flywheel-fit/plant.properties`.
-   - **When the Sim uses the fitted wheel:** only when it beats the code's by 5%+ (`wheelFit=1`). The balls, battery and
-     loops always come from the file.
-   - **The observer's constants:** if it says `FLYWHEEL_ACCEL_PER_VOLT` / `FLYWHEEL_COAST_VOLTS` / `FLYWHEEL_OBSERVER_LAG`
-     fit 5%+ better, change them a step toward the fit.
-2. `FLYWHEEL_TUNE=1 ./gradlew :Sim:test --tests "*FlywheelTuning*"` (run in `Sim/`):
-   - **What it tries:** steps of x0.8..x1.25 on `kp_close`, `kp_far`, `kd`, `max_p`, the observer's gain and lag.
-   - **Where:** that wheel, and the wheel off from it every way the logs allow, in the match setup (no feed gate). The
-     gate is checked after.
-   - **What it writes:** `Sim/out/flywheel-tune.txt`.
-   - **When to take it:** only when it's 3%+ better and no case misses more, with or without the gate. Put it in
-     `FlywheelPIDVSCoefficients` / `FlywheelConstants` by hand; the SHT keeps tuning from there on the robot.
+   - **What it does:** fits the wheel model (`FlywheelModel`: accel per volt, kv, ks, friction, softness) on encoder COUNTS
+     and says whether the fit can be trusted. `compare` flies the code's constants against it; `balls` shows each ball's drop and gap.
+   - **Where it goes:** `tuning-data/flywheel-fit/<run>.properties`. `plant.properties` there is the old robot's and is never touched.
+   - **On the robot:** the wheel tuner measures these constants and the build pulls them; don't copy a log fit in by hand.
+     Gains follow from accel per volt A: kp_close 10.5/A, kp_far 15.8/A, kd 0.041/A.
+2. `FLYWHEEL_TUNE=1 ./gradlew :Sim:test --tests "*FlywheelTuning*"` still steps gains in the **old robot's** world
+   (`plant.properties`), so it says nothing about the new shooter.
 3. The FlywheelBurstTest report and `oldSystemMissesLikeTheVideo` must still pass.
 
 ## Flywheel tuning, not the table

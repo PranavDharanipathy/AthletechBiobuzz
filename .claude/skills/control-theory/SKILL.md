@@ -27,7 +27,7 @@ when_to_use: "PID", "feedforward", "oscillates", "rings", "overshoot", "sluggish
     actuator delay (`TURRET_FEED_LEAD_SECONDS`). That buys phase without raising gain.
 11. **Saturation and rate limits are part of the plant**: plan trajectories (motion profiles, decel before travel ends) instead
     of asking the PID to do it.
-12. **One-sided actuators** (flywheel can't brake, coasts ~100 ticks/s^2): overshoot can't be corrected, only avoided. Use an
+12. **One-sided actuators** (the flywheel only coasts at power 0, ~100 ticks/s^2; any negative power brakes it hard, evolution F42+, and is off by default): overshoot is slow to correct, avoid it. Use an
     observer + model, approach from below, and don't integrate through ball contacts.
 
 ## Tool: loop_margin.py

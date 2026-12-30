@@ -11,4 +11,8 @@ public final class HubVoltage {
     public static VoltageSensor forDevice(HardwareMap hardwareMap, HardwareDevice device) {
         return hardwareMap.simVoltageSensor;
     }
+
+    public static String datedHub(HardwareMap hardwareMap, HardwareDevice first, HardwareDevice second) {
+        return null;
+    }
 }

@@ -246,3 +246,58 @@ Mechanism changes that left WIPTest as it was, and why (CONTEXT.md duty 1; conte
 - 2026-12-21
 - files: Blocker.java, FLYWHEEL.md, FeedGate.java, FlywheelConstants.java
 - why WIPTest still matches: FeedGate/Blocker only: WIPTest has no feed gate on purpose (WIPTEST_REVIEW.md), no device, position or button changed
+
+## e44c09b3d9f4
+- 2026-12-29
+- files: DeviceConstants.java, Flywheel.java, FlywheelActuator.java, FlywheelConstants.java, FlywheelSpeedReader.java
+- why WIPTest still matches: WIPTest now builds the two-motor Flywheel(shooter, shooter2) itself in this same change; the later edits are inside the Flywheel classes it uses
+
+## e44c09b3d9f4
+- 2026-12-29
+- files: DeviceConstants.java, Flywheel.java, FlywheelActuator.java, FlywheelConstants.java, FlywheelSpeedReader.java
+- why WIPTest still matches: WIPTest already builds the two-motor Flywheel(shooter, shooter2) in this change; the checker only sees that the Flywheel classes were saved after it
+
+## f16d50914adf
+- 2026-12-29
+- files: DeviceConstants.java, Flywheel.java, FlywheelActuator.java, FlywheelConstants.java, FlywheelSpeedReader.java
+- why WIPTest still matches: WIPTest already builds the two-motor Flywheel(shooter, shooter2) in this same change; the Flywheel classes were only saved after it
+
+## 9bd0ac152bcb
+- 2026-12-29
+- files: DeviceConstants.java, Flywheel.java, FlywheelActuator.java, FlywheelConstants.java, FlywheelSpeedReader.java
+- why WIPTest still matches: WIPTest was rewritten today as the flywheel bench test on this same two-motor Flywheel; this only makes the speed reader and overspeed cut work with shooter's encoder cable out
+
+## fdc0d10505d2
+- 2026-12-29
+- files: DeviceConstants.java, Flywheel.java, FlywheelActuator.java, FlywheelConstants.java, FlywheelSpeedReader.java
+- why WIPTest still matches: WIPTest builds the flywheel through FlywheelActuator, which reads FLYWHEEL_MOTOR_2_DIRECTION, so the FORWARD change reaches it by itself
+
+## cf17149e3f98
+- 2026-12-29
+- files: AthletechRobot.java, BallFlight.java, CellGeometry.java, DeviceConstants.java, FLYWHEEL.md, FeedGate.java, Flywheel.java, FlywheelActuator.java, FlywheelConstants.java, FlywheelModel.java, FlywheelObserver.java, FlywheelSpeedReader.java, ShooterConstants.java, ShotLaunchGrid.java, ShotSolver.java, ShotTableFit.java, TunedConstants.java
+- why WIPTest still matches: WIPTest stays the flywheel bench test Pranav asked for (open-loop power); the new model, observer and wheel-fault cut only act in closed loop, both motors and encoders are built the same way
+
+## d0b75ff55295
+- 2026-12-29
+- files: AthletechRobot.java, BallFlight.java, CellGeometry.java, DeviceConstants.java, FLYWHEEL.md, FeedGate.java, Flywheel.java, FlywheelActuator.java, FlywheelConstants.java, FlywheelModel.java, FlywheelObserver.java, FlywheelSpeedReader.java, Intake.java, ShooterConstants.java, ShotLaunchGrid.java, ShotSolver.java, ShotTableFit.java, TunedConstants.java
+- why WIPTest still matches: only the intake's optional shoot-on-right-trigger flag (off, shot tuner only) changed; WIPTest drives IntakeMotor itself
+
+## f7c6ea8ea674
+- 2026-12-29
+- files: AthletechRobot.java, BallFlight.java, CellGeometry.java, DeviceConstants.java, FLYWHEEL.md, FeedGate.java, Flywheel.java, FlywheelActuator.java, FlywheelConstants.java, FlywheelModel.java, FlywheelObserver.java, FlywheelSpeedReader.java, Intake.java, ShooterConstants.java, ShotLaunchGrid.java, ShotSolver.java, ShotTableFit.java, TunedConstants.java
+- why WIPTest still matches: the mirrored shooter2 encoder is handled inside Flywheel, which WIPTest uses, so its shooter2 speed now reads positive too
+
+## 6de1e001e99e
+- 2026-12-29
+- files: AthletechRobot.java, BallFlight.java, CellGeometry.java, DeviceConstants.java, FLYWHEEL.md, FeedGate.java, Flywheel.java, FlywheelActuator.java, FlywheelConstants.java, FlywheelCounts.java, FlywheelModel.java, FlywheelObserver.java, FlywheelSpeedReader.java, Intake.java, ShooterConstants.java, ShotLaunchGrid.java, ShotSolver.java, ShotTableFit.java, TunedConstants.java, TurretBase.java
+- why WIPTest still matches: WIPTest is the open-loop flywheel bench test and builds the same Flywheel; the new count observer, drag model and dated hub reads are inside the classes it already uses
+
+## e7ef8ee93a6a
+- 2026-12-29
+- files: AthletechRobot.java, BallFlight.java, CellGeometry.java, DeviceConstants.java, FLYWHEEL.md, FeedGate.java, Flywheel.java, FlywheelActuator.java, FlywheelConstants.java, FlywheelCounts.java, FlywheelModel.java, FlywheelObserver.java, FlywheelSpeedReader.java, Intake.java, ShooterConstants.java, ShotLaunchGrid.java, ShotSolver.java, ShotTableFit.java, TunedConstants.java, TurretBase.java
+- why WIPTest still matches: WIPTest runs the flywheel on plain dpad power with no gate and no tuner; the auto gate, rough tuning and belt handling don't touch it
+
+## bf66322eaef9
+- 2026-12-29
+- files: AthletechRobot.java, BallFlight.java, CellGeometry.java, DeviceConstants.java, FLYWHEEL.md, FeedGate.java, Flywheel.java, FlywheelActuator.java, FlywheelConstants.java, FlywheelCounts.java, FlywheelModel.java, FlywheelObserver.java, FlywheelSpeedReader.java, FlywheelVelocityModel.java, Intake.java, ShooterConstants.java, ShotLaunchGrid.java, ShotSolver.java, ShotTableFit.java, TunedConstants.java, TurretBase.java
+- why WIPTest still matches: WIPTest is the full one again (493568e) with both flywheel motors: drive, intake, blocker, dropdown, FIArm, turret, pose, flywheel at the tuned table's slowest speed

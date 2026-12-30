@@ -5,10 +5,13 @@ import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 public class ShotSolver {
 
     public static final double GRAVITY = BallFlight.G;
-    private static final double CLOSE_ENOUGH = 0.02;
+    private static final double CLOSE_ENOUGH = 0.002;
+    //entry flatter than this (tan 15): where it comes down says nothing, the height at the goal does
+    private static final double FLAT_ENTRY = 0.268;
     private static final double[] SEEDS = {1, 0, 0.5, 1.5, 0.25};
     private double solvedSpeed, solvedHeading;
-    private boolean warm;
+    private boolean warm, rising, mayRise;
+    private double ux, uy, range;
 
     private final FlywheelVelocityModel model;
     public final BallFlight flight = new BallFlight();
@@ -32,17 +35,19 @@ public class ShotSolver {
         double t0 = flight.stillTime(d), slowest = flight.slowestSpeed + 0.01;
         if (!(t0 == t0) || !(slowest == slowest)) return still(gx, gy, d);
         converged = false;
+        rising = false;
+        mayRise = flight.stillEntry(d) > 0;
         if (warm) newton(Math.max(solvedSpeed, slowest), solvedHeading, gx, gy, vx, vy);
-        for (int k = 0; k < SEEDS.length && !converged; k++) {
+        for (int k = 0; k < SEEDS.length && !converged && !rising; k++) {
             double lead = SEEDS[k] * t0, px = gx - vx * lead, py = gy - vy * lead, p = Math.hypot(px, py);
             double psi = p > 1 ? Math.atan2(py, px) : Math.atan2(gy, gx);
             double s = flight.stillSpeed(Math.max(flight.minDistance(), Math.min(flight.maxDistance(), p)));
             if (s == s) newton(Math.max(s, slowest), psi, gx, gy, vx, vy);
         }
-        if (!converged) scan(slowest, gx, gy, vx, vy);
+        if (!converged && !rising) scan(slowest, gx, gy, vx, vy);
         warm = converged;
         double s = solvedSpeed, psi = solvedHeading;
-        double eq = converged ? flight.stillDistance(s) : Double.NaN;
+        double eq = converged ? flight.stillDistance(s, Math.hypot(gx - vx * time, gy - vy * time)) : Double.NaN;
         if (!(eq == eq)) {
             still(gx, gy, d);
             converged = false;
@@ -76,14 +81,31 @@ public class ShotSolver {
         if (best < Double.POSITIVE_INFINITY) newton(bestS, bestP, gx, gy, vx, vy);
     }
 
+    //residuals where the ball is at the goal's distance: ez inches high, ey inches to the side
+    private boolean miss(double s, double psi, double vx, double vy) {
+        return flight.atRange(s, psi, vx, vy, ux, uy, range);
+    }
+
+    private double side() {
+        return flight.y * ux - flight.x * uy;
+    }
+
     private void newton(double s, double psi, double gx, double gy, double vx, double vy) {
 
-        if (!flight.toHeight(s, psi, vx, vy, flight.aimZ)) return;
-        double ex = flight.x - gx, ey = flight.y - gy, tt = flight.t;
+        range = Math.hypot(gx, gy);
+        ux = gx / range;
+        uy = gy / range;
+        if (!miss(s, psi, vx, vy)) return;
+        double ez = flight.z - flight.aimZ, ey = side(), tt = flight.t, vz = flight.vz;
         for (int k = 0; k < 15; k++) {
             iterations++;
-            double err = Math.hypot(ex, ey);
+            double err = Math.hypot(ez, ey);
             if (err < CLOSE_ENOUGH) {
+                //moving shots only come in rising where standing still already does
+                if (vz > 0 && !mayRise) {
+                    rising = true;
+                    return;
+                }
                 converged = true;
                 time = tt;
                 solvedSpeed = s;
@@ -91,25 +113,26 @@ public class ShotSolver {
                 return;
             }
             double ds = 0.5, dp = 0.001;
-            if (!flight.toHeight(s + ds, psi, vx, vy, flight.aimZ)) ds = -ds;
-            if (!flight.toHeight(s + ds, psi, vx, vy, flight.aimZ)) return;
-            double xs = (flight.x - gx - ex) / ds, ys = (flight.y - gy - ey) / ds;
-            if (!flight.toHeight(s, psi + dp, vx, vy, flight.aimZ)) return;
-            double xp = (flight.x - gx - ex) / dp, yp = (flight.y - gy - ey) / dp;
-            double det = xs * yp - xp * ys;
+            if (!miss(s + ds, psi, vx, vy)) ds = -ds;
+            if (!miss(s + ds, psi, vx, vy)) return;
+            double zs = (flight.z - flight.aimZ - ez) / ds, ys = (side() - ey) / ds;
+            if (!miss(s, psi + dp, vx, vy)) return;
+            double zp = (flight.z - flight.aimZ - ez) / dp, yp = (side() - ey) / dp;
+            double det = zs * yp - zp * ys;
             if (Math.abs(det) < 1e-9) return;
-            double stepS = clamp((yp * ex - xp * ey) / det, 80), stepP = clamp((-ys * ex + xs * ey) / det, 0.4);
+            double stepS = clamp((yp * ez - zp * ey) / det, 80), stepP = clamp((-ys * ez + zs * ey) / det, 0.4);
             boolean better = false;
             for (int half = 0; half < 8 && !better; half++, stepS *= 0.5, stepP *= 0.5) {
-                if (!flight.toHeight(s - stepS, psi - stepP, vx, vy, flight.aimZ)) continue;
-                double nx = flight.x - gx, ny = flight.y - gy;
-                if (Math.hypot(nx, ny) < err) {
+                if (!miss(s - stepS, psi - stepP, vx, vy)) continue;
+                double nz = flight.z - flight.aimZ, ny = side();
+                if (Math.hypot(nz, ny) < err) {
                     better = true;
                     s -= stepS;
                     psi -= stepP;
-                    ex = nx;
+                    ez = nz;
                     ey = ny;
                     tt = flight.t;
+                    vz = flight.vz;
                 }
             }
             if (!better) return;
@@ -137,8 +160,12 @@ public class ShotSolver {
         double scale = ShooterConstants.SOTM_ENABLED ? ShooterConstants.SOTM_TIME_SCALE : 0;
         vx *= scale;
         vy *= scale;
-        if (!(s == s)) return vx == 0 && vy == 0 ? d - g : Double.NaN;
+        boolean still = vx == 0 && vy == 0;
+        if (!(s == s)) return still ? d - g : Double.NaN;
+        if (still && flight.stillEntry(d) < -Math.toDegrees(Math.atan(FLAT_ENTRY))) return d - g;
         double psi = heading == heading ? heading : Math.atan2(gy, gx);
+        //flat or rising at the goal: inches high (+) / low there instead of inches long / short
+        if (flight.atRange(s, psi, vx, vy, gx / g, gy / g, g) && flight.vz > -FLAT_ENTRY * Math.hypot(flight.vx, flight.vy)) return flight.z - flight.aimZ;
         if (!flight.toHeight(s, psi, vx, vy, flight.aimZ)) return Double.NaN;
         return ((flight.x - gx) * gx + (flight.y - gy) * gy) / g;
     }

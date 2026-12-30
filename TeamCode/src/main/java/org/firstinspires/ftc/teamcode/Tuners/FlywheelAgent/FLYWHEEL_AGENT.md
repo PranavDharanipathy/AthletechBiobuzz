@@ -1,60 +1,53 @@
-# Flywheel Autotuner + Manual Tuner (v1 flywheel on `main`; the v2 version is on branch `v2shooter`)
+# Flywheel tuning: Autotuner, Shot Tuner, Manual Tuner (two motors, 2026-12-29)
 
-## The model (`FlywheelPlant`)
-- Wheel: accel = `accel_per_volt` * max(V - kv w - ks sign(w), -`coast_volts`); hub reading `lag` late. Balls: `ball_drop`, `contact_seconds`, `ball_interval`, `first_contact`. Same law as `FlywheelObserver`.
-- `FlywheelIdentifier`: fits it from (t, volts sent, raw speed), balls excluded. Lag = the shift that best fits; least squares of accel ~ V, w, 1 under power (accel, kv, ks + load); coast from zero-power samples over 600 ticks/s.
-- Stored: `/sdcard/FIRST/data/FlywheelAgent/latest-plant.properties` (last identified) + one `plant.properties` per session. The build pulls sessions into `logs/FlywheelAgent/{agent,human}/`.
+Model and classes: `Systems/Flywheel/FLYWHEEL.md`. Passes on a simulated wheel only, **never run on the new shooter**.
 
-## Logs -> observer -> Sim
-- On the robot: the Agent Tuner's IDENTIFY fits the wheel and sets the observer's accel/coast/lag live for that session.
-- Into the code: `tools/flywheel_agent.py apply --apply` writes `FLYWHEEL_ACCEL_PER_VOLT`, `FLYWHEEL_COAST_VOLTS`, `FLYWHEEL_OBSERVER_LAG`, kv, ks.
-- Into the Sim: every robot log (Autotuner, TeleOps; the agent's open-loop steps and coasts count) -> `flywheel_fit.py fit` -> `tuning-data/flywheel-fit/plant.properties` (`FlywheelBursts.Config.fitted`); `compare` shows where each model still misses.
+## Tuning session (recipe)
+1. Charged battery (12.5 V+). Both motor and encoder cables in. Wheel empty, hands clear.
+2. `Flywheel Autotuner`: START, then leave it (1-3 min; B stops). It checks motors, cables and directions itself; `FlywheelTest` only if it can't say what's wrong.
+3. PASS: go on. FAILED: see below. Its result is used at once by the other two tuners.
+4. `Flywheel Shot Tuner`: X blue / B red, turret straight forward, START, drive into the GARDEN corner, MAIN.
+5. Drive where it says (45, 66, 33 in), stop, load 4, hold the right trigger until empty.
+6. Enter only the misses: ^v row, <> number (SHORT, LONG, WIDE, STAYED; the rest counts as IN), Y. X throws the burst away.
+7. Then the check at 54 in, 3 bursts. DONE = table ready. About 10-13 bursts, 40-50 balls.
+8. Connect the robot and build: matches use results only after a build.
+9. Shoot from a few spots. Missing one side: relocalize, then rerun the Shot Tuner.
+10. Rerun the Autotuner (then shots) after any change to wheel, belts, motors or hood.
 
-## Flywheel Manual Tuner (`Tuners/FlywheelManualTuner`, the old simple one)
-- Dashboard: every PIDVS gain, `VELOCITY`, `SHOOT` (blocker open + feeding), `RUN_INTAKE`, voltage filter, `TUNING_STAGE`. Match load runs turret + FIArm. No session files (the robot log + monitor still record).
+## Autotuner (`FlywheelAutotuner` + `WheelTuneEngine` + `FlywheelIdentifier`, wheel only)
+- Refuses under 11.8 V (warns under 12.3) or a turning wheel. Encoder speed = mean of both; fit uses mean counts.
+- MOTORS: each alone, then both, at full power (lots of friction, Pranav 12-29). Names the dead motor / cable / direction. Both motors backward can't be seen by encoders (both are FORWARD, Pranav 12-29).
+- STEPS: open-loop power steps and coasts, trajectory fit on counts (in 1.5 s stretches when the drag wanders), then each second foreseen
+  with the drag the second before showed: 35 ticks/s rms at most. Stays under 1950, 2 tries.
+- HOLDS: 5 speeds across the table (max 1850). Feedforward within 0.35 V, else friction refit and one repeat. Warm-wheel
+  load goes into `ks` (`load_in_ks`).
+- CHECK: step up and down with the computed gains: overshoot <= 40, settle <= 1.0 s (or full-power time + 0.5),
+  hold rms <= 15, volts shake <= 0.9. kp x0.7 at most twice. DONE only if all pass.
+- Worn belts (catches, jumping drag): it switches to `rough` by itself: wider limits, tunes up to `top_speed`, PASS says so. Rerun after new belts.
+- A silent encoder = FAILED. `ALLOW_ONE_ENCODER` (dashboard) tunes on one. One dying mid-run: finishes, then FAILED.
 
-## Flywheel Autotuner (`FlywheelAutotuner` + `FlywheelAgentEngine`, pure, Sim-tested)
-**Mode first** (gamepad 1, at INIT or after START; nothing spins until picked): **X = wheel only** (IDENTIFY, HOLDS, TUNE, DONE;
-no balls, ~4 min; `level_done=false`, `feed_tuned=false`, so apply writes only gains + feedforward + observer) or **Y = full** (all stages).
-Full: you load `BALLS` (4) and press gamepad 1 A when asked; after LEVEL/VERIFY bursts you COUNT where the balls went: IN / SHORT /
-LONG / WIDE (DPAD up/down row, left/right count, all start at 0, Y once they add up; dashboard `COUNT_*` + `SUBMIT`). X = details.
-1. IDENTIFY (~12 s): open-loop power steps with coasts -> kv/ks, observer accel/coast/lag. Re-run after any wheel/inertia change
-   (only these steps measure inertia; steady holds can't, evolution F23).
-1b. HOLDS (~15 s): closed-loop holds at 4 speeds (table low - 300 .. high + 100); each waits until it sat within 25 for 0.4 s (it
-   can't brake: after IDENTIFY it coasts for seconds), averages the volts really sent (power x filtered battery) for 1.2 s, and
-   V = ks + kv w is fitted through them (kept if kv > 0, ks -0.5..2 V, < 0.3 V rms). Why: IDENTIFY's fit left ks 0.61, and the
-   observer carried -0.75 V of "load" all of every 2028-06-12 match; the TeleOp holds imply ks ~ -0.1..-0.3 at kv 0.00466.
-   Result keys `hold_kv`, `hold_ks`, `hold_fit_rms`. Sim: `holdsFitTheFeedforward` (kv 2%, ks 0.12 V from 0.75 V off).
-2. TUNE: step trials (speed-250 -> speed -> +100 -> speed) at the table's lowest and highest speed. Cost = settle up + 0.5 settle
-   down + 0.3 rise + overshoot/60 + hold rms/10 + 0.5 x volts shake (std of volts sent while holding: P chasing the hub's 20 ticks/s
-   steps swung power 0.54-0.84 at a steady 1510 in TeleOp); shake > 0.6 V tries kp_close / kd down first. `volt_jitter` in the result. Trial 1 (from rest) is a warm-up; the baseline runs twice and a knob change
-   (kp_far, kp_close, kd, max_p; x1.35 then x1.17) is kept only if it beats the baseline by 3% and 1.5x that noise.
-3. FEED (`FEED_TUNE`): the fastest intake-while-shooting whose balls all go IN by your count (WIDE allowed: aim) on 2 bursts
-   (from `FEED_VELOCITY`: the kept feed, or 1000 while it's still full speed; a pass goes x1/0.75 faster up to `INTAKE_VELOCITY`, a miss
-   x0.75 slower to `FEED_MIN`, then 2 splits. Sim: 806 in 6 counted bursts vs 782 in 9 from full). Not the wheel's ball count: it can't
-   separate every ball (3-wheel ball = 3-4 hub steps split over two readings; 2028-06-10 saw 3 of 4, `FlywheelContactReplayTest`).
-   A burst ends when the wheel is quiet 1 s after its last dip.
-4. LEVEL (`LEVEL_TUNE`): `LEVEL_BURSTS` (2) counted bursts per target. Misses >= 2 and >= 75% one side -> target 18 up (short) or
-   down (long), halved on reversal; else centered -> done. WIDE never moves speed. Max 8 blocks.
-5. VERIFY: `VERIFY_BURSTS` (3) counted bursts: score rate with an 80% Wilson interval; a quarter WIDE -> "aim, not speed".
-- Saves `agent/<time>/` plant, result (`level_done`, `feed_velocity`, `verify_*`, `trial_noise`), decisions. Into the code:
-  `python -I tools/flywheel_agent.py apply [SESSION] --apply` (gains, feedforward, observer; offset onto `FLYWHEEL_VELOCITIES` only
-  if LEVEL finished; feed into `SHOOT_INTAKE_VELOCITY`). Refuses a session already in CHANGES.md (the offset is relative).
+## Shot Tuner (`Tuners/FlywheelInterpolationTuner` + `ShotTuneEngine` + `ShotTableFit`)
+- Full TeleOp drive, match `Shooter` aim and distance, feed gate as in a match. Won't shoot without a wheel result.
+- A station ends at 3+ of 4 IN and the fit sure (sd < 1.8%), or 8 bursts. Burst counts only within 4 in and standing still.
+  A station moves toward the middle if the wheel is too slow there; the table is cut at 2250.
+- Check: 3 bursts at 54 in, 66% IN. A miss corrects the table and checks again; a second miss = FAILED.
+- A = count now (balls fired but it didn't notice), X = undo. START pages: by hand (^v speed, A record) and hand table.
+- Sim, 300 robots: 269 good (80%+ IN at the worst distance), 3 FAILED, 12 valid but under 50% somewhere. Optimistic (same ball physics).
 
-## Grounding: why the old review loop was wrong (2028-06-10, 45 reviewed bursts; DEV_NOTES 12-10)
-- Its ball speeds weren't per ball: balls 0.05 s apart, the observer merges contacts < `sameBall` (0.12 s): 2-3 of 4 seen.
-- Self-review agreed with the person 11/45. The person's GOOD bursts had deeper measured dips (-119 vs -96); same wheel trace,
-  opposite verdicts (34-38). Only the target predicted it: GOOD 2/19 at 1467, 12/26 at 1489.
-- It reacted to every review (26 knob trials, 2 target moves), stopped on 4 GOOD in a row (luck at 46%); step trials differ 6-30%.
-- So: speed knobs only where the wheel measures them (spaced balls), the target only from counted outcomes in blocks, decisions
-  only past measured noise, and a stop rule with a confidence interval. Gone: `FlywheelDiagnosis`, `BurstEvidence`, burst tuning.
+## Manual Tuner (`Tuners/FlywheelManualTuner`)
+- Dashboard: model, gains, `VELOCITY` (0 at INIT), `SHOOT`, `RUN_INTAKE`. Starts from the newest wheel result. Saves nothing for the build.
 
-## Sim (`FlywheelAgentTest`, real `Flywheel` on the burst-sim wheel; a counting person with miscounts/wide balls)
-- Identifies accel/kv/coast within 15/15/40%. Bad gains (kp x0.3) tuned well under the twice-run baseline.
-- TUNE judges the error after a 0.08 s low-pass (`tuneError`, 2026-12-21): on the raw reading's 20 ticks/s steps no gain could beat the noise.
-- June-10 replay (0.05 s apart, table 40 low): feed 2300 -> 782, target +35, 12/12 in, 18 bursts. Centered + 25% miscounts:
-  stays put. 40% wide: speed unmoved, says aim. No counts for 2 min: still waiting.
-## After an Autotuner session: is the PID right? (agents do this)
-1. Build with the robot on adb (pulls the robot log + session). `python -I tools/flywheel_fit.py fit RUN` (fits the Sim wheel) and `compare RUN`: code / Sim / agent models flown open-loop on the real volts, bias per regime (spin-up, hold, slow-down, coast, ball) with the likely wrong parameter.
-2. Fix the worst-regime model first, re-fit, re-run `FlywheelBurstTest` + `FlywheelAgentTest`: the Sim must reproduce the real session before any controller change is trusted.
-3. A new control feature only if the logs show a limit the gains can't reach (SYSTEM_EVOLUTION.md): switchable, sim-tested, then the robot decides.
+## Results -> code
+- `/sdcard/FIRST/data/FlywheelAgent/agent/<time>/result.properties` (`kind=wheel` or `shots`, `valid`, `failure`, `decisions.txt`);
+  newest valid wheel also in `latest-wheel.properties`.
+- The build pulls to `logs/FlywheelAgent/` and applies the newest valid run of each kind once: wheel -> `TunedConstants FLYWHEEL_*`,
+  shots -> `ShooterConstants` `FLYWHEEL_DISTANCES` / `VELOCITIES`. Old-shooter runs are refused.
+- By hand: `python -I tools/flywheel_agent.py list | show | apply [SESSION] --apply`. A file `IGNORED` in a run folder skips it.
+
+## When it says FAILED
+- Read the Why line: it names the fix. Nothing from that run is used. Fix, rerun.
+- Motor / encoder / belt / direction text: fix that cable or constant (turns wrong way = flip BOTH motor directions, build).
+- Identify or hold errors: fresh battery, nothing rubbing, belts tight. Twice the same: send the run folder to the agent.
+- Step check never passed: fresh battery, belts; don't hand-raise gains.
+- Shots "no ball IN" / "don't fit any shooter" / "missed the check": relocalize, check hood, aim, counting (SHORT and LONG
+  swapped fails almost every time). "Wheel never felt these balls": don't trust a high table.

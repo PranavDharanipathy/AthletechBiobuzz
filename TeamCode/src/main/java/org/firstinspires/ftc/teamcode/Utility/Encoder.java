@@ -38,6 +38,13 @@ public class Encoder {
         this.direction = direction;
     }
 
+    private double countsPerUnit = 1;
+
+    //position and speed come out as counts / this
+    public void setCountsPerUnit(double countsPerUnit) {
+        this.countsPerUnit = countsPerUnit;
+    }
+
     private int offset = 0;
 
     //hub keeps the old count between OpModes
@@ -82,13 +89,13 @@ public class Encoder {
     public int getCurrentPosition() {
 
         int multiplier = direction.getMultiplier();
-        return motor.getCurrentPosition() * multiplier + offset;
+        return (int) Math.round(motor.getCurrentPosition() * multiplier / countsPerUnit) + offset;
     }
 
     public double getInternalVelocity() {
 
         int multiplier = direction.getMultiplier();
-        return motor.getVelocity() * multiplier;
+        return motor.getVelocity() * multiplier / countsPerUnit;
     }
     private static final int FILTERS = 7;
     private static final int NOISE_SAMPLES = 64;

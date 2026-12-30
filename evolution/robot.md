@@ -1,6 +1,6 @@
 # Robot knowledge (everything but flywheel and turret)
 
-learned-through: 2026-12-21
+learned-through: 2026-12-29
 sources: logs/RobotLog, logs/HardwareMonitor, logs/TunerTeleOp, tuning-data/match-logs, tuning-data/match-reviews
 
 DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx â‰ˆ Nov 2026). sudoxE: nothing run under code yet.
@@ -103,3 +103,7 @@ DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx â
 - 2028-06-12 11:11 blue 2 Tips log: straights tracked within 0.5 in at 80 in/s (the 45 in/s in `auto_clearance.py` is low); a 179 deg turn over 20.8 in ran 8.3 in off the path; the lane on the wall tiles hit a partner (80 -> 40 in/s in 0.2 s at x 122, y 77). The preload got 1/3/2 of 4 out in three autos: the dropdown dropped at START against the wall. Fixed: back off 7.5 in first, lane off the partner tiles in straight lines, 90 deg turned on the first and on the last straight, sideways past the HIVE (MISTAKES M14). Not yet run.
 - 2028-06-12 12:44 TeleOps: relocalization left one axis 253/261 in off (old value) after 5 PoseGuard re-sends; the Pinpoint took the write ~2 loops, then reverted. Now `SoftPoseLocalizer`: no Pinpoint writes at all (MISTAKES M15). Not yet run. Full-turn swings (4-6 a run while spinning) are the 365 deg travel, not a fault.
 - [sim, 2026-12-21] Drive hold against a sideways shove at 92% of grip: 0.12 s of delay alone costs 0.176 of the unheld travel; ours gets 0.175-0.219 over 40 tuner seeds. Only less delay beats that, not gains.
+- [measured, 18 runs 2028-06-12 13:17-14:12 + 06-16, pulled 12-29, old shooter] At the trigger press the turret was 0.3-1.6 deg off and the wheel 1-11 ticks/s off (medians
+  per run; two runs 35 and 65 with 4 and 2 shots). The 3 comp TeleOps (13:18, 13:53, 14:12) relocalized 0 times: speed and turret were ready, the pose was unchecked. Battery fell to 8.7-9.9 V in 9 of them.
+- [measured, count + current] New shooter: the encoder was fine, the wheel was stalled (4.3 A steady at 0.56 power, 16:01; 6-9 A at 0.7, each motor alone, 17:29). Zero counts is not a dead encoder: look at the current.
+  At 1:2 a motor has half the push at the wheel, so the Autotuner now tries both together, up to full power, before blaming anything.

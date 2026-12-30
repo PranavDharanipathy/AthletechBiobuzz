@@ -76,7 +76,7 @@ public class FeedGateTest {
     }
 
     //AthletechRobot.shoot ends a shot after SHOT_FEED_SECONDS (1.5, 2 Tips) with the blocker open, or FEED_GATE_AUTO_EXTRA_SECONDS past it.
-    //A ball left inside plus the next 4 is a G407 foul. Autos run the gate that doesn't wait (they never call configure)
+    //A ball left inside plus the next 4 is a G407 foul. Autos run the waiting gate too since 2026-12-29
     @Test
     public void anAutosShotGetsTheBallsOut() {
 
@@ -87,7 +87,8 @@ public class FeedGateTest {
         };
         double[] old = play(true, false, shot), now = play(true, true, shot);
         System.out.println(String.format("GATE auto shot: out %.1f%% old, %.1f%% now, in %.1f%% / %.1f%%, %.2f / %.2f s", 100 * old[3], 100 * now[3], 100 * old[1], 100 * now[1], old[4], now[4]));
-        assertTrue("out " + old[3], old[3] >= 0.99);
-        assertTrue("seconds " + old[4], old[4] < 2);
+        assertTrue("in " + now[1] + " old " + old[1], now[1] > old[1]);
+        assertTrue("out " + now[3], now[3] >= 0.99);
+        assertTrue("seconds " + now[4], now[4] < 2.5);
     }
 }

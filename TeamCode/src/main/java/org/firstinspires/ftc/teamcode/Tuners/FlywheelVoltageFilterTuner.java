@@ -39,7 +39,7 @@ public class FlywheelVoltageFilterTuner extends LinearOpMode {
 
         Telemetry telemetry = new MultipleTelemetry(this.telemetry, FtcDashboard.getInstance().getTelemetry());
 
-        final Flywheel flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false));
+        final Flywheel flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false), new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotor2DeviceName, false));
         flywheel.initVoltageSensor(hardwareMap);
         flywheel.setVelocityPIDVSCoefficients(FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS);
 
@@ -120,6 +120,7 @@ public class FlywheelVoltageFilterTuner extends LinearOpMode {
                 if (fault != null) break;
             }
 
+            if (!flywheel.getSpeedReader().driverLine().isEmpty()) telemetry.addLine(flywheel.getSpeedReader().driverLine());
             telemetry.addData("Running (s left)", runLength - elapsed);
             telemetry.addData("Raw voltage", voltage);
             telemetry.addData("Flywheel speed (100 ms average)", measuredSpeed);

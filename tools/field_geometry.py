@@ -68,7 +68,7 @@ class Flight:
     gravity, drag and backspin lift (Magnus). It rolls off the fixed hood, so its spin ratio r w / v starts near 1.
     Lift coefficient = LIFT_MAX (1 - exp(-spin ratio / LIFT_SPIN_SCALE)), across the path; spin decays over SPIN_DECAY s.
     RK4, 0.01 s steps, inches and seconds."""
-    DT, MAX_T, TABLE_TOP, TABLE_STEP, TABLE = 0.01, 3.0, 700.0, 3.0, 240
+    DT, MAX_T, TABLE_TOP, TABLE_NEAR, TABLE_STEP, TABLE, UNDER_SLOWEST = 0.01, 3.0, 700.0, 24.0, 1.5, 85, 0.98
 
     def __init__(self, angle_deg=None, exit_height=None, physics=None, table=True, **over):
         src = open(SHOOTER, encoding='utf-8').read()
@@ -89,29 +89,10 @@ class Flight:
         self.lift_scale = max(1e-6, c['SHOT_LIFT_SPIN_SCALE'])
         self.spin_ratio = c['SHOT_SPIN_RATIO']
         self.spin_decay = c['SHOT_SPIN_DECAY_SECONDS'] if c['SHOT_SPIN_DECAY_SECONDS'] > 0 else float('inf')
-        self.speed, self.dist, self.time, self.slowest = [], [], [], float('nan')
+        self.speed, self.dist, self.time, self.entry, self.slowest = [], [], [], [], float('nan')
+        self.slowest_index = 0
         if table:
             self._table()
-
-    def exact_speed(self, d):
-        """still-shot launch speed for distance d by bisection (no table)"""
-        hi = 20.0
-        while True:
-            r = self.to_height(hi, 0, 0, 0, AIM_Z)
-            if r is not None and r[0] >= d:
-                break
-            hi += 20
-            if hi > 700:
-                return float('nan')
-        lo = hi - 20
-        for _ in range(40):
-            mid = 0.5 * (lo + hi)
-            r = self.to_height(mid, 0, 0, 0, AIM_Z)
-            if r is not None and r[0] >= d:
-                hi = mid
-            else:
-                lo = mid
-        return hi
 
     def _deriv(self, q, t, sx, sy, w0):
         ux, uy, uz = q[3], q[4], q[5]
@@ -159,8 +140,51 @@ class Flight:
                 return None
         return None
 
+    def height_at(self, speed, d):
+        """still shot: (z, entry deg (+ rising), t) where it is d away horizontally, on either side of the peak, or None"""
+        q, sx, sy, w0 = self._launch(speed, 0, 0, 0, 0, 0)
+        t = 0.0
+        while t < self.MAX_T:
+            p = q
+            q = self._step(q, t, sx, sy, w0)
+            t += self.DT
+            if q[0] >= d:
+                f = (d - p[0]) / (q[0] - p[0])
+                z, vx, vy, vz = (p[k] + f * (q[k] - p[k]) for k in (2, 3, 4, 5))
+                return z, math.degrees(math.atan2(vz, math.hypot(vx, vy))), t - self.DT + f * self.DT
+        return None
+
+    def exact_speed(self, d, guess=float('nan')):
+        """still-shot launch speed that is at the aim height d away (height only goes up with speed), no table"""
+        def error(v):
+            r = self.height_at(v, d)
+            return float('nan') if r is None else r[0] - AIM_Z
+        if guess == guess:
+            s0, s1 = guess, guess + 1
+            e0, e1 = error(s0), error(s1)
+            for _ in range(10):
+                if not (e0 == e0 and e1 == e1 and e1 != e0):
+                    break
+                s2 = s1 - e1 * (s1 - s0) / (e1 - e0)
+                if not 1 < s2 < self.TABLE_TOP:
+                    break
+                e2 = error(s2)
+                if abs(e2) < 1e-5:
+                    return s2
+                s0, e0, s1, e1 = s1, e1, s2, e2
+        lo, hi = 1.0, self.TABLE_TOP
+        if not error(hi) >= 0:
+            return float('nan')
+        for _ in range(32):
+            mid = 0.5 * (lo + hi)
+            if error(mid) >= 0:
+                hi = mid
+            else:
+                lo = mid
+        return hi if error(hi) < 0.01 else float('nan')
+
     def to_plane(self, speed, psi, origin, point, normal):
-        """from origin (x, y): where it passes through the plane from its + side, (x, y, z) or None"""
+        """from origin (x, y): where it passes through the plane from its + side, (x, y, z, vx, vy, vz) or None"""
         s, sx, sy, w0 = self._launch(speed, psi, 0, 0, origin[0], origin[1])
         side = lambda q: sum(normal[k] * (q[k] - point[k]) for k in range(3))
         t, before = 0.0, side(s)
@@ -171,54 +195,77 @@ class Flight:
             after = side(s)
             if before > 0 >= after:
                 f = before / (before - after)
-                return tuple(p[k] + f * (s[k] - p[k]) for k in range(3))
+                return tuple(p[k] + f * (s[k] - p[k]) for k in range(3)) + tuple(s[3:6])
             before = after
         return None
 
     def _table(self):
-        """still shots from the slowest that comes down through the aim height (finely spaced there) up to TABLE_TOP"""
-        self.speed, self.dist, self.time = [], [], []
-        hi = 20.0
-        while hi <= self.TABLE_TOP and self.to_height(hi, 0, 0, 0, AIM_Z) is None:
-            hi += 20
-        if hi > self.TABLE_TOP:
-            self.slowest = float('nan')
-            return
-        lo = hi - 20
-        for _ in range(30):
-            mid = 0.5 * (lo + hi)
-            if self.to_height(mid, 0, 0, 0, AIM_Z) is not None:
-                hi = mid
-            else:
-                lo = mid
-        self.slowest = hi + 1e-6
-        speed = self.slowest
+        """still shots by distance, TABLE_NEAR on in TABLE_STEP steps: speed (U-shaped against distance), time, entry angle"""
+        self.speed, self.dist, self.time, self.entry, self.slowest, self.slowest_index = [], [], [], [], float('nan'), 0
+        v = float('nan')
         for i in range(self.TABLE):
-            if speed > self.TABLE_TOP:
-                break
-            r = self.to_height(speed, 0, 0, 0, AIM_Z)
-            if r is None or (self.dist and r[0] <= self.dist[-1]):
-                break
-            self.speed.append(speed)
-            self.dist.append(r[0])
+            d = self.TABLE_NEAR + self.TABLE_STEP * i
+            v = self.exact_speed(d, v)
+            if not v == v:
+                if self.dist:
+                    break
+                continue
+            r = self.height_at(v, d)
+            self.speed.append(v)
+            self.dist.append(d)
+            self.entry.append(r[1])
             self.time.append(r[2])
-            speed += min(self.TABLE_STEP, 0.02 + 0.1 * i * i)
+            if v < self.speed[self.slowest_index]:
+                self.slowest_index = len(self.speed) - 1
+        if not self.dist:
+            return
+        m = self.slowest_index
+        self.slowest = self.speed[m]
+        if 0 < m < len(self.speed) - 1:
+            a, b, c = self.speed[m - 1], self.speed[m], self.speed[m + 1]
+            if a - 2 * b + c > 0:
+                self.slowest = b - (a - c) * (a - c) / (8 * (a - 2 * b + c))
+
+    def _look_up(self, table, d):
+        if len(self.dist) < 3 or not (self.dist[0] <= d <= self.dist[-1]):
+            return float('nan')
+        i = min(len(self.dist) - 3, int((d - self.dist[0]) / self.TABLE_STEP))
+        u = (d - self.dist[i]) / self.TABLE_STEP
+        return table[i] + u * (table[i + 1] - table[i]) + 0.5 * u * (u - 1) * (table[i + 2] - 2 * table[i + 1] + table[i])
 
     def still_speed(self, d, time=False):
-        """launch speed of a still shot that comes down through the aim height d away (or its flight time)"""
-        if len(self.dist) < 2 or not (self.dist[0] <= d <= self.dist[-1]):
+        """launch speed of a still shot that is at the aim height d away (or its flight time)"""
+        return self._look_up(self.time if time else self.speed, d)
+
+    def still_entry(self, d):
+        """its vertical angle there, deg, + = rising"""
+        return self._look_up(self.entry, d)
+
+    def still_distance(self, speed, near=float('nan')):
+        """one speed can be two distances: the one nearest near (no near: the far one)"""
+        if len(self.dist) < 3 or not speed >= self.UNDER_SLOWEST * self.slowest:
             return float('nan')
-        lo, hi = 0, len(self.dist) - 1
-        while hi - lo > 1:
-            mid = (lo + hi) // 2
-            if self.dist[mid] <= d:
-                lo = mid
-            else:
-                hi = mid
-        u = (d - self.dist[lo]) / max(1e-9, self.dist[hi] - self.dist[lo])
-        if time:
-            return self.time[lo] + u * (self.time[hi] - self.time[lo])
-        return self.speed[lo] + u * (self.speed[hi] - self.speed[lo])
+        m, last = self.slowest_index, len(self.dist) - 1
+        if speed <= self.speed[m]:
+            return self.dist[m]
+
+        def branch(end):
+            if m == end or not speed <= self.speed[end]:
+                return float('nan')
+            lo, hi = self.dist[m], self.dist[end]
+            for _ in range(24):
+                mid = 0.5 * (lo + hi)
+                if self._look_up(self.speed, mid) < speed:
+                    lo = mid
+                else:
+                    hi = mid
+            return 0.5 * (lo + hi)
+        far, close = branch(last), branch(0)
+        if not close == close:
+            return far
+        if not far == far:
+            return close if near == near or m == last else float('nan')
+        return close if near == near and abs(close - near) < abs(far - near) else far
 
 
 _FLIGHTS = {}
@@ -270,14 +317,14 @@ def inside(u, h, margin):
 
 
 def crossing(cell, turret, exit_height, angle_deg, speed):
-    """where the ball (Flight: drag, backspin lift) first crosses the opening's plane coming in from the front: (u, h, z) or None"""
+    """where the ball (Flight: drag, backspin lift) first crosses the opening's plane coming in from the front: (u, h, z, velocity) or None"""
     cx, cy, _ = cell.center
     psi = math.atan2(cy - turret[1], cx - turret[0])
     p = flight(angle_deg, exit_height).to_plane(speed, psi, turret, cell.bottom, cell.n)
     if p is None:
         return None
     u, h, _ = cell.local(p)
-    return u, h, p[2]
+    return u, h, p[2], p[3:6]
 
 
 def center_speed(cell, turret, exit_height, angle_deg):
@@ -300,7 +347,15 @@ def window(cell, turret, exit_height=None, angle_deg=None, radius=POLLEN_DIAMETE
 
     def ok(r):
         c = crossing(cell, turret, exit_height, angle_deg, v0 * r)
-        return c is not None and inside(c[0], c[1], radius)
+        if c is None:
+            return False
+        u, h, _, vel = c
+        # a rising ball comes at the bottom lip on a slant: its center has to cross higher to clear it
+        if vel[2] > 0:
+            into, up = -dot(vel, cell.n), dot(vel, cell.h)
+            if h * into < radius * math.hypot(into, up):
+                return False
+        return inside(u, h, radius)
     if not ok(1.0):
         return float('nan'), float('nan'), approach, v0
 
@@ -376,8 +431,6 @@ def flywheel_table():
 def cmd_fit_angle(a):
     """the launch angle that makes the launch speed most nearly proportional to the wheel speed over the flywheel table"""
     ds, vs = flywheel_table()
-    fly_src = open(SHOOTER.replace('ShooterConstants', 'FlywheelConstants'), encoding='utf-8').read()
-    gear = constant('FLYWHEEL_MOTOR_TO_WHEEL', 2.0, fly_src)
     print('flywheel table: %s' % ', '.join('%.0f in %.0f' % dv for dv in zip(ds, vs)))
     for physics in (False, True):
         best = None
@@ -396,8 +449,8 @@ def cmd_fit_angle(a):
             print('%s: no angle reaches every table distance' % ('physics' if physics else 'drag-free'))
             continue
         cv, ang, mean, s = best
-        # surface speed of the wheel per motor tick/s
-        surface = 2 * math.pi * a.wheel_radius / 28 / gear
+        # surface speed of the wheel per wheel tick/s (the table is wheel ticks/s, 28 a turn)
+        surface = 2 * math.pi * a.wheel_radius / 28
         print('%s: best launch angle %.1f deg (launch speed / wheel speed spread %.2f%%); launch speed = %.4f in/s per tick/s = %.2f of the wheel surface'
               % ('physics (drag, backspin lift)' if physics else 'drag-free', ang, 100 * cv, mean, mean / surface))
         print('   launch speeds: %s' % ', '.join('%.0f' % x for x in s))

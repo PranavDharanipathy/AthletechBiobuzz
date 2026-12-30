@@ -62,6 +62,9 @@ public class Intake extends Subsystem {
 
     private IntakeState state;
 
+    //the shot tuner: right trigger alone shoots, no left trigger needed
+    public boolean shootOnRightTrigger = false;
+
     public void setState(IntakeState state) {
 
         if (this.state == state) return;
@@ -101,6 +104,9 @@ public class Intake extends Subsystem {
 
         if (controller1.left_trigger(TRIGGER_THRESHOLD)) {
             setState(controller1.right_trigger(TRIGGER_THRESHOLD) ? IntakeState.SHOOT : IntakeState.INTAKE);
+        }
+        else if (shootOnRightTrigger && controller1.right_trigger(TRIGGER_THRESHOLD)) {
+            setState(IntakeState.SHOOT);
         }
         else if (controller1.right_bumper()) {
             setState(IntakeState.REVERSE_INTAKE);

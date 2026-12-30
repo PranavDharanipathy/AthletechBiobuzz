@@ -168,7 +168,7 @@ public final class MatchLoad {
 
     private static Flywheel newFlywheel(HardwareMap hardwareMap) {
 
-        Flywheel f = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false));
+        Flywheel f = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false), new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotor2DeviceName, false));
         f.initVoltageSensor(hardwareMap);
         f.setVelocityPIDVSCoefficients(FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS);
         return f;
@@ -203,7 +203,9 @@ public final class MatchLoad {
         }
 
         public String status() {
-            return String.format(Locale.US, "flywheel %.0f/%.0f", f.getCurrentVelocity(), MatchLoadConstants.FLYWHEEL_VELOCITY);
+
+            String encoders = f.getSpeedReader().driverLine();
+            return String.format(Locale.US, "flywheel %.0f/%.0f%s", f.getCurrentVelocity(), MatchLoadConstants.FLYWHEEL_VELOCITY, encoders.isEmpty() ? "" : " (" + encoders + ")");
         }
 
         public void record(Recorder r) {

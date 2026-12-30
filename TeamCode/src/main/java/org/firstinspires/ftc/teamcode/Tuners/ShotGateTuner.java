@@ -314,6 +314,7 @@ public class ShotGateTuner extends TeleOpBaseOpMode {
                 telemetry.update();
                 return;
         }
+        if (!flywheel.getSpeedReader().driverLine().isEmpty()) telemetry.addLine(flywheel.getSpeedReader().driverLine());
         telemetry.addData("Flywheel speed", "%.0f", velocity);
         telemetry.addData("Error", "%.0f", error);
         telemetry.update();

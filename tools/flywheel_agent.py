@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Flywheel Autotuner sessions (and old Agent / Human Tuner ones) -> the code.
+"""Flywheel Autotuner (kind=wheel) and Shot Tuner (kind=shots) results -> the code.
 
   python -I tools/flywheel_agent.py list
-  python -I tools/flywheel_agent.py show [SESSION]           model, result, decisions (default: newest agent session)
-  python -I tools/flywheel_agent.py apply [SESSION] [--apply] write result.properties into FlywheelConstants / ShooterConstants /
-                                                             IntakeConstants (SHOOT_INTAKE_VELOCITY, if feed-tuned)
-                                                             (dry run without --apply)
+  python -I tools/flywheel_agent.py show [SESSION]            result, decisions, what the next build does on its own
+  python -I tools/flywheel_agent.py apply [SESSION] [--apply] write it (dry run without --apply):
+                                                             wheel -> TunedConstants FLYWHEEL_*, shots -> the ShooterConstants table
 
-Sessions come off the robot into logs/FlywheelAgent/{agent,human}/<time>/ (tools/logs.py move, or any build).
-Steps: TeamCode/.../Tuners/FlywheelAgent/FLYWHEEL_AGENT.md
+SESSION is part of a folder name; default: the newest. Sessions come off the robot into logs/FlywheelAgent/<kind>/<time>/.
+Refused: the old shooter, valid=false, numbers that can't be, already applied.
 """
 import argparse
 import datetime
+import math
 import os
 import re
 import sys
@@ -19,126 +19,170 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
+import logdirs  # noqa: E402
 import tune_loop  # noqa: E402
 
-ROOT = os.path.dirname(HERE)
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import logdirs  # noqa: E402
 LOCAL = logdirs.FLYWHEEL_AGENT
 SHOOTER = os.path.join(tune_loop.CONSTANTS, 'ShooterConstants.java')
-KNOBS = dict(tune_loop.FLYWHEEL_KNOBS)
-KNOBS.update({
-    'kv': ('coef', 5),
-    'ks': ('coef', 6),
-    'pre_kick': ('field', 'FLYWHEEL_PRE_KICK_VOLTS'),
-    'coast_volts': ('field', 'FLYWHEEL_COAST_VOLTS'),
-})
+TAG = 'two_motor_1_2'
+# lowest, highest: the build's own limits (TuningAnalyzer.WHEEL_KEYS and flywheelShots), so both take and refuse the same runs
+LIMITS = {'accel_per_volt': (20, 500), 'kv': (0.0008, 0.009), 'ks': (-0.3, 3), 'friction_f0': (0, 6), 'friction_f1': (0, 8), 'friction_f2': (0, 6), 'softness': (0.4, 1.8)}
+SPEEDS = (800, 2300)
+WHEEL = (('accel_per_volt', 'FLYWHEEL_ACCEL_PER_VOLT'), ('kv', 'FLYWHEEL_KV'), ('ks', 'FLYWHEEL_KS'),
+         ('friction_f0', 'FLYWHEEL_FRICTION_F0'), ('friction_f1', 'FLYWHEEL_FRICTION_F1'), ('friction_f2', 'FLYWHEEL_FRICTION_F2'), ('softness', 'FLYWHEEL_SOFTNESS'),
+         ('kp_far', 'FLYWHEEL_KP_FAR'), ('kp_close', 'FLYWHEEL_KP_CLOSE'), ('kd', 'FLYWHEEL_KD'))
+MARKER = {'wheel': 'FLYWHEEL_AUTOTUNE', 'shots': 'FLYWHEEL_SHOT_TUNE'}
 
 
-def sessions(kind):
-    d = os.path.join(LOCAL, kind)
-    return sorted(x for x in os.listdir(d) if os.path.isdir(os.path.join(d, x))) if os.path.isdir(d) else []
+def sessions():
+    """[(name, folder, result)] oldest first"""
+    out = []
+    for kind in sorted(os.listdir(LOCAL)) if os.path.isdir(LOCAL) else []:
+        root = os.path.join(LOCAL, kind)
+        if not os.path.isdir(root):
+            continue
+        for name in os.listdir(root):
+            folder = os.path.join(root, name)
+            if os.path.isdir(folder):
+                out.append((name, folder, props(os.path.join(folder, 'result.properties'))))
+    return sorted(out, key=lambda s: s[0])
 
 
-def newest(name):
-    if name:
-        for kind in ('agent', 'human'):
-            hits = [x for x in sessions(kind) if name in x]
-            if hits:
-                return os.path.join(LOCAL, kind, hits[-1])
-        sys.exit('no session like %r in %s' % (name, LOCAL))
-    agent = sessions('agent')
-    if not agent:
-        sys.exit('no agent sessions in %s: run the Flywheel Autotuner, then tools/logs.py move' % LOCAL)
-    return os.path.join(LOCAL, 'agent', agent[-1])
+def pick(name):
+    hits = [s for s in sessions() if not name or name in s[0]]
+    if not hits:
+        sys.exit('no session%s in %s: run the Flywheel Autotuner or Shot Tuner, then tools/logs.py move' % (' like %r' % name if name else '', LOCAL))
+    return hits[-1]
 
 
 def props(path):
-    out = {}
+    out = {'ignored': 'true'} if os.path.isfile(os.path.join(os.path.dirname(path), 'IGNORED')) else {}
     if os.path.isfile(path):
         for line in open(path, encoding='utf-8'):
             if '=' in line and not line.startswith('#'):
                 k, v = line.split('=', 1)
-                try:
-                    out[k.strip()] = float(v.strip())
-                except ValueError:
-                    out[k.strip()] = v.strip()
+                out[k.strip()] = v.strip()
     return out
 
 
+def numbers(text):
+    return [float(x) for x in text.split(',')]
+
+
+def problem(r):
+    """why this result must never reach the code, or None"""
+    if not r:
+        return 'no result.properties: the session never finished'
+    if 'ignored' in r:
+        return 'an IGNORED file is in its folder'
+    if r.get('shooter') != TAG:
+        return 'old shooter (shooter=%s, this robot is %s)' % (r.get('shooter', 'not written'), TAG)
+    if r.get('valid') != 'true':
+        return 'valid=%s: %s' % (r.get('valid'), r.get('failure') or 'no reason written')
+    kind = r.get('kind')
+    try:
+        if kind == 'wheel':
+            v = {k: float(r[k]) for k, _ in WHEEL}
+            bad = [k for k, x in v.items() if not math.isfinite(x) or (not LIMITS[k][0] <= x <= LIMITS[k][1] if k in LIMITS else x <= 0)]
+            return 'impossible numbers: ' + ', '.join('%s=%s' % (k, r[k]) for k in bad) if bad else None
+        if kind == 'shots':
+            d, v = numbers(r['distances']), numbers(r['velocities'])
+            if len(d) != len(v) or len(d) < 2 or not all(b > a for a, b in zip([0] + d, d)):
+                return 'the table is broken: %d distances, %d speeds, distances must rise' % (len(d), len(v))
+            if not all(SPEEDS[0] <= x <= SPEEDS[1] for x in v):
+                return 'the table has speeds outside %d..%d ticks/s' % SPEEDS
+            return None
+    except (KeyError, ValueError) as e:
+        return 'missing or unreadable key %s' % e
+    return 'unknown kind=%s' % kind
+
+
+def marker(kind):
+    f = tune_loop.java_field(open(tune_loop.TUNED, encoding='utf-8').read(), MARKER[kind])
+    return f[0].strip('"') if f else None
+
+
+def build_plan():
+    for kind, what in (('wheel', 'TunedConstants FLYWHEEL_*'), ('shots', 'the ShooterConstants shot table')):
+        good = [s for s in sessions() if s[2].get('kind') == kind and problem(s[2]) is None]
+        if not good:
+            print('next build, %s: no valid %s result here, %s stays as it is' % (kind, kind, what))
+        elif (marker(kind) or '') >= good[-1][0]:
+            print('next build, %s: %s already holds %s' % (kind, what, marker(kind)))
+        else:
+            print('next build, %s: puts %s into %s on its own (now: %s)' % (kind, good[-1][0], what, marker(kind) or 'none'))
+
+
 def cmd_list(a):
-    for kind in ('agent', 'human'):
-        for s in sessions(kind):
-            r = props(os.path.join(LOCAL, kind, s, 'result.properties'))
-            print('%-5s %s %s' % (kind, s, '%d bursts' % r['bursts'] if 'bursts' in r else ''))
+    for name, folder, r in sessions():
+        why = problem(r)
+        applied = r.get('kind') in MARKER and marker(r['kind']) == name
+        print('%s %-6s %s' % (name, r.get('kind', '?'), 'applied' if applied else 'ok' if why is None else 'refused: ' + why))
 
 
 def cmd_show(a):
-    d = newest(a.session)
-    print('session', d)
-    for f in ('plant.properties', 'result.properties'):
-        p = props(os.path.join(d, f))
-        if p:
-            print('%s: %s' % (f, ', '.join('%s %s' % kv for kv in p.items())))
-    dec = os.path.join(d, 'decisions.txt')
+    name, folder, r = pick(a.session)
+    print('session', folder)
+    print(', '.join('%s %s' % kv for kv in r.items()) or 'no result.properties')
+    why = problem(r)
+    print('usable' if why is None else 'REFUSED: ' + why)
+    dec = os.path.join(folder, 'decisions.txt')
     if os.path.isfile(dec):
-        print(open(dec, encoding='utf-8').read())
+        print(open(dec, encoding='utf-8').read().rstrip())
+    build_plan()
+
+
+def replace_list(src, name, values):
+    m = re.search(r'(\b' + name + r'\s*=\s*new ArrayList<>\(Arrays\.asList\()([^)]*)(\)\))', src)
+    if not m:
+        sys.exit('ShooterConstants has no %s list' % name)
+    print('%s [%s] -> %s' % (name, m.group(2), values))
+    return src[:m.start(2)] + ', '.join('%.1f' % x for x in values) + src[m.end(2):]
 
 
 def cmd_apply(a):
-    d = newest(a.session)
-    r = props(os.path.join(d, 'result.properties'))
-    if not r:
-        sys.exit('no result.properties in %s (an old Human Tuner session has no result: use show)' % d)
-    changes = os.path.join(LOCAL, 'CHANGES.md')
-    if os.path.isfile(changes) and (', %s:' % os.path.basename(d)) in open(changes, encoding='utf-8').read():
-        sys.exit('%s is already applied (CHANGES.md): its target offset is relative and would be added twice' % os.path.basename(d))
-    src = open(tune_loop.FLYWHEEL, encoding='utf-8').read()
+    name, folder, r = pick(a.session)
+    print('session', folder)
+    why = problem(r)
+    if why:
+        sys.exit('REFUSED %s: %s' % (name, why))
+    kind = r['kind']
+    if marker(kind) == name:
+        sys.exit('REFUSED %s: already applied (TunedConstants.%s)' % (name, MARKER[kind]))
+    tuned = open(tune_loop.TUNED, encoding='utf-8').read()
+    needed = [MARKER[kind]] + ([c for _, c in WHEEL] if kind == 'wheel' else [])
+    missing = [k for k in needed if tune_loop.java_field(tuned, k) is None]
+    if missing:
+        sys.exit('TunedConstants has no %s: build once so it is generated with them' % ', '.join(missing))
     done = []
-    for key, value in r.items():
-        knob = key
-        if knob not in KNOBS or not isinstance(value, float):
-            continue
-        src = set_knob(src, knob, value)
-        done.append('%s=%s' % (knob, tune_loop.fmt(value)))
-    offset = r.get('target_offset', 0.0)
-    if r.get('level_done') == 'false':
-        print('target_offset %s not applied: the LEVEL stage (counted bursts) never finished' % offset)
-        offset = 0.0
-    shooter = open(SHOOTER, encoding='utf-8').read()
-    m = re.search(r'(FLYWHEEL_VELOCITIES = new ArrayList<>\(Arrays\.asList\()([^)]*)(\)\))', shooter)
-    if isinstance(offset, float) and abs(offset) >= 1 and m:
-        table = [float(x) for x in m.group(2).split(',')]
-        new = [round(x + offset) for x in table]
-        shooter = shooter[:m.start(2)] + ', '.join('%.1f' % x for x in new) + shooter[m.end(2):]
-        done.append('FLYWHEEL_VELOCITIES %s -> %s' % ([round(x) for x in table], new))
-    intake = os.path.join(tune_loop.CONSTANTS, 'IntakeConstants.java')
-    intake_src = open(intake, encoding='utf-8').read()
-    feed = r.get('feed_velocity')
-    if r.get('feed_tuned') == 'true' and isinstance(feed, float):
-        intake_src, n = re.subn(r'(SHOOT_INTAKE_VELOCITY\s*=\s*)[0-9.]+', lambda m: m.group(1) + str(int(round(feed))), intake_src)
-        if n:
-            done.append('SHOOT_INTAKE_VELOCITY=%d (a burst took %s s)' % (round(feed), r.get('burst_seconds')))
-    print('\n'.join(done) or 'nothing to apply')
+    shooter = None
+    if kind == 'wheel':
+        for key, constant in WHEEL:
+            value = float(r[key])
+            old = tune_loop.java_field(tuned, constant)[0]
+            tuned = tune_loop.set_tuned(tuned, constant, value)
+            done.append('%s %s -> %s' % (constant, old, tune_loop.fmt(value)))
+        print('\n'.join(done))
+    else:
+        d, v = numbers(r['distances']), numbers(r['velocities'])
+        shooter = open(SHOOTER, encoding='utf-8').read()
+        shooter = replace_list(shooter, 'FLYWHEEL_DISTANCES', d)
+        shooter = replace_list(shooter, 'FLYWHEEL_VELOCITIES', v)
+        done.append('shot table %d points (angle %s, exit gain %s)' % (len(d), r.get('angle', '?'), r.get('exit_gain', '?')))
+    tuned = tune_loop.set_tuned(tuned, MARKER[kind], name, string=True)
+    build_plan()
+    newer = [s for s in sessions() if s[0] > name and s[2].get('kind') == kind and problem(s[2]) is None]
+    if newer:
+        print('WARNING: %s is newer and valid: the next build replaces what you apply here with it' % newer[-1][0])
     if not a.apply:
         print('(dry run: add --apply to write)')
         return
-    open(tune_loop.FLYWHEEL, 'w', encoding='utf-8', newline='\n').write(src)
-    open(SHOOTER, 'w', encoding='utf-8', newline='\n').write(shooter)
-    open(intake, 'w', encoding='utf-8', newline='\n').write(intake_src)
-    os.makedirs(LOCAL, exist_ok=True)
+    open(tune_loop.TUNED, 'w', encoding='utf-8', newline='\n').write(tuned)
+    if shooter is not None:
+        open(SHOOTER, 'w', encoding='utf-8', newline='\n').write(shooter)
     with open(os.path.join(LOCAL, 'CHANGES.md'), 'a', encoding='utf-8') as f:
-        f.write('- %s, %s: %s\n' % (datetime.date.today().isoformat(), os.path.basename(d), '; '.join(done)))
+        f.write('- %s, %s: %s\n' % (datetime.date.today().isoformat(), name, '; '.join(done)))
     print('written. Build and test on the robot.')
-
-
-def set_knob(src, knob, value):
-    saved = tune_loop.FLYWHEEL_KNOBS
-    tune_loop.FLYWHEEL_KNOBS = KNOBS
-    try:
-        return tune_loop.set_flywheel(src, knob, value)
-    finally:
-        tune_loop.FLYWHEEL_KNOBS = saved
 
 
 def main():

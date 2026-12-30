@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.Systems.Blocker;
 import org.firstinspires.ftc.teamcode.Systems.Drivetrain.DriveController;
 import org.firstinspires.ftc.teamcode.Systems.Drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel;
+import org.firstinspires.ftc.teamcode.Systems.Flywheel.FlywheelModel;
 import org.firstinspires.ftc.teamcode.Systems.Intake.Dropdown;
 import org.firstinspires.ftc.teamcode.Systems.Intake.IntakeMotor;
 import org.firstinspires.ftc.teamcode.Systems.Intake.FIArm;
@@ -178,6 +179,22 @@ public final class RobotRecording {
 
         if (f == null) return;
         r.channel("flywheel", "target", "ticks/s", "", f::getTargetVelocity);
+        r.channel("flywheel", "count1", "ticks", "shooter's encoder, wheel ticks since the OpMode built the flywheel", f::getFirstCount);
+        r.channel("flywheel", "count2", "ticks", "shooter2's encoder, wheel ticks", f::getSecondCount);
+        r.channel("flywheel", "count_time", "s", "when the counts were read, on the same clock as time.t", () -> r.time() - (Clock.seconds() - f.getCountTime()));
+        r.channel("flywheel", "load_volts", "V", "load the controller adds", () -> f.load);
+        r.channel("flywheel", "hold_volts", "V", "model: volts that hold the target with this load", () -> f.getTargetVelocity() > 0 ? f.getModel().holdVolts(f.getTargetVelocity(), f.load) : 0);
+        r.flag("flywheel", "braking", "negative power sent", () -> f.getMotorPower() < 0);
+        //the model only goes in the events when it changes
+        final double[] model = new double[3];
+        Arrays.fill(model, Double.NaN);
+        r.prepare(() -> {
+
+            FlywheelModel m = f.getModel();
+            if (m.accelPerVolt != model[0]) r.event("flywheel", "model_accel", model[0] = m.accelPerVolt); //exact ok: logs any change at all
+            if (m.kv != model[1]) r.event("flywheel", "model_kv", model[1] = m.kv); //exact ok: logs any change at all
+            if (m.ks != model[2]) r.event("flywheel", "model_ks", model[2] = m.ks); //exact ok: logs any change at all
+        });
         r.channel("flywheel", "velocity", "ticks/s", "what the controller uses (observer or filtered)", f::getCurrentVelocity);
         r.channel("flywheel", "filtered", "ticks/s", "encoder's adaptive filter", f::getFilteredVelocity);
         r.channel("flywheel", "observer", "ticks/s", "FlywheelObserver: volts sent + hub reading, lag removed", f::getObserverVelocity);
@@ -192,7 +209,13 @@ public final class RobotRecording {
         r.channel("flywheel", "ball_drop", "ticks/s", "speed a ball takes, learned", () -> f.observer.ballDrop);
         r.channel("flywheel", "window_below", "ticks/s", "this shot's room slow (CellGeometry)", () -> f.windowBelow);
         r.channel("flywheel", "window_above", "ticks/s", "this shot's room fast", () -> f.windowAbove);
-        r.channel("flywheel", "raw_velocity", "ticks/s", "", f::getRawVelocity);
+        r.channel("flywheel", "raw_velocity", "ticks/s", "both encoders together (FlywheelSpeedReader)", f::getRawVelocity);
+        r.channel("flywheel", "raw_velocity_1", "ticks/s", "shooter's encoder, wheel ticks", f::getFirstRawVelocity);
+        r.channel("flywheel", "raw_velocity_2", "ticks/s", "shooter2's encoder, wheel ticks", f::getSecondRawVelocity);
+        r.flag("flywheel", "encoder_2_present", "shooter2's encoder has agreed with shooter's", () -> f.getSpeedReader().isSecondPresent());
+        r.flag("flywheel", "encoder_1_dead", "shooter's encoder read 0 while shooter2's turned", () -> f.getSpeedReader().isFirstDead());
+        r.flag("flywheel", "encoder_2_dead", "shooter2's encoder read 0 while shooter's turned", () -> f.getSpeedReader().isSecondDead());
+        r.flag("flywheel", "overspeed", "over FLYWHEEL_MAX_SPEED: power cut", f::isOverspeed);
         r.channel("flywheel", "estimate", "ticks/s", "", f::getVelocityEstimate);
         r.channel("flywheel", "error", "ticks/s", "", f::getError);
         r.channel("flywheel", "power", "", "sent", f::getPower);

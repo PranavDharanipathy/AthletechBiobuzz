@@ -4,7 +4,7 @@ import java.util.List;
 
 public class FlywheelVelocityModel {
 
-    public static final int MAX_DEGREE = 3;
+    public static final int MAX_DEGREE = 6;
     private static final int SEGMENT_SAMPLES = 100;
     //2% of wheel speed ~ half the CELL's slow side (4-5% of launch speed at exit gain 0.8)
     private static final double DIP_TOLERANCE = 0.02;

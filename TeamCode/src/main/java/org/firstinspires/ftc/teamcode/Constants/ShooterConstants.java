@@ -40,19 +40,20 @@ public class ShooterConstants {
     public static double TURRET_AIM_DIRECTION = TunedConstants.TURRET_AIM_DIRECTION;
 
     public static boolean FLYWHEEL_DISTANCE_FIT = true;
-    //cubic: speed bottoms out ~42 in and climbs closer (ball enters near its peak), a line can't (docs/FLYWHEEL_TABLE.md)
-    public static int FLYWHEEL_FIT_DEGREE = 3;
-    public static double FLYWHEEL_FIT_EXTRAPOLATE_INCHES = 2.5;
+    //the 59 deg hood's curve climbs steeply under 40 in: a cubic misses it by 49, this by 4 (docs/FLYWHEEL_TABLE.md)
+    public static int FLYWHEEL_FIT_DEGREE = 6;
+    public static double FLYWHEEL_FIT_EXTRAPOLATE_INCHES = 0.5;
     public static double FLYWHEEL_DEFAULT_SHOOT_VELOCITY = 1450;
 
     public static double TURRET_AIM_LEAD_TIME = 0;
 
-    //geeg's LM2 table moved to sudoxE's 1.93 in lower exit by ball flight, anchored where Pranav saw it score (docs/FLYWHEEL_TABLE.md)
+    //wheel ticks/s, from Shot Tuner run 20280629-185540: 45.4 in 8 of 8 in, 66.3 in 4 of 4 in at 1469 (1582: 3 long), and 33.1 in at 1950 taken as
+    //4 of 4 (Pranav: "would've also nailed every shot"). Fit: hood 59 deg, exit gain 0.50. The 54 in check wasn't shot
     public static List<Double> FLYWHEEL_DISTANCES = new ArrayList<>(Arrays.asList(33.0, 36.0, 39.0, 42.0, 45.0, 48.0, 51.0, 54.0, 57.0, 60.0, 63.0, 66.0, 69.0, 72.0));
-    public static List<Double> FLYWHEEL_VELOCITIES = new ArrayList<>(Arrays.asList(1490.0, 1467.0, 1458.0, 1458.0, 1463.0, 1472.0, 1483.0, 1496.0, 1510.0, 1525.0, 1541.0, 1557.0, 1574.0, 1591.0));
+    public static List<Double> FLYWHEEL_VELOCITIES = new ArrayList<>(Arrays.asList(1966.0, 1696.0, 1570.0, 1504.0, 1468.0, 1450.0, 1440.0, 1440.0, 1445.0, 1453.0, 1464.0, 1477.0, 1492.0, 1507.0));
     public static boolean SOTM_ENABLED = false;
-    //fitted: 69 deg, rise 54.69 (exit 5.40 in); not set: BallFlight only knows the coming-down crossing (docs/FLYWHEEL_TABLE.md)
-    public static double SHOT_LAUNCH_ANGLE_DEGREES = 72, SHOT_RISE_INCHES = 48.58;
+    //from the same shots; rise = aim 60.09 - exit 11.63 (10.24 + 2.70 cos 59)
+    public static double SHOT_LAUNCH_ANGLE_DEGREES = 59, SHOT_RISE_INCHES = 48.46;
     public static double SOTM_TIME_SCALE = 1;
 
     public static boolean SHOT_PHYSICS = true;

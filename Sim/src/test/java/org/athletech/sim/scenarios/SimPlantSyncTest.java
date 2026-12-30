@@ -27,7 +27,13 @@ public class SimPlantSyncTest {
     public void simFlywheelIsTheRobotsMeasuredFlywheel() {
 
         assertEquals("fly.accel vs FLYWHEEL_ACCEL_PER_VOLT", FlywheelConstants.FLYWHEEL_ACCEL_PER_VOLT, MeasuredPlant.get("fly.accel"), 0.15 * FlywheelConstants.FLYWHEEL_ACCEL_PER_VOLT);
-        assertEquals("fly.coast vs FLYWHEEL_COAST_VOLTS", FlywheelConstants.FLYWHEEL_COAST_VOLTS, MeasuredPlant.get("fly.coast"), 0.25);
+        assertEquals("fly.kv vs FLYWHEEL_KV", TunedConstants.FLYWHEEL_KV, MeasuredPlant.get("fly.kv"), 0.15 * TunedConstants.FLYWHEEL_KV);
+        assertEquals("fly.ks vs FLYWHEEL_KS", TunedConstants.FLYWHEEL_KS, MeasuredPlant.get("fly.ks"), 0.25);
+        assertEquals("fly.f0 vs FLYWHEEL_FRICTION_F0", FlywheelConstants.FLYWHEEL_FRICTION_F0, MeasuredPlant.get("fly.f0"), 0.25);
+        assertEquals("fly.f1 vs FLYWHEEL_FRICTION_F1", FlywheelConstants.FLYWHEEL_FRICTION_F1, MeasuredPlant.get("fly.f1"), 0.25);
+        assertEquals("fly.f2 vs FLYWHEEL_FRICTION_F2", FlywheelConstants.FLYWHEEL_FRICTION_F2, MeasuredPlant.get("fly.f2"), 0.25);
+        assertEquals("fly.ballDrop vs FLYWHEEL_BALL_DROP", FlywheelConstants.FLYWHEEL_BALL_DROP, MeasuredPlant.get("fly.ballDrop"), 10);
+        assertEquals("cad.launcher.gear_ratio vs FLYWHEEL_MOTOR_TO_WHEEL", FlywheelConstants.FLYWHEEL_MOTOR_TO_WHEEL, MeasuredPlant.get("cad.launcher.gear_ratio"), 1e-9);
         assertEquals("fly.firstContact vs FLYWHEEL_FIRST_CONTACT_SECONDS", FlywheelConstants.FLYWHEEL_FIRST_CONTACT_SECONDS, MeasuredPlant.get("fly.firstContact"), 0.05);
         assertEquals("fly.interval vs FLYWHEEL_BALL_INTERVAL_SECONDS", FlywheelConstants.FLYWHEEL_BALL_INTERVAL_SECONDS, MeasuredPlant.get("fly.interval"), 0.03);
     }

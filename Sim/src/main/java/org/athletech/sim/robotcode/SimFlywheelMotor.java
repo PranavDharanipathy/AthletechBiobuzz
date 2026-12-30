@@ -50,11 +50,22 @@ public final class SimFlywheelMotor implements DcMotorEx {
 
     @Override
     public int getCurrentPosition() {
-        return (int) Math.round(sign() * motorRevs * ticksPerMotorRev);
+
+        //motor revs already carry the gear (step), so these are the motor's own ticks
+        return (int) (sign() * count(0));
+    }
+
+    //whole ticks of an encoder on the same wheel that starts `phase` of a tick further on
+    double count(double phase) {
+        return Math.floor(motorRevs * ticksPerMotorRev + phase);
     }
 
     @Override
     public double getVelocity() {
+        return sign() * speed(0);
+    }
+
+    double speed(double phase) {
 
         if (ringCount < 2) return 0;
         int newest = ringNewest, oldest = ringNewest;
@@ -66,7 +77,7 @@ public final class SimFlywheelMotor implements DcMotorEx {
         double span = ringTime[newest] - ringTime[oldest];
         if (span <= 0) return 0;
         //the hub counts whole ticks: 20 ticks/s a step over 50 ms
-        return sign() * Math.round((Math.floor(ringTicks[newest]) - Math.floor(ringTicks[oldest])) / span);
+        return Math.round((Math.floor(ringTicks[newest] + phase) - Math.floor(ringTicks[oldest] + phase)) / span);
     }
 
     @Override

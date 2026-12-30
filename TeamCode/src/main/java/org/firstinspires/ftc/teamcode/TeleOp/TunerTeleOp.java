@@ -124,6 +124,7 @@ public class TunerTeleOp extends TeleOpBaseOpMode {
 
         log();
 
+        if (!flywheel.getSpeedReader().driverLine().isEmpty()) telemetry.addLine(flywheel.getSpeedReader().driverLine());
         telemetry.addData("Recording", sessionFolder.getName());
         telemetry.addData("Rows", logger.getRows());
         telemetry.addData("Loop ms", "%.1f", HardwareMonitor.get().getLastLoopMs());

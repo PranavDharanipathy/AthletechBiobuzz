@@ -11,7 +11,57 @@ Newest notes at the top.
 - flywheel agent + human tuner, wheel model, sim-vs-real review: `TeamCode/.../Tuners/FlywheelAgent/FLYWHEEL_AGENT.md`.
 - turret: `TeamCode/.../Systems/Turret/TURRET.md`. Cross-cutting: CONTEXT, ARCHITECTURE, FTC, SIMS, REALITY (root).
 
-**2026-12-21 (latest): slow later balls in a burst, from the Sim** (Pranav: "figure out from pure simulation work"). Unverified on the robot.
+**2026-12-29 (night): the flywheel is tuned** (Autotuner 185133 PASS, Shot Tuner 185540 stopped early)
+- Table, hood angle (59) and exit gain (0.50): docs/FLYWHEEL_TABLE.md. The tuner marked its run not valid (no check), so the table is in the code by hand, with
+  the 33 in shots taken as in on Pranav's word.
+- In the 33 in test the belts dragged so hard that full power only made 1620-1790 of 1946; then one let go (~5 V less drag in a second) and the wheel stayed 40 fast
+  because the observer's load stopped at -1.5 V. Now it can take off all of the model's drag, and add up to 3 V (`FLYWHEEL_MAX_LOAD_VOLTS`).
+- Rough fits get 5 tries (`ROUGH_FIT_TRIES`): Sim, 238 of 240 of the worst catching wheels pass.
+- `ShotSolverTest` failed at 59 deg: under ~54 in balls now enter rising, its distances were for a 72 deg hood. It keeps 72 and has new tests at the robot's hood.
+- WIPTest is the full one again. Next: Turret Autotuner.
+
+**2026-12-29: two-motor shooter, new wheel model and tuners**
+Written before anything ran on the new shooter. "Logs" = old one-motor runs; "Sim" = simulated wheel.
+
+- Shooter: `shooter` + `shooter2`, both FORWARD, motor:wheel 1:2. Speeds are wheel ticks/s (28 a turn).
+- Both encoders, averaged. One is only the fallback when the other dies. The wheel tuner FAILs on a silent one unless
+  `ALLOW_ONE_ENCODER`; every OpMode that spins the wheel says which cable.
+- `FlywheelModel` (accelPerVolt, kv, ks, f0, f2, softness) replaces "coast volts": friction grows with speed, and any
+  negative power brakes. Total volts are clamped >= 0; `FLYWHEEL_BRAKE` (off) brakes on purpose.
+- Why: on log 054720 (fit on IDENTIFY only) the 0.3 s ahead error went 47 -> 10 ticks/s, 16.8 -> 8.5 on holds. Not
+  better everywhere (011056 stage 6: 18.2 -> 20.0).
+- Gains from the model: kpClose 10.5/A, kpFar 15.8/A, kd 0.041/A. Far gain has little phase margin (18 deg, by hand) but
+  only acts beyond 110 ticks/s of error.
+- Observer same-ball 0.12 -> 0.08 s: balls come ~0.115 s apart (old logs: 485 of 560 ball dips seen, was 410).
+- Tuners rewritten: the old engine could say DONE with a dead or reversed motor and kept noise. Now Flywheel Autotuner
+  (wheel, no balls) then Flywheel Shot Tuner (table from counted balls). Never DONE without every check passing.
+  `FlywheelAgentEngine`, `FlywheelPlant`, the FEED and TUNE-search stages are deleted.
+- Results only pull if `shooter=two_motor_1_2`; old-shooter sessions are never used.
+- Feed stays 2300 (user's choice; 860 left the last ball in). Sim: the new wheel at 860 misses 2.4% of later balls
+  ungated at 0.21 s a ball. Ask him before changing.
+- Gate (Sim, 10 worlds, balls in of 4): none 1.96, old 2.79, wait for dip 3.18 (0.155 / 0.22 / 0.31 s a ball). TeleOp
+  keeps wait-for-dip, autos the old gate. `FEED_GATE_UNSEEN_MARGIN` 34 is from old scatter (study says ~8): likely too cautious.
+- Guesses until measured: all wheel constants, launch angle 72, exit height, starting table. Feed-gate windows assume 72.
+- After the real tune: update `fly.*` / `cad.launcher.max_rpm` in `sudoxe_plant.properties`, `import-plant`, or
+  `SimPlantSyncTest` fails.
+- Overturns 12-21: the old gate's 19.8% / 11.6% came from a Sim whose balls were too big and too far apart. In the real 06-12 logs the old gate didn't
+  help ball 2. Re-run on the corrected balls: outside the window 28% old gate, 17% waiting (new wheel, predicted, Sim).
+- Attack round (Opus agents that wrote none of it) found and we fixed: encoder 1 reading low gave full power, PASS on one motor, drag changing unseen,
+  two motors fighting in a match, shots before the wheel was up fitted as good, runs lost when the hub's clock resets.
+- Final check on two simulated robots written independently of our model: 240 of 240 good wheels PASS, every wiring/motor/encoder fault FAILED naming it.
+
+**2026-12-29 (evening): "model can't predict" on the first real spins** (20280629-175318). The wheel drags 5x the old one and the drag wanders +-0.3 V in seconds.
+- Added linear friction (`FLYWHEEL_FRICTION_F1`), the fit restarts every 1.5 s when the drag wanders, and models are judged a second ahead with the drag carried
+  (was 8 s open loop, which nothing can foresee). Both refused spins now fit: 1500 takes 9.0 / 8.9 V, a second ahead 13-14 ticks/s. Limits about drag grow with drag.
+- Speed from dated counts (`FLYWHEEL_COUNT_OBSERVER`). No outlier over 58 ticks/s was in the raw log; the visible shake was the hub's 40-tick steps and the wrong model.
+- Two `FeedGateTest` tests fail on this wheel and stay failing (not loosened): waiting gate 26.6% misses vs 32.4% (test wants under 0.7x), autos get 98.7% of balls out (wants 99).
+  With 9 V needed to hold there is little left to recover with. The fix is the drag.
+- **Worn belts that catch** (Pranav: "i still want it all to work"). The Autotuner goes `rough` when the wheel catches: judged by what is typical, wider limits, and it tunes
+  up to the speed the drag allows (`top_speed`). Sim: 40 of 40 wheels with catches up to 8 V, 2.5 a second (was 9); motor, cable and direction faults still FAIL.
+- Autos use the waiting gate too, with 1.5 s extra: with catches the old gate left balls in (3.3 of 4 out against 3.8), a G407 risk. Shots take ~0.2 s longer. So
+  `anAutosShotGetsTheBallsOut` checks that gate now: 99.6% out.
+
+**2026-12-21: slow later balls in a burst, from the Sim** (Pranav: "figure out from pure simulation work"). Unverified on the robot.
 - Why: the gate judged ball 2 on the average drop before ball 1's dip showed, but drops vary ~34 ticks/s. Now it waits for the dip (`FEED_GATE_WAIT_FOR_DIP`). Held-out seeds:
   misses 42.7% no gate / 19.8% old / 11.6% new; balls in per 4 asked 2.3 / 3.2 / 3.5; 0.20 / 0.28 / 0.40 s a ball. Better than the old gate in all 11 worlds tried.
 - `FEED_GATE_FIRST_GUARD` 0.02: at 0 each reopening shut just before its ball was through (SHT 0.52 s a ball); more is faster but lets more slow balls go.
@@ -247,7 +297,7 @@ contact correction; `sht-20280515` windows refreshed back to drag-free.
 - Pranav: the old table (geeg's LM2 +9) "close sucks, far good"; shooter = geeg's undershooter, flat on sudoxE's turret plate.
 - CAD: sudoxE plate 1.93 in lower than geeg's -> exit 1.93 lower. Physics: speed dips ~42 in and rises closer; the old fit was a
   line (fell toward close). New 33-72 in table, `FLYWHEEL_FIT_DEGREE` 1 -> 3; method, evidence, bands: docs/FLYWHEEL_TABLE.md,
-  `tools/flywheel_table.py`. Changes: +50 at 33 in, +20 at 36, −10 at 45-48, +22..72 at 63-72 (old clamped at 61 in).
+  `tools/flywheel_table.py` (now `shot_table.py`). Changes: +50 at 33 in, +20 at 36, −10 at 45-48, +22..72 at 63-72 (old clamped at 61 in).
 - `FlywheelVelocityModel.distanceFor(v, extra, near)`: side of the dip; `ShotSolver.missInches` uses it (only recorded: the miss
   gate never holds a ball, `shotWillScore` has no caller but the recorder). `FlywheelVelocityModelTest` +2 tests.
 - `SHOT_*` kept 72 / 48.58: 69 / 54.69 broke 5 ShotSolverTests (BallFlight only knows the coming-down crossing, so its shortest

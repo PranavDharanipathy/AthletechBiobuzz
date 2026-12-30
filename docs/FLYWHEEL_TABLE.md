@@ -1,43 +1,27 @@
-# FLYWHEEL_TABLE.md — how sudoxE's distance -> speed table was made (2026-12-11)
+# FLYWHEEL_TABLE.md — distance -> speed table
 
-`ShooterConstants.FLYWHEEL_DISTANCES / VELOCITIES` (33-72 in, cubic fit). Reproduce: `python -I tools/flywheel_table.py table`.
+`ShooterConstants.FLYWHEEL_DISTANCES / VELOCITIES` (33-72 in, degree 6 fit, WHEEL ticks/s).
 
-## The robot
-- sudoxE carries geeg's **undershooter** (geeg doc `231d0d2ccd57c7da2e3d018d`: "Undershooter MS" sketch, Main's "Assembly 2"): one
-  6000 rpm motor 1:1, 72 mm wheels on top, the ball pinched under them. It sits **flat on the turret plate** (Pranav).
-- CAD bounding boxes (12-11): geeg turret plate top 8.02 in off the tiles, sudoxE's 6.09 in. Wheel axle 2.08 in above the plate.
-  So every exit point is **1.93 in lower** on sudoxE than on geeg.
-- Pinched under a wheel whose bottom is 0.665 in above the plate, a 2.8 in ball's center is ~0.69 in **below** the plate top:
-  exit ~5.40 in off the tiles on sudoxE (the fit below lands on the same number).
-- The suppressed geeg "Shooter Assy" is the old over-shooter with a servo hood (its 39 deg exit can't reach the CELL); not used.
+## New two-motor shooter: tuned table (2026-12-29, Shot Tuner 20280629-185540)
+- Balls: 45.4 in at 1472 and 1459: 8 of 8. 66.3 in at 1469: 4 of 4; at 1582: 1 in, 3 long. 33.1 in stopped early: taken as 4 of 4 at 1950 (Pranav).
+- Fit: hood **59°**, exit gain **0.50**. If the 33 in balls really left at 1965-1980 the table moves 14 at most. The 54 in check wasn't shot.
+- Steep under 40 in (1570 at 39, 1966 at 33), where a cubic is 49 off and degree 6 is 4 off. Held flat past 0.5 in outside the table.
+- **Shoot from 42-72 in.** Closer needs 1500-1970, which the dragging belts can't always hold (1620-1790 at full power before one let go), and off to the
+  CELL's side (over ~50°) nothing goes in under ~42 in.
 
-## Method
-1. **Geeg's LM2 table** (commit `8042619`, 36-58.8 in, 1450-1520) is the truth: it went 5-0 on geeg.
-2. **Ball flight** (`field_geometry.Flight` = `BallFlight`: drag, no spin) through the CELL's aim point (top middle, z 60.09) on
-   **either side of the peak**. Close in the ball still rises when it reaches the opening; it can enter rising below ~60 deg.
-3. For each launch angle / exit point: fit wheel = exp(c + gain ln launch speed) to geeg's table at geeg's exit, then solve the
-   same at sudoxE's exit. Add one constant k so 52-58.8 in matches the old table (+9), which Pranav saw score ("far good").
-4. 69 deg, exit −0.69 in: geeg table rms 7.8 ticks/s, **k = −5** (flight alone predicts the far end within 5 of what was tuned
-   by hand).
+## The starting table before it (predicted)
+Reproduce: `python -I tools/shot_table.py table` (`--angle A` once the hood angle is known).
+- Ball flight (`field_geometry.Flight` = `BallFlight`) to the CELL, averaged over launch angles 60-76°; launch speed = eta x
+  wheel surface speed, eta ~0.485 (guess, plausible 0.42-0.53; rolling on a fixed hood = 0.5).
+- Sim only: untuned it puts ~35% of balls in. Tune it before trusting it.
+- **Tune:** OpMode "Flywheel Shot Tuner": counted bursts (SHORT / IN / LONG) at 45, 66 and 33 in, then a check set at ~54 (66% must
+  go IN). `ShotTableFit` fits launch angle and exit gain; the next build writes the table (once per run).
+- By hand from counts: `shot_table.py fit counts.csv`, `shot_table.py next counts.csv DISTANCE`.
+- `shot_table.py grid` rewrites `ShotLaunchGrid.java`; rerun it if `BallFlight` / `Flight` changes.
 
-## Evidence for the angle
-- Geeg's table is flat 36-42 in: the speed bottoms out where the peak just reaches the aim height (2h / tan angle) -> 68-70 deg.
-  Under 66 deg the table can't be explained (gain <= 0), over 72 its flat end fits worse (rms 11-14).
-- Geeg video (sht-20280515, 35 scored balls, 38-54 in): scored balls flat against distance with the 68-72 deg model
-  (−0.2 ticks/s per in, scatter 6); 66 deg leaves +0.9/in. Scored −3..+21 from the model, long +33 median, short −88.
-- Pranav, sudoxE with the old table: **close short, far good**. Only <= 70 deg makes the lower exit hurt close shots.
-
-## Why the old table failed close
-- It was fit with a **line**: speed fell toward close (1440 at 33 in), but the needed speed **rises** closer than ~42 in.
-- And the exit is 1.93 in lower: the dip moves out ~1.5 in and the close side steepens.
-
-## Uncertainty (68-70 deg, exit −0.69..+0.71)
-- ±42 at 33 in, ±19 at 36, ≤7 from 39 to 60, ±9..23 from 63 to 72. Under ~33 in the ball meets the opening rising at 33+ deg:
-  expect misses whatever the speed.
-
-## Not done / next
-- `SHOT_LAUNCH_ANGLE_DEGREES` / `SHOT_RISE_INCHES` stay 72 / 48.58: BallFlight's still table is the coming-down crossing only,
-  so 69 / 54.69 would push its shortest shot from 32 to 43 in and break moving-shot solves (SOTM is off, so matches don't use it).
-  Needs: BallFlight with near-peak rising entries.
-- The undershooter spins the ball forward (topspin, pushes down); the code's lift is backspin. Size unmeasured.
-- Check on the robot: Interpolation Tuner at ~34, ~42 and ~66 in (the widest bands). A side slow-mo video measures the angle.
+## Old one-motor shooter (2026-12-11), superseded
+sudoxE's undershooter: table from geeg's LM2 table (commit `8042619`) moved by ball flight to exits 1.93 in lower; fitted 69°
+(68-72). Its script (`flywheel_table.py`) is deleted; details in git history.
+- Speed vs distance bottoms out near ~42 in (the peak just reaches the aim height) and **rises** closer: a line can't fit it.
+- 35 scored geeg video balls: launch speed 0.494 x wheel surface speed (flight computed, not filmed).
+- The undershooter spins the ball forward (topspin); the code's lift is backspin. Size unmeasured.

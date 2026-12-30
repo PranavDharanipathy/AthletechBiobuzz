@@ -885,3 +885,163 @@ Also on 2026-12-21, not flagged by the guard: `LauncherCapabilityTest` and `Unde
 - evidence: full suite 205 run, 0 failed, 6 skipped; no assert or tolerance changed.
 - lost: nothing.
 - approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:getVelocity
+- date: 2026-12-29
+- change: the simulated hub counts whole MOTOR ticks (wheel ticks x `FLYWHEEL_MOTOR_TO_WHEEL`), as the real one does; `Flywheel` turns them back into wheel ticks.
+- why: the new shooter gears the wheel 2x faster than its two motors (Pranav 2026-12-29), so one encoder reads the wheel in 40 ticks/s steps, not 20.
+- evidence: `FlywheelSpeedReaderTest`; the flywheel suite is being re-run with the new wheel, results go in DEV_NOTES 2026-12-29.
+- lost: nothing: coarser readings than before, no assert or tolerance changed.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:getCurrentPosition
+- date: 2026-12-29
+- change: the simulated hub counts whole MOTOR ticks (wheel ticks x `FLYWHEEL_MOTOR_TO_WHEEL`), as the real one does; `Flywheel` turns them back into wheel ticks.
+- why: the new shooter gears the wheel 2x faster than its two motors (Pranav 2026-12-29), so one encoder reads the wheel in 40 ticks/s steps, not 20.
+- evidence: `FlywheelSpeedReaderTest`; the flywheel suite is being re-run with the new wheel, results go in DEV_NOTES 2026-12-29.
+- lost: nothing: coarser readings than before, no assert or tolerance changed.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelAgentTest.java
+- date: 2026-12-29
+- change: deleted with FlywheelAgentEngine and FlywheelPlant.
+- why: the engine it tested is gone (audit 2026-12-29: DONE with dead or reversed motors, FEED returned noise, TUNE kept noise). `WheelTuneEngineTest` runs the new engine on 24 random wheels + 8 on one encoder + 10 faults, on physics that never use FlywheelModel.
+- evidence: whole Sim suite through Gradle 2026-12-29: 244 run, 0 failed, 6 skipped (Sim only, nothing on the robot).
+- lost: real loss. No test of feed tuning (bunched balls, feed from a guess, spaced feed kept): that code is gone, feed stays 2300. The June-10 real-run replay (`june10RunIsFixed`) is gone and nothing replays that run through a tuner. Level-by-count and miscount/wide cases are only covered in new form, on other code, by `ShotTableFitTest` / `ShotTuneEngineTest`, not assert for assert.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBurstTest.java::helper:shtSession
+- date: 2026-12-29
+- change: reads and sets the model through getModel(); same numbers.
+- why: FlywheelObserver.accelPerVolt became FlywheelModel.accelPerVolt.
+- evidence: whole Sim suite through Gradle 2026-12-29: 244 run, 0 failed, 6 skipped (Sim only, nothing on the robot).
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBurstTest.java::shtTunerDoesNoHarmOnTheRealWheel
+- date: 2026-12-29
+- change: 20 pairs of sessions instead of 1; the limit (+1% misses) is the same.
+- why: one pair differs by +-3% on dice alone, so one seed could pass or fail a harmless tuner (140 vs 122 misses on seed 1; over 40 seeds 23.4% tuning, 23.6% alone).
+- evidence: 20 seeds: 2551 of 10802 vs 2519 of 10768.
+- lost: nothing: it now sees a 1% harm, which one pair could not.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBurstTest.java::contactSpeedIsWhatTheBallGets
+- date: 2026-12-29
+- change: doubleShare = 0 and readNoise = 0; the 0.85 limit is the same.
+- why: the plant grew almost-touching ball pairs and vibration after this test was written. The hub cannot tell two balls 0.04 s apart, so the second was compared with the first one's contact. This keeps the world the test always had.
+- evidence: 4.6 vs 6.0 ticks/s.
+- lost: with the noise on, the contact model gains 14% instead of 24% (10 seeds); it is not asserted.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:Plant
+- date: 2026-12-29
+- change: the plant has two motors and two encoders (each starts at its own place in a count).
+- why: the shooter has two motors on 1:2 since 2026-12-29.
+- evidence: whole Sim suite through Gradle 2026-12-29: 244 run, 0 failed, 6 skipped (Sim only, nothing on the robot).
+- lost: nothing found: the one-motor wheel stays (oneMotor) for the old-robot replays.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:getDirection
+- date: 2026-12-29
+- change: the second motor's own getDirection sits next to the first one's.
+- why: Flywheel drives two motors.
+- evidence: whole Sim suite through Gradle 2026-12-29: 244 run, 0 failed, 6 skipped (Sim only, nothing on the robot).
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:getMode
+- date: 2026-12-29
+- change: the second motor's own getMode sits next to the first one's.
+- why: Flywheel drives two motors.
+- evidence: whole Sim suite through Gradle 2026-12-29: 244 run, 0 failed, 6 skipped (Sim only, nothing on the robot).
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:getPower
+- date: 2026-12-29
+- change: the second motor's own getPower sits next to the first one's.
+- why: Flywheel drives two motors.
+- evidence: whole Sim suite through Gradle 2026-12-29: 244 run, 0 failed, 6 skipped (Sim only, nothing on the robot).
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:setDirection
+- date: 2026-12-29
+- change: the second motor's own setDirection sits next to the first one's.
+- why: Flywheel drives two motors.
+- evidence: whole Sim suite through Gradle 2026-12-29: 244 run, 0 failed, 6 skipped (Sim only, nothing on the robot).
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:setMode
+- date: 2026-12-29
+- change: the second motor's own setMode sits next to the first one's.
+- why: Flywheel drives two motors.
+- evidence: whole Sim suite through Gradle 2026-12-29: 244 run, 0 failed, 6 skipped (Sim only, nothing on the robot).
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:setPower
+- date: 2026-12-29
+- change: the second motor's own setPower sits next to the first one's.
+- why: Flywheel drives two motors.
+- evidence: whole Sim suite through Gradle 2026-12-29: 244 run, 0 failed, 6 skipped (Sim only, nothing on the robot).
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java::helper:step
+- date: 2026-12-29
+- change: new physics for the two-motor wheel: PWM motors that fade out instead of braking, full braking on negative power, coasting at 0, friction f0 + f2 (w/1500)^2, battery fed by both. The old one-motor line is unchanged under oneMotor.
+- why: study 2026-12-29: friction grows with speed and any negative power brakes; "coast volts" had neither. Balls and battery are the count-fitted ones (58 +-8 ticks/s, 0.115 s apart, 14% pairs, 12.0 -> 10.7 V).
+- evidence: theSimShowsTheSlowLaterBallsOfJune12: sim ball 2 / 3 -43 / -66 (robot -46 / -74, gate), -44 / -66 (robot -46 / -71, no gate), -25 / -36 (robot -26 / -30, feed 860).
+- lost: the plant no longer has wide ball scatter (drops 40-180, gaps 0.08-0.25 s) or "coast volts" friction in its two-motor form, so nothing checks the controller against those. The new numbers are fitted on the old one-motor logs and predicted for two motors, not measured.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelContactReplayTest.java::helper:observer
+- date: 2026-12-29
+- change: the old wheel written as a FlywheelModel; observer gain 0.35, same-ball 0.12 s, contact drop 45, contact seconds 0.04 and load limits as numbers instead of today's constants.
+- why: it replays a 2028-05/06 log: those are what the robot ran, today's constants are the new shooter's.
+- evidence: whole Sim suite through Gradle 2026-12-29: 244 run, 0 failed, 6 skipped (Sim only, nothing on the robot).
+- lost: it no longer tests today's observer constants (drop 38, gain 0.20, same-ball 0.08) against a real log; it now pins the old robot's. Counts of balls seen were unchanged.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelContactReplayTest.java::helper:perBurst
+- date: 2026-12-29
+- change: setVolts(power x supply) -> setDrive(power, supply).
+- why: the observer needs the sign of the power (negative brakes).
+- evidence: whole Sim suite through Gradle 2026-12-29: 244 run, 0 failed, 6 skipped (Sim only, nothing on the robot).
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/SimPlantSyncTest.java::simFlywheelIsTheRobotsMeasuredFlywheel
+- date: 2026-12-29
+- change: FLYWHEEL_COAST_VOLTS check replaced by kv, ks, f0, f2, ball drop and gear ratio checks.
+- why: the constant is gone (friction f0 / f2 instead).
+- evidence: whole Sim suite through Gradle 2026-12-29: 244 run, 0 failed, 6 skipped (Sim only, nothing on the robot).
+- lost: the coast check. The new checks compare two copies of numbers predicted for a shooter not yet measured, so passing says they agree, not that they are right.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelEncoderReplayTest.java::the2345DeathIsCaughtAndNoOtherRunTrips
+- date: 2026-12-29
+- change: one more real no-count run in the expected list: 20280629-160102-WIPTest at 0.784718162.
+- why: the build pulled 19 new runs; in this one (new shooter, old app) `shooter` counted 0 for all 19 s (the wheel was stalled, 4.3 A: seen later the same day).
+- evidence: count change 0 over 457 rows at 0.56 power (~6.6 V), while the battery sagged 12.1 -> 10.8 V at the start and drew 7 A: the motor was powered. The other 18 new runs don't trip it.
+- lost: nothing: the list stays exact, any other trip still fails.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FeedGateTest.java::anAutosShotGetsTheBallsOut
+- date: 2026-12-29
+- change: checks the waiting gate (more in than the old gate, 99% out, under 2.5 s) instead of the old gate (99% out, under 2 s).
+- why: autos run the waiting gate now: the real wheel's worn belts drag and catch, and the old gate leaves balls inside there.
+- evidence: out 99.6%, in 73.0% against 66.7%, 2.25 s a shot (old gate 98.8%, 2.09 s, on the wheel measured 2028-06-29). Suite: 255 run, 1 failed (`waitingForTheDipPutsMoreBallsIn`, 0.82x the old gate's misses, wants 0.7x: the wheel's drag, left failing), 6 skipped.
+- lost: nothing checks the old gate's auto shot any more; a shot may take 0.5 s longer than before.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/ShotSolverTest.java
+- date: 2026-12-29
+- change: setUp pins the hood to 72 deg / rise 49.02, the numbers every old test here already ran on (was: whatever ShooterConstants says). No limit or assert in the old tests changed. Three new tests run at the robot's own hood: stillShotsAreAtTheAimHeightAtTheRobotsHood, movingShotsGoThroughTheGoalAtTheRobotsHood, theTableAgreesWithTheBallsAtTheRobotsHood.
+- why: the hood was measured at 59 deg (Shot Tuner 20280629-185540). Six old tests failed there: their distances (24-36 in) and "comes down on the goal" checks only exist for a 72 deg hood; at 59 there is no shot at 24 in and balls under ~54 in enter rising.
+- evidence: at 59 deg 225 of 240 moving shots solve, worst 0.004 in off; still shots within 0.03 in from 33 to 72 in; the table is within 0.4 of the CELL's half window from 34 to 72 in. Suite: 258 run, 1 failed (`waitingForTheDipPutsMoreBallsIn`, left failing), 6 skipped.
+- lost: at 59 deg nothing says why 15 of the 240 moving shots don't solve (SOTM is off, so the robot doesn't use them).
+- approved: Pranav 2026-12-21 (standing approval)

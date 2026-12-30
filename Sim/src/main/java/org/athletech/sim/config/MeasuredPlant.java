@@ -60,7 +60,8 @@ public final class MeasuredPlant {
         return keys;
     }
 
-    //every "db.<profile key>" into a profile as measured, every "cad.<profile key>" as manual
+    //every "db.<profile key>" into a profile as measured, every "cad.<profile key>" as manual. A db one whose note says "not measured"
+    //goes in as manual too, over the old robot's measurement
     public static int writeTo(ProfileDb db, boolean force) throws SQLException {
 
         int n = 0;
@@ -68,8 +69,9 @@ public final class MeasuredPlant {
             boolean cad = e.getKey().startsWith("cad.");
             if (!cad && !e.getKey().startsWith("db.")) continue;
             String key = e.getKey().substring(cad ? 4 : 3);
-            long source = db.addSource(cad ? SourceKind.MANUAL : SourceKind.MEASURED, "Sim/data/" + NAME, FROM.get(e.getKey()));
-            ProfileDb.Write w = db.setParam(key, e.getValue(), null, null, source, force);
+            boolean guess = !cad && FROM.get(e.getKey()).contains("not measured");
+            long source = db.addSource(cad || guess ? SourceKind.MANUAL : SourceKind.MEASURED, "Sim/data/" + NAME, FROM.get(e.getKey()));
+            ProfileDb.Write w = db.setParam(key, e.getValue(), null, null, source, force || guess);
             if (w == ProfileDb.Write.UNKNOWN) throw new IllegalStateException(NAME + ": the Catalog has no " + key);
             if (w == ProfileDb.Write.WRITTEN) n++;
         }

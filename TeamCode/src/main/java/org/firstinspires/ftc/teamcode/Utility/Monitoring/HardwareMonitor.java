@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 import com.qualcomm.robotcore.util.RobotLog;
 
+import org.firstinspires.ftc.teamcode.Utility.HubReads;
 import org.firstinspires.ftc.teamcode.Utility.TemporalLog.TemporalLog;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
@@ -539,7 +540,7 @@ public final class HardwareMonitor {
         if (CONFIG.bulkCachingMode == LynxModule.BulkCachingMode.MANUAL) {
             for (HubState h : s.hubs) {
                 try {
-                    h.module.clearBulkCache();
+                    HubReads.clear(h.module);
                 } catch (RuntimeException ignored) {
                 }
             }

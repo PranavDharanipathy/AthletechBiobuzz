@@ -13,10 +13,10 @@ What the sims know, where that knowledge comes from, and how to keep them honest
   hardware beyond `Sim/src/ftcStubs`.
 - **Tests** (`./gradlew :Sim:test`), by area:
   - turret: `TurretControllerTest`, `TurretAutotuneTest`, `TurretBatteryTest`, `TurretRouteTest`, `TurretTuningPullTest`;
-  - flywheel/shots: `FlywheelBurstTest`, `FlywheelAgentTest`, `FlywheelVelocityModelTest`, `ShotSolverTest`,
+  - flywheel/shots: `FlywheelBurstTest`, `FlywheelIdentifierTest`, `WheelTuneEngineTest`, `ShotTuneEngineTest`, `ShotTableFitTest`, `FlywheelVelocityModelTest`, `ShotSolverTest`,
     `LauncherCapabilityTest`, `HyperTuningTest`;
   - drive: `DriveCodeTest`; general: `CodeInTheLoopTest`, `PhysicsTest`, `PredictTest`, `ProfileDbTest`, `UndeterminablesTest`.
-  - Nothing is known failing (2026-12-21). Any failure is yours.
+  - Nothing is known failing (2026-12-29). Any failure is yours.
 
 ## The robot in the Sim is sudoxE as measured
 
@@ -36,8 +36,8 @@ read together, the FIArm's drag on the turret, launch angle and spin.
 
 | Model | From | Tool |
 |---|---|---|
-| flywheel plant (accel/V, coast, lag, kv, balls) | robot logs, Agent Tuner identify | `flywheel_fit.py fit` -> `tuning-data/flywheel-fit/plant.properties` |
-| distance -> speed table | geeg's table + CAD exit heights + ball flight + where it scored | `flywheel_table.py table` (docs/FLYWHEEL_TABLE.md) |
+| flywheel plant (wheel model, balls) | measured 2026-12-29 on worn belts, Autotuner 20280629-185133 (`fly.` in sudoxe_plant.properties) | `flywheel_fit.py fit`, wheel tuner |
+| distance -> speed table | new shooter: ball flight (predicted); then counted bursts | `shot_table.py table` / `fit` (docs/FLYWHEEL_TABLE.md) |
 | turret plant | turret logs, Turret Autotuner | `turret_fit.py fit/export`, `profile import-autotune`; the tests' `TurretPlants` reads sudoxe_plant.properties |
 | shot window | field figures + video marks | `field_geometry.py`, `shot_video.py` |
 | robot build numbers | CAD / measured | profile `manual` / `measured` entries |

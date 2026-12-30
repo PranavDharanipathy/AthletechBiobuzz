@@ -49,7 +49,15 @@ def code_files(*subs):
 
 def mechanism_diff_key(mech):
     import hashlib
-    return hashlib.sha1(git('diff', 'HEAD', '--', *sorted(mech)).encode('utf-8', 'replace')).hexdigest()[:12]
+    # the files themselves, not git's diff text: that came out different in the Stop hook's shell, so a recorded review didn't count
+    h = hashlib.sha1()
+    for m in sorted(mech):
+        path = os.path.join(ROOT, m)
+        h.update(m.encode())
+        if os.path.isfile(path):
+            with open(path, 'rb') as f:
+                h.update(f.read().replace(b'\r\n', b'\n'))
+    return h.hexdigest()[:12]
 
 
 def wip_reviewed(key):

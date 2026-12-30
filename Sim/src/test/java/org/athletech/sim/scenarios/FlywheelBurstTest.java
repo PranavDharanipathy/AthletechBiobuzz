@@ -1,5 +1,6 @@
 package org.athletech.sim.scenarios;
 
+import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.CellGeometry;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.FlywheelPIDVSCoefficients;
 import org.firstinspires.ftc.teamcode.Tuners.ShooterHyperTuning.HyperTune;
@@ -27,13 +28,13 @@ public class FlywheelBurstTest {
     }
 
     //the real wheel off from what the code assumes, every way the logs leave room for
-    static final String[] CASES = {"as modeled", "accel -27%", "accel +27%", "coast -40%", "coast +40%", "read age 25 ms", "balls +37%", "balls -26%", "loops 50 ms", "battery 12->9.8", "drive sags x2", "balls 0.12 s apart", "kv +5%", "kv -5%", "shoot 0.3 s after moving", "0.12 s apart, 10 V", "balls +58%", "battery 10 V", "10 V + sags + balls +37%"};
+    static final String[] CASES = {"as modeled", "accel -27%", "accel +27%", "friction -40%", "friction +40%", "read age 25 ms", "balls +37%", "balls -26%", "loops 50 ms", "battery 12->9.8", "drive sags x2", "balls 0.12 s apart", "kv +5%", "kv -5%", "shoot 0.3 s after moving", "0.12 s apart, 10 V", "balls +58%", "battery 10 V", "10 V + sags + balls +37%"};
     static final Change[] CHANGES = {
             c -> {},
             c -> c.accel *= 0.73,
             c -> c.accel *= 1.27,
-            c -> c.coast *= 0.6,
-            c -> c.coast *= 1.4,
+            c -> c.friction(0.6),
+            c -> c.friction(1.4),
             c -> c.readAgeMax = 0.025,
             c -> c.ballDrop *= 1.37,
             c -> c.ballDrop *= 0.74,
@@ -89,6 +90,9 @@ public class FlywheelBurstTest {
             final double contact = mode == 0 ? 0 : org.firstinspires.ftc.teamcode.Constants.FlywheelConstants.FLYWHEEL_CONTACT_SECONDS;
             FlywheelBursts.Config c = base(true, false);
             c.interval = 0.2;
+            //balls the observer can tell apart and a clean reading, as this plant always was: only the contact model is on trial
+            c.doubleShare = 0;
+            c.readNoise = 0;
             c.seconds = 200;
             final java.util.List<double[]> seen = new java.util.ArrayList<>();
             final int[] contacts = {0};
@@ -96,9 +100,13 @@ public class FlywheelBurstTest {
 
                 f.observer.contactSeconds = contact;
                 f.observer.lag = 0.035; //this plant reads ~35 ms late; main keeps the v1 FLYWHEEL_OBSERVER_LAG (0)
-                //and this plant is the old robot's wheel: main's accel/coast are sudoxE's (2026-12-12)
-                f.observer.accelPerVolt = c.accel;
-                f.observer.coastVolts = c.coast;
+                //the code's model has this wheel's numbers
+                f.getModel().accelPerVolt = c.accel;
+                f.getModel().kv = c.kv;
+                f.getModel().ks = c.ks;
+                f.getModel().f0 = c.f0;
+                f.getModel().f1 = c.f1;
+                f.getModel().f2 = c.f2;
             }, (t, f, g, open) -> {
                 if (f.getContacts() != contacts[0]) {
                     contacts[0] = f.getContacts();
@@ -165,20 +173,16 @@ public class FlywheelBurstTest {
                     f.getCoefficients().kpFar = 0.111894;
                     f.getCoefficients().kv = 0.00459856;
                     f.getCoefficients().ks = 0.212549;
-                    f.observer.accelPerVolt = 119.747;
-                    f.observer.coastVolts = 1.15199;
-                    f.observer.kv = 0.00459856;
-                    f.observer.ks = 0.212549;
+                    FlywheelBursts.oldModel(f, 119.747, 0.00459856, 0.212549, 1.15199);
                     f.observer.lag = 0;
                     f.observer.ballDrop = 95;
                 }, null), now = FlywheelBursts.run(n, (f, g) -> {
 
                     //the new system with the model and feedforward of the wheel it runs on (this test's wheel is the old robot's; main's
                     //accel / coast / kv / ks are sudoxE's since 2026-12-12), as the old side runs with its own frozen ones
-                    f.observer.accelPerVolt = n.accel;
-                    f.observer.coastVolts = n.coast;
-                    f.getCoefficients().kv = f.observer.kv = n.kv;
-                    f.getCoefficients().ks = f.observer.ks = n.ks;
+                    FlywheelBursts.oldModel(f, n.accel, n.kv, n.ks, n.coast);
+                    f.getCoefficients().kv = n.kv;
+                    f.getCoefficients().ks = n.ks;
                 }, null);
                 double oldRate = old.misses() / (double) old.balls.size(), newRate = now.misses() / (double) now.balls.size();
                 System.out.println(String.format(java.util.Locale.ROOT, "spread %2.0f, gain %.1f (window -%.0f/+%.0f): old system first balls %3.0f%% out, later %3.0f%% | new system %4.1f%% out (first %.1f%%, later %.1f%%)", spread, GAINS[k], o.below, o.above, 100 * old.missRate(1), 100 * old.missRate(0), 100 * newRate, 100 * now.missRate(1), 100 * now.missRate(0)));
@@ -205,13 +209,23 @@ public class FlywheelBurstTest {
         assertTrue("contacts " + contacts + " balls " + n, Math.abs(contacts - n) <= 0.1 * n);
     }
 
-    //sudoxE's wheel can't recover between balls 0.145 s apart: no gain fixes that, so the tuner is only held to not making it worse
+    //balls 0.115 s apart are faster than the wheel wins its speed back: no gain fixes that, so the tuner is only held to not making it
+    //worse. One pair of sessions differs by +-3% on dice alone, so it's judged over 20
     @Test
     public void shtTunerDoesNoHarmOnTheRealWheel() {
 
-        FlywheelBursts.Result tuned = shtSession(base(true, true), true), plain = shtSession(base(true, true), false);
-        System.out.println(String.format("sudoxE SHT: %d of %d miss tuning, %d of %d with the same bad start left alone", tuned.misses(), tuned.balls.size(), plain.misses(), plain.balls.size()));
-        assertTrue(tuned.misses() + " vs " + plain.misses(), tuned.misses() / (double) tuned.balls.size() <= plain.misses() / (double) plain.balls.size() + 0.01);
+        int tunedMisses = 0, tunedBalls = 0, plainMisses = 0, plainBalls = 0;
+        for (int seed = 1; seed <= 20; seed++) {
+            FlywheelBursts.Config c = base(true, true);
+            c.seed = seed;
+            FlywheelBursts.Result tuned = shtSession(c, true), plain = shtSession(c, false);
+            tunedMisses += tuned.misses();
+            tunedBalls += tuned.balls.size();
+            plainMisses += plain.misses();
+            plainBalls += plain.balls.size();
+        }
+        System.out.println(String.format("SHT, 20 sessions: %d of %d miss tuning, %d of %d with the same bad start left alone", tunedMisses, tunedBalls, plainMisses, plainBalls));
+        assertTrue(tunedMisses + " vs " + plainMisses, tunedMisses / (double) tunedBalls <= plainMisses / (double) plainBalls + 0.01);
     }
 
     static FlywheelBursts.Result shtSession(FlywheelBursts.Config c, boolean tuning) {
@@ -223,11 +237,11 @@ public class FlywheelBurstTest {
         final int[] seen = new int[2];
         final double[] start = new double[2], heldAt = new double[3];
         FlywheelBursts.Result r = FlywheelBursts.run(c, (f, g) -> {
-            f.observer.accelPerVolt = c.accel * 240 / 165;
+            f.getModel().accelPerVolt = c.accel * 240 / 165;
             f.observer.lag = 0;
             f.getCoefficients().kpClose = 0.015;
             k[0] = f.getCoefficients();
-            h[0] = new HyperTune.FlywheelTune(k[0], f.observer.gain, f.observer.lag, f.observer.accelPerVolt, f.observer.loadGain);
+            h[0] = new HyperTune.FlywheelTune(k[0], f.observer.gain, f.observer.lag, f.getModel().accelPerVolt, f.observer.loadGain);
             start[0] = h[0].shots.value("kp_close");
             start[1] = h[0].shots.value("observer_lag");
         }, (t, f, g, open) -> {
@@ -267,6 +281,60 @@ public class FlywheelBurstTest {
         int n = 0;
         for (int b = 2 * r.balls.size() / 3; b < r.balls.size(); b++) if (r.balls.get(b).miss()) n++;
         return n;
+    }
+
+    //the one-motor wheel of 2028-06-11/12 as the logs have it (count fit, speed as each ball hit): the Sim has to show the same slow
+    //later balls or it can't rank fixes. The gate held 1 later ball in 4 then: every run started out expecting balls 0.34 s apart and
+    //still believed 0.17-0.29 at the end (they come 0.115 apart), so it thought the wheel had time
+    @Test
+    public void theSimShowsTheSlowLaterBallsOfJune12() {
+
+        likeTheLogs("feed 2300, no gate", false, c -> {}, -46, -71);
+        likeTheLogs("feed 2300, that gate", true, c -> {}, -46, -74);
+        likeTheLogs("feed 860, no gate", false, c -> {
+            c.interval = 0.175;
+            c.doubleShare = 0;
+        }, -26, -30);
+    }
+
+    static void likeTheLogs(String name, boolean gate, Change change, double second, double third) {
+
+        boolean wait = FlywheelConstants.FEED_GATE_WAIT_FOR_DIP;
+        double oneEncoder = FlywheelConstants.FLYWHEEL_CONTACT_DROP_ONE_ENCODER;
+        FlywheelBursts.Result r = new FlywheelBursts.Result();
+        try {
+            FlywheelConstants.FEED_GATE_WAIT_FOR_DIP = false;
+            //the observer and gate as the robot ran them then
+            FlywheelConstants.FLYWHEEL_CONTACT_DROP_ONE_ENCODER = 45;
+            //runs as short as the robot's, each learning from the start again
+            for (int seed = 1; seed <= 8; seed++) {
+                FlywheelBursts.Config c = FlywheelBursts.Config.june12();
+                c.seed = seed;
+                c.gate = gate;
+                c.seconds = 150;
+                c.contactSeconds = 0;
+                c.below = 46;
+                c.above = 31;
+                change.apply(c);
+                r.balls.addAll(FlywheelBursts.run(c, (f, g) -> {
+
+                    f.observer.lag = 0.08;
+                    f.observer.gain = 0.35;
+                    f.observer.ballDrop = 71;
+                    f.firstContactSeconds = 0.24;
+                    f.ballIntervalSeconds = 0.34;
+                    g.maxHold = FlywheelConstants.FEED_GATE_MAX_HOLD_SECONDS;
+                }, null).balls);
+            }
+        }
+        finally {
+            FlywheelConstants.FEED_GATE_WAIT_FOR_DIP = wait;
+            FlywheelConstants.FLYWHEEL_CONTACT_DROP_ONE_ENCODER = oneEncoder;
+        }
+        System.out.println(String.format(java.util.Locale.ROOT, "JUNE %s: sim ball 1/2/3 %+.0f / %+.0f / %+.0f ticks/s of %d balls; robot %+.0f / %+.0f", name, r.median(1), r.median(2), r.median(3), r.balls.size(), second, third));
+        assertEquals(name + ", ball 1", 2, r.median(1), 5);
+        assertEquals(name + ", ball 2", second, r.median(2), 15);
+        assertEquals(name + ", ball 3", third, r.median(3), 20);
     }
 
     @Test

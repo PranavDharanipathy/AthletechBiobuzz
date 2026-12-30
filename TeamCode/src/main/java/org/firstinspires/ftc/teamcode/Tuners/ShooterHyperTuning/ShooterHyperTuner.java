@@ -49,7 +49,7 @@ public class ShooterHyperTuner extends TeleOpBaseOpMode {
     public static final String FOLDER = "ShooterHyperTuning";
     public static boolean TEMPORAL_LOG = true;
     public static double SYNC_MARK_SECONDS = 10;
-    public static final String FORMAT = "2";
+    public static final String FORMAT = "3";
     public static boolean PROBE = true;
     public static double[] PROBE_OFFSETS = {0, 0, -20, 0, 0, 12, 0, 0, -35};
 
@@ -101,7 +101,7 @@ public class ShooterHyperTuner extends TeleOpBaseOpMode {
         FlywheelPIDVSCoefficients c = org.firstinspires.ftc.teamcode.Constants.FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS;
         coefficients = new FlywheelPIDVSCoefficients(c.kpFar, c.kpClose, c.kiFar, c.kiClose, c.kd, c.kv, c.ks, c.ksSignWidth, c.iSwitch, c.pSwitch, c.kISmash, c.minP, c.maxP, c.minI, c.maxI, c.minD, c.maxD);
         flywheel.setVelocityPIDVSCoefficients(coefficients);
-        tune = new HyperTune(coefficients, flywheel.observer.gain, flywheel.observer.lag, flywheel.observer.accelPerVolt, flywheel.observer.loadGain);
+        tune = new HyperTune(coefficients, flywheel.observer.gain, flywheel.observer.lag, flywheel.getModel().accelPerVolt, flywheel.observer.loadGain);
         flywheelTuner = tune.flywheel;
         turretTuner = tune.turret;
         ledger = tune.ledger;
@@ -221,6 +221,7 @@ public class ShooterHyperTuner extends TeleOpBaseOpMode {
         log(t, target, position, turretVelocity, turretVolts, targetRate, omega);
         track(t, velocity, omega);
 
+        if (!flywheel.getSpeedReader().driverLine().isEmpty()) telemetry.addLine(flywheel.getSpeedReader().driverLine());
         telemetry.addData("Recording", folder.getName());
         telemetry.addData("Shots", "%d presses, %d balls, %d predicted in; limited by speed %d, aim %d", ledger.presses, ledger.balls, ledger.predictedIn, ledger.speedLimited, ledger.aimLimited);
         telemetry.addData("Last ball (whole shot)", "score %.2f: speed %+.2f, aim %.2f of the CELL", ledger.lastBallScore, ledger.lastSpeedScore, ledger.lastAimScore);

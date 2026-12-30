@@ -6,11 +6,15 @@ public final class CellGeometry {
 
     public static final double POLLEN_RADIUS = 1.4, TILT_DEGREES = 30, OPENING_BOTTOM_Z = 53.5, AIM_H = 7.61;
     private static final double[] PU = {-10, 10, 10, 0, -10}, PH = {0, 0, 7.61, 14, 7.61};
+    public static final double STEEP_RISE_DEGREES = 15;
     private static final int STEPS = 9;
     private static final double REUSE_INCHES = 1, REUSE_MAX_INCHES = 6, REUSE_SECONDS = 0.1;
 
     public double slow = Double.NaN, fast = Double.NaN, approachDegrees = Double.NaN, aimSpeed = Double.NaN;
     public final BallFlight flight;
+    //the aim-speed shot's vertical angle at the goal (+ = rising), steepRise = past what's trusted
+    public double entryDegrees = Double.NaN;
+    public boolean steepRise;
 
     public CellGeometry() {
         this(new BallFlight());
@@ -51,7 +55,8 @@ public final class CellGeometry {
 
     private boolean solve(double goalX, double goalY, boolean scoringSide, double turretX, double turretY) {
 
-        slow = fast = aimSpeed = Double.NaN;
+        slow = fast = aimSpeed = entryDegrees = Double.NaN;
+        steepRise = false;
         double t = Math.toRadians(TILT_DEGREES), out = scoringSide ? 1 : -1;
         ny = out * Math.cos(t);
         nz = Math.sin(t);
@@ -67,6 +72,8 @@ public final class CellGeometry {
         if (!(reach > 1e-6)) return false;
         psi = Math.atan2(dy, dx);
         aimSpeed = flight.stillSpeed(reach);
+        entryDegrees = flight.stillEntry(reach);
+        steepRise = entryDegrees > STEEP_RISE_DEGREES;
         if (!(aimSpeed == aimSpeed) || !goesIn(1)) return false;
         slow = 1 - edge(-1);
         fast = edge(1) - 1;
@@ -88,6 +95,11 @@ public final class CellGeometry {
 
         if (!flight.toPlane(aimSpeed * ratio, psi, tx, ty, gx, by, bz, 0, ny, nz)) return false;
         double h = hy * (flight.y - by) + hz * (flight.z - bz);
+        //a rising ball comes at the bottom lip on a slant: its center has to cross higher to clear it
+        if (flight.vz > 0) {
+            double into = -(ny * flight.vy + nz * flight.vz), up = hy * flight.vy + hz * flight.vz;
+            if (h * into < POLLEN_RADIUS * Math.hypot(into, up)) return false;
+        }
         return inside(flight.x - gx, h, POLLEN_RADIUS);
     }
 

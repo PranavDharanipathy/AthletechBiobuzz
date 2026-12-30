@@ -16,12 +16,12 @@ KINDS = {
     'TurretAutotune': 'Turret Autotuner runs (result.csv) -> TunedConstants',
     'DriveAutotune': 'Drivetrain Autotuner runs (result.csv) -> TunedConstants',
     'ShooterHyperTuning': 'SHT sessions (gains.csv, balls.csv, bursts.csv, findings.md); the robot resumes from the newest',
-    'FlywheelAgent': 'Flywheel Autotuner sessions (agent/; old human/); the robot reads latest-plant.properties',
+    'FlywheelAgent': 'Flywheel Autotuner + Shot Tuner sessions (agent/; old human/); the robot reads latest-wheel.properties',
     'MatchLoadTuner': 'Match Load Tuner sessions (result.properties, report.md) -> match_load.py apply -> MatchLoadConstants',
 }
 # things the robot reads back: copied, never deleted from the robot
 KEEP_NEWEST = {'ShooterHyperTuning'}
-KEEP_FILES = {'FlywheelAgent/latest-plant.properties'}
+KEEP_FILES = {'FlywheelAgent/latest-wheel.properties'}
 GZIP_OVER = 1 << 20
 GZIP_NAMES = {'frames.bin', 'events.bin', 'events.csv', 'system.csv', 'motors.csv'}  # the big ones; every reader of these takes .gz
 

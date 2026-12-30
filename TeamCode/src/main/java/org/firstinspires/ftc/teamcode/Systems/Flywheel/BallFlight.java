@@ -6,19 +6,23 @@ public final class BallFlight {
 
     public static final double G = 386.09;
     private static final double DT = 0.01, MAX_T = 3;
-    private static final double TABLE_TOP = 700, TABLE_STEP = 3;
-    private static final int TABLE = 240;
+    private static final double TABLE_TOP = 700, TABLE_NEAR = 24, TABLE_STEP = 1.5;
+    private static final int TABLE = 85;
+    //speed this far under the table's slowest still counts as the slowest
+    private static final double UNDER_SLOWEST = 0.98;
 
     public boolean physics;
     public double angleDegrees, exitZ, aimZ, radius, dragK, liftK, liftSpinScale, spinRatio, spinDecay;
 
     public double x, y, z, vx, vy, vz, t;
+    //vertical angle of the ball where heightAt / atRange stopped, + = still rising
+    public double entryDegrees = Double.NaN;
     public int builds;
 
     private final double[] s = new double[6], k1 = new double[6], k2 = new double[6], k3 = new double[6], k4 = new double[6], w = new double[6];
     private double spinX, spinY, omega0;
-    private final double[] tableSpeed = new double[TABLE], tableDistance = new double[TABLE], tableTime = new double[TABLE];
-    private int last = -1;
+    private final double[] tableSpeed = new double[TABLE], tableDistance = new double[TABLE], tableTime = new double[TABLE], tableEntry = new double[TABLE];
+    private int last = -1, slowestIndex;
     public double slowestSpeed = Double.NaN;
     private final double[] key = new double[11], next = new double[11];
 
@@ -84,6 +88,33 @@ public final class BallFlight {
         return false;
     }
 
+    public boolean heightAt(double speed, double distance) {
+        return atRange(speed, 0, 0, 0, 1, 0, distance);
+    }
+
+    //stops where the ball is range along the unit vector (ux, uy), rising or falling
+    public boolean atRange(double speed, double psi, double robotVx, double robotVy, double ux, double uy, double range) {
+
+        launch(speed, psi, robotVx, robotVy, 0, 0);
+        double before = -range;
+        while (t < MAX_T) {
+            double px = s[0], py = s[1], pz = s[2], pvx = s[3], pvy = s[4], pvz = s[5], pt = t;
+            step();
+            double after = s[0] * ux + s[1] * uy - range;
+            if (after >= 0) {
+                double f = before / (before - after);
+                finish(px, py, pz, pt, f);
+                vx = pvx + f * (s[3] - pvx);
+                vy = pvy + f * (s[4] - pvy);
+                vz = pvz + f * (s[5] - pvz);
+                entryDegrees = Math.toDegrees(Math.atan2(vz, Math.hypot(vx, vy)));
+                return true;
+            }
+            before = after;
+        }
+        return false;
+    }
+
     public boolean toPlane(double speed, double psi, double ox, double oy, double px, double py, double pz, double nx, double ny, double nz) {
 
         launch(speed, psi, 0, 0, ox, oy);
@@ -102,24 +133,31 @@ public final class BallFlight {
     }
 
     public double stillSpeed(double distance) {
-        return lookUp(distance, true);
+        return lookUp(tableSpeed, distance);
     }
 
     public double stillTime(double distance) {
-        return lookUp(distance, false);
+        return lookUp(tableTime, distance);
+    }
+
+    //entry angle of a still shot at this distance, + = rising
+    public double stillEntry(double distance) {
+        return lookUp(tableEntry, distance);
     }
 
     public double stillDistance(double speed) {
+        return stillDistance(speed, Double.NaN);
+    }
 
-        if (last < 1 || !(speed >= tableSpeed[0]) || !(speed <= tableSpeed[last])) return Double.NaN;
-        int lo = 0, hi = last;
-        while (hi - lo > 1) {
-            int mid = (lo + hi) >>> 1;
-            if (tableSpeed[mid] <= speed) lo = mid;
-            else hi = mid;
-        }
-        double u = (speed - tableSpeed[lo]) / Math.max(1e-9, tableSpeed[hi] - tableSpeed[lo]);
-        return tableDistance[lo] + u * (tableDistance[hi] - tableDistance[lo]);
+    //speed against distance is U-shaped: one speed can be two distances, take the one nearest near (no near: the far one)
+    public double stillDistance(double speed, double near) {
+
+        if (last < 2 || !(speed >= UNDER_SLOWEST * slowestSpeed)) return Double.NaN;
+        if (speed <= tableSpeed[slowestIndex]) return tableDistance[slowestIndex];
+        double far = branch(speed, slowestIndex, last), close = branch(speed, slowestIndex, 0);
+        if (!(close == close)) return far;
+        if (!(far == far)) return near == near || slowestIndex == last ? close : Double.NaN;
+        return near == near && Math.abs(close - near) < Math.abs(far - near) ? close : far;
     }
 
     public double minDistance() {
@@ -130,43 +168,83 @@ public final class BallFlight {
         return last >= 0 ? tableDistance[last] : Double.NaN;
     }
 
-    private double lookUp(double distance, boolean speed) {
+    private double branch(double speed, int slow, int end) {
 
-        if (last < 1 || !(distance >= tableDistance[0]) || !(distance <= tableDistance[last])) return Double.NaN;
-        int lo = 0, hi = last;
-        while (hi - lo > 1) {
-            int mid = (lo + hi) >>> 1;
-            if (tableDistance[mid] <= distance) lo = mid;
+        if (slow == end || !(speed <= tableSpeed[end])) return Double.NaN;
+        double lo = tableDistance[slow], hi = tableDistance[end];
+        for (int k = 0; k < 24; k++) {
+            double mid = 0.5 * (lo + hi);
+            if (lookUp(tableSpeed, mid) < speed) lo = mid;
             else hi = mid;
         }
-        double u = (distance - tableDistance[lo]) / Math.max(1e-9, tableDistance[hi] - tableDistance[lo]);
-        if (speed) return tableSpeed[lo] + u * (tableSpeed[hi] - tableSpeed[lo]);
-        return tableTime[lo] + u * (tableTime[hi] - tableTime[lo]);
+        return 0.5 * (lo + hi);
+    }
+
+    //quadratic through three nodes
+    private double lookUp(double[] table, double distance) {
+
+        if (last < 2 || !(distance >= tableDistance[0]) || !(distance <= tableDistance[last])) return Double.NaN;
+        int i = Math.min(last - 2, (int) ((distance - tableDistance[0]) / TABLE_STEP));
+        double u = (distance - tableDistance[i]) / TABLE_STEP;
+        return table[i] + u * (table[i + 1] - table[i]) + 0.5 * u * (u - 1) * (table[i + 2] - 2 * table[i + 1] + table[i]);
     }
 
     private void buildTable() {
 
         last = -1;
+        slowestIndex = 0;
         slowestSpeed = Double.NaN;
-        double hi = 20;
-        while (hi <= TABLE_TOP && !toHeight(hi, 0, 0, 0, aimZ)) hi += 20;
-        if (hi > TABLE_TOP) return;
-        double lo = hi - 20;
-        for (int k = 0; k < 30; k++) {
+        double speed = Double.NaN;
+        for (int i = 0; i < TABLE; i++) {
+            double distance = TABLE_NEAR + TABLE_STEP * i;
+            speed = speedFor(distance, speed);
+            if (!(speed == speed)) {
+                if (last >= 0) break;
+                continue;
+            }
+            last++;
+            tableSpeed[last] = speed;
+            tableDistance[last] = distance;
+            tableTime[last] = t;
+            tableEntry[last] = entryDegrees;
+            if (speed < tableSpeed[slowestIndex]) slowestIndex = last;
+        }
+        if (last < 0) return;
+        slowestSpeed = tableSpeed[slowestIndex];
+        if (slowestIndex > 0 && slowestIndex < last) {
+            double a = tableSpeed[slowestIndex - 1], b = tableSpeed[slowestIndex], c = tableSpeed[slowestIndex + 1];
+            if (a - 2 * b + c > 0) slowestSpeed = b - (a - c) * (a - c) / (8 * (a - 2 * b + c));
+        }
+    }
+
+    //launch speed that is at the aim height distance away (height only goes up with speed), t and entryDegrees left at it
+    private double speedFor(double distance, double guess) {
+
+        if (guess == guess) {
+            double s0 = guess, e0 = heightError(s0, distance), s1 = guess + 1, e1 = heightError(s1, distance);
+            for (int k = 0; k < 10 && e0 == e0 && e1 == e1 && e1 != e0; k++) {
+                double s2 = s1 - e1 * (s1 - s0) / (e1 - e0);
+                if (!(s2 > 1 && s2 < TABLE_TOP)) break;
+                double e2 = heightError(s2, distance);
+                if (Math.abs(e2) < 1e-5) return s2;
+                s0 = s1;
+                e0 = e1;
+                s1 = s2;
+                e1 = e2;
+            }
+        }
+        double lo = 1, hi = TABLE_TOP;
+        if (!(heightError(hi, distance) >= 0)) return Double.NaN;
+        for (int k = 0; k < 32; k++) {
             double mid = 0.5 * (lo + hi);
-            if (toHeight(mid, 0, 0, 0, aimZ)) hi = mid;
+            if (heightError(mid, distance) >= 0) hi = mid;
             else lo = mid;
         }
-        slowestSpeed = hi + 1e-6;
-        double speed = slowestSpeed;
-        for (int i = 0; i < TABLE && speed <= TABLE_TOP; i++) {
-            if (!toHeight(speed, 0, 0, 0, aimZ) || (last >= 0 && x <= tableDistance[last])) break;
-            tableSpeed[i] = speed;
-            tableDistance[i] = x;
-            tableTime[i] = t;
-            last = i;
-            speed += Math.min(TABLE_STEP, 0.02 + 0.1 * i * i);
-        }
+        return heightError(hi, distance) < 0.01 ? hi : Double.NaN;
+    }
+
+    private double heightError(double speed, double distance) {
+        return heightAt(speed, distance) ? z - aimZ : Double.NaN;
     }
 
     private void launch(double speed, double psi, double robotVx, double robotVy, double ox, double oy) {

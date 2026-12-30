@@ -7,16 +7,13 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
 import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
-import org.firstinspires.ftc.teamcode.Constants.IntakeConstants;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.Systems.Blocker;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel;
-import org.firstinspires.ftc.teamcode.Systems.Intake.Dropdown;
-import org.firstinspires.ftc.teamcode.Systems.Intake.IntakeMotor;
-import org.firstinspires.ftc.teamcode.Tuners.FlywheelAgent.FlywheelAgentEngine.Counts;
-import org.firstinspires.ftc.teamcode.Tuners.Load.MatchLoad;
+import org.firstinspires.ftc.teamcode.Systems.Flywheel.FlywheelModel;
 import org.firstinspires.ftc.teamcode.Utility.BetterGamepad;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
@@ -25,139 +22,78 @@ import org.firstinspires.ftc.teamcode.Utility.Monitoring.HardwareMonitor;
 import org.firstinspires.ftc.teamcode.Utility.Recording.RobotRecording;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
+//wheel only, no balls. No match load, the turret and intake are never built: the wheel is identified on a quiet robot
 @Config
 @TeleOp(name = "Flywheel Autotuner", group = "tuning")
 public class FlywheelAutotuner extends OpMode {
 
-    public static double SHOT_VELOCITY = ShooterConstants.FLYWHEEL_DEFAULT_SHOOT_VELOCITY;
-    public static int BALLS = 4;
-    public static boolean READY = false;
-    public static int COUNT_IN = 0, COUNT_SHORT = 0, COUNT_LONG = 0, COUNT_WIDE = 0;
-    public static boolean SUBMIT = false;
-    public static boolean SKIP_IDENTIFY = false, SKIP_TUNE = false;
-    public static int TUNE_ROUNDS = 2, LEVEL_BURSTS = 2, VERIFY_BURSTS = 3;
-    public static double BAND = 25;
-    //intake speed while shooting: FEED_TUNE searches down from here for the fastest that keeps every ball in BAND
-    //where FEED starts: the kept feed, or ~1000 while it's still full speed (2028-06-11: balls 0.1-0.15 s apart at 2300, 1294 still
-    //too close); it searches both ways from here
-    public static double FEED_VELOCITY = IntakeConstants.SHOOT_INTAKE_VELOCITY < IntakeConstants.INTAKE_VELOCITY ? IntakeConstants.SHOOT_INTAKE_VELOCITY : 1000;
-    public static boolean FEED_TUNE = true, LEVEL_TUNE = true;
-    public static double FEED_MIN = 500;
+    //off: a silent encoder stops the tune and names the cable
+    public static boolean ALLOW_ONE_ENCODER = false;
+
+    private static final double LOW_BATTERY_VOLTS = 12.3, STILL_SPEED = 30, SCREEN_SECONDS = 0.2;
+    private static final String STOPPED = "stopped by you";
 
     private Flywheel flywheel;
-    private IntakeMotor intake;
+    private MonitoredDcMotorEx first, second;
     private Blocker blocker;
-    private Dropdown dropdown;
-    private MatchLoad load;
-    private FlywheelAgentEngine engine;
+    //made once the wheel is still
+    private WheelTuneEngine engine;
+    private WheelTuneEngine.Stage stage;
     private FlywheelSession session;
-    private FlywheelModelCheck check;
-    private final FlywheelIdentifier sessionFit = new FlywheelIdentifier();
     private BetterGamepad controller1;
     private Telemetry telemetry;
-    private boolean feeding;
-    private double lastFeed = Double.NEGATIVE_INFINITY;
-    private String saved = "";
-    private boolean details;
-    //null until picked at the start (X wheel only, Y full): nothing spins before that
-    private Boolean wheelOnly;
-    private boolean modeApplied;
-    private int row;
-    private final int[] counts = new int[4];
-    private static final String[] ROWS = {"IN", "SHORT", "LONG", "WIDE (left/right)"};
-    private static final String RULE = "----------------------------------------";
+    private double volts = Double.NaN, startVolts = Double.NaN, began = Double.NaN, ended = Double.NaN, nextScreen;
+    private boolean over, passed, stillTurning;
+    private String why = "", saveProblem = "";
+    private Map<String, String> result;
 
     @Override
     public void init() {
 
-        super.telemetry.setDisplayFormat(Telemetry.DisplayFormat.MONOSPACE);
         telemetry = new MultipleTelemetry(super.telemetry, FtcDashboard.getInstance().getTelemetry());
         controller1 = new BetterGamepad(gamepad1);
-        flywheel = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false));
+        first = new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false);
+        second = new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotor2DeviceName, false);
+        flywheel = new Flywheel(first, second);
         flywheel.initVoltageSensor(hardwareMap);
         flywheel.setVelocityPIDVSCoefficients(FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS);
         blocker = new Blocker(new MonitoredServo(hardwareMap, DeviceConstants.blockerServoDeviceName, false));
-        intake = new IntakeMotor(hardwareMap);
-        dropdown = new Dropdown(hardwareMap);
-        load = MatchLoad.tuning(MatchLoad.Part.FLYWHEEL, MatchLoad.Part.BLOCKER, MatchLoad.Part.INTAKE, MatchLoad.Part.DROPDOWN).build(hardwareMap);
-        FlywheelPlant plant = FlywheelPlant.load(FlywheelSession.LATEST_PLANT);
-        check = new FlywheelModelCheck(FlywheelPlant.load(FlywheelSession.LATEST_PLANT));
-        engine = new FlywheelAgentEngine(flywheel, FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS, plant, open -> feeding = open, SHOT_VELOCITY);
-        engine.feedVelocity = FEED_VELOCITY;
+        blocker.setState(Blocker.BlockerState.BLOCK);
         session = new FlywheelSession("FlywheelAutotuner", "agent", this);
         RobotRecording.flywheel(session.recorder, flywheel);
-        RobotRecording.intakeMotor(session.recorder, intake);
-        RobotRecording.dropdown(session.recorder, dropdown);
         RobotRecording.blocker(session.recorder, blocker, false);
-        load.record(session.recorder);
-        session.recorder.channel("agent", "stage", "", "FlywheelAgentEngine.Stage ordinal", () -> engine.stage.ordinal());
-        session.recorder.channel("agent", "phase", "", "FEED 0, LEVEL 1, VERIFY 2, done -1", () -> engine.phase == null ? -1 : engine.phase.ordinal());
-        session.recorder.channel("agent", "target", "ticks/s", "shot velocity + offset", engine::target);
-        session.recorder.channel("agent", "offset", "ticks/s", "", () -> engine.targetOffset);
-        session.recorder.channel("agent", "trial_cost", "", "step trial", () -> engine.trialCost);
-        session.recorder.flag("agent", "feeding", "blocker open + intake on", () -> feeding);
-        session.recorder.channel("agent", "feed_velocity", "ticks/s", "intake speed while shooting", () -> engine.feedVelocity);
-        session.recorder.watch("agent", "status", () -> engine.status);
-        session.recorder.channel("model", "predicted", "ticks/s", "one loop ahead from the stored model", () -> check.predicted);
-        session.recorder.channel("model", "residual", "ticks/s", "measured - predicted", () -> check.residual);
-        telemetry.addLine("FLYWHEEL AUTOTUNER. Clear of the flywheel; no balls until it asks.");
-        telemetry.addLine("Gamepad 1 picks the mode (now or after START, nothing spins until you do): X = WHEEL ONLY (~4 min, no balls): identify, feedforward holds, PID steps. Y = FULL: those, then feed, target from your ball counts, verify.");
-        telemetry.addLine("When it asks: load " + BALLS + " balls, press A. Then count where they went: DPAD up/down row, left/right count, Y submit.");
-        telemetry.addData("Model from", plant.describe());
-        telemetry.update();
+        session.recorder.channel("agent", "stage", "", "WheelTuneEngine.Stage ordinal, -1 before it begins", () -> engine == null ? -1 : engine.stage.ordinal());
+        session.recorder.watch("agent", "status", () -> engine == null ? "waiting for a still wheel" : engine.status);
+        session.recorder.watch("agent", "failure", () -> why);
+        session.recorder.channel("model", "accel_per_volt", "ticks/s^2/V", "", () -> model() == null ? Double.NaN : model().accelPerVolt);
+        session.recorder.channel("model", "kv", "V/(tick/s)", "", () -> model() == null ? Double.NaN : model().kv);
+        session.recorder.channel("model", "ks", "V", "", () -> model() == null ? Double.NaN : model().ks);
+        session.recorder.channel("model", "friction_f0", "V", "", () -> model() == null ? Double.NaN : model().f0);
+        session.recorder.channel("model", "friction_f1", "V", "", () -> model() == null ? Double.NaN : model().f1);
+        session.recorder.channel("model", "friction_f2", "V", "", () -> model() == null ? Double.NaN : model().f2);
+        session.recorder.channel("model", "softness", "V", "", () -> model() == null ? Double.NaN : model().softness);
+    }
+
+    private FlywheelModel model() {
+        return engine == null ? null : engine.model;
     }
 
     @Override
     public void init_loop() {
 
-        controller1.getInformation();
-        pickMode();
-        telemetry.addLine(modeLine());
-        telemetry.update();
-    }
-
-    private void pickMode() {
-
-        if (controller1.xHasJustBeenPressed) wheelOnly = true;
-        if (controller1.yHasJustBeenPressed) wheelOnly = false;
-    }
-
-    private String modeLine() {
-        return wheelOnly == null ? "MODE NOT PICKED: X = wheel only (no balls), Y = full (with balls + counting)" : wheelOnly ? "MODE: wheel only (identify, feedforward holds, PID steps; no balls)" : "MODE: full (wheel, then feed, target from counts, verify)";
+        idleWheel();
+        volts = flywheel.getVoltageSensor().getVoltage();
+        showIntro();
     }
 
     @Override
     public void start() {
-
-        engine.skipIdentify = SKIP_IDENTIFY;
-        engine.skipTune = SKIP_TUNE;
-        engine.tuneRounds = TUNE_ROUNDS;
-        engine.ballsPerBurst = BALLS;
-        engine.band = BAND;
-        engine.tuneSpeeds = tableSpeeds();
-        engine.feedTune = FEED_TUNE;
-        engine.feedMin = FEED_MIN;
-        engine.feedMax = IntakeConstants.INTAKE_VELOCITY;
-        engine.feedVelocity = FEED_VELOCITY;
-        engine.levelTune = LEVEL_TUNE;
-        engine.levelBursts = LEVEL_BURSTS;
-        engine.verifyBursts = VERIFY_BURSTS;
-        load.start();
-        session.mark("phase.start", 0);
-    }
-
-    private static double[] tableSpeeds() {
-
-        double low = Double.POSITIVE_INFINITY, high = Double.NEGATIVE_INFINITY;
-        for (double v : ShooterConstants.FLYWHEEL_VELOCITIES) {
-            low = Math.min(low, v);
-            high = Math.max(high, v);
-        }
-        if (!(high > low)) return new double[] {SHOT_VELOCITY};
-        return new double[] {low, high};
+        nextScreen = 0;
     }
 
     @Override
@@ -166,183 +102,164 @@ public class FlywheelAutotuner extends OpMode {
         session.beginLoop();
         HardwareMonitor.get().update();
         controller1.getInformation();
-        if (!modeApplied) {
-            pickMode();
-            if (wheelOnly == null) {
-                flywheel.runMotor(Flywheel.RunningMotor.ENABLE);
-                flywheel.setVelocity(0, true);
-                flywheel.update();
-                intake.setVelocity(0);
-                intake.update();
-                blocker.setState(Blocker.BlockerState.BLOCK);
-                load.update();
-                telemetry.addLine("Pick the mode first (nothing spins until then):");
-                telemetry.addLine(modeLine());
-                telemetry.update();
-                session.endLoop();
-                return;
-            }
-            engine.wheelOnly = wheelOnly;
-            modeApplied = true;
-            session.mark("mode.wheel_only", wheelOnly ? 1 : 0);
-            engine.history.add(modeLine());
+        double now = Clock.seconds();
+        if (!over && engine != null && controller1.bHasJustBeenPressed) {
+            idleWheel();
+            finish(false, STOPPED);
         }
-        engine.shotVelocity = SHOT_VELOCITY;
-        engine.ballsPerBurst = BALLS;
-        if (controller1.xHasJustBeenPressed) details = !details;
-        if (engine.waitsForCounts()) countInput();
-        if (READY || controller1.aHasJustBeenPressed) {
-            engine.ready();
-            READY = false;
-            session.mark("ready", engine.bursts + 1);
+        if (over) {
+            idleWheel();
+            showResult();
         }
-        if (SUBMIT) {
-            SUBMIT = false;
-            submit(new Counts(COUNT_IN, COUNT_SHORT, COUNT_LONG, COUNT_WIDE));
-            COUNT_IN = COUNT_SHORT = COUNT_LONG = COUNT_WIDE = 0;
-        }
-        int before = engine.history.size();
-        FlywheelAgentEngine.Stage stage = engine.stage;
-        engine.update(Clock.seconds());
-        blocker.setState(feeding ? Blocker.BlockerState.CLEAR : Blocker.BlockerState.BLOCK);
-        intake.setVelocity(feeding ? engine.feedVelocity : 0);
-        intake.update();
-        dropdown.setState(Dropdown.stateFor(false));
-        load.update();
-        double now = Clock.seconds(), sent = flywheel.getMotorPower() * flywheel.getFilteredVolts();
-        if (feeding) lastFeed = now;
-        boolean ballPossible = now - lastFeed <= FlywheelConstants.FLYWHEEL_CONTACT_AFTER_CLOSE;
-        check.update(now, sent, flywheel.getRawVelocity(), ballPossible);
-        sessionFit.add(now, sent, flywheel.getRawVelocity(), ballPossible);
-        if (engine.stage != stage) session.mark("stage." + engine.stage, engine.stage.ordinal());
-        if (engine.history.size() != before) saved = session.save(engine.plant, engine.history, result());
-        show();
+        else if (engine == null) waitForStill(now);
+        else run(now);
+        blocker.setState(Blocker.BlockerState.BLOCK);
         session.endLoop();
     }
 
-    //starts at zero every burst so nothing suggests an answer
-    private void countInput() {
+    private void idleWheel() {
 
-        if (controller1.dpad_upHasJustBeenPressed) row = (row + ROWS.length - 1) % ROWS.length;
-        if (controller1.dpad_downHasJustBeenPressed) row = (row + 1) % ROWS.length;
-        if (controller1.dpad_rightHasJustBeenPressed) counts[row] = Math.min(BALLS, counts[row] + 1);
-        if (controller1.dpad_leftHasJustBeenPressed) counts[row] = Math.max(0, counts[row] - 1);
-        if (controller1.yHasJustBeenPressed && counts[0] + counts[1] + counts[2] + counts[3] == BALLS) {
-            submit(new Counts(counts[0], counts[1], counts[2], counts[3]));
-            for (int k = 0; k < counts.length; k++) counts[k] = 0;
-            row = 0;
-        }
+        flywheel.runMotor(Flywheel.RunningMotor.DISABLE);
+        flywheel.setPower(0);
+        flywheel.update();
     }
 
-    private void submit(Counts c) {
+    //begins by itself once the wheel has stopped
+    private void waitForStill(double now) {
 
-        session.mark("review.in", c.in);
-        session.mark("review.short", c.shortBalls);
-        session.mark("review.long", c.longBalls);
-        session.mark("review.wide", c.wide);
-        engine.review(c);
+        idleWheel();
+        volts = flywheel.getVoltageSensor().getVoltage();
+        stillTurning = Math.abs(flywheel.getRawVelocity()) > STILL_SPEED;
+        if (stillTurning) {
+            showIntro();
+            return;
+        }
+        startVolts = volts;
+        began = now;
+        double[] speeds = new double[ShooterConstants.FLYWHEEL_VELOCITIES.size()];
+        for (int k = 0; k < speeds.length; k++) speeds[k] = ShooterConstants.FLYWHEEL_VELOCITIES.get(k);
+        engine = new WheelTuneEngine(flywheel, FlywheelModel.fromConstants(), speeds);
+        engine.allowOneEncoder = ALLOW_ONE_ENCODER;
+        engine.amps1 = () -> first.getCurrent(CurrentUnit.AMPS);
+        engine.amps2 = () -> second.getCurrent(CurrentUnit.AMPS);
+        session.mark("begin.volts", volts);
+        nextScreen = 0;
+    }
+
+    private void run(double now) {
+
+        engine.update(now);
+        if (engine.stage != stage) {
+            stage = engine.stage;
+            session.mark("stage." + stage, stage.ordinal());
+            if (stage != WheelTuneEngine.Stage.DONE && stage != WheelTuneEngine.Stage.FAILED) save(buildResult(false, "did not finish"));
+        }
+        if (stage == WheelTuneEngine.Stage.DONE || stage == WheelTuneEngine.Stage.FAILED) {
+            idleWheel();
+            if (stage == WheelTuneEngine.Stage.DONE && engine.valid) finish(true, engine.rough ? "it works, but the wheel catches or drags unevenly (belts). Tuned for how it is now: run this again after fixing it" : "every check passed");
+            else if (engine.failure == null || engine.failure.isEmpty()) finish(false, "it ended without a valid result and gave no reason. Send the run folder to the agent");
+            else finish(false, engine.failure);
+            return;
+        }
+        if (now < nextScreen) return;
+        nextScreen = now + SCREEN_SECONDS;
+        double target = flywheel.getTargetVelocity();
+        telemetry.addLine("RUNNING. KEEP CLEAR. B = STOP");
+        if (!engine.encoderLine().isEmpty()) telemetry.addLine(engine.encoderLine());
+        telemetry.addLine(String.format(Locale.US, "Stage: %s", engine.stage));
+        telemetry.addLine(String.format(Locale.US, "Seconds: %.0f", now - began));
+        telemetry.addLine(String.format(Locale.US, "Speed: %.0f   target: %s", flywheel.getRawVelocity(), target == 0 ? "-" : String.format(Locale.US, "%.0f", target)));
+        telemetry.addLine(engine.status);
+        telemetry.update();
+    }
+
+    private Map<String, String> buildResult(boolean valid, String failure) {
+
+        Map<String, String> r = new LinkedHashMap<>();
+        r.put("shooter", FlywheelSession.SHOOTER);
+        r.put("kind", "wheel");
+        r.put("valid", "false");
+        r.put("failure", "");
+        if (engine != null) r.putAll(engine.result());
+        r.put("shooter", FlywheelSession.SHOOTER);
+        r.put("kind", "wheel");
+        r.put("valid", Boolean.toString(valid));
+        r.put("failure", failure);
+        r.put("run", session.folder.getName());
+        return r;
+    }
+
+    private void save(Map<String, String> values) {
+
+        List<String> lines = new ArrayList<>();
+        if (engine != null) lines.addAll(engine.history);
+        lines.add(String.format(Locale.US, "battery at start %.2f V", startVolts));
+        if (over) lines.add((passed ? "PASS: " : "FAILED: ") + why);
+        saveProblem = session.save(lines, values);
+    }
+
+    private void finish(boolean pass, String reason) {
+
+        over = true;
+        passed = pass;
+        why = reason;
+        ended = Clock.seconds();
+        nextScreen = 0;
+        result = buildResult(pass, pass ? "" : reason);
+        save(result);
+        if (pass && !FlywheelSession.saveLatestWheel(result) && saveProblem.isEmpty()) saveProblem = "couldn't write " + FlywheelSession.LATEST_WHEEL.getPath();
+        session.mark("result.pass", pass ? 1 : 0);
+    }
+
+    private void showIntro() {
+
+        double now = Clock.seconds();
+        if (now < nextScreen) return;
+        nextScreen = now + SCREEN_SECONDS;
+        telemetry.addLine("FLYWHEEL AUTOTUNER");
+        telemetry.addLine("START SPINS THE WHEEL BY ITSELF, UP TO FULL SPEED.");
+        telemetry.addLine("KEEP HANDS, HAIR AND CABLES CLEAR.");
+        telemetry.addLine("THE WHEEL MUST BE EMPTY (no balls) AND STILL.");
+        telemetry.addLine("Nothing to press after START. About 1 to 2 minutes, then PASS or FAILED.");
+        if (ALLOW_ONE_ENCODER) telemetry.addLine("ALLOW_ONE_ENCODER is ON: a silent encoder won't stop it.");
+        telemetry.addLine(String.format(Locale.US, "BATTERY: %.2f V", volts));
+        if (volts < LOW_BATTERY_VOLTS) telemetry.addLine(String.format(Locale.US, "WARNING: UNDER %.1f V. PUT IN A CHARGED BATTERY FIRST.", LOW_BATTERY_VOLTS));
+        if (stillTurning) telemetry.addLine("THE WHEEL IS STILL TURNING. It begins once the wheel stops.");
+        telemetry.addLine("B stops everything at any time.");
+        telemetry.update();
+    }
+
+    private void showResult() {
+
+        double now = Clock.seconds();
+        if (now < nextScreen) return;
+        nextScreen = now + SCREEN_SECONDS;
+        telemetry.addLine(passed && saveProblem.isEmpty() ? "PASS" : "FAILED");
+        telemetry.addLine("Why: " + (passed && !saveProblem.isEmpty() ? "the checks passed but the result was not saved" : why));
+        if (!saveProblem.isEmpty()) telemetry.addLine("NOT SAVED: " + saveProblem + ". Fix that and run Flywheel Autotuner again.");
+        else if (passed) telemetry.addLine("Next: OpMode Flywheel Shot Tuner. To use it in matches: connect the robot to the computer and build.");
+        else if (why.equals(STOPPED)) telemetry.addLine("Next: run Flywheel Autotuner again when ready. Nothing from this run is used.");
+        else telemetry.addLine("Next: fix what it says, then run Flywheel Autotuner again. Nothing from this run is used.");
+        if (startVolts < LOW_BATTERY_VOLTS) telemetry.addLine(String.format(Locale.US, "Note: the battery was low at the start (%.2f V).", startVolts));
+        if (!Double.isNaN(began)) telemetry.addLine(String.format(Locale.US, "Took %.0f s", ended - began));
+        if (model() != null) {
+            telemetry.addLine(passed ? "Numbers:" : "Numbers (NOT to be used):");
+            telemetry.addLine(model().describe());
+        }
+        for (Map.Entry<String, String> e : result.entrySet()) {
+            String key = e.getKey();
+            if (key.equals("shooter") || key.equals("kind") || key.equals("valid") || key.equals("failure") || key.equals("run")) continue;
+            telemetry.addLine(key + " = " + e.getValue());
+        }
+        telemetry.update();
     }
 
     @Override
     public void stop() {
 
-        flywheel.runMotor(Flywheel.RunningMotor.ENABLE);
-        flywheel.setVelocity(0, true);
-        flywheel.update();
-        intake.setVelocity(0);
-        intake.update();
+        idleWheel();
         blocker.setState(Blocker.BlockerState.BLOCK);
-        load.stop();
-        FlywheelPlant fitted = FlywheelPlant.load(FlywheelSession.LATEST_PLANT);
-        boolean fit = sessionFit.fit(fitted);
-        List<String> lines = new ArrayList<>(engine.history);
-        lines.add(String.format(Locale.US, "stored model vs the wheel all session: %.1f ticks/s rms quiet, %.1f in bursts", check.quietRms, check.burstRms));
-        lines.add((fit ? "fitted from the whole session: " + fitted.describe() : "no whole-session fit") + " (" + sessionFit.status + ")");
-        lines.add("saved plant: " + engine.plant.describe() + " (" + engine.plant.source + ")");
-        saved = session.save(engine.plant, lines, result());
+        if (!over && engine != null) finish(false, "the OpMode was stopped before it finished");
         session.close();
-    }
-
-    private String result() {
-
-        StringBuilder b = new StringBuilder();
-        b.append(String.format(Locale.US, "kp_far=%.6g%nkp_close=%.6g%nkd=%.6g%nmax_p=%.6g%nkv=%.6g%nks=%.6g%n", engine.gains.kpFar, engine.gains.kpClose, engine.gains.kd, engine.gains.maxP, engine.gains.kv, engine.gains.ks));
-        boolean levelDone = !engine.wheelOnly && (engine.phase == null || engine.phase == FlywheelAgentEngine.Phase.VERIFY);
-        b.append(String.format(Locale.US, "target_offset=%.6g%nlevel_done=%s%nshot_velocity=%.6g%n", engine.targetOffset, levelDone, engine.shotVelocity));
-        b.append(String.format(Locale.US, "mode=%s%nhold_kv=%.6g%nhold_ks=%.6g%nhold_fit_rms=%.6g%nvolt_jitter=%.6g%n", wheelOnly == null ? "unpicked" : wheelOnly ? "wheel_only" : "full", engine.holdKv, engine.holdKs, engine.holdFitRms, engine.voltJitter));
-        b.append(String.format(Locale.US, "accel_per_volt=%.6g%ncoast_volts=%.6g%nobserver_lag=%.6g%nbursts=%d%nstage=%s%n", engine.plant.accelPerVolt, engine.plant.coastVolts, engine.plant.lag, engine.bursts, engine.stage));
-        b.append(String.format(Locale.US, "trial_noise=%.6g%nfeed_velocity=%.6g%nfeed_tuned=%s%nburst_seconds=%.6g%n", engine.trialNoise, engine.feedVelocity, engine.feedTuneDone, engine.burstSeconds));
-        b.append(String.format(Locale.US, "verify_in=%d%nverify_balls=%d%nverify_short=%d%nverify_long=%d%nverify_wide=%d%n", engine.verifyIn, engine.verifyBalls, engine.verifyShort, engine.verifyLong, engine.verifyWide));
-        return b.toString();
-    }
-
-    private String action() {
-
-        switch (engine.stage) {
-            case IDENTIFY:
-                return "Hands off: identifying the wheel";
-            case HOLDS:
-                return "Hands off: holding speeds to measure the feedforward";
-            case TUNE:
-                return "Hands off: tuning on speed steps";
-            case READY_WAIT:
-                return engine.tuningFeed() ? String.format(Locale.US, "FEED %.0f: load %d balls, then [A]", engine.feedVelocity, engine.ballsPerBurst) : String.format(Locale.US, "%s: load %d balls, then [A]", engine.phase, engine.ballsPerBurst);
-            case SPIN:
-            case FIRE:
-            case SETTLE:
-                return "Shooting...";
-            case REVIEW_WAIT:
-                return String.format(Locale.US, "COUNT burst %d (%s): where did the %d balls go?", engine.bursts, engine.phase, engine.ballsPerBurst);
-            default:
-                return "Done. Stop the OpMode, then tell the agent";
-        }
-    }
-
-    private void show() {
-
-        if (details) {
-            showDetails();
-            return;
-        }
-        telemetry.addLine(String.format(Locale.US, "%-28s[X] details", "FLYWHEEL AUTOTUNER"));
-        telemetry.addLine(RULE);
-        telemetry.addLine(String.format(Locale.US, "Stage   %s%s", engine.stage, engine.phase != null && engine.stage != FlywheelAgentEngine.Stage.IDENTIFY && engine.stage != FlywheelAgentEngine.Stage.HOLDS && engine.stage != FlywheelAgentEngine.Stage.TUNE ? " / " + engine.phase : ""));
-        telemetry.addLine(String.format(Locale.US, "Wheel   %.0f / %.0f ticks/s   feed %.0f", flywheel.getCurrentVelocity(), flywheel.getTargetVelocity(), engine.feedVelocity));
-        if (intake.isEncoderDead()) telemetry.addLine("Intake encoder: NO COUNTS (leftintake cable), feed runs on feedforward only");
-        if (engine.balls > 0) telemetry.addLine("Wheel dips " + engine.balls + ": " + engine.errorsText() + " (info; your count decides)");
-        telemetry.addLine(RULE);
-        telemetry.addLine(action());
-        if (engine.waitsForCounts()) showCounts();
-        else telemetry.addLine(engine.status);
-        if (!engine.thinking.isEmpty()) {
-            telemetry.addLine(RULE);
-            telemetry.addLine(engine.thinking);
-        }
-        telemetry.update();
-    }
-
-    private void showCounts() {
-
-        int sum = counts[0] + counts[1] + counts[2] + counts[3];
-        for (int k = 0; k < ROWS.length; k++) telemetry.addLine(String.format(Locale.US, " %s %-18s < %d >", k == row ? ">>" : "  ", ROWS[k], counts[k]));
-        telemetry.addLine(sum == BALLS ? "[Y] submit" : String.format(Locale.US, "total %d of %d: [Y] once they add up", sum, BALLS));
-    }
-
-    private void showDetails() {
-
-        telemetry.addLine(String.format(Locale.US, "%-28s[X] back", "DETAILS"));
-        telemetry.addLine(RULE);
-        telemetry.addData("Stage", engine.stage + " / " + engine.phase);
-        telemetry.addLine(engine.status);
-        telemetry.addData("Wheel", "%.0f -> %.0f", flywheel.getCurrentVelocity(), flywheel.getTargetVelocity());
-        if (engine.balls > 0) telemetry.addData("Last burst errors", engine.errorsText());
-        telemetry.addData("Model vs wheel", "rms %.1f quiet / %.1f bursts", check.quietRms, check.burstRms);
-        telemetry.addData("Gains", engine.gainsText());
-        if (!engine.result.isEmpty()) telemetry.addData("Result", engine.result);
-        int n = engine.history.size();
-        for (int k = Math.max(0, n - 6); k < n; k++) telemetry.addLine(engine.history.get(k));
-        telemetry.addData("Match load", load.describe());
-        telemetry.addData("Files", saved);
-        telemetry.update();
     }
 }

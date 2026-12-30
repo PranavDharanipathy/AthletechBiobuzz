@@ -1,0 +1,3032 @@
+id	kind	name	labels
+0	loop	loop	
+1	meta	temporal.watch_us	
+2	meta	temporal.dropped_records	
+3	var	agent.discardedAt	
+4	var	agent.distance	
+5	var	agent.localized	0=false|1=true
+6	var	agent.page	
+7	var	agent.refused	0=false|1=true
+8	var	agent.row	
+9	var	agent.seenContacts	
+10	var	agent.spinning	0=false|1=true
+11	var	agent.target	
+12	var	agent.fromAuto	0=false|1=true
+13	var	agent.lastLoop	
+14	var	FlywheelConstants.FEED_GATE	0=false|1=true
+15	var	FlywheelConstants.FEED_GATE_AUTO_EXTRA_SECONDS	
+16	var	FlywheelConstants.FEED_GATE_COMMIT	
+17	var	FlywheelConstants.FEED_GATE_DEFAULT_ABOVE	
+18	var	FlywheelConstants.FEED_GATE_DEFAULT_BELOW	
+19	var	FlywheelConstants.FEED_GATE_EARLY	
+20	var	FlywheelConstants.FEED_GATE_FIRST_GUARD	
+21	var	FlywheelConstants.FEED_GATE_MAX_BAND	
+22	var	FlywheelConstants.FEED_GATE_MAX_HOLD_SECONDS	
+23	var	FlywheelConstants.FEED_GATE_MIN_BAND	
+24	var	FlywheelConstants.FEED_GATE_REOPEN_CONTACT_SECONDS	
+25	var	FlywheelConstants.FEED_GATE_UNSEEN_MARGIN	
+26	var	FlywheelConstants.FEED_GATE_WAIT_FOR_DIP	0=false|1=true
+27	var	FlywheelConstants.FEED_GATE_WINDOW_SCALE	
+28	var	FlywheelConstants.FLYWHEEL_ACCEL_PER_VOLT	
+29	var	FlywheelConstants.FLYWHEEL_BALL_DROP	
+30	var	FlywheelConstants.FLYWHEEL_BALL_INTERVAL_SECONDS	
+31	var	FlywheelConstants.FLYWHEEL_BRAKE	0=false|1=true
+32	var	FlywheelConstants.FLYWHEEL_BRAKE_ABOVE	
+33	var	FlywheelConstants.FLYWHEEL_BRAKE_POWER	
+34	var	FlywheelConstants.FLYWHEEL_BRAKE_UNTIL	
+35	var	FlywheelConstants.FLYWHEEL_BURST_FEED_LEAD	
+36	var	FlywheelConstants.FLYWHEEL_BURST_FEED_SHARE	
+37	var	FlywheelConstants.FLYWHEEL_BURST_LIFT_SHARE	
+38	var	FlywheelConstants.FLYWHEEL_CONTACT_AFTER_CLOSE	
+39	var	FlywheelConstants.FLYWHEEL_CONTACT_DROP	
+40	var	FlywheelConstants.FLYWHEEL_CONTACT_DROP_ONE_ENCODER	
+41	var	FlywheelConstants.FLYWHEEL_CONTACT_SECONDS	
+42	var	FlywheelConstants.FLYWHEEL_COUNT_OBSERVER	0=false|1=true
+43	var	FlywheelConstants.FLYWHEEL_DEAD_BACK	
+44	var	FlywheelConstants.FLYWHEEL_DEAD_BACK_SECONDS	
+45	var	FlywheelConstants.FLYWHEEL_DEAD_DROP	
+46	var	FlywheelConstants.FLYWHEEL_DEAD_POWER	
+47	var	FlywheelConstants.FLYWHEEL_DEAD_SECONDS	
+48	var	FlywheelConstants.FLYWHEEL_DEAD_STILL	
+49	var	FlywheelConstants.FLYWHEEL_ENCODERS_MIRRORED	0=false|1=true
+50	var	FlywheelConstants.FLYWHEEL_ENCODER_CHECK	0=false|1=true
+51	var	FlywheelConstants.FLYWHEEL_FEED_BOOST_VOLTS	
+52	var	FlywheelConstants.FLYWHEEL_FIRST_CONTACT_SECONDS	
+53	var	FlywheelConstants.FLYWHEEL_FRICTION_F0	
+54	var	FlywheelConstants.FLYWHEEL_FRICTION_F1	
+55	var	FlywheelConstants.FLYWHEEL_FRICTION_F2	
+56	var	FlywheelConstants.FLYWHEEL_LOAD_OBSERVER_TIME	
+57	var	FlywheelConstants.FLYWHEEL_MAX_LOAD_VOLTS	
+58	var	FlywheelConstants.FLYWHEEL_MAX_SPEED	
+59	var	FlywheelConstants.FLYWHEEL_MOTOR_2_DIRECTION	0=FORWARD|1=REVERSE
+60	var	FlywheelConstants.FLYWHEEL_MOTOR_DIRECTION	0=FORWARD|1=REVERSE
+61	var	FlywheelConstants.FLYWHEEL_MOTOR_TO_WHEEL	
+62	var	FlywheelConstants.FLYWHEEL_NOMINAL_VOLTS	
+63	var	FlywheelConstants.FLYWHEEL_OBSERVER	0=false|1=true
+64	var	FlywheelConstants.FLYWHEEL_OBSERVER_GAIN	
+65	var	FlywheelConstants.FLYWHEEL_OBSERVER_LAG	
+66	var	FlywheelConstants.FLYWHEEL_OBSERVER_LOAD_GAIN	
+67	var	FlywheelConstants.FLYWHEEL_PRE_KICK_HOLD	
+68	var	FlywheelConstants.FLYWHEEL_PRE_KICK_LEAD	
+69	var	FlywheelConstants.FLYWHEEL_PRE_KICK_VOLTS	
+70	var	FlywheelConstants.FLYWHEEL_SHOT_DETECT_DROP	
+71	var	FlywheelConstants.FLYWHEEL_SHOT_KICK_TIME	
+72	var	FlywheelConstants.FLYWHEEL_SHOT_KICK_VOLTS	
+73	var	FlywheelConstants.FLYWHEEL_SOFTNESS	
+74	var	FlywheelConstants.FLYWHEEL_STABILITY_MARGIN_OF_ERROR	
+75	var	FlywheelConstants.FLYWHEEL_TICKS_PER_REV	
+76	var	FlywheelConstants.FLYWHEEL_VELOCITY_MARGIN_OF_ERROR	
+77	var	FlywheelConstants.FLYWHEEL_VOLTAGE_FILTER_TAU	
+78	var	FlywheelConstants.FLYWHEEL_VOLTAGE_SAMPLE_PERIOD	
+79	var	FlywheelConstants.SHOT_GATE_DWELL	
+80	var	FlywheelConstants.SHOT_GATE_ENABLED	0=false|1=true
+81	var	FlywheelConstants.SHOT_GATE_ENTER_BAND_ABOVE	
+82	var	FlywheelConstants.SHOT_GATE_ENTER_BAND_BELOW	
+83	var	FlywheelConstants.SHOT_GATE_HOLD_BAND_ABOVE	
+84	var	FlywheelConstants.SHOT_GATE_HOLD_BAND_BELOW	
+85	var	FlywheelConstants.SHOT_GATE_MIN_OPEN	
+86	var	FlywheelConstants.SHOT_GATE_PULSE	
+87	var	ShooterConstants.CELL_SWITCH_BAND_INCHES	
+88	var	ShooterConstants.FLYWHEEL_DEFAULT_SHOOT_VELOCITY	
+89	var	ShooterConstants.FLYWHEEL_DISTANCE_FIT	0=false|1=true
+90	var	ShooterConstants.FLYWHEEL_FIT_DEGREE	
+91	var	ShooterConstants.FLYWHEEL_FIT_EXTRAPOLATE_INCHES	
+92	var	ShooterConstants.FLYWHEEL_SOTM_LEAD_SECONDS	
+93	var	ShooterConstants.GOAL_NUDGE_INCHES	
+94	var	ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES	
+95	var	ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES	
+96	var	ShooterConstants.RELOCALIZE_STILL_DEGREES_PER_SECOND	
+97	var	ShooterConstants.RELOCALIZE_STILL_INCHES_PER_SECOND	
+98	var	ShooterConstants.RELOCALIZE_WAIT_SECONDS	
+99	var	ShooterConstants.SHOT_AIR_DENSITY	
+100	var	ShooterConstants.SHOT_BALL_DIAMETER_INCHES	
+101	var	ShooterConstants.SHOT_BALL_MASS_GRAMS	
+102	var	ShooterConstants.SHOT_DRAG_COEFF	
+103	var	ShooterConstants.SHOT_LAUNCH_ANGLE_DEGREES	
+104	var	ShooterConstants.SHOT_LIFT_MAX	
+105	var	ShooterConstants.SHOT_LIFT_SPIN_SCALE	
+106	var	ShooterConstants.SHOT_MISS_GATE	0=false|1=true
+107	var	ShooterConstants.SHOT_MISS_TOLERANCE_INCHES	
+108	var	ShooterConstants.SHOT_PHYSICS	0=false|1=true
+109	var	ShooterConstants.SHOT_RISE_INCHES	
+110	var	ShooterConstants.SHOT_SPIN_DECAY_SECONDS	
+111	var	ShooterConstants.SHOT_SPIN_RATIO	
+112	var	ShooterConstants.SOTM_ACTUAL_SPEED_BAND	
+113	var	ShooterConstants.SOTM_ENABLED	0=false|1=true
+114	var	ShooterConstants.SOTM_TIME_SCALE	
+115	var	ShooterConstants.TURRET_AIM_DIRECTION	
+116	var	ShooterConstants.TURRET_AIM_LEAD_TIME	
+117	var	ShooterConstants.TURRET_HOME_HEADING_DEGREES	
+118	var	ShooterConstants.TURRET_POSITIONAL_OFFSET	
+119	var	ShooterConstants.TURRET_SWING_MARGIN_DEGREES	
+120	var	ShooterConstants.TURRET_TICKS_PER_DEGREE	
+121	var	ShooterConstants.TURRET_WAIT_FOR_POSE	0=false|1=true
+122	var	IntakeConstants.DROPDOWN_DOWN	
+123	var	IntakeConstants.DROPDOWN_LEFT_DIRECTION	0=FORWARD|1=REVERSE
+124	var	IntakeConstants.DROPDOWN_RIGHT_DIRECTION	0=FORWARD|1=REVERSE
+125	var	IntakeConstants.DROPDOWN_UP	
+126	var	IntakeConstants.FIARM_DEPLOY	
+127	var	IntakeConstants.FIARM_DIRECTION	0=FORWARD|1=REVERSE
+128	var	IntakeConstants.FIARM_RETRACT	
+129	var	IntakeConstants.FIARM_SHOOT	
+130	var	IntakeConstants.INTAKE_DEAD_ENCODER_POWER	
+131	var	IntakeConstants.INTAKE_DEAD_ENCODER_SECONDS	
+132	var	IntakeConstants.INTAKE_VELOCITY	
+133	var	IntakeConstants.LEFT_INTAKE_MOTOR_DIRECTION	0=FORWARD|1=REVERSE
+134	var	IntakeConstants.REVERSE_INTAKE_VELOCITY	
+135	var	IntakeConstants.RIGHT_INTAKE_MOTOR_DIRECTION	0=FORWARD|1=REVERSE
+136	var	IntakeConstants.SHOOT_INTAKE_VELOCITY	
+137	var	MatchLoadConstants.ENABLED	0=false|1=true
+138	var	MatchLoadConstants.FLYWHEEL_VELOCITY	
+139	var	MatchLoadConstants.INTAKE_CYCLE_SECONDS	
+140	var	MatchLoadConstants.INTAKE_DUTY	
+141	var	MatchLoadConstants.INTAKE_VELOCITY	
+142	var	MatchLoadConstants.TURRET_HOLD_DEGREES	
+143	var	MatchLoadConstants.TURRET_MAX_RATE	
+144	var	MatchLoadConstants.TURRET_MOVES	0=false|1=true
+145	var	MatchLoadConstants.TURRET_MOVE_SECONDS	
+146	var	MatchLoadConstants.TURRET_RATE_MEDIAN	
+147	var	MatchLoadConstants.TURRET_RATE_SIGMA	
+148	var	MatchLoadConstants.TURRET_SPAN_DEGREES	
+149	var	MatchLoadConstants.TURRET_STILL_SECONDS	
+150	var	TunedConstants.DRIVE_FORWARD_BANDWIDTH	
+151	var	TunedConstants.DRIVE_FORWARD_KA	
+152	var	TunedConstants.DRIVE_FORWARD_KS	
+153	var	TunedConstants.DRIVE_FORWARD_KV	
+154	var	TunedConstants.DRIVE_FORWARD_MAX_ACCEL	
+155	var	TunedConstants.DRIVE_FORWARD_MAX_DECEL	
+156	var	TunedConstants.DRIVE_STRAFE_BANDWIDTH	
+157	var	TunedConstants.DRIVE_STRAFE_KA	
+158	var	TunedConstants.DRIVE_STRAFE_KS	
+159	var	TunedConstants.DRIVE_STRAFE_KV	
+160	var	TunedConstants.DRIVE_STRAFE_MAX_ACCEL	
+161	var	TunedConstants.DRIVE_STRAFE_MAX_DECEL	
+162	var	TunedConstants.DRIVE_TURN_BANDWIDTH	
+163	var	TunedConstants.DRIVE_TURN_KA	
+164	var	TunedConstants.DRIVE_TURN_KS	
+165	var	TunedConstants.DRIVE_TURN_KV	
+166	var	TunedConstants.DRIVE_TURN_MAX_ACCEL	
+167	var	TunedConstants.DRIVE_TURN_MAX_DECEL	
+168	var	TunedConstants.FLYWHEEL_ACCEL_PER_VOLT	
+169	var	TunedConstants.FLYWHEEL_FILTER_MAX_BANDWIDTH	
+170	var	TunedConstants.FLYWHEEL_FILTER_MIN_BANDWIDTH	
+171	var	TunedConstants.FLYWHEEL_FILTER_SCORE_MEMORY	
+172	var	TunedConstants.FLYWHEEL_FILTER_STALE_TIME	
+173	var	TunedConstants.FLYWHEEL_FRICTION_F0	
+174	var	TunedConstants.FLYWHEEL_FRICTION_F1	
+175	var	TunedConstants.FLYWHEEL_FRICTION_F2	
+176	var	TunedConstants.FLYWHEEL_KD	
+177	var	TunedConstants.FLYWHEEL_KP_CLOSE	
+178	var	TunedConstants.FLYWHEEL_KP_FAR	
+179	var	TunedConstants.FLYWHEEL_KS	
+180	var	TunedConstants.FLYWHEEL_KV	
+181	var	TunedConstants.FLYWHEEL_SOFTNESS	
+182	var	TunedConstants.FLYWHEEL_VIBRATION_RMS	
+183	var	TunedConstants.FLYWHEEL_VOLTAGE_FILTER_TAU	
+184	var	TunedConstants.FLYWHEEL_VOLTAGE_SAMPLE_PERIOD	
+185	var	TunedConstants.LOOP_TIME_MS	
+186	var	TunedConstants.LOOP_TIME_P95_MS	
+187	var	TunedConstants.SHOT_GATE_DWELL	
+188	var	TunedConstants.SHOT_GATE_ENTER_BAND	
+189	var	TunedConstants.SHOT_GATE_HOLD_BAND	
+190	var	TunedConstants.TURRET_ABSOLUTE_FRONT_VOLTS	
+191	var	TunedConstants.TURRET_ABSOLUTE_SIGN	
+192	var	TunedConstants.TURRET_AIM_DIRECTION	
+193	var	TunedConstants.TURRET_BREAKAWAY_FRICTION	
+194	var	TunedConstants.TURRET_ENCODER_SIGN	
+195	var	TunedConstants.TURRET_FILTER_MAX_BANDWIDTH	
+196	var	TunedConstants.TURRET_FILTER_MIN_BANDWIDTH	
+197	var	TunedConstants.TURRET_FILTER_SCORE_MEMORY	
+198	var	TunedConstants.TURRET_FILTER_STALE_TIME	
+199	var	TunedConstants.TURRET_FRICTION_DEADBAND_DEGREES	
+200	var	TunedConstants.TURRET_FRICTION_RAMP_DEGREES_PER_SECOND	
+201	var	TunedConstants.TURRET_GAIN	
+202	var	TunedConstants.TURRET_KD_CLOSE	
+203	var	TunedConstants.TURRET_KD_FAR	
+204	var	TunedConstants.TURRET_KINETIC_FRICTION	
+205	var	TunedConstants.TURRET_KI_CLOSE	
+206	var	TunedConstants.TURRET_KI_FAR	
+207	var	TunedConstants.TURRET_KP_CLOSE	
+208	var	TunedConstants.TURRET_KP_FAR	
+209	var	TunedConstants.TURRET_K_HOLD_VOLTS	
+210	var	TunedConstants.TURRET_MAX_I	
+211	var	TunedConstants.TURRET_PULSE_OVER_BREAKAWAY_VOLTS	
+212	var	TunedConstants.TURRET_PULSE_WAIT_SECONDS	
+213	var	TunedConstants.TURRET_PULSE_ZONE_DEGREES	
+214	var	TunedConstants.TURRET_RATE_FEEDFORWARD_SCALE	
+215	var	TunedConstants.TURRET_STRIBECK_DEGREES_PER_SECOND	
+216	var	TunedConstants.TURRET_TICKS_PER_DEGREE	
+217	var	TunedConstants.TURRET_VIBRATION_RMS	
+218	var	TunedConstants.TURRET_VOLTAGE_FILTER_TAU	
+219	var	TunedConstants.TURRET_VOLTAGE_SAMPLE_PERIOD	
+220	var	agent.blockerSystem.feedGateOn	0=false|1=true
+221	var	agent.blockerSystem.isSubsystem	0=false|1=true
+222	var	agent.blockerSystem.pressedSince	
+223	var	agent.blockerSystem.resets	
+224	var	agent.blockerSystem.state	0=CLEAR|1=BLOCK
+225	var	agent.collected.degree	
+226	var	agent.collected.fits	
+227	var	agent.collected.maxX	
+228	var	agent.collected.mean	
+229	var	agent.collected.minX	
+230	var	agent.collected.requested	
+231	var	agent.collected.rms	
+232	var	agent.collected.scale	
+233	var	agent.collected.valid	0=false|1=true
+234	var	agent.counts[0]	
+235	var	agent.counts[1]	
+236	var	agent.counts[2]	
+237	var	agent.counts[3]	
+238	var	agent.counts[4]	
+239	var	agent.drivetrain.forwardRatio	
+240	var	agent.drivetrain.holdEnabled	0=false|1=true
+241	var	agent.drivetrain.holding	0=false|1=true
+242	var	agent.drivetrain.lastTime	
+243	var	agent.drivetrain.strafeRatio	
+244	var	agent.drivetrain.turnRatio	
+245	var	agent.engine.burstDistance	
+246	var	agent.engine.burstTarget	
+247	var	agent.engine.cacheKey	
+248	var	agent.engine.cacheSpeed	
+249	var	agent.engine.phase	0=STATION|1=VERIFY|2=DONE|3=FAILED
+250	var	agent.engine.pressStart	
+251	var	agent.engine.rejected	0=false|1=true
+252	var	agent.engine.releasedAt	
+253	var	agent.engine.station	
+254	var	agent.engine.stationBursts	
+255	var	agent.engine.stationDistance	
+256	var	agent.engine.stationIn	
+257	var	agent.engine.step	0=WAIT|1=SHOOTING|2=COUNT
+258	var	agent.engine.verifyBalls	
+259	var	agent.engine.verifyCount	
+260	var	agent.engine.verifyIn	
+261	var	agent.engine.verifySets	
+262	var	agent.engine.wasHeld	0=false|1=true
+263	var	agent.engine.wheelCount	
+264	var	agent.engine.wheelSum	
+265	var	agent.intakeSystem.isSubsystem	0=false|1=true
+266	var	agent.intakeSystem.shootOnRightTrigger	0=false|1=true
+267	var	agent.intakeSystem.state	0=INTAKE|1=SHOOT|2=REVERSE_INTAKE|3=IDLE
+268	var	agent.shooter.aimRateDegrees	
+269	var	agent.shooter.aimTrimDegrees	
+270	var	agent.shooter.autoAim	0=false|1=true
+271	var	agent.shooter.ballSpeed	
+272	var	agent.shooter.cellChosen	0=false|1=true
+273	var	agent.shooter.distanceToGoal	
+274	var	agent.shooter.flywheelTargetVelocity	
+275	var	agent.shooter.goal	0=RED|1=BLUE
+276	var	agent.shooter.manualFlywheelVelocity	
+277	var	agent.shooter.poseKnown	0=false|1=true
+278	var	agent.shooter.rawAimDegrees	
+279	var	agent.shooter.relocalizations	
+280	var	agent.shooter.relocalizeRequestedAt	
+281	var	agent.shooter.scoringSideCell	0=false|1=true
+282	var	agent.shooter.shotDistance	
+283	var	agent.shooter.shotMissInches	
+284	var	agent.shooter.shotTime	
+285	var	agent.shooter.swings	
+286	var	agent.shooter.tableOffset	
+287	var	agent.shooter.tt	
+288	var	agent.shooter.turretAimPosition	
+289	var	agent.shooter.turretAimVelocity	
+290	var	agent.shooter.turretLocked	0=false|1=true
+291	var	agent.shooter.turretRateScale	
+292	var	agent.shooter.wallShift	
+293	var	agent.shooter.wallSnapButton	0=false|1=true
+294	var	agent.alliance.alliance	0=RED|1=BLUE
+295	var	agent.blocker.feedGateOn	0=false|1=true
+296	var	agent.blocker.isSubsystem	0=false|1=true
+297	var	agent.blocker.pressedSince	
+298	var	agent.blocker.resets	
+299	var	agent.blocker.state	0=CLEAR|1=BLOCK
+300	var	agent.controller1.aHasJustBeenPressed	0=false|1=true
+301	var	agent.controller1.bHasJustBeenPressed	0=false|1=true
+302	var	agent.controller1.backHasJustBeenPressed	0=false|1=true
+303	var	agent.controller1.circleHasJustBeenPressed	0=false|1=true
+304	var	agent.controller1.crossHasJustBeenPressed	0=false|1=true
+305	var	agent.controller1.curr_a	0=false|1=true
+306	var	agent.controller1.curr_b	0=false|1=true
+307	var	agent.controller1.curr_back	0=false|1=true
+308	var	agent.controller1.curr_circle	0=false|1=true
+309	var	agent.controller1.curr_cross	0=false|1=true
+310	var	agent.controller1.curr_dpad_down	0=false|1=true
+311	var	agent.controller1.curr_dpad_left	0=false|1=true
+312	var	agent.controller1.curr_dpad_right	0=false|1=true
+313	var	agent.controller1.curr_dpad_up	0=false|1=true
+314	var	agent.controller1.curr_left_bumper	0=false|1=true
+315	var	agent.controller1.curr_left_stick_button	0=false|1=true
+316	var	agent.controller1.curr_left_trigger	0=false|1=true
+317	var	agent.controller1.curr_main_button	0=false|1=true
+318	var	agent.controller1.curr_options	0=false|1=true
+319	var	agent.controller1.curr_right_bumper	0=false|1=true
+320	var	agent.controller1.curr_right_stick_button	0=false|1=true
+321	var	agent.controller1.curr_right_trigger	0=false|1=true
+322	var	agent.controller1.curr_share	0=false|1=true
+323	var	agent.controller1.curr_square	0=false|1=true
+324	var	agent.controller1.curr_triangle	0=false|1=true
+325	var	agent.controller1.curr_x	0=false|1=true
+326	var	agent.controller1.curr_y	0=false|1=true
+327	var	agent.controller1.dpad_downHasJustBeenPressed	0=false|1=true
+328	var	agent.controller1.dpad_leftHasJustBeenPressed	0=false|1=true
+329	var	agent.controller1.dpad_rightHasJustBeenPressed	0=false|1=true
+330	var	agent.controller1.dpad_upHasJustBeenPressed	0=false|1=true
+331	var	agent.controller1.left_bumperHasJustBeenPressed	0=false|1=true
+332	var	agent.controller1.left_stick_buttonHasJustBeenPressed	0=false|1=true
+333	var	agent.controller1.left_triggerHasJustBeenPressed	0=false|1=true
+334	var	agent.controller1.main_buttonHasJustBeenPressed	0=false|1=true
+335	var	agent.controller1.optionsHasJustBeenPressed	0=false|1=true
+336	var	agent.controller1.prev_a	0=false|1=true
+337	var	agent.controller1.prev_b	0=false|1=true
+338	var	agent.controller1.prev_back	0=false|1=true
+339	var	agent.controller1.prev_circle	0=false|1=true
+340	var	agent.controller1.prev_cross	0=false|1=true
+341	var	agent.controller1.prev_dpad_down	0=false|1=true
+342	var	agent.controller1.prev_dpad_left	0=false|1=true
+343	var	agent.controller1.prev_dpad_right	0=false|1=true
+344	var	agent.controller1.prev_dpad_up	0=false|1=true
+345	var	agent.controller1.prev_left_bumper	0=false|1=true
+346	var	agent.controller1.prev_left_stick_button	0=false|1=true
+347	var	agent.controller1.prev_left_trigger	0=false|1=true
+348	var	agent.controller1.prev_main_button	0=false|1=true
+349	var	agent.controller1.prev_options	0=false|1=true
+350	var	agent.controller1.prev_right_bumper	0=false|1=true
+351	var	agent.controller1.prev_right_stick_button	0=false|1=true
+352	var	agent.controller1.prev_right_trigger	0=false|1=true
+353	var	agent.controller1.prev_share	0=false|1=true
+354	var	agent.controller1.prev_square	0=false|1=true
+355	var	agent.controller1.prev_triangle	0=false|1=true
+356	var	agent.controller1.prev_x	0=false|1=true
+357	var	agent.controller1.prev_y	0=false|1=true
+358	var	agent.controller1.right_bumperHasJustBeenPressed	0=false|1=true
+359	var	agent.controller1.right_stick_buttonHasJustBeenPressed	0=false|1=true
+360	var	agent.controller1.right_triggerHasJustBeenPressed	0=false|1=true
+361	var	agent.controller1.shareHasJustBeenPressed	0=false|1=true
+362	var	agent.controller1.squareHasJustBeenPressed	0=false|1=true
+363	var	agent.controller1.triangleHasJustBeenPressed	0=false|1=true
+364	var	agent.controller1.xHasJustBeenPressed	0=false|1=true
+365	var	agent.controller1.yHasJustBeenPressed	0=false|1=true
+366	var	agent.controller2.aHasJustBeenPressed	0=false|1=true
+367	var	agent.controller2.bHasJustBeenPressed	0=false|1=true
+368	var	agent.controller2.backHasJustBeenPressed	0=false|1=true
+369	var	agent.controller2.circleHasJustBeenPressed	0=false|1=true
+370	var	agent.controller2.crossHasJustBeenPressed	0=false|1=true
+371	var	agent.controller2.curr_a	0=false|1=true
+372	var	agent.controller2.curr_b	0=false|1=true
+373	var	agent.controller2.curr_back	0=false|1=true
+374	var	agent.controller2.curr_circle	0=false|1=true
+375	var	agent.controller2.curr_cross	0=false|1=true
+376	var	agent.controller2.curr_dpad_down	0=false|1=true
+377	var	agent.controller2.curr_dpad_left	0=false|1=true
+378	var	agent.controller2.curr_dpad_right	0=false|1=true
+379	var	agent.controller2.curr_dpad_up	0=false|1=true
+380	var	agent.controller2.curr_left_bumper	0=false|1=true
+381	var	agent.controller2.curr_left_stick_button	0=false|1=true
+382	var	agent.controller2.curr_left_trigger	0=false|1=true
+383	var	agent.controller2.curr_main_button	0=false|1=true
+384	var	agent.controller2.curr_options	0=false|1=true
+385	var	agent.controller2.curr_right_bumper	0=false|1=true
+386	var	agent.controller2.curr_right_stick_button	0=false|1=true
+387	var	agent.controller2.curr_right_trigger	0=false|1=true
+388	var	agent.controller2.curr_share	0=false|1=true
+389	var	agent.controller2.curr_square	0=false|1=true
+390	var	agent.controller2.curr_triangle	0=false|1=true
+391	var	agent.controller2.curr_x	0=false|1=true
+392	var	agent.controller2.curr_y	0=false|1=true
+393	var	agent.controller2.dpad_downHasJustBeenPressed	0=false|1=true
+394	var	agent.controller2.dpad_leftHasJustBeenPressed	0=false|1=true
+395	var	agent.controller2.dpad_rightHasJustBeenPressed	0=false|1=true
+396	var	agent.controller2.dpad_upHasJustBeenPressed	0=false|1=true
+397	var	agent.controller2.left_bumperHasJustBeenPressed	0=false|1=true
+398	var	agent.controller2.left_stick_buttonHasJustBeenPressed	0=false|1=true
+399	var	agent.controller2.left_triggerHasJustBeenPressed	0=false|1=true
+400	var	agent.controller2.main_buttonHasJustBeenPressed	0=false|1=true
+401	var	agent.controller2.optionsHasJustBeenPressed	0=false|1=true
+402	var	agent.controller2.prev_a	0=false|1=true
+403	var	agent.controller2.prev_b	0=false|1=true
+404	var	agent.controller2.prev_back	0=false|1=true
+405	var	agent.controller2.prev_circle	0=false|1=true
+406	var	agent.controller2.prev_cross	0=false|1=true
+407	var	agent.controller2.prev_dpad_down	0=false|1=true
+408	var	agent.controller2.prev_dpad_left	0=false|1=true
+409	var	agent.controller2.prev_dpad_right	0=false|1=true
+410	var	agent.controller2.prev_dpad_up	0=false|1=true
+411	var	agent.controller2.prev_left_bumper	0=false|1=true
+412	var	agent.controller2.prev_left_stick_button	0=false|1=true
+413	var	agent.controller2.prev_left_trigger	0=false|1=true
+414	var	agent.controller2.prev_main_button	0=false|1=true
+415	var	agent.controller2.prev_options	0=false|1=true
+416	var	agent.controller2.prev_right_bumper	0=false|1=true
+417	var	agent.controller2.prev_right_stick_button	0=false|1=true
+418	var	agent.controller2.prev_right_trigger	0=false|1=true
+419	var	agent.controller2.prev_share	0=false|1=true
+420	var	agent.controller2.prev_square	0=false|1=true
+421	var	agent.controller2.prev_triangle	0=false|1=true
+422	var	agent.controller2.prev_x	0=false|1=true
+423	var	agent.controller2.prev_y	0=false|1=true
+424	var	agent.controller2.right_bumperHasJustBeenPressed	0=false|1=true
+425	var	agent.controller2.right_stick_buttonHasJustBeenPressed	0=false|1=true
+426	var	agent.controller2.right_triggerHasJustBeenPressed	0=false|1=true
+427	var	agent.controller2.shareHasJustBeenPressed	0=false|1=true
+428	var	agent.controller2.squareHasJustBeenPressed	0=false|1=true
+429	var	agent.controller2.triangleHasJustBeenPressed	0=false|1=true
+430	var	agent.controller2.xHasJustBeenPressed	0=false|1=true
+431	var	agent.controller2.yHasJustBeenPressed	0=false|1=true
+432	var	agent.dropdown.resets	
+433	var	agent.dropdown.state	0=DOWN|1=UP
+434	var	agent.fiArm.isSubsystem	0=false|1=true
+435	var	agent.fiArm.resets	
+436	var	agent.fiArm.state	0=DEPLOY|1=SHOOT|2=RETRACT
+437	var	agent.flywheel.aim	
+438	var	agent.flywheel.backwardSince	
+439	var	agent.flywheel.ballIntervalSeconds	
+440	var	agent.flywheel.boost	
+441	var	agent.flywheel.braking	0=false|1=true
+442	var	agent.flywheel.burstContacts	
+443	var	agent.flywheel.burstFeedLead	
+444	var	agent.flywheel.burstFeedShare	
+445	var	agent.flywheel.burstLiftShare	
+446	var	agent.flywheel.cleanStart	0=false|1=true
+447	var	agent.flywheel.countTime	
+448	var	agent.flywheel.currentTime	
+449	var	agent.flywheel.currentVelocity	
+450	var	agent.flywheel.d	
+451	var	agent.flywheel.dt	
+452	var	agent.flywheel.error	
+453	var	agent.flywheel.everTurned	0=false|1=true
+454	var	agent.flywheel.expectedContact	
+455	var	agent.flywheel.feedBoostVolts	
+456	var	agent.flywheel.feedEnd	
+457	var	agent.flywheel.feedStart	
+458	var	agent.flywheel.feeding	0=false|1=true
+459	var	agent.flywheel.filteredVelocity	
+460	var	agent.flywheel.firstContactSeconds	
+461	var	agent.flywheel.firstCount	
+462	var	agent.flywheel.firstRawVelocity	
+463	var	agent.flywheel.firstStartCount	
+464	var	agent.flywheel.firstTick	0=false|1=true
+465	var	agent.flywheel.i	
+466	var	agent.flywheel.isPIDEnabled	0=false|1=true
+467	var	agent.flywheel.kISmash	
+468	var	agent.flywheel.kd	
+469	var	agent.flywheel.ki	
+470	var	agent.flywheel.kickUntil	
+471	var	agent.flywheel.kp	
+472	var	agent.flywheel.ks	
+473	var	agent.flywheel.kv	
+474	var	agent.flywheel.lastContact	
+475	var	agent.flywheel.lastContactAccel	
+476	var	agent.flywheel.lastContactError	
+477	var	agent.flywheel.lastContactSpeed	
+478	var	agent.flywheel.lastContactTime	
+479	var	agent.flywheel.lastContactWheelSpeed	
+480	var	agent.flywheel.lastCurrentVelocity	
+481	var	agent.flywheel.lastSentVolts	
+482	var	agent.flywheel.load	
+483	var	agent.flywheel.maxD	
+484	var	agent.flywheel.maxI	
+485	var	agent.flywheel.maxP	
+486	var	agent.flywheel.minD	
+487	var	agent.flywheel.minI	
+488	var	agent.flywheel.minP	
+489	var	agent.flywheel.observerContacts	
+490	var	agent.flywheel.overspeed	0=false|1=true
+491	var	agent.flywheel.p	
+492	var	agent.flywheel.position	
+493	var	agent.flywheel.power	
+494	var	agent.flywheel.preKickHold	
+495	var	agent.flywheel.preKickLead	
+496	var	agent.flywheel.preKickVolts	
+497	var	agent.flywheel.prevError	
+498	var	agent.flywheel.prevTime	
+499	var	agent.flywheel.rawVelocity	
+500	var	agent.flywheel.s	
+501	var	agent.flywheel.secondCount	
+502	var	agent.flywheel.secondRawVelocity	
+503	var	agent.flywheel.secondStartCount	
+504	var	agent.flywheel.shotDetectDrop	
+505	var	agent.flywheel.shotKickTime	
+506	var	agent.flywheel.shotKickVolts	
+507	var	agent.flywheel.shotsSeen	
+508	var	agent.flywheel.shutAt	
+509	var	agent.flywheel.startTime	
+510	var	agent.flywheel.targetVelocity	
+511	var	agent.flywheel.useCounts	0=false|1=true
+512	var	agent.flywheel.useObserver	0=false|1=true
+513	var	agent.flywheel.v	
+514	var	agent.flywheel.velocityEstimate	
+515	var	agent.flywheel.wasFeedingTick	0=false|1=true
+516	var	agent.flywheel.windowAbove	
+517	var	agent.flywheel.windowBelow	
+518	var	agent.follower.mode	0=FOLLOW|1=HOLD|2=MANUAL|3=IDLE
+519	var	agent.follower.previousNanoTime	
+520	var	agent.follower.useHoldScaling	0=false|1=true
+521	var	agent.intake.closedLoop	0=false|1=true
+522	var	agent.intake.d	
+523	var	agent.intake.error	
+524	var	agent.intake.ff	
+525	var	agent.intake.kd	
+526	var	agent.intake.kff	
+527	var	agent.intake.kp	
+528	var	agent.intake.lastTime	
+529	var	agent.intake.p	
+530	var	agent.intake.power	
+531	var	agent.intake.prevError	
+532	var	agent.intake.target	
+533	var	agent.intake.velocity	
+534	var	agent.left_back.commandedPower	
+535	var	agent.left_back.commandedPowerNs	
+536	var	agent.left_back.hasTargetPosition	0=false|1=true
+537	var	agent.left_back.lastDirection	0=FORWARD|1=REVERSE
+538	var	agent.left_back.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+539	var	agent.left_back.lastPower	
+540	var	agent.left_back.lastTargetPosition	
+541	var	agent.left_back.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+542	var	agent.left_back.observedCurrentAmps	
+543	var	agent.left_back.observedCurrentNs	
+544	var	agent.left_back.observedVelocity	
+545	var	agent.left_back.observedVelocityNs	
+546	var	agent.left_back.windingResistanceOhms	
+547	var	agent.left_front.commandedPower	
+548	var	agent.left_front.commandedPowerNs	
+549	var	agent.left_front.hasTargetPosition	0=false|1=true
+550	var	agent.left_front.lastDirection	0=FORWARD|1=REVERSE
+551	var	agent.left_front.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+552	var	agent.left_front.lastPower	
+553	var	agent.left_front.lastTargetPosition	
+554	var	agent.left_front.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+555	var	agent.left_front.observedCurrentAmps	
+556	var	agent.left_front.observedCurrentNs	
+557	var	agent.left_front.observedVelocity	
+558	var	agent.left_front.observedVelocityNs	
+559	var	agent.left_front.windingResistanceOhms	
+560	var	agent.recorder.dropped	
+561	var	agent.recorder.rows	
+562	var	agent.recorder.running	0=false|1=true
+563	var	agent.recorder.startNs	
+564	var	agent.recorder.started	0=false|1=true
+565	var	agent.right_back.commandedPower	
+566	var	agent.right_back.commandedPowerNs	
+567	var	agent.right_back.hasTargetPosition	0=false|1=true
+568	var	agent.right_back.lastDirection	0=FORWARD|1=REVERSE
+569	var	agent.right_back.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+570	var	agent.right_back.lastPower	
+571	var	agent.right_back.lastTargetPosition	
+572	var	agent.right_back.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+573	var	agent.right_back.observedCurrentAmps	
+574	var	agent.right_back.observedCurrentNs	
+575	var	agent.right_back.observedVelocity	
+576	var	agent.right_back.observedVelocityNs	
+577	var	agent.right_back.windingResistanceOhms	
+578	var	agent.right_front.commandedPower	
+579	var	agent.right_front.commandedPowerNs	
+580	var	agent.right_front.hasTargetPosition	0=false|1=true
+581	var	agent.right_front.lastDirection	0=FORWARD|1=REVERSE
+582	var	agent.right_front.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+583	var	agent.right_front.lastPower	
+584	var	agent.right_front.lastTargetPosition	
+585	var	agent.right_front.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+586	var	agent.right_front.observedCurrentAmps	
+587	var	agent.right_front.observedCurrentNs	
+588	var	agent.right_front.observedVelocity	
+589	var	agent.right_front.observedVelocityNs	
+590	var	agent.right_front.windingResistanceOhms	
+591	var	agent.tickRate.average	
+592	var	agent.tickRate.last	
+593	var	agent.tickRate.timePerTick	
+594	var	agent.tickRate.windowStart	
+595	var	agent.tickRate.worst	
+596	var	agent.turret.absoluteHomeDegrees	
+597	var	agent.turret.aimBlocked	0=false|1=true
+598	var	agent.turret.aimInsideSince	
+599	var	agent.turret.aimReady	0=false|1=true
+600	var	agent.turret.currTime	
+601	var	agent.turret.currentPosition	
+602	var	agent.turret.d	
+603	var	agent.turret.dt	
+604	var	agent.turret.error	
+605	var	agent.turret.f	
+606	var	agent.turret.hubResets	
+607	var	agent.turret.i	
+608	var	agent.turret.initialError	
+609	var	agent.turret.lastCurrentPosition	
+610	var	agent.turret.lastRaw	
+611	var	agent.turret.lastTargetPosition	
+612	var	agent.turret.leftPower	
+613	var	agent.turret.offsetBeforeReset	
+614	var	agent.turret.p	
+615	var	agent.turret.power	
+616	var	agent.turret.prevTime	
+617	var	agent.turret.rateLeadOff	0=false|1=true
+618	var	agent.turret.rawBeforeReset	
+619	var	agent.turret.rawVelocity	
+620	var	agent.turret.resetAt	
+621	var	agent.turret.rightPower	
+622	var	agent.turret.smoothPosition	
+623	var	agent.turret.targetPosition	
+624	var	agent.turret.targetVelocity	
+625	var	agent.turret.v	
+626	var	agent.turret.velocity	
+627	var	agent.turret.voltageCompensationEnabled	0=false|1=true
+628	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.iSwitch	
+629	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kISmash	
+630	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kISwitchTargetVelocity	
+631	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kd	
+632	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kiClose	
+633	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kiFar	
+634	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kpClose	
+635	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kpFar	
+636	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.ks	
+637	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.ksSignWidth	
+638	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.kv	
+639	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.maxD	
+640	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.maxI	
+641	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.maxP	
+642	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.minD	
+643	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.minI	
+644	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.minP	
+645	var	FlywheelConstants.FLYWHEEL_PIDVS_COEFFICIENTS.pSwitch	
+646	var	IntakeConstants.INTAKE_PDF_COEFFICIENTS[0]	
+647	var	IntakeConstants.INTAKE_PDF_COEFFICIENTS[1]	
+648	var	IntakeConstants.INTAKE_PDF_COEFFICIENTS[2]	
+649	var	agent.blockerSystem.feedGate.arrival	
+650	var	agent.blockerSystem.feedGate.arrived	0=false|1=true
+651	var	agent.blockerSystem.feedGate.closedAt	
+652	var	agent.blockerSystem.feedGate.commit	
+653	var	agent.blockerSystem.feedGate.committed	
+654	var	agent.blockerSystem.feedGate.contacts	
+655	var	agent.blockerSystem.feedGate.contactsAtOpen	
+656	var	agent.blockerSystem.feedGate.early	
+657	var	agent.blockerSystem.feedGate.emptyCheckAt	
+658	var	agent.blockerSystem.feedGate.emptyExtra	
+659	var	agent.blockerSystem.feedGate.emptyExtraMax	
+660	var	agent.blockerSystem.feedGate.enterMargin	
+661	var	agent.blockerSystem.feedGate.extra	
+662	var	agent.blockerSystem.feedGate.firstGuard	
+663	var	agent.blockerSystem.feedGate.forced	
+664	var	agent.blockerSystem.feedGate.forcedUntil	
+665	var	agent.blockerSystem.feedGate.heldSeconds	
+666	var	agent.blockerSystem.feedGate.heldSince	
+667	var	agent.blockerSystem.feedGate.holds	
+668	var	agent.blockerSystem.feedGate.judgedIn	
+669	var	agent.blockerSystem.feedGate.last	
+670	var	agent.blockerSystem.feedGate.maxHold	
+671	var	agent.blockerSystem.feedGate.minClosed	
+672	var	agent.blockerSystem.feedGate.open	0=false|1=true
+673	var	agent.blockerSystem.feedGate.openedAt	
+674	var	agent.blockerSystem.feedGate.pendingCount	
+675	var	agent.blockerSystem.feedGate.pendingKeep	
+676	var	agent.blockerSystem.feedGate.predictedError	
+677	var	agent.blockerSystem.feedGate.pressFed	0=false|1=true
+678	var	agent.blockerSystem.feedGate.pressStart	
+679	var	agent.blockerSystem.feedGate.reopenContact	
+680	var	agent.blockerSystem.feedGate.reopenWithin	
+681	var	agent.blockerSystem.feedGate.starveSeconds	
+682	var	agent.blockerSystem.feedGate.starved	
+683	var	agent.blockerSystem.feedGate.stayMargin	
+684	var	agent.blockerSystem.feedGate.unseenMargin	
+685	var	agent.blockerSystem.feedGate.wasWanted	0=false|1=true
+686	var	agent.blockerSystem.shotGate.dwell	
+687	var	agent.blockerSystem.shotGate.enterBandAbove	
+688	var	agent.blockerSystem.shotGate.enterBandBelow	
+689	var	agent.blockerSystem.shotGate.holdBandAbove	
+690	var	agent.blockerSystem.shotGate.holdBandBelow	
+691	var	agent.blockerSystem.shotGate.inBandSince	
+692	var	agent.blockerSystem.shotGate.minOpen	
+693	var	agent.blockerSystem.shotGate.openedAt	
+694	var	agent.blockerSystem.shotGate.pulse	
+695	var	agent.blockerSystem.shotGate.ready	0=false|1=true
+696	var	agent.blockerSystem.shotGate.wasFiring	0=false|1=true
+697	var	agent.collected.coeffs[0]	
+698	var	agent.collected.coeffs[1]	
+699	var	agent.collected.coeffs[2]	
+700	var	agent.collected.coeffs[3]	
+701	var	agent.drivetrain.command[0]	
+702	var	agent.drivetrain.command[1]	
+703	var	agent.drivetrain.command[2]	
+704	var	agent.drivetrain.controller.accelFraction	
+705	var	agent.drivetrain.controller.commandDelay	
+706	var	agent.drivetrain.controller.damping	
+707	var	agent.drivetrain.controller.integralRatio	
+708	var	agent.drivetrain.controller.jumpInches	
+709	var	agent.drivetrain.controller.jumpRadians	
+710	var	agent.drivetrain.controller.lastH	
+711	var	agent.drivetrain.controller.lastX	
+712	var	agent.drivetrain.controller.lastY	
+713	var	agent.drivetrain.controller.maxCorrection	
+714	var	agent.drivetrain.controller.nominalVolts	
+715	var	agent.drivetrain.controller.pushFilter	
+716	var	agent.drivetrain.controller.refH	
+717	var	agent.drivetrain.controller.refX	
+718	var	agent.drivetrain.controller.refY	
+719	var	agent.drivetrain.controller.sentAt	
+720	var	agent.drivetrain.controller.started	0=false|1=true
+721	var	agent.drivetrain.controller.unwind	
+722	var	agent.drivetrain.voltage.filterTau	
+723	var	agent.drivetrain.voltage.filtered	
+724	var	agent.drivetrain.voltage.lastSampleTime	
+725	var	agent.drivetrain.voltage.lastValidSampleTime	
+726	var	agent.drivetrain.voltage.nominalVolts	
+727	var	agent.drivetrain.voltage.rejectedSamples	
+728	var	agent.drivetrain.voltage.samplePeriod	
+729	var	agent.drivetrain.wheels[0]	
+730	var	agent.drivetrain.wheels[1]	
+731	var	agent.drivetrain.wheels[2]	
+732	var	agent.drivetrain.wheels[3]	
+733	var	agent.engine.allDistances[0]	
+734	var	agent.engine.allDistances[1]	
+735	var	agent.engine.allDistances[2]	
+736	var	agent.engine.allDistances[3]	
+737	var	agent.engine.allDistances[4]	
+738	var	agent.engine.allDistances[5]	
+739	var	agent.engine.allDistances[6]	
+740	var	agent.engine.allDistances[7]	
+741	var	agent.engine.allDistances[8]	
+742	var	agent.engine.allDistances[9]	
+743	var	agent.engine.allDistances[10]	
+744	var	agent.engine.allDistances[11]	
+745	var	agent.engine.allDistances[12]	
+746	var	agent.engine.allDistances[13]	
+747	var	agent.engine.fit.balls	
+748	var	agent.engine.fit.cadAngle	
+749	var	agent.engine.fit.cadAngleSd	
+750	var	agent.engine.match.degree	
+751	var	agent.engine.match.fits	
+752	var	agent.engine.match.maxX	
+753	var	agent.engine.match.mean	
+754	var	agent.engine.match.minX	
+755	var	agent.engine.match.requested	
+756	var	agent.engine.match.rms	
+757	var	agent.engine.match.scale	
+758	var	agent.engine.match.valid	0=false|1=true
+759	var	agent.intakeSystem.intake.isSubsystem	0=false|1=true
+760	var	agent.intakeSystem.intake.shootOnRightTrigger	0=false|1=true
+761	var	agent.intakeSystem.intake.state	0=INTAKE|1=SHOOT|2=REVERSE_INTAKE|3=IDLE
+762	var	agent.shooter.cell.aimSpeed	
+763	var	agent.shooter.cell.approachDegrees	
+764	var	agent.shooter.cell.by	
+765	var	agent.shooter.cell.bz	
+766	var	agent.shooter.cell.entryDegrees	
+767	var	agent.shooter.cell.fast	
+768	var	agent.shooter.cell.gx	
+769	var	agent.shooter.cell.hy	
+770	var	agent.shooter.cell.hz	
+771	var	agent.shooter.cell.lastAngle	
+772	var	agent.shooter.cell.lastBuild	
+773	var	agent.shooter.cell.lastExit	
+774	var	agent.shooter.cell.lastGoalX	
+775	var	agent.shooter.cell.lastGoalY	
+776	var	agent.shooter.cell.lastResult	0=false|1=true
+777	var	agent.shooter.cell.lastSide	0=false|1=true
+778	var	agent.shooter.cell.lastSolve	
+779	var	agent.shooter.cell.lastTx	
+780	var	agent.shooter.cell.lastTy	
+781	var	agent.shooter.cell.ny	
+782	var	agent.shooter.cell.nz	
+783	var	agent.shooter.cell.psi	
+784	var	agent.shooter.cell.slow	
+785	var	agent.shooter.cell.steepRise	0=false|1=true
+786	var	agent.shooter.cell.tx	
+787	var	agent.shooter.cell.ty	
+788	var	agent.shooter.shot.aimX	
+789	var	agent.shooter.shot.aimY	
+790	var	agent.shooter.shot.converged	0=false|1=true
+791	var	agent.shooter.shot.heading	
+792	var	agent.shooter.shot.iterations	
+793	var	agent.shooter.shot.launchSpeed	
+794	var	agent.shooter.shot.mayRise	0=false|1=true
+795	var	agent.shooter.shot.range	
+796	var	agent.shooter.shot.rising	0=false|1=true
+797	var	agent.shooter.shot.solvedHeading	
+798	var	agent.shooter.shot.solvedSpeed	
+799	var	agent.shooter.shot.time	
+800	var	agent.shooter.shot.ux	
+801	var	agent.shooter.shot.uy	
+802	var	agent.shooter.shot.warm	0=false|1=true
+803	var	agent.shooter.spin.count	
+804	var	agent.shooter.spin.futureOmega	
+805	var	agent.shooter.spin.head	
+806	var	agent.shooter.spin.headingChange	
+807	var	agent.shooter.turretRoute.lastAim	
+808	var	agent.shooter.turretRoute.lastSwing	
+809	var	agent.shooter.turretRoute.outsideSince	
+810	var	agent.shooter.turretRoute.slowSince	
+811	var	agent.shooter.turretRoute.swung	0=false|1=true
+812	var	agent.shooter.turretRoute.unwrapped	
+813	var	agent.shooter.walls.back	
+814	var	agent.shooter.walls.front	
+815	var	agent.shooter.walls.heading	
+816	var	agent.shooter.walls.high	
+817	var	agent.shooter.walls.low	
+818	var	agent.shooter.walls.side	
+819	var	agent.shooter.walls.x	
+820	var	agent.shooter.walls.y	
+821	var	agent.blocker.blocker.lastDirection	0=FORWARD|1=REVERSE
+822	var	agent.blocker.blocker.lastPosition	
+823	var	agent.blocker.blocker.lastPulseWidth	
+824	var	agent.blocker.feedGate.arrival	
+825	var	agent.blocker.feedGate.arrived	0=false|1=true
+826	var	agent.blocker.feedGate.closedAt	
+827	var	agent.blocker.feedGate.commit	
+828	var	agent.blocker.feedGate.committed	
+829	var	agent.blocker.feedGate.contacts	
+830	var	agent.blocker.feedGate.contactsAtOpen	
+831	var	agent.blocker.feedGate.early	
+832	var	agent.blocker.feedGate.emptyCheckAt	
+833	var	agent.blocker.feedGate.emptyExtra	
+834	var	agent.blocker.feedGate.emptyExtraMax	
+835	var	agent.blocker.feedGate.enterMargin	
+836	var	agent.blocker.feedGate.extra	
+837	var	agent.blocker.feedGate.firstGuard	
+838	var	agent.blocker.feedGate.forced	
+839	var	agent.blocker.feedGate.forcedUntil	
+840	var	agent.blocker.feedGate.heldSeconds	
+841	var	agent.blocker.feedGate.heldSince	
+842	var	agent.blocker.feedGate.holds	
+843	var	agent.blocker.feedGate.judgedIn	
+844	var	agent.blocker.feedGate.last	
+845	var	agent.blocker.feedGate.maxHold	
+846	var	agent.blocker.feedGate.minClosed	
+847	var	agent.blocker.feedGate.open	0=false|1=true
+848	var	agent.blocker.feedGate.openedAt	
+849	var	agent.blocker.feedGate.pendingCount	
+850	var	agent.blocker.feedGate.pendingKeep	
+851	var	agent.blocker.feedGate.predictedError	
+852	var	agent.blocker.feedGate.pressFed	0=false|1=true
+853	var	agent.blocker.feedGate.pressStart	
+854	var	agent.blocker.feedGate.reopenContact	
+855	var	agent.blocker.feedGate.reopenWithin	
+856	var	agent.blocker.feedGate.starveSeconds	
+857	var	agent.blocker.feedGate.starved	
+858	var	agent.blocker.feedGate.stayMargin	
+859	var	agent.blocker.feedGate.unseenMargin	
+860	var	agent.blocker.feedGate.wasWanted	0=false|1=true
+861	var	agent.fiArm.servo.lastDirection	0=FORWARD|1=REVERSE
+862	var	agent.fiArm.servo.lastPosition	
+863	var	agent.fiArm.servo.lastPulseWidth	
+864	var	agent.flywheel.actuator.power	
+865	var	agent.flywheel.encoder.countsPerUnit	
+866	var	agent.flywheel.encoder.direction	0=FORWARD|1=REVERSE
+867	var	agent.flywheel.encoder.filterBandwidth	
+868	var	agent.flywheel.encoder.filterStarted	0=false|1=true
+869	var	agent.flywheel.encoder.filteredAcceleration	
+870	var	agent.flywheel.encoder.filteredVelocity	
+871	var	agent.flywheel.encoder.lastFilterTime	
+872	var	agent.flywheel.encoder.lastRawChangeTime	
+873	var	agent.flywheel.encoder.noiseVariance	
+874	var	agent.flywheel.encoder.offset	
+875	var	agent.flywheel.encoder.raw1	
+876	var	agent.flywheel.encoder.raw2	
+877	var	agent.flywheel.encoder.samplePeriod	
+878	var	agent.flywheel.encoder.scoreMemory	
+879	var	agent.flywheel.encoder.secondDifferenceCount	
+880	var	agent.flywheel.encoder.secondDifferenceIndex	
+881	var	agent.flywheel.encoder.smallestStep	
+882	var	agent.flywheel.encoder.staleTime	
+883	var	agent.flywheel.encoder2.countsPerUnit	
+884	var	agent.flywheel.encoder2.direction	0=FORWARD|1=REVERSE
+885	var	agent.flywheel.encoder2.filterBandwidth	
+886	var	agent.flywheel.encoder2.filterStarted	0=false|1=true
+887	var	agent.flywheel.encoder2.filteredAcceleration	
+888	var	agent.flywheel.encoder2.filteredVelocity	
+889	var	agent.flywheel.encoder2.lastFilterTime	
+890	var	agent.flywheel.encoder2.lastRawChangeTime	
+891	var	agent.flywheel.encoder2.noiseVariance	
+892	var	agent.flywheel.encoder2.offset	
+893	var	agent.flywheel.encoder2.raw1	
+894	var	agent.flywheel.encoder2.raw2	
+895	var	agent.flywheel.encoder2.samplePeriod	
+896	var	agent.flywheel.encoder2.scoreMemory	
+897	var	agent.flywheel.encoder2.secondDifferenceCount	
+898	var	agent.flywheel.encoder2.secondDifferenceIndex	
+899	var	agent.flywheel.encoder2.smallestStep	
+900	var	agent.flywheel.encoder2.staleTime	
+901	var	agent.flywheel.encoderCheck.backSeconds	
+902	var	agent.flywheel.encoderCheck.backShare	
+903	var	agent.flywheel.encoderCheck.backSince	
+904	var	agent.flywheel.encoderCheck.dead	0=false|1=true
+905	var	agent.flywheel.encoderCheck.deaths	
+906	var	agent.flywheel.encoderCheck.last	
+907	var	agent.flywheel.encoderCheck.lastTime	
+908	var	agent.flywheel.encoderCheck.maxDrop	
+909	var	agent.flywheel.encoderCheck.pushedPower	
+910	var	agent.flywheel.encoderCheck.pushedSeconds	
+911	var	agent.flywheel.encoderCheck.pushedSince	
+912	var	agent.flywheel.encoderCheck.stillReading	
+913	var	agent.flywheel.errorSum.hasLastY	0=false|1=true
+914	var	agent.flywheel.errorSum.lastY	
+915	var	agent.flywheel.errorSum.sum	
+916	var	agent.flywheel.observer.accelNoise	
+917	var	agent.flywheel.observer.accelShare	
+918	var	agent.flywheel.observer.ballDrop	
+919	var	agent.flywheel.observer.bias	
+920	var	agent.flywheel.observer.biasNoise	
+921	var	agent.flywheel.observer.contactAccel	
+922	var	agent.flywheel.observer.contactDrop	
+923	var	agent.flywheel.observer.contactEarly	
+924	var	agent.flywheel.observer.contactSeconds	
+925	var	agent.flywheel.observer.contactSpeed	
+926	var	agent.flywheel.observer.contactTime	
+927	var	agent.flywheel.observer.contactWheelSpeed	
+928	var	agent.flywheel.observer.contactWindow	
+929	var	agent.flywheel.observer.contacts	
+930	var	agent.flywheel.observer.count	
+931	var	agent.flywheel.observer.countTime	
+932	var	agent.flywheel.observer.divergedSince	
+933	var	agent.flywheel.observer.drag	
+934	var	agent.flywheel.observer.dropSoFar	
+935	var	agent.flywheel.observer.dropSpread	
+936	var	agent.flywheel.observer.feedAccelNoise	
+937	var	agent.flywheel.observer.feedAccelShare	
+938	var	agent.flywheel.observer.feedLoadShare	
+939	var	agent.flywheel.observer.gain	
+940	var	agent.flywheel.observer.innovation	
+941	var	agent.flywheel.observer.lag	
+942	var	agent.flywheel.observer.lastFirst	
+943	var	agent.flywheel.observer.lastMiss	
+944	var	agent.flywheel.observer.lastPast	
+945	var	agent.flywheel.observer.lastSecond	
+946	var	agent.flywheel.observer.lastTime	
+947	var	agent.flywheel.observer.learning	0=false|1=true
+948	var	agent.flywheel.observer.load	
+949	var	agent.flywheel.observer.loadGain	
+950	var	agent.flywheel.observer.loadNoise	
+951	var	agent.flywheel.observer.loadPower	
+952	var	agent.flywheel.observer.maxLoad	
+953	var	agent.flywheel.observer.movedAt	
+954	var	agent.flywheel.observer.newest	
+955	var	agent.flywheel.observer.oldPower	
+956	var	agent.flywheel.observer.oldVolts	
+957	var	agent.flywheel.observer.pll	
+958	var	agent.flywheel.observer.position	
+959	var	agent.flywheel.observer.power	
+960	var	agent.flywheel.observer.predictScale	
+961	var	agent.flywheel.observer.push	
+962	var	agent.flywheel.observer.pwl	
+963	var	agent.flywheel.observer.pww	
+964	var	agent.flywheel.observer.pxl	
+965	var	agent.flywheel.observer.pxw	
+966	var	agent.flywheel.observer.pxx	
+967	var	agent.flywheel.observer.reseedError	
+968	var	agent.flywheel.observer.reseedTime	
+969	var	agent.flywheel.observer.reseeds	
+970	var	agent.flywheel.observer.sameBall	
+971	var	agent.flywheel.observer.sendDelay	
+972	var	agent.flywheel.observer.sentAt	
+973	var	agent.flywheel.observer.surprised	
+974	var	agent.flywheel.observer.timeNoise	
+975	var	agent.flywheel.observer.updateTime	
+976	var	agent.flywheel.observer.velocity	
+977	var	agent.flywheel.observer.volts	
+978	var	agent.flywheel.observer.wasPushing	0=false|1=true
+979	var	agent.flywheel.observer.wheel	
+980	var	agent.flywheel.speedReader.aloneFor	
+981	var	agent.flywheel.speedReader.backFor	
+982	var	agent.flywheel.speedReader.firstDead	0=false|1=true
+983	var	agent.flywheel.speedReader.firstStillFor	
+984	var	agent.flywheel.speedReader.lastTime	
+985	var	agent.flywheel.speedReader.presentFor	
+986	var	agent.flywheel.speedReader.secondDead	0=false|1=true
+987	var	agent.flywheel.speedReader.secondPresent	0=false|1=true
+988	var	agent.flywheel.speedReader.secondSilent	0=false|1=true
+989	var	agent.flywheel.speedReader.secondStillFor	
+990	var	agent.flywheel.speedReader.silentFor	
+991	var	agent.flywheel.speedReader.usingBoth	0=false|1=true
+992	var	agent.flywheel.voltageCompensator.filterTau	
+993	var	agent.flywheel.voltageCompensator.filtered	
+994	var	agent.flywheel.voltageCompensator.lastSampleTime	
+995	var	agent.flywheel.voltageCompensator.lastValidSampleTime	
+996	var	agent.flywheel.voltageCompensator.nominalVolts	
+997	var	agent.flywheel.voltageCompensator.rejectedSamples	
+998	var	agent.flywheel.voltageCompensator.samplePeriod	
+999	var	agent.follower.algorithm.busy	0=false|1=true
+1000	var	agent.follower.algorithm.closestT	
+1001	var	agent.follower.algorithm.coastClosestT	
+1002	var	agent.follower.algorithm.curvature	
+1003	var	agent.follower.algorithm.curveCompletion	
+1004	var	agent.follower.algorithm.headingError	
+1005	var	agent.follower.algorithm.isBraking	0=false|1=true
+1006	var	agent.follower.algorithm.projectedClosestT	
+1007	var	agent.follower.algorithm.remainingDistance	
+1008	var	agent.follower.algorithm.resetTimer	0=false|1=true
+1009	var	agent.follower.algorithm.tangentialSpeed	
+1010	var	agent.follower.algorithm.targetVelocity	
+1011	var	agent.follower.algorithm.translationalError	
+1012	var	agent.follower.drivetrain.powerScale	
+1013	var	agent.follower.holdEnd.hasValue	0=false|1=true
+1014	var	agent.follower.localizer.glitches	
+1015	var	agent.follower.localizer.lastResend	
+1016	var	agent.follower.localizer.rebases	
+1017	var	agent.follower.localizer.resends	
+1018	var	agent.intake.encoderCheck.dead	0=false|1=true
+1019	var	agent.intake.encoderCheck.minPower	
+1020	var	agent.intake.encoderCheck.seconds	
+1021	var	agent.intake.encoderCheck.since	
+1022	var	agent.intake.left.lastTolerance	
+1023	var	agent.intake.left.lastVelocity	
+1024	var	agent.intake.left.lastVelocityUnit	0=DEGREES|1=RADIANS
+1025	var	agent.intake.left.commandedPower	
+1026	var	agent.intake.left.commandedPowerNs	
+1027	var	agent.intake.left.hasTargetPosition	0=false|1=true
+1028	var	agent.intake.left.lastDirection	0=FORWARD|1=REVERSE
+1029	var	agent.intake.left.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+1030	var	agent.intake.left.lastPower	
+1031	var	agent.intake.left.lastTargetPosition	
+1032	var	agent.intake.left.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+1033	var	agent.intake.left.observedCurrentAmps	
+1034	var	agent.intake.left.observedCurrentNs	
+1035	var	agent.intake.left.observedVelocity	
+1036	var	agent.intake.left.observedVelocityNs	
+1037	var	agent.intake.left.windingResistanceOhms	
+1038	var	agent.intake.right.lastTolerance	
+1039	var	agent.intake.right.lastVelocity	
+1040	var	agent.intake.right.lastVelocityUnit	0=DEGREES|1=RADIANS
+1041	var	agent.intake.right.commandedPower	
+1042	var	agent.intake.right.commandedPowerNs	
+1043	var	agent.intake.right.hasTargetPosition	0=false|1=true
+1044	var	agent.intake.right.lastDirection	0=FORWARD|1=REVERSE
+1045	var	agent.intake.right.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+1046	var	agent.intake.right.lastPower	
+1047	var	agent.intake.right.lastTargetPosition	
+1048	var	agent.intake.right.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+1049	var	agent.intake.right.observedCurrentAmps	
+1050	var	agent.intake.right.observedCurrentNs	
+1051	var	agent.intake.right.observedVelocity	
+1052	var	agent.intake.right.observedVelocityNs	
+1053	var	agent.intake.right.windingResistanceOhms	
+1054	var	agent.turret.controller.clock	
+1055	var	agent.turret.controller.d	
+1056	var	agent.turret.controller.dMax	
+1057	var	agent.turret.controller.dMin	
+1058	var	agent.turret.controller.dSwitch	
+1059	var	agent.turret.controller.endDecel	
+1060	var	agent.turret.controller.endLag	
+1061	var	agent.turret.controller.f	
+1062	var	agent.turret.controller.feedLead	
+1063	var	agent.turret.controller.feedLeadFilter	
+1064	var	agent.turret.controller.feedLeadMinRate	
+1065	var	agent.turret.controller.filteredDerivative	
+1066	var	agent.turret.controller.first	0=false|1=true
+1067	var	agent.turret.controller.frictionDeadband	
+1068	var	agent.turret.controller.frictionFromVelocity	0=false|1=true
+1069	var	agent.turret.controller.frictionRamp	
+1070	var	agent.turret.controller.frictionRelease	
+1071	var	agent.turret.controller.frictionTrim	
+1072	var	agent.turret.controller.frictionTrimMax	
+1073	var	agent.turret.controller.frictionTrimStep	
+1074	var	agent.turret.controller.gain	
+1075	var	agent.turret.controller.held	0=false|1=true
+1076	var	agent.turret.controller.holdDecay	
+1077	var	agent.turret.controller.i	
+1078	var	agent.turret.controller.iCloseZone	
+1079	var	agent.turret.controller.iZone	
+1080	var	agent.turret.controller.integral	
+1081	var	agent.turret.controller.kCoulomb	
+1082	var	agent.turret.controller.kDFilter	
+1083	var	agent.turret.controller.kHold	
+1084	var	agent.turret.controller.kISmash	
+1085	var	agent.turret.controller.kStatic	
+1086	var	agent.turret.controller.kVelocityFilter	
+1087	var	agent.turret.controller.kdClose	
+1088	var	agent.turret.controller.kdFar	
+1089	var	agent.turret.controller.kiClose	
+1090	var	agent.turret.controller.kiFar	
+1091	var	agent.turret.controller.kpClose	
+1092	var	agent.turret.controller.kpFar	
+1093	var	agent.turret.controller.lastPosition	
+1094	var	agent.turret.controller.lastTravel	
+1095	var	agent.turret.controller.maxI	
+1096	var	agent.turret.controller.measuredVelocity	
+1097	var	agent.turret.controller.minI	
+1098	var	agent.turret.controller.p	
+1099	var	agent.turret.controller.pSwitch	
+1100	var	agent.turret.controller.positionalVelocity	
+1101	var	agent.turret.controller.predict	
+1102	var	agent.turret.controller.prevError	
+1103	var	agent.turret.controller.pulseAimRate	
+1104	var	agent.turret.controller.pulseEnabled	0=false|1=true
+1105	var	agent.turret.controller.pulseEnterVelocity	
+1106	var	agent.turret.controller.pulseEntryZone	
+1107	var	agent.turret.controller.pulseError	
+1108	var	agent.turret.controller.pulseFrom	
+1109	var	agent.turret.controller.pulseLength	
+1110	var	agent.turret.controller.pulseMax	
+1111	var	agent.turret.controller.pulseMin	
+1112	var	agent.turret.controller.pulseNoise	
+1113	var	agent.turret.controller.pulseOn	0=false|1=true
+1114	var	agent.turret.controller.pulseOverBreakaway	
+1115	var	agent.turret.controller.pulseScale	
+1116	var	agent.turret.controller.pulseSeconds	
+1117	var	agent.turret.controller.pulseSign	
+1118	var	agent.turret.controller.pulseStillVelocity	
+1119	var	agent.turret.controller.pulseUntil	
+1120	var	agent.turret.controller.pulseWait	
+1121	var	agent.turret.controller.pulseZone	
+1122	var	agent.turret.controller.pulsed	0=false|1=true
+1123	var	agent.turret.controller.pulsesWithoutCounts	
+1124	var	agent.turret.controller.pulsing	0=false|1=true
+1125	var	agent.turret.controller.s	
+1126	var	agent.turret.controller.stribeckFromMeasured	0=false|1=true
+1127	var	agent.turret.controller.stribeckVelocity	
+1128	var	agent.turret.controller.tpd	
+1129	var	agent.turret.controller.travelAccel	
+1130	var	agent.turret.controller.travelMax	
+1131	var	agent.turret.controller.travelMin	
+1132	var	agent.turret.controller.v	
+1133	var	agent.turret.controller.waitUntil	
+1134	var	agent.turret.encoder.countsPerUnit	
+1135	var	agent.turret.encoder.direction	0=FORWARD|1=REVERSE
+1136	var	agent.turret.encoder.filterBandwidth	
+1137	var	agent.turret.encoder.filterStarted	0=false|1=true
+1138	var	agent.turret.encoder.filteredAcceleration	
+1139	var	agent.turret.encoder.filteredVelocity	
+1140	var	agent.turret.encoder.lastFilterTime	
+1141	var	agent.turret.encoder.lastRawChangeTime	
+1142	var	agent.turret.encoder.noiseVariance	
+1143	var	agent.turret.encoder.offset	
+1144	var	agent.turret.encoder.raw1	
+1145	var	agent.turret.encoder.raw2	
+1146	var	agent.turret.encoder.samplePeriod	
+1147	var	agent.turret.encoder.scoreMemory	
+1148	var	agent.turret.encoder.secondDifferenceCount	
+1149	var	agent.turret.encoder.secondDifferenceIndex	
+1150	var	agent.turret.encoder.smallestStep	
+1151	var	agent.turret.encoder.staleTime	
+1152	var	agent.turret.leftTurretBase.lastDirection	0=FORWARD|1=REVERSE
+1153	var	agent.turret.leftTurretBase.lastPower	
+1154	var	agent.turret.leftTurretBase.lastPulseWidth	
+1155	var	agent.turret.rightTurretBase.lastDirection	0=FORWARD|1=REVERSE
+1156	var	agent.turret.rightTurretBase.lastPower	
+1157	var	agent.turret.rightTurretBase.lastPulseWidth	
+1158	var	agent.turret.safety.autoRearms	
+1159	var	agent.turret.safety.counted	0=false|1=true
+1160	var	agent.turret.safety.fastSince	
+1161	var	agent.turret.safety.firstPosition	
+1162	var	agent.turret.safety.firstTime	
+1163	var	agent.turret.safety.frozen	0=false|1=true
+1164	var	agent.turret.safety.frozenSince	
+1165	var	agent.turret.safety.jamPosition	
+1166	var	agent.turret.safety.jamSign	
+1167	var	agent.turret.safety.justWoke	0=false|1=true
+1168	var	agent.turret.safety.lastPosition	
+1169	var	agent.turret.safety.lastVolts	
+1170	var	agent.turret.safety.learnedFriction	
+1171	var	agent.turret.safety.rearms	
+1172	var	agent.turret.safety.stillFrom	
+1173	var	agent.turret.safety.tpd	
+1174	var	agent.turret.safety.wasAwake	0=false|1=true
+1175	var	agent.turret.voltageCompensator.filterTau	
+1176	var	agent.turret.voltageCompensator.filtered	
+1177	var	agent.turret.voltageCompensator.lastSampleTime	
+1178	var	agent.turret.voltageCompensator.lastValidSampleTime	
+1179	var	agent.turret.voltageCompensator.nominalVolts	
+1180	var	agent.turret.voltageCompensator.rejectedSamples	
+1181	var	agent.turret.voltageCompensator.samplePeriod	
+1182	var	agent.blockerSystem.feedGate.hits[0]	
+1183	var	agent.blockerSystem.feedGate.hits[1]	
+1184	var	agent.blockerSystem.feedGate.hits[2]	
+1185	var	agent.blockerSystem.feedGate.hits[3]	
+1186	var	agent.blockerSystem.feedGate.hits[4]	
+1187	var	agent.blockerSystem.feedGate.hits[5]	
+1188	var	agent.blockerSystem.feedGate.hits[6]	
+1189	var	agent.blockerSystem.feedGate.hits[7]	
+1190	var	agent.blockerSystem.feedGate.pending[0]	
+1191	var	agent.blockerSystem.feedGate.pending[1]	
+1192	var	agent.blockerSystem.feedGate.pending[2]	
+1193	var	agent.blockerSystem.feedGate.pending[3]	
+1194	var	agent.blockerSystem.feedGate.pending[4]	
+1195	var	agent.blockerSystem.feedGate.pending[5]	
+1196	var	agent.blockerSystem.feedGate.pending[6]	
+1197	var	agent.blockerSystem.feedGate.pending[7]	
+1198	var	agent.drivetrain.controller.ahead[0]	
+1199	var	agent.drivetrain.controller.ahead[1]	
+1200	var	agent.drivetrain.controller.ahead[2]	
+1201	var	agent.drivetrain.controller.aheadV[0]	
+1202	var	agent.drivetrain.controller.aheadV[1]	
+1203	var	agent.drivetrain.controller.aheadV[2]	
+1204	var	agent.drivetrain.controller.bandwidth[0]	
+1205	var	agent.drivetrain.controller.bandwidth[1]	
+1206	var	agent.drivetrain.controller.bandwidth[2]	
+1207	var	agent.drivetrain.controller.error[0]	
+1208	var	agent.drivetrain.controller.error[1]	
+1209	var	agent.drivetrain.controller.error[2]	
+1210	var	agent.drivetrain.controller.feedback[0]	
+1211	var	agent.drivetrain.controller.feedback[1]	
+1212	var	agent.drivetrain.controller.feedback[2]	
+1213	var	agent.drivetrain.controller.feedforward[0]	
+1214	var	agent.drivetrain.controller.feedforward[1]	
+1215	var	agent.drivetrain.controller.feedforward[2]	
+1216	var	agent.drivetrain.controller.integral[0]	
+1217	var	agent.drivetrain.controller.integral[1]	
+1218	var	agent.drivetrain.controller.integral[2]	
+1219	var	agent.drivetrain.controller.kA[0]	
+1220	var	agent.drivetrain.controller.kA[1]	
+1221	var	agent.drivetrain.controller.kA[2]	
+1222	var	agent.drivetrain.controller.kD[0]	
+1223	var	agent.drivetrain.controller.kD[1]	
+1224	var	agent.drivetrain.controller.kD[2]	
+1225	var	agent.drivetrain.controller.kI[0]	
+1226	var	agent.drivetrain.controller.kI[1]	
+1227	var	agent.drivetrain.controller.kI[2]	
+1228	var	agent.drivetrain.controller.kP[0]	
+1229	var	agent.drivetrain.controller.kP[1]	
+1230	var	agent.drivetrain.controller.kP[2]	
+1231	var	agent.drivetrain.controller.kS[0]	
+1232	var	agent.drivetrain.controller.kS[1]	
+1233	var	agent.drivetrain.controller.kS[2]	
+1234	var	agent.drivetrain.controller.kV[0]	
+1235	var	agent.drivetrain.controller.kV[1]	
+1236	var	agent.drivetrain.controller.kV[2]	
+1237	var	agent.drivetrain.controller.lastRefV[0]	
+1238	var	agent.drivetrain.controller.lastRefV[1]	
+1239	var	agent.drivetrain.controller.lastRefV[2]	
+1240	var	agent.drivetrain.controller.lastV[0]	
+1241	var	agent.drivetrain.controller.lastV[1]	
+1242	var	agent.drivetrain.controller.lastV[2]	
+1243	var	agent.drivetrain.controller.leash[0]	
+1244	var	agent.drivetrain.controller.leash[1]	
+1245	var	agent.drivetrain.controller.leash[2]	
+1246	var	agent.drivetrain.controller.maxAccel[0]	
+1247	var	agent.drivetrain.controller.maxAccel[1]	
+1248	var	agent.drivetrain.controller.maxAccel[2]	
+1249	var	agent.drivetrain.controller.maxDecel[0]	
+1250	var	agent.drivetrain.controller.maxDecel[1]	
+1251	var	agent.drivetrain.controller.maxDecel[2]	
+1252	var	agent.drivetrain.controller.maxIntegral[0]	
+1253	var	agent.drivetrain.controller.maxIntegral[1]	
+1254	var	agent.drivetrain.controller.maxIntegral[2]	
+1255	var	agent.drivetrain.controller.power[0]	
+1256	var	agent.drivetrain.controller.power[1]	
+1257	var	agent.drivetrain.controller.power[2]	
+1258	var	agent.drivetrain.controller.refRobot[0]	
+1259	var	agent.drivetrain.controller.refRobot[1]	
+1260	var	agent.drivetrain.controller.refRobot[2]	
+1261	var	agent.drivetrain.controller.refV[0]	
+1262	var	agent.drivetrain.controller.refV[1]	
+1263	var	agent.drivetrain.controller.refV[2]	
+1264	var	agent.drivetrain.controller.sentDt[0]	
+1265	var	agent.drivetrain.controller.sentDt[1]	
+1266	var	agent.drivetrain.controller.sentDt[2]	
+1267	var	agent.drivetrain.controller.sentDt[3]	
+1268	var	agent.drivetrain.controller.sentDt[4]	
+1269	var	agent.drivetrain.controller.sentDt[5]	
+1270	var	agent.drivetrain.controller.sentDt[6]	
+1271	var	agent.drivetrain.controller.sentDt[7]	
+1272	var	agent.drivetrain.controller.sentDt[8]	
+1273	var	agent.drivetrain.controller.sentDt[9]	
+1274	var	agent.drivetrain.controller.sentDt[10]	
+1275	var	agent.drivetrain.controller.sentDt[11]	
+1276	var	agent.drivetrain.controller.sentDt[12]	
+1277	var	agent.drivetrain.controller.sentDt[13]	
+1278	var	agent.drivetrain.controller.sentDt[14]	
+1279	var	agent.drivetrain.controller.sentDt[15]	
+1280	var	agent.drivetrain.controller.sentDt[16]	
+1281	var	agent.drivetrain.controller.sentDt[17]	
+1282	var	agent.drivetrain.controller.sentDt[18]	
+1283	var	agent.drivetrain.controller.sentDt[19]	
+1284	var	agent.drivetrain.controller.sentDt[20]	
+1285	var	agent.drivetrain.controller.sentDt[21]	
+1286	var	agent.drivetrain.controller.sentDt[22]	
+1287	var	agent.drivetrain.controller.sentDt[23]	
+1288	var	agent.drivetrain.controller.sentDt[24]	
+1289	var	agent.drivetrain.controller.sentDt[25]	
+1290	var	agent.drivetrain.controller.sentDt[26]	
+1291	var	agent.drivetrain.controller.sentDt[27]	
+1292	var	agent.drivetrain.controller.sentDt[28]	
+1293	var	agent.drivetrain.controller.sentDt[29]	
+1294	var	agent.drivetrain.controller.sentDt[30]	
+1295	var	agent.drivetrain.controller.sentDt[31]	
+1296	var	agent.drivetrain.controller.shove[0]	
+1297	var	agent.drivetrain.controller.shove[1]	
+1298	var	agent.drivetrain.controller.shove[2]	
+1299	var	agent.drivetrain.controller.slowing[0]	0=false|1=true
+1300	var	agent.drivetrain.controller.slowing[1]	0=false|1=true
+1301	var	agent.drivetrain.controller.slowing[2]	0=false|1=true
+1302	var	agent.drivetrain.controller.velocityError[0]	
+1303	var	agent.drivetrain.controller.velocityError[1]	
+1304	var	agent.drivetrain.controller.velocityError[2]	
+1305	var	agent.engine.fit.hi[0]	
+1306	var	agent.engine.fit.hi[1]	
+1307	var	agent.engine.fit.hi[2]	
+1308	var	agent.engine.fit.hi[3]	
+1309	var	agent.engine.fit.hi[4]	
+1310	var	agent.engine.fit.hi[5]	
+1311	var	agent.engine.fit.hi[6]	
+1312	var	agent.engine.fit.hi[7]	
+1313	var	agent.engine.fit.hi[8]	
+1314	var	agent.engine.fit.hi[9]	
+1315	var	agent.engine.fit.hi[10]	
+1316	var	agent.engine.fit.hi[11]	
+1317	var	agent.engine.fit.hi[12]	
+1318	var	agent.engine.fit.hi[13]	
+1319	var	agent.engine.fit.hi[14]	
+1320	var	agent.engine.fit.hi[15]	
+1321	var	agent.engine.fit.hi[16]	
+1322	var	agent.engine.fit.hi[17]	
+1323	var	agent.engine.fit.hi[18]	
+1324	var	agent.engine.fit.hi[19]	
+1325	var	agent.engine.fit.hi[20]	
+1326	var	agent.engine.fit.hi[21]	
+1327	var	agent.engine.fit.hi[22]	
+1328	var	agent.engine.fit.hi[23]	
+1329	var	agent.engine.fit.hi[24]	
+1330	var	agent.engine.fit.hi[25]	
+1331	var	agent.engine.fit.hi[26]	
+1332	var	agent.engine.fit.hi[27]	
+1333	var	agent.engine.fit.hi[28]	
+1334	var	agent.engine.fit.hi[29]	
+1335	var	agent.engine.fit.hi[30]	
+1336	var	agent.engine.fit.hi[31]	
+1337	var	agent.engine.fit.hi[32]	
+1338	var	agent.engine.fit.hi[33]	
+1339	var	agent.engine.fit.hi[34]	
+1340	var	agent.engine.fit.hi[35]	
+1341	var	agent.engine.fit.hi[36]	
+1342	var	agent.engine.fit.hi[37]	
+1343	var	agent.engine.fit.hi[38]	
+1344	var	agent.engine.fit.hi[39]	
+1345	var	agent.engine.fit.hi[40]	
+1346	var	agent.engine.fit.hi[41]	
+1347	var	agent.engine.fit.hi[42]	
+1348	var	agent.engine.fit.hi[43]	
+1349	var	agent.engine.fit.hi[44]	
+1350	var	agent.engine.fit.hi[45]	
+1351	var	agent.engine.fit.hi[46]	
+1352	var	agent.engine.fit.hi[47]	
+1353	var	agent.engine.fit.hi[48]	
+1354	var	agent.engine.fit.hi[49]	
+1355	var	agent.engine.fit.hi[50]	
+1356	var	agent.engine.fit.hi[51]	
+1357	var	agent.engine.fit.hi[52]	
+1358	var	agent.engine.fit.hi[53]	
+1359	var	agent.engine.fit.hi[54]	
+1360	var	agent.engine.fit.hi[55]	
+1361	var	agent.engine.fit.hi[56]	
+1362	var	agent.engine.fit.hi[57]	
+1363	var	agent.engine.fit.hi[58]	
+1364	var	agent.engine.fit.hi[59]	
+1365	var	agent.engine.fit.hi[60]	
+1366	var	agent.engine.fit.hi[61]	
+1367	var	agent.engine.fit.hi[62]	
+1368	var	agent.engine.fit.hi[63]	
+1369	var	agent.engine.fit.lo[0]	
+1370	var	agent.engine.fit.lo[1]	
+1371	var	agent.engine.fit.lo[2]	
+1372	var	agent.engine.fit.lo[3]	
+1373	var	agent.engine.fit.lo[4]	
+1374	var	agent.engine.fit.lo[5]	
+1375	var	agent.engine.fit.lo[6]	
+1376	var	agent.engine.fit.lo[7]	
+1377	var	agent.engine.fit.lo[8]	
+1378	var	agent.engine.fit.lo[9]	
+1379	var	agent.engine.fit.lo[10]	
+1380	var	agent.engine.fit.lo[11]	
+1381	var	agent.engine.fit.lo[12]	
+1382	var	agent.engine.fit.lo[13]	
+1383	var	agent.engine.fit.lo[14]	
+1384	var	agent.engine.fit.lo[15]	
+1385	var	agent.engine.fit.lo[16]	
+1386	var	agent.engine.fit.lo[17]	
+1387	var	agent.engine.fit.lo[18]	
+1388	var	agent.engine.fit.lo[19]	
+1389	var	agent.engine.fit.lo[20]	
+1390	var	agent.engine.fit.lo[21]	
+1391	var	agent.engine.fit.lo[22]	
+1392	var	agent.engine.fit.lo[23]	
+1393	var	agent.engine.fit.lo[24]	
+1394	var	agent.engine.fit.lo[25]	
+1395	var	agent.engine.fit.lo[26]	
+1396	var	agent.engine.fit.lo[27]	
+1397	var	agent.engine.fit.lo[28]	
+1398	var	agent.engine.fit.lo[29]	
+1399	var	agent.engine.fit.lo[30]	
+1400	var	agent.engine.fit.lo[31]	
+1401	var	agent.engine.fit.lo[32]	
+1402	var	agent.engine.fit.lo[33]	
+1403	var	agent.engine.fit.lo[34]	
+1404	var	agent.engine.fit.lo[35]	
+1405	var	agent.engine.fit.lo[36]	
+1406	var	agent.engine.fit.lo[37]	
+1407	var	agent.engine.fit.lo[38]	
+1408	var	agent.engine.fit.lo[39]	
+1409	var	agent.engine.fit.lo[40]	
+1410	var	agent.engine.fit.lo[41]	
+1411	var	agent.engine.fit.lo[42]	
+1412	var	agent.engine.fit.lo[43]	
+1413	var	agent.engine.fit.lo[44]	
+1414	var	agent.engine.fit.lo[45]	
+1415	var	agent.engine.fit.lo[46]	
+1416	var	agent.engine.fit.lo[47]	
+1417	var	agent.engine.fit.lo[48]	
+1418	var	agent.engine.fit.lo[49]	
+1419	var	agent.engine.fit.lo[50]	
+1420	var	agent.engine.fit.lo[51]	
+1421	var	agent.engine.fit.lo[52]	
+1422	var	agent.engine.fit.lo[53]	
+1423	var	agent.engine.fit.lo[54]	
+1424	var	agent.engine.fit.lo[55]	
+1425	var	agent.engine.fit.lo[56]	
+1426	var	agent.engine.fit.lo[57]	
+1427	var	agent.engine.fit.lo[58]	
+1428	var	agent.engine.fit.lo[59]	
+1429	var	agent.engine.fit.lo[60]	
+1430	var	agent.engine.fit.lo[61]	
+1431	var	agent.engine.fit.lo[62]	
+1432	var	agent.engine.fit.lo[63]	
+1433	var	agent.engine.fit.logGain[0]	
+1434	var	agent.engine.fit.logGain[1]	
+1435	var	agent.engine.fit.logGain[2]	
+1436	var	agent.engine.fit.logGain[3]	
+1437	var	agent.engine.fit.logGain[4]	
+1438	var	agent.engine.fit.logGain[5]	
+1439	var	agent.engine.fit.logGain[6]	
+1440	var	agent.engine.fit.logGain[7]	
+1441	var	agent.engine.fit.logGain[8]	
+1442	var	agent.engine.fit.logGain[9]	
+1443	var	agent.engine.fit.logGain[10]	
+1444	var	agent.engine.fit.logGain[11]	
+1445	var	agent.engine.fit.logGain[12]	
+1446	var	agent.engine.fit.logGain[13]	
+1447	var	agent.engine.fit.logGain[14]	
+1448	var	agent.engine.fit.logGain[15]	
+1449	var	agent.engine.fit.logGain[16]	
+1450	var	agent.engine.fit.logGain[17]	
+1451	var	agent.engine.fit.logGain[18]	
+1452	var	agent.engine.fit.logGain[19]	
+1453	var	agent.engine.fit.logGain[20]	
+1454	var	agent.engine.fit.logGain[21]	
+1455	var	agent.engine.fit.logGain[22]	
+1456	var	agent.engine.fit.logGain[23]	
+1457	var	agent.engine.fit.logGain[24]	
+1458	var	agent.engine.fit.logGain[25]	
+1459	var	agent.engine.fit.logGain[26]	
+1460	var	agent.engine.fit.logGain[27]	
+1461	var	agent.engine.fit.logGain[28]	
+1462	var	agent.engine.fit.logGain[29]	
+1463	var	agent.engine.fit.logGain[30]	
+1464	var	agent.engine.fit.logGain[31]	
+1465	var	agent.engine.fit.logGain[32]	
+1466	var	agent.engine.fit.logGain[33]	
+1467	var	agent.engine.fit.logGain[34]	
+1468	var	agent.engine.fit.logGain[35]	
+1469	var	agent.engine.fit.logGain[36]	
+1470	var	agent.engine.fit.logGain[37]	
+1471	var	agent.engine.fit.logGain[38]	
+1472	var	agent.engine.fit.logGain[39]	
+1473	var	agent.engine.fit.logGain[40]	
+1474	var	agent.engine.fit.logGain[41]	
+1475	var	agent.engine.fit.logGain[42]	
+1476	var	agent.engine.fit.logGain[43]	
+1477	var	agent.engine.fit.logGain[44]	
+1478	var	agent.engine.fit.logGain[45]	
+1479	var	agent.engine.fit.logGain[46]	
+1480	var	agent.engine.fit.logGain[47]	
+1481	var	agent.engine.fit.logGain[48]	
+1482	var	agent.engine.fit.logGain[49]	
+1483	var	agent.engine.fit.logGain[50]	
+1484	var	agent.engine.fit.logGain[51]	
+1485	var	agent.engine.fit.logGain[52]	
+1486	var	agent.engine.fit.logGain[53]	
+1487	var	agent.engine.fit.logGain[54]	
+1488	var	agent.engine.fit.logGain[55]	
+1489	var	agent.engine.fit.logGain[56]	
+1490	var	agent.engine.fit.logGain[57]	
+1491	var	agent.engine.fit.logGain[58]	
+1492	var	agent.engine.fit.logGain[59]	
+1493	var	agent.engine.fit.logGain[60]	
+1494	var	agent.engine.fit.logGain[61]	
+1495	var	agent.engine.fit.logGain[62]	
+1496	var	agent.engine.fit.logGain[63]	
+1497	var	agent.engine.fit.sdCache[0]	
+1498	var	agent.engine.fit.sdCache[1]	
+1499	var	agent.engine.fit.sdCache[2]	
+1500	var	agent.engine.fit.sdCache[3]	
+1501	var	agent.engine.fit.sdCache[4]	
+1502	var	agent.engine.fit.sdCache[5]	
+1503	var	agent.engine.fit.sdCache[6]	
+1504	var	agent.engine.fit.sdCache[7]	
+1505	var	agent.engine.fit.sdCache[8]	
+1506	var	agent.engine.fit.sdCache[9]	
+1507	var	agent.engine.fit.sdCache[10]	
+1508	var	agent.engine.fit.sdCache[11]	
+1509	var	agent.engine.fit.sdCache[12]	
+1510	var	agent.engine.fit.sdCache[13]	
+1511	var	agent.engine.fit.sdCache[14]	
+1512	var	agent.engine.fit.sdCache[15]	
+1513	var	agent.engine.fit.sdCache[16]	
+1514	var	agent.engine.fit.sdCache[17]	
+1515	var	agent.engine.fit.sdCache[18]	
+1516	var	agent.engine.fit.sdCache[19]	
+1517	var	agent.engine.fit.sdCache[20]	
+1518	var	agent.engine.fit.sdCache[21]	
+1519	var	agent.engine.fit.sdCache[22]	
+1520	var	agent.engine.fit.sdCache[23]	
+1521	var	agent.engine.fit.sdCache[24]	
+1522	var	agent.engine.fit.sdCache[25]	
+1523	var	agent.engine.fit.sdCache[26]	
+1524	var	agent.engine.fit.sdCache[27]	
+1525	var	agent.engine.fit.sdCache[28]	
+1526	var	agent.engine.fit.sdCache[29]	
+1527	var	agent.engine.fit.sdCache[30]	
+1528	var	agent.engine.fit.sdCache[31]	
+1529	var	agent.engine.fit.sdCache[32]	
+1530	var	agent.engine.fit.sdCache[33]	
+1531	var	agent.engine.fit.sdCache[34]	
+1532	var	agent.engine.fit.sdCache[35]	
+1533	var	agent.engine.fit.sdCache[36]	
+1534	var	agent.engine.fit.sdCache[37]	
+1535	var	agent.engine.fit.sdCache[38]	
+1536	var	agent.engine.fit.sdCache[39]	
+1537	var	agent.engine.fit.sdCache[40]	
+1538	var	agent.engine.fit.sdCache[41]	
+1539	var	agent.engine.fit.sdCache[42]	
+1540	var	agent.engine.fit.sdCache[43]	
+1541	var	agent.engine.fit.sdCache[44]	
+1542	var	agent.engine.fit.sdCache[45]	
+1543	var	agent.engine.fit.sdCache[46]	
+1544	var	agent.engine.fit.sdCache[47]	
+1545	var	agent.engine.fit.sdCache[48]	
+1546	var	agent.engine.fit.sdCache[49]	
+1547	var	agent.engine.fit.sdCache[50]	
+1548	var	agent.engine.fit.sdCache[51]	
+1549	var	agent.engine.fit.sdCache[52]	
+1550	var	agent.engine.fit.sdCache[53]	
+1551	var	agent.engine.fit.sdCache[54]	
+1552	var	agent.engine.fit.sdCache[55]	
+1553	var	agent.engine.fit.sdCache[56]	
+1554	var	agent.engine.fit.sdCache[57]	
+1555	var	agent.engine.fit.sdCache[58]	
+1556	var	agent.engine.fit.sdCache[59]	
+1557	var	agent.engine.fit.sdCache[60]	
+1558	var	agent.engine.fit.sdCache[61]	
+1559	var	agent.engine.fit.sdCache[62]	
+1560	var	agent.engine.fit.sdCache[63]	
+1561	var	agent.engine.fit.speedCache[0]	
+1562	var	agent.engine.fit.speedCache[1]	
+1563	var	agent.engine.fit.speedCache[2]	
+1564	var	agent.engine.fit.speedCache[3]	
+1565	var	agent.engine.fit.speedCache[4]	
+1566	var	agent.engine.fit.speedCache[5]	
+1567	var	agent.engine.fit.speedCache[6]	
+1568	var	agent.engine.fit.speedCache[7]	
+1569	var	agent.engine.fit.speedCache[8]	
+1570	var	agent.engine.fit.speedCache[9]	
+1571	var	agent.engine.fit.speedCache[10]	
+1572	var	agent.engine.fit.speedCache[11]	
+1573	var	agent.engine.fit.speedCache[12]	
+1574	var	agent.engine.fit.speedCache[13]	
+1575	var	agent.engine.fit.speedCache[14]	
+1576	var	agent.engine.fit.speedCache[15]	
+1577	var	agent.engine.fit.speedCache[16]	
+1578	var	agent.engine.fit.speedCache[17]	
+1579	var	agent.engine.fit.speedCache[18]	
+1580	var	agent.engine.fit.speedCache[19]	
+1581	var	agent.engine.fit.speedCache[20]	
+1582	var	agent.engine.fit.speedCache[21]	
+1583	var	agent.engine.fit.speedCache[22]	
+1584	var	agent.engine.fit.speedCache[23]	
+1585	var	agent.engine.fit.speedCache[24]	
+1586	var	agent.engine.fit.speedCache[25]	
+1587	var	agent.engine.fit.speedCache[26]	
+1588	var	agent.engine.fit.speedCache[27]	
+1589	var	agent.engine.fit.speedCache[28]	
+1590	var	agent.engine.fit.speedCache[29]	
+1591	var	agent.engine.fit.speedCache[30]	
+1592	var	agent.engine.fit.speedCache[31]	
+1593	var	agent.engine.fit.speedCache[32]	
+1594	var	agent.engine.fit.speedCache[33]	
+1595	var	agent.engine.fit.speedCache[34]	
+1596	var	agent.engine.fit.speedCache[35]	
+1597	var	agent.engine.fit.speedCache[36]	
+1598	var	agent.engine.fit.speedCache[37]	
+1599	var	agent.engine.fit.speedCache[38]	
+1600	var	agent.engine.fit.speedCache[39]	
+1601	var	agent.engine.fit.speedCache[40]	
+1602	var	agent.engine.fit.speedCache[41]	
+1603	var	agent.engine.fit.speedCache[42]	
+1604	var	agent.engine.fit.speedCache[43]	
+1605	var	agent.engine.fit.speedCache[44]	
+1606	var	agent.engine.fit.speedCache[45]	
+1607	var	agent.engine.fit.speedCache[46]	
+1608	var	agent.engine.fit.speedCache[47]	
+1609	var	agent.engine.fit.speedCache[48]	
+1610	var	agent.engine.fit.speedCache[49]	
+1611	var	agent.engine.fit.speedCache[50]	
+1612	var	agent.engine.fit.speedCache[51]	
+1613	var	agent.engine.fit.speedCache[52]	
+1614	var	agent.engine.fit.speedCache[53]	
+1615	var	agent.engine.fit.speedCache[54]	
+1616	var	agent.engine.fit.speedCache[55]	
+1617	var	agent.engine.fit.speedCache[56]	
+1618	var	agent.engine.fit.speedCache[57]	
+1619	var	agent.engine.fit.speedCache[58]	
+1620	var	agent.engine.fit.speedCache[59]	
+1621	var	agent.engine.fit.speedCache[60]	
+1622	var	agent.engine.fit.speedCache[61]	
+1623	var	agent.engine.fit.speedCache[62]	
+1624	var	agent.engine.fit.speedCache[63]	
+1625	var	agent.engine.fit.weight[0]	
+1626	var	agent.engine.fit.weight[1]	
+1627	var	agent.engine.fit.weight[2]	
+1628	var	agent.engine.fit.weight[3]	
+1629	var	agent.engine.fit.weight[4]	
+1630	var	agent.engine.fit.weight[5]	
+1631	var	agent.engine.fit.weight[6]	
+1632	var	agent.engine.fit.weight[7]	
+1633	var	agent.engine.fit.weight[8]	
+1634	var	agent.engine.fit.weight[9]	
+1635	var	agent.engine.fit.weight[10]	
+1636	var	agent.engine.fit.weight[11]	
+1637	var	agent.engine.fit.weight[12]	
+1638	var	agent.engine.fit.weight[13]	
+1639	var	agent.engine.fit.weight[14]	
+1640	var	agent.engine.fit.weight[15]	
+1641	var	agent.engine.fit.weight[16]	
+1642	var	agent.engine.fit.weight[17]	
+1643	var	agent.engine.fit.weight[18]	
+1644	var	agent.engine.fit.weight[19]	
+1645	var	agent.engine.fit.weight[20]	
+1646	var	agent.engine.fit.weight[21]	
+1647	var	agent.engine.fit.weight[22]	
+1648	var	agent.engine.fit.weight[23]	
+1649	var	agent.engine.fit.weight[24]	
+1650	var	agent.engine.fit.weight[25]	
+1651	var	agent.engine.fit.weight[26]	
+1652	var	agent.engine.fit.weight[27]	
+1653	var	agent.engine.fit.weight[28]	
+1654	var	agent.engine.fit.weight[29]	
+1655	var	agent.engine.fit.weight[30]	
+1656	var	agent.engine.fit.weight[31]	
+1657	var	agent.engine.fit.weight[32]	
+1658	var	agent.engine.fit.weight[33]	
+1659	var	agent.engine.fit.weight[34]	
+1660	var	agent.engine.fit.weight[35]	
+1661	var	agent.engine.fit.weight[36]	
+1662	var	agent.engine.fit.weight[37]	
+1663	var	agent.engine.fit.weight[38]	
+1664	var	agent.engine.fit.weight[39]	
+1665	var	agent.engine.fit.weight[40]	
+1666	var	agent.engine.fit.weight[41]	
+1667	var	agent.engine.fit.weight[42]	
+1668	var	agent.engine.fit.weight[43]	
+1669	var	agent.engine.fit.weight[44]	
+1670	var	agent.engine.fit.weight[45]	
+1671	var	agent.engine.fit.weight[46]	
+1672	var	agent.engine.fit.weight[47]	
+1673	var	agent.engine.fit.weight[48]	
+1674	var	agent.engine.fit.weight[49]	
+1675	var	agent.engine.fit.weight[50]	
+1676	var	agent.engine.fit.weight[51]	
+1677	var	agent.engine.fit.weight[52]	
+1678	var	agent.engine.fit.weight[53]	
+1679	var	agent.engine.fit.weight[54]	
+1680	var	agent.engine.fit.weight[55]	
+1681	var	agent.engine.fit.weight[56]	
+1682	var	agent.engine.fit.weight[57]	
+1683	var	agent.engine.fit.weight[58]	
+1684	var	agent.engine.fit.weight[59]	
+1685	var	agent.engine.fit.weight[60]	
+1686	var	agent.engine.fit.weight[61]	
+1687	var	agent.engine.fit.weight[62]	
+1688	var	agent.engine.fit.weight[63]	
+1689	var	agent.engine.match.coeffs[0]	
+1690	var	agent.engine.match.coeffs[1]	
+1691	var	agent.engine.match.coeffs[2]	
+1692	var	agent.engine.match.coeffs[3]	
+1693	var	agent.shooter.cell.flight.aimZ	
+1694	var	agent.shooter.cell.flight.angleDegrees	
+1695	var	agent.shooter.cell.flight.builds	
+1696	var	agent.shooter.cell.flight.dragK	
+1697	var	agent.shooter.cell.flight.entryDegrees	
+1698	var	agent.shooter.cell.flight.exitZ	
+1699	var	agent.shooter.cell.flight.last	
+1700	var	agent.shooter.cell.flight.liftK	
+1701	var	agent.shooter.cell.flight.liftSpinScale	
+1702	var	agent.shooter.cell.flight.omega0	
+1703	var	agent.shooter.cell.flight.physics	0=false|1=true
+1704	var	agent.shooter.cell.flight.radius	
+1705	var	agent.shooter.cell.flight.slowestIndex	
+1706	var	agent.shooter.cell.flight.slowestSpeed	
+1707	var	agent.shooter.cell.flight.spinDecay	
+1708	var	agent.shooter.cell.flight.spinRatio	
+1709	var	agent.shooter.cell.flight.spinX	
+1710	var	agent.shooter.cell.flight.spinY	
+1711	var	agent.shooter.cell.flight.t	
+1712	var	agent.shooter.cell.flight.vx	
+1713	var	agent.shooter.cell.flight.vy	
+1714	var	agent.shooter.cell.flight.vz	
+1715	var	agent.shooter.cell.flight.x	
+1716	var	agent.shooter.cell.flight.y	
+1717	var	agent.shooter.cell.flight.z	
+1718	var	agent.shooter.shot.model.degree	
+1719	var	agent.shooter.shot.model.fits	
+1720	var	agent.shooter.shot.model.maxX	
+1721	var	agent.shooter.shot.model.mean	
+1722	var	agent.shooter.shot.model.minX	
+1723	var	agent.shooter.shot.model.requested	
+1724	var	agent.shooter.shot.model.rms	
+1725	var	agent.shooter.shot.model.scale	
+1726	var	agent.shooter.shot.model.valid	0=false|1=true
+1727	var	agent.shooter.spin.commands[0]	
+1728	var	agent.shooter.spin.commands[1]	
+1729	var	agent.shooter.spin.commands[2]	
+1730	var	agent.shooter.spin.commands[3]	
+1731	var	agent.shooter.spin.commands[4]	
+1732	var	agent.shooter.spin.commands[5]	
+1733	var	agent.shooter.spin.commands[6]	
+1734	var	agent.shooter.spin.commands[7]	
+1735	var	agent.shooter.spin.commands[8]	
+1736	var	agent.shooter.spin.commands[9]	
+1737	var	agent.shooter.spin.commands[10]	
+1738	var	agent.shooter.spin.commands[11]	
+1739	var	agent.shooter.spin.commands[12]	
+1740	var	agent.shooter.spin.commands[13]	
+1741	var	agent.shooter.spin.commands[14]	
+1742	var	agent.shooter.spin.commands[15]	
+1743	var	agent.shooter.spin.commands[16]	
+1744	var	agent.shooter.spin.commands[17]	
+1745	var	agent.shooter.spin.commands[18]	
+1746	var	agent.shooter.spin.commands[19]	
+1747	var	agent.shooter.spin.commands[20]	
+1748	var	agent.shooter.spin.commands[21]	
+1749	var	agent.shooter.spin.commands[22]	
+1750	var	agent.shooter.spin.commands[23]	
+1751	var	agent.shooter.spin.commands[24]	
+1752	var	agent.shooter.spin.commands[25]	
+1753	var	agent.shooter.spin.commands[26]	
+1754	var	agent.shooter.spin.commands[27]	
+1755	var	agent.shooter.spin.commands[28]	
+1756	var	agent.shooter.spin.commands[29]	
+1757	var	agent.shooter.spin.commands[30]	
+1758	var	agent.shooter.spin.commands[31]	
+1759	var	agent.shooter.spin.commands[32]	
+1760	var	agent.shooter.spin.commands[33]	
+1761	var	agent.shooter.spin.commands[34]	
+1762	var	agent.shooter.spin.commands[35]	
+1763	var	agent.shooter.spin.commands[36]	
+1764	var	agent.shooter.spin.commands[37]	
+1765	var	agent.shooter.spin.commands[38]	
+1766	var	agent.shooter.spin.commands[39]	
+1767	var	agent.shooter.spin.commands[40]	
+1768	var	agent.shooter.spin.commands[41]	
+1769	var	agent.shooter.spin.commands[42]	
+1770	var	agent.shooter.spin.commands[43]	
+1771	var	agent.shooter.spin.commands[44]	
+1772	var	agent.shooter.spin.commands[45]	
+1773	var	agent.shooter.spin.commands[46]	
+1774	var	agent.shooter.spin.commands[47]	
+1775	var	agent.shooter.spin.commands[48]	
+1776	var	agent.shooter.spin.commands[49]	
+1777	var	agent.shooter.spin.commands[50]	
+1778	var	agent.shooter.spin.commands[51]	
+1779	var	agent.shooter.spin.commands[52]	
+1780	var	agent.shooter.spin.commands[53]	
+1781	var	agent.shooter.spin.commands[54]	
+1782	var	agent.shooter.spin.commands[55]	
+1783	var	agent.shooter.spin.commands[56]	
+1784	var	agent.shooter.spin.commands[57]	
+1785	var	agent.shooter.spin.commands[58]	
+1786	var	agent.shooter.spin.commands[59]	
+1787	var	agent.shooter.spin.commands[60]	
+1788	var	agent.shooter.spin.commands[61]	
+1789	var	agent.shooter.spin.commands[62]	
+1790	var	agent.shooter.spin.commands[63]	
+1791	var	agent.shooter.spin.times[0]	
+1792	var	agent.shooter.spin.times[1]	
+1793	var	agent.shooter.spin.times[2]	
+1794	var	agent.shooter.spin.times[3]	
+1795	var	agent.shooter.spin.times[4]	
+1796	var	agent.shooter.spin.times[5]	
+1797	var	agent.shooter.spin.times[6]	
+1798	var	agent.shooter.spin.times[7]	
+1799	var	agent.shooter.spin.times[8]	
+1800	var	agent.shooter.spin.times[9]	
+1801	var	agent.shooter.spin.times[10]	
+1802	var	agent.shooter.spin.times[11]	
+1803	var	agent.shooter.spin.times[12]	
+1804	var	agent.shooter.spin.times[13]	
+1805	var	agent.shooter.spin.times[14]	
+1806	var	agent.shooter.spin.times[15]	
+1807	var	agent.shooter.spin.times[16]	
+1808	var	agent.shooter.spin.times[17]	
+1809	var	agent.shooter.spin.times[18]	
+1810	var	agent.shooter.spin.times[19]	
+1811	var	agent.shooter.spin.times[20]	
+1812	var	agent.shooter.spin.times[21]	
+1813	var	agent.shooter.spin.times[22]	
+1814	var	agent.shooter.spin.times[23]	
+1815	var	agent.shooter.spin.times[24]	
+1816	var	agent.shooter.spin.times[25]	
+1817	var	agent.shooter.spin.times[26]	
+1818	var	agent.shooter.spin.times[27]	
+1819	var	agent.shooter.spin.times[28]	
+1820	var	agent.shooter.spin.times[29]	
+1821	var	agent.shooter.spin.times[30]	
+1822	var	agent.shooter.spin.times[31]	
+1823	var	agent.shooter.spin.times[32]	
+1824	var	agent.shooter.spin.times[33]	
+1825	var	agent.shooter.spin.times[34]	
+1826	var	agent.shooter.spin.times[35]	
+1827	var	agent.shooter.spin.times[36]	
+1828	var	agent.shooter.spin.times[37]	
+1829	var	agent.shooter.spin.times[38]	
+1830	var	agent.shooter.spin.times[39]	
+1831	var	agent.shooter.spin.times[40]	
+1832	var	agent.shooter.spin.times[41]	
+1833	var	agent.shooter.spin.times[42]	
+1834	var	agent.shooter.spin.times[43]	
+1835	var	agent.shooter.spin.times[44]	
+1836	var	agent.shooter.spin.times[45]	
+1837	var	agent.shooter.spin.times[46]	
+1838	var	agent.shooter.spin.times[47]	
+1839	var	agent.shooter.spin.times[48]	
+1840	var	agent.shooter.spin.times[49]	
+1841	var	agent.shooter.spin.times[50]	
+1842	var	agent.shooter.spin.times[51]	
+1843	var	agent.shooter.spin.times[52]	
+1844	var	agent.shooter.spin.times[53]	
+1845	var	agent.shooter.spin.times[54]	
+1846	var	agent.shooter.spin.times[55]	
+1847	var	agent.shooter.spin.times[56]	
+1848	var	agent.shooter.spin.times[57]	
+1849	var	agent.shooter.spin.times[58]	
+1850	var	agent.shooter.spin.times[59]	
+1851	var	agent.shooter.spin.times[60]	
+1852	var	agent.shooter.spin.times[61]	
+1853	var	agent.shooter.spin.times[62]	
+1854	var	agent.shooter.spin.times[63]	
+1855	var	agent.blocker.feedGate.hits[0]	
+1856	var	agent.blocker.feedGate.hits[1]	
+1857	var	agent.blocker.feedGate.hits[2]	
+1858	var	agent.blocker.feedGate.hits[3]	
+1859	var	agent.blocker.feedGate.hits[4]	
+1860	var	agent.blocker.feedGate.hits[5]	
+1861	var	agent.blocker.feedGate.hits[6]	
+1862	var	agent.blocker.feedGate.hits[7]	
+1863	var	agent.blocker.feedGate.pending[0]	
+1864	var	agent.blocker.feedGate.pending[1]	
+1865	var	agent.blocker.feedGate.pending[2]	
+1866	var	agent.blocker.feedGate.pending[3]	
+1867	var	agent.blocker.feedGate.pending[4]	
+1868	var	agent.blocker.feedGate.pending[5]	
+1869	var	agent.blocker.feedGate.pending[6]	
+1870	var	agent.blocker.feedGate.pending[7]	
+1871	var	agent.flywheel.actuator.motor.lastTolerance	
+1872	var	agent.flywheel.actuator.motor.lastVelocity	
+1873	var	agent.flywheel.actuator.motor.lastVelocityUnit	0=DEGREES|1=RADIANS
+1874	var	agent.flywheel.actuator.motor.commandedPower	
+1875	var	agent.flywheel.actuator.motor.commandedPowerNs	
+1876	var	agent.flywheel.actuator.motor.hasTargetPosition	0=false|1=true
+1877	var	agent.flywheel.actuator.motor.lastDirection	0=FORWARD|1=REVERSE
+1878	var	agent.flywheel.actuator.motor.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+1879	var	agent.flywheel.actuator.motor.lastPower	
+1880	var	agent.flywheel.actuator.motor.lastTargetPosition	
+1881	var	agent.flywheel.actuator.motor.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+1882	var	agent.flywheel.actuator.motor.observedCurrentAmps	
+1883	var	agent.flywheel.actuator.motor.observedCurrentNs	
+1884	var	agent.flywheel.actuator.motor.observedVelocity	
+1885	var	agent.flywheel.actuator.motor.observedVelocityNs	
+1886	var	agent.flywheel.actuator.motor.windingResistanceOhms	
+1887	var	agent.flywheel.actuator.motor2.lastTolerance	
+1888	var	agent.flywheel.actuator.motor2.lastVelocity	
+1889	var	agent.flywheel.actuator.motor2.lastVelocityUnit	0=DEGREES|1=RADIANS
+1890	var	agent.flywheel.actuator.motor2.commandedPower	
+1891	var	agent.flywheel.actuator.motor2.commandedPowerNs	
+1892	var	agent.flywheel.actuator.motor2.hasTargetPosition	0=false|1=true
+1893	var	agent.flywheel.actuator.motor2.lastDirection	0=FORWARD|1=REVERSE
+1894	var	agent.flywheel.actuator.motor2.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+1895	var	agent.flywheel.actuator.motor2.lastPower	
+1896	var	agent.flywheel.actuator.motor2.lastTargetPosition	
+1897	var	agent.flywheel.actuator.motor2.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+1898	var	agent.flywheel.actuator.motor2.observedCurrentAmps	
+1899	var	agent.flywheel.actuator.motor2.observedCurrentNs	
+1900	var	agent.flywheel.actuator.motor2.observedVelocity	
+1901	var	agent.flywheel.actuator.motor2.observedVelocityNs	
+1902	var	agent.flywheel.actuator.motor2.windingResistanceOhms	
+1903	var	agent.flywheel.encoder.filterAcceleration[0]	
+1904	var	agent.flywheel.encoder.filterAcceleration[1]	
+1905	var	agent.flywheel.encoder.filterAcceleration[2]	
+1906	var	agent.flywheel.encoder.filterAcceleration[3]	
+1907	var	agent.flywheel.encoder.filterAcceleration[4]	
+1908	var	agent.flywheel.encoder.filterAcceleration[5]	
+1909	var	agent.flywheel.encoder.filterAcceleration[6]	
+1910	var	agent.flywheel.encoder.filterBandwidths[0]	
+1911	var	agent.flywheel.encoder.filterBandwidths[1]	
+1912	var	agent.flywheel.encoder.filterBandwidths[2]	
+1913	var	agent.flywheel.encoder.filterBandwidths[3]	
+1914	var	agent.flywheel.encoder.filterBandwidths[4]	
+1915	var	agent.flywheel.encoder.filterBandwidths[5]	
+1916	var	agent.flywheel.encoder.filterBandwidths[6]	
+1917	var	agent.flywheel.encoder.filterVelocity[0]	
+1918	var	agent.flywheel.encoder.filterVelocity[1]	
+1919	var	agent.flywheel.encoder.filterVelocity[2]	
+1920	var	agent.flywheel.encoder.filterVelocity[3]	
+1921	var	agent.flywheel.encoder.filterVelocity[4]	
+1922	var	agent.flywheel.encoder.filterVelocity[5]	
+1923	var	agent.flywheel.encoder.filterVelocity[6]	
+1924	var	agent.flywheel.encoder.p00[0]	
+1925	var	agent.flywheel.encoder.p00[1]	
+1926	var	agent.flywheel.encoder.p00[2]	
+1927	var	agent.flywheel.encoder.p00[3]	
+1928	var	agent.flywheel.encoder.p00[4]	
+1929	var	agent.flywheel.encoder.p00[5]	
+1930	var	agent.flywheel.encoder.p00[6]	
+1931	var	agent.flywheel.encoder.p01[0]	
+1932	var	agent.flywheel.encoder.p01[1]	
+1933	var	agent.flywheel.encoder.p01[2]	
+1934	var	agent.flywheel.encoder.p01[3]	
+1935	var	agent.flywheel.encoder.p01[4]	
+1936	var	agent.flywheel.encoder.p01[5]	
+1937	var	agent.flywheel.encoder.p01[6]	
+1938	var	agent.flywheel.encoder.p11[0]	
+1939	var	agent.flywheel.encoder.p11[1]	
+1940	var	agent.flywheel.encoder.p11[2]	
+1941	var	agent.flywheel.encoder.p11[3]	
+1942	var	agent.flywheel.encoder.p11[4]	
+1943	var	agent.flywheel.encoder.p11[5]	
+1944	var	agent.flywheel.encoder.p11[6]	
+1945	var	agent.flywheel.encoder.score[0]	
+1946	var	agent.flywheel.encoder.score[1]	
+1947	var	agent.flywheel.encoder.score[2]	
+1948	var	agent.flywheel.encoder.score[3]	
+1949	var	agent.flywheel.encoder.score[4]	
+1950	var	agent.flywheel.encoder.score[5]	
+1951	var	agent.flywheel.encoder.score[6]	
+1952	var	agent.flywheel.encoder.secondDifferences[0]	
+1953	var	agent.flywheel.encoder.secondDifferences[1]	
+1954	var	agent.flywheel.encoder.secondDifferences[2]	
+1955	var	agent.flywheel.encoder.secondDifferences[3]	
+1956	var	agent.flywheel.encoder.secondDifferences[4]	
+1957	var	agent.flywheel.encoder.secondDifferences[5]	
+1958	var	agent.flywheel.encoder.secondDifferences[6]	
+1959	var	agent.flywheel.encoder.secondDifferences[7]	
+1960	var	agent.flywheel.encoder.secondDifferences[8]	
+1961	var	agent.flywheel.encoder.secondDifferences[9]	
+1962	var	agent.flywheel.encoder.secondDifferences[10]	
+1963	var	agent.flywheel.encoder.secondDifferences[11]	
+1964	var	agent.flywheel.encoder.secondDifferences[12]	
+1965	var	agent.flywheel.encoder.secondDifferences[13]	
+1966	var	agent.flywheel.encoder.secondDifferences[14]	
+1967	var	agent.flywheel.encoder.secondDifferences[15]	
+1968	var	agent.flywheel.encoder.secondDifferences[16]	
+1969	var	agent.flywheel.encoder.secondDifferences[17]	
+1970	var	agent.flywheel.encoder.secondDifferences[18]	
+1971	var	agent.flywheel.encoder.secondDifferences[19]	
+1972	var	agent.flywheel.encoder.secondDifferences[20]	
+1973	var	agent.flywheel.encoder.secondDifferences[21]	
+1974	var	agent.flywheel.encoder.secondDifferences[22]	
+1975	var	agent.flywheel.encoder.secondDifferences[23]	
+1976	var	agent.flywheel.encoder.secondDifferences[24]	
+1977	var	agent.flywheel.encoder.secondDifferences[25]	
+1978	var	agent.flywheel.encoder.secondDifferences[26]	
+1979	var	agent.flywheel.encoder.secondDifferences[27]	
+1980	var	agent.flywheel.encoder.secondDifferences[28]	
+1981	var	agent.flywheel.encoder.secondDifferences[29]	
+1982	var	agent.flywheel.encoder.secondDifferences[30]	
+1983	var	agent.flywheel.encoder.secondDifferences[31]	
+1984	var	agent.flywheel.encoder.secondDifferences[32]	
+1985	var	agent.flywheel.encoder.secondDifferences[33]	
+1986	var	agent.flywheel.encoder.secondDifferences[34]	
+1987	var	agent.flywheel.encoder.secondDifferences[35]	
+1988	var	agent.flywheel.encoder.secondDifferences[36]	
+1989	var	agent.flywheel.encoder.secondDifferences[37]	
+1990	var	agent.flywheel.encoder.secondDifferences[38]	
+1991	var	agent.flywheel.encoder.secondDifferences[39]	
+1992	var	agent.flywheel.encoder.secondDifferences[40]	
+1993	var	agent.flywheel.encoder.secondDifferences[41]	
+1994	var	agent.flywheel.encoder.secondDifferences[42]	
+1995	var	agent.flywheel.encoder.secondDifferences[43]	
+1996	var	agent.flywheel.encoder.secondDifferences[44]	
+1997	var	agent.flywheel.encoder.secondDifferences[45]	
+1998	var	agent.flywheel.encoder.secondDifferences[46]	
+1999	var	agent.flywheel.encoder.secondDifferences[47]	
+2000	var	agent.flywheel.encoder.secondDifferences[48]	
+2001	var	agent.flywheel.encoder.secondDifferences[49]	
+2002	var	agent.flywheel.encoder.secondDifferences[50]	
+2003	var	agent.flywheel.encoder.secondDifferences[51]	
+2004	var	agent.flywheel.encoder.secondDifferences[52]	
+2005	var	agent.flywheel.encoder.secondDifferences[53]	
+2006	var	agent.flywheel.encoder.secondDifferences[54]	
+2007	var	agent.flywheel.encoder.secondDifferences[55]	
+2008	var	agent.flywheel.encoder.secondDifferences[56]	
+2009	var	agent.flywheel.encoder.secondDifferences[57]	
+2010	var	agent.flywheel.encoder.secondDifferences[58]	
+2011	var	agent.flywheel.encoder.secondDifferences[59]	
+2012	var	agent.flywheel.encoder.secondDifferences[60]	
+2013	var	agent.flywheel.encoder.secondDifferences[61]	
+2014	var	agent.flywheel.encoder.secondDifferences[62]	
+2015	var	agent.flywheel.encoder.secondDifferences[63]	
+2016	var	agent.flywheel.encoder.sortBuffer[0]	
+2017	var	agent.flywheel.encoder.sortBuffer[1]	
+2018	var	agent.flywheel.encoder.sortBuffer[2]	
+2019	var	agent.flywheel.encoder.sortBuffer[3]	
+2020	var	agent.flywheel.encoder.sortBuffer[4]	
+2021	var	agent.flywheel.encoder.sortBuffer[5]	
+2022	var	agent.flywheel.encoder.sortBuffer[6]	
+2023	var	agent.flywheel.encoder.sortBuffer[7]	
+2024	var	agent.flywheel.encoder.sortBuffer[8]	
+2025	var	agent.flywheel.encoder.sortBuffer[9]	
+2026	var	agent.flywheel.encoder.sortBuffer[10]	
+2027	var	agent.flywheel.encoder.sortBuffer[11]	
+2028	var	agent.flywheel.encoder.sortBuffer[12]	
+2029	var	agent.flywheel.encoder.sortBuffer[13]	
+2030	var	agent.flywheel.encoder.sortBuffer[14]	
+2031	var	agent.flywheel.encoder.sortBuffer[15]	
+2032	var	agent.flywheel.encoder.sortBuffer[16]	
+2033	var	agent.flywheel.encoder.sortBuffer[17]	
+2034	var	agent.flywheel.encoder.sortBuffer[18]	
+2035	var	agent.flywheel.encoder.sortBuffer[19]	
+2036	var	agent.flywheel.encoder.sortBuffer[20]	
+2037	var	agent.flywheel.encoder.sortBuffer[21]	
+2038	var	agent.flywheel.encoder.sortBuffer[22]	
+2039	var	agent.flywheel.encoder.sortBuffer[23]	
+2040	var	agent.flywheel.encoder.sortBuffer[24]	
+2041	var	agent.flywheel.encoder.sortBuffer[25]	
+2042	var	agent.flywheel.encoder.sortBuffer[26]	
+2043	var	agent.flywheel.encoder.sortBuffer[27]	
+2044	var	agent.flywheel.encoder.sortBuffer[28]	
+2045	var	agent.flywheel.encoder.sortBuffer[29]	
+2046	var	agent.flywheel.encoder.sortBuffer[30]	
+2047	var	agent.flywheel.encoder.sortBuffer[31]	
+2048	var	agent.flywheel.encoder.sortBuffer[32]	
+2049	var	agent.flywheel.encoder.sortBuffer[33]	
+2050	var	agent.flywheel.encoder.sortBuffer[34]	
+2051	var	agent.flywheel.encoder.sortBuffer[35]	
+2052	var	agent.flywheel.encoder.sortBuffer[36]	
+2053	var	agent.flywheel.encoder.sortBuffer[37]	
+2054	var	agent.flywheel.encoder.sortBuffer[38]	
+2055	var	agent.flywheel.encoder.sortBuffer[39]	
+2056	var	agent.flywheel.encoder.sortBuffer[40]	
+2057	var	agent.flywheel.encoder.sortBuffer[41]	
+2058	var	agent.flywheel.encoder.sortBuffer[42]	
+2059	var	agent.flywheel.encoder.sortBuffer[43]	
+2060	var	agent.flywheel.encoder.sortBuffer[44]	
+2061	var	agent.flywheel.encoder.sortBuffer[45]	
+2062	var	agent.flywheel.encoder.sortBuffer[46]	
+2063	var	agent.flywheel.encoder.sortBuffer[47]	
+2064	var	agent.flywheel.encoder.sortBuffer[48]	
+2065	var	agent.flywheel.encoder.sortBuffer[49]	
+2066	var	agent.flywheel.encoder.sortBuffer[50]	
+2067	var	agent.flywheel.encoder.sortBuffer[51]	
+2068	var	agent.flywheel.encoder.sortBuffer[52]	
+2069	var	agent.flywheel.encoder.sortBuffer[53]	
+2070	var	agent.flywheel.encoder.sortBuffer[54]	
+2071	var	agent.flywheel.encoder.sortBuffer[55]	
+2072	var	agent.flywheel.encoder.sortBuffer[56]	
+2073	var	agent.flywheel.encoder.sortBuffer[57]	
+2074	var	agent.flywheel.encoder.sortBuffer[58]	
+2075	var	agent.flywheel.encoder.sortBuffer[59]	
+2076	var	agent.flywheel.encoder.sortBuffer[60]	
+2077	var	agent.flywheel.encoder.sortBuffer[61]	
+2078	var	agent.flywheel.encoder.sortBuffer[62]	
+2079	var	agent.flywheel.encoder.sortBuffer[63]	
+2080	var	agent.flywheel.encoder.weight[0]	
+2081	var	agent.flywheel.encoder.weight[1]	
+2082	var	agent.flywheel.encoder.weight[2]	
+2083	var	agent.flywheel.encoder.weight[3]	
+2084	var	agent.flywheel.encoder.weight[4]	
+2085	var	agent.flywheel.encoder.weight[5]	
+2086	var	agent.flywheel.encoder.weight[6]	
+2087	var	agent.flywheel.encoder2.filterAcceleration[0]	
+2088	var	agent.flywheel.encoder2.filterAcceleration[1]	
+2089	var	agent.flywheel.encoder2.filterAcceleration[2]	
+2090	var	agent.flywheel.encoder2.filterAcceleration[3]	
+2091	var	agent.flywheel.encoder2.filterAcceleration[4]	
+2092	var	agent.flywheel.encoder2.filterAcceleration[5]	
+2093	var	agent.flywheel.encoder2.filterAcceleration[6]	
+2094	var	agent.flywheel.encoder2.filterBandwidths[0]	
+2095	var	agent.flywheel.encoder2.filterBandwidths[1]	
+2096	var	agent.flywheel.encoder2.filterBandwidths[2]	
+2097	var	agent.flywheel.encoder2.filterBandwidths[3]	
+2098	var	agent.flywheel.encoder2.filterBandwidths[4]	
+2099	var	agent.flywheel.encoder2.filterBandwidths[5]	
+2100	var	agent.flywheel.encoder2.filterBandwidths[6]	
+2101	var	agent.flywheel.encoder2.filterVelocity[0]	
+2102	var	agent.flywheel.encoder2.filterVelocity[1]	
+2103	var	agent.flywheel.encoder2.filterVelocity[2]	
+2104	var	agent.flywheel.encoder2.filterVelocity[3]	
+2105	var	agent.flywheel.encoder2.filterVelocity[4]	
+2106	var	agent.flywheel.encoder2.filterVelocity[5]	
+2107	var	agent.flywheel.encoder2.filterVelocity[6]	
+2108	var	agent.flywheel.encoder2.p00[0]	
+2109	var	agent.flywheel.encoder2.p00[1]	
+2110	var	agent.flywheel.encoder2.p00[2]	
+2111	var	agent.flywheel.encoder2.p00[3]	
+2112	var	agent.flywheel.encoder2.p00[4]	
+2113	var	agent.flywheel.encoder2.p00[5]	
+2114	var	agent.flywheel.encoder2.p00[6]	
+2115	var	agent.flywheel.encoder2.p01[0]	
+2116	var	agent.flywheel.encoder2.p01[1]	
+2117	var	agent.flywheel.encoder2.p01[2]	
+2118	var	agent.flywheel.encoder2.p01[3]	
+2119	var	agent.flywheel.encoder2.p01[4]	
+2120	var	agent.flywheel.encoder2.p01[5]	
+2121	var	agent.flywheel.encoder2.p01[6]	
+2122	var	agent.flywheel.encoder2.p11[0]	
+2123	var	agent.flywheel.encoder2.p11[1]	
+2124	var	agent.flywheel.encoder2.p11[2]	
+2125	var	agent.flywheel.encoder2.p11[3]	
+2126	var	agent.flywheel.encoder2.p11[4]	
+2127	var	agent.flywheel.encoder2.p11[5]	
+2128	var	agent.flywheel.encoder2.p11[6]	
+2129	var	agent.flywheel.encoder2.score[0]	
+2130	var	agent.flywheel.encoder2.score[1]	
+2131	var	agent.flywheel.encoder2.score[2]	
+2132	var	agent.flywheel.encoder2.score[3]	
+2133	var	agent.flywheel.encoder2.score[4]	
+2134	var	agent.flywheel.encoder2.score[5]	
+2135	var	agent.flywheel.encoder2.score[6]	
+2136	var	agent.flywheel.encoder2.secondDifferences[0]	
+2137	var	agent.flywheel.encoder2.secondDifferences[1]	
+2138	var	agent.flywheel.encoder2.secondDifferences[2]	
+2139	var	agent.flywheel.encoder2.secondDifferences[3]	
+2140	var	agent.flywheel.encoder2.secondDifferences[4]	
+2141	var	agent.flywheel.encoder2.secondDifferences[5]	
+2142	var	agent.flywheel.encoder2.secondDifferences[6]	
+2143	var	agent.flywheel.encoder2.secondDifferences[7]	
+2144	var	agent.flywheel.encoder2.secondDifferences[8]	
+2145	var	agent.flywheel.encoder2.secondDifferences[9]	
+2146	var	agent.flywheel.encoder2.secondDifferences[10]	
+2147	var	agent.flywheel.encoder2.secondDifferences[11]	
+2148	var	agent.flywheel.encoder2.secondDifferences[12]	
+2149	var	agent.flywheel.encoder2.secondDifferences[13]	
+2150	var	agent.flywheel.encoder2.secondDifferences[14]	
+2151	var	agent.flywheel.encoder2.secondDifferences[15]	
+2152	var	agent.flywheel.encoder2.secondDifferences[16]	
+2153	var	agent.flywheel.encoder2.secondDifferences[17]	
+2154	var	agent.flywheel.encoder2.secondDifferences[18]	
+2155	var	agent.flywheel.encoder2.secondDifferences[19]	
+2156	var	agent.flywheel.encoder2.secondDifferences[20]	
+2157	var	agent.flywheel.encoder2.secondDifferences[21]	
+2158	var	agent.flywheel.encoder2.secondDifferences[22]	
+2159	var	agent.flywheel.encoder2.secondDifferences[23]	
+2160	var	agent.flywheel.encoder2.secondDifferences[24]	
+2161	var	agent.flywheel.encoder2.secondDifferences[25]	
+2162	var	agent.flywheel.encoder2.secondDifferences[26]	
+2163	var	agent.flywheel.encoder2.secondDifferences[27]	
+2164	var	agent.flywheel.encoder2.secondDifferences[28]	
+2165	var	agent.flywheel.encoder2.secondDifferences[29]	
+2166	var	agent.flywheel.encoder2.secondDifferences[30]	
+2167	var	agent.flywheel.encoder2.secondDifferences[31]	
+2168	var	agent.flywheel.encoder2.secondDifferences[32]	
+2169	var	agent.flywheel.encoder2.secondDifferences[33]	
+2170	var	agent.flywheel.encoder2.secondDifferences[34]	
+2171	var	agent.flywheel.encoder2.secondDifferences[35]	
+2172	var	agent.flywheel.encoder2.secondDifferences[36]	
+2173	var	agent.flywheel.encoder2.secondDifferences[37]	
+2174	var	agent.flywheel.encoder2.secondDifferences[38]	
+2175	var	agent.flywheel.encoder2.secondDifferences[39]	
+2176	var	agent.flywheel.encoder2.secondDifferences[40]	
+2177	var	agent.flywheel.encoder2.secondDifferences[41]	
+2178	var	agent.flywheel.encoder2.secondDifferences[42]	
+2179	var	agent.flywheel.encoder2.secondDifferences[43]	
+2180	var	agent.flywheel.encoder2.secondDifferences[44]	
+2181	var	agent.flywheel.encoder2.secondDifferences[45]	
+2182	var	agent.flywheel.encoder2.secondDifferences[46]	
+2183	var	agent.flywheel.encoder2.secondDifferences[47]	
+2184	var	agent.flywheel.encoder2.secondDifferences[48]	
+2185	var	agent.flywheel.encoder2.secondDifferences[49]	
+2186	var	agent.flywheel.encoder2.secondDifferences[50]	
+2187	var	agent.flywheel.encoder2.secondDifferences[51]	
+2188	var	agent.flywheel.encoder2.secondDifferences[52]	
+2189	var	agent.flywheel.encoder2.secondDifferences[53]	
+2190	var	agent.flywheel.encoder2.secondDifferences[54]	
+2191	var	agent.flywheel.encoder2.secondDifferences[55]	
+2192	var	agent.flywheel.encoder2.secondDifferences[56]	
+2193	var	agent.flywheel.encoder2.secondDifferences[57]	
+2194	var	agent.flywheel.encoder2.secondDifferences[58]	
+2195	var	agent.flywheel.encoder2.secondDifferences[59]	
+2196	var	agent.flywheel.encoder2.secondDifferences[60]	
+2197	var	agent.flywheel.encoder2.secondDifferences[61]	
+2198	var	agent.flywheel.encoder2.secondDifferences[62]	
+2199	var	agent.flywheel.encoder2.secondDifferences[63]	
+2200	var	agent.flywheel.encoder2.sortBuffer[0]	
+2201	var	agent.flywheel.encoder2.sortBuffer[1]	
+2202	var	agent.flywheel.encoder2.sortBuffer[2]	
+2203	var	agent.flywheel.encoder2.sortBuffer[3]	
+2204	var	agent.flywheel.encoder2.sortBuffer[4]	
+2205	var	agent.flywheel.encoder2.sortBuffer[5]	
+2206	var	agent.flywheel.encoder2.sortBuffer[6]	
+2207	var	agent.flywheel.encoder2.sortBuffer[7]	
+2208	var	agent.flywheel.encoder2.sortBuffer[8]	
+2209	var	agent.flywheel.encoder2.sortBuffer[9]	
+2210	var	agent.flywheel.encoder2.sortBuffer[10]	
+2211	var	agent.flywheel.encoder2.sortBuffer[11]	
+2212	var	agent.flywheel.encoder2.sortBuffer[12]	
+2213	var	agent.flywheel.encoder2.sortBuffer[13]	
+2214	var	agent.flywheel.encoder2.sortBuffer[14]	
+2215	var	agent.flywheel.encoder2.sortBuffer[15]	
+2216	var	agent.flywheel.encoder2.sortBuffer[16]	
+2217	var	agent.flywheel.encoder2.sortBuffer[17]	
+2218	var	agent.flywheel.encoder2.sortBuffer[18]	
+2219	var	agent.flywheel.encoder2.sortBuffer[19]	
+2220	var	agent.flywheel.encoder2.sortBuffer[20]	
+2221	var	agent.flywheel.encoder2.sortBuffer[21]	
+2222	var	agent.flywheel.encoder2.sortBuffer[22]	
+2223	var	agent.flywheel.encoder2.sortBuffer[23]	
+2224	var	agent.flywheel.encoder2.sortBuffer[24]	
+2225	var	agent.flywheel.encoder2.sortBuffer[25]	
+2226	var	agent.flywheel.encoder2.sortBuffer[26]	
+2227	var	agent.flywheel.encoder2.sortBuffer[27]	
+2228	var	agent.flywheel.encoder2.sortBuffer[28]	
+2229	var	agent.flywheel.encoder2.sortBuffer[29]	
+2230	var	agent.flywheel.encoder2.sortBuffer[30]	
+2231	var	agent.flywheel.encoder2.sortBuffer[31]	
+2232	var	agent.flywheel.encoder2.sortBuffer[32]	
+2233	var	agent.flywheel.encoder2.sortBuffer[33]	
+2234	var	agent.flywheel.encoder2.sortBuffer[34]	
+2235	var	agent.flywheel.encoder2.sortBuffer[35]	
+2236	var	agent.flywheel.encoder2.sortBuffer[36]	
+2237	var	agent.flywheel.encoder2.sortBuffer[37]	
+2238	var	agent.flywheel.encoder2.sortBuffer[38]	
+2239	var	agent.flywheel.encoder2.sortBuffer[39]	
+2240	var	agent.flywheel.encoder2.sortBuffer[40]	
+2241	var	agent.flywheel.encoder2.sortBuffer[41]	
+2242	var	agent.flywheel.encoder2.sortBuffer[42]	
+2243	var	agent.flywheel.encoder2.sortBuffer[43]	
+2244	var	agent.flywheel.encoder2.sortBuffer[44]	
+2245	var	agent.flywheel.encoder2.sortBuffer[45]	
+2246	var	agent.flywheel.encoder2.sortBuffer[46]	
+2247	var	agent.flywheel.encoder2.sortBuffer[47]	
+2248	var	agent.flywheel.encoder2.sortBuffer[48]	
+2249	var	agent.flywheel.encoder2.sortBuffer[49]	
+2250	var	agent.flywheel.encoder2.sortBuffer[50]	
+2251	var	agent.flywheel.encoder2.sortBuffer[51]	
+2252	var	agent.flywheel.encoder2.sortBuffer[52]	
+2253	var	agent.flywheel.encoder2.sortBuffer[53]	
+2254	var	agent.flywheel.encoder2.sortBuffer[54]	
+2255	var	agent.flywheel.encoder2.sortBuffer[55]	
+2256	var	agent.flywheel.encoder2.sortBuffer[56]	
+2257	var	agent.flywheel.encoder2.sortBuffer[57]	
+2258	var	agent.flywheel.encoder2.sortBuffer[58]	
+2259	var	agent.flywheel.encoder2.sortBuffer[59]	
+2260	var	agent.flywheel.encoder2.sortBuffer[60]	
+2261	var	agent.flywheel.encoder2.sortBuffer[61]	
+2262	var	agent.flywheel.encoder2.sortBuffer[62]	
+2263	var	agent.flywheel.encoder2.sortBuffer[63]	
+2264	var	agent.flywheel.encoder2.weight[0]	
+2265	var	agent.flywheel.encoder2.weight[1]	
+2266	var	agent.flywheel.encoder2.weight[2]	
+2267	var	agent.flywheel.encoder2.weight[3]	
+2268	var	agent.flywheel.encoder2.weight[4]	
+2269	var	agent.flywheel.encoder2.weight[5]	
+2270	var	agent.flywheel.encoder2.weight[6]	
+2271	var	agent.flywheel.observer.counts.insisted	
+2272	var	agent.flywheel.observer.counts.lastTime	
+2273	var	agent.flywheel.observer.counts.rejected	
+2274	var	agent.flywheel.observer.counts.step	
+2275	var	agent.flywheel.observer.counts.used	
+2276	var	agent.flywheel.observer.model.accelPerVolt	
+2277	var	agent.flywheel.observer.model.f0	
+2278	var	agent.flywheel.observer.model.f1	
+2279	var	agent.flywheel.observer.model.f2	
+2280	var	agent.flywheel.observer.model.ks	
+2281	var	agent.flywheel.observer.model.kv	
+2282	var	agent.flywheel.observer.model.softness	
+2283	var	agent.flywheel.observer.speeds[0]	
+2284	var	agent.flywheel.observer.speeds[1]	
+2285	var	agent.flywheel.observer.speeds[2]	
+2286	var	agent.flywheel.observer.speeds[3]	
+2287	var	agent.flywheel.observer.speeds[4]	
+2288	var	agent.flywheel.observer.speeds[5]	
+2289	var	agent.flywheel.observer.speeds[6]	
+2290	var	agent.flywheel.observer.speeds[7]	
+2291	var	agent.flywheel.observer.speeds[8]	
+2292	var	agent.flywheel.observer.speeds[9]	
+2293	var	agent.flywheel.observer.speeds[10]	
+2294	var	agent.flywheel.observer.speeds[11]	
+2295	var	agent.flywheel.observer.speeds[12]	
+2296	var	agent.flywheel.observer.speeds[13]	
+2297	var	agent.flywheel.observer.speeds[14]	
+2298	var	agent.flywheel.observer.speeds[15]	
+2299	var	agent.flywheel.observer.speeds[16]	
+2300	var	agent.flywheel.observer.speeds[17]	
+2301	var	agent.flywheel.observer.speeds[18]	
+2302	var	agent.flywheel.observer.speeds[19]	
+2303	var	agent.flywheel.observer.speeds[20]	
+2304	var	agent.flywheel.observer.speeds[21]	
+2305	var	agent.flywheel.observer.speeds[22]	
+2306	var	agent.flywheel.observer.speeds[23]	
+2307	var	agent.flywheel.observer.speeds[24]	
+2308	var	agent.flywheel.observer.speeds[25]	
+2309	var	agent.flywheel.observer.speeds[26]	
+2310	var	agent.flywheel.observer.speeds[27]	
+2311	var	agent.flywheel.observer.speeds[28]	
+2312	var	agent.flywheel.observer.speeds[29]	
+2313	var	agent.flywheel.observer.speeds[30]	
+2314	var	agent.flywheel.observer.speeds[31]	
+2315	var	agent.flywheel.observer.times[0]	
+2316	var	agent.flywheel.observer.times[1]	
+2317	var	agent.flywheel.observer.times[2]	
+2318	var	agent.flywheel.observer.times[3]	
+2319	var	agent.flywheel.observer.times[4]	
+2320	var	agent.flywheel.observer.times[5]	
+2321	var	agent.flywheel.observer.times[6]	
+2322	var	agent.flywheel.observer.times[7]	
+2323	var	agent.flywheel.observer.times[8]	
+2324	var	agent.flywheel.observer.times[9]	
+2325	var	agent.flywheel.observer.times[10]	
+2326	var	agent.flywheel.observer.times[11]	
+2327	var	agent.flywheel.observer.times[12]	
+2328	var	agent.flywheel.observer.times[13]	
+2329	var	agent.flywheel.observer.times[14]	
+2330	var	agent.flywheel.observer.times[15]	
+2331	var	agent.flywheel.observer.times[16]	
+2332	var	agent.flywheel.observer.times[17]	
+2333	var	agent.flywheel.observer.times[18]	
+2334	var	agent.flywheel.observer.times[19]	
+2335	var	agent.flywheel.observer.times[20]	
+2336	var	agent.flywheel.observer.times[21]	
+2337	var	agent.flywheel.observer.times[22]	
+2338	var	agent.flywheel.observer.times[23]	
+2339	var	agent.flywheel.observer.times[24]	
+2340	var	agent.flywheel.observer.times[25]	
+2341	var	agent.flywheel.observer.times[26]	
+2342	var	agent.flywheel.observer.times[27]	
+2343	var	agent.flywheel.observer.times[28]	
+2344	var	agent.flywheel.observer.times[29]	
+2345	var	agent.flywheel.observer.times[30]	
+2346	var	agent.flywheel.observer.times[31]	
+2347	var	agent.follower.algorithm.allocator.headingFeedforward	
+2348	var	agent.follower.algorithm.allocator.headingPower	
+2349	var	agent.follower.algorithm.naturalDeceleration.x	
+2350	var	agent.follower.algorithm.naturalDeceleration.y	
+2351	var	agent.follower.algorithm.timer.startTime	
+2352	var	agent.follower.drivetrain.drivePowers.forward	
+2353	var	agent.follower.drivetrain.drivePowers.strafe	
+2354	var	agent.follower.drivetrain.drivePowers.turn	
+2355	var	agent.follower.drivetrain.wheelPowers[0]	
+2356	var	agent.follower.drivetrain.wheelPowers[1]	
+2357	var	agent.follower.drivetrain.wheelPowers[2]	
+2358	var	agent.follower.drivetrain.wheelPowers[3]	
+2359	var	agent.follower.holdEnd.value	0=false|1=true
+2360	var	agent.follower.localizer.filter.bad	0=false|1=true
+2361	var	agent.follower.localizer.filter.forwardPerLeft	
+2362	var	agent.follower.localizer.filter.glitches	
+2363	var	agent.follower.localizer.filter.goodAt	
+2364	var	agent.follower.localizer.filter.goodHeading	
+2365	var	agent.follower.localizer.filter.goodOmega	
+2366	var	agent.follower.localizer.filter.goodSpeed	
+2367	var	agent.follower.localizer.filter.goodX	
+2368	var	agent.follower.localizer.filter.goodY	
+2369	var	agent.follower.localizer.filter.heading	
+2370	var	agent.follower.localizer.filter.leftPerForward	
+2371	var	agent.follower.localizer.filter.lost	0=false|1=true
+2372	var	agent.follower.localizer.filter.omega	
+2373	var	agent.follower.localizer.filter.rebases	
+2374	var	agent.follower.localizer.filter.started	0=false|1=true
+2375	var	agent.follower.localizer.filter.startedAt	
+2376	var	agent.follower.localizer.filter.tryAt	
+2377	var	agent.follower.localizer.filter.tryHeading	
+2378	var	agent.follower.localizer.filter.tryOmega	
+2379	var	agent.follower.localizer.filter.tryReads	
+2380	var	agent.follower.localizer.filter.trySince	
+2381	var	agent.follower.localizer.filter.trySpeed	
+2382	var	agent.follower.localizer.filter.tryX	
+2383	var	agent.follower.localizer.filter.tryY	
+2384	var	agent.follower.localizer.filter.vx	
+2385	var	agent.follower.localizer.filter.vy	
+2386	var	agent.follower.localizer.filter.x	
+2387	var	agent.follower.localizer.filter.y	
+2388	var	agent.follower.localizer.offset.cos	
+2389	var	agent.follower.localizer.offset.dTheta	
+2390	var	agent.follower.localizer.offset.sin	
+2391	var	agent.follower.localizer.offset.tx	
+2392	var	agent.follower.localizer.offset.ty	
+2393	var	agent.follower.localizer.raw.globalDistanceUnit	0=m|1=cm|2=mm|3=in
+2394	var	agent.follower.localizer.raw.resetMode	0=RECALIBRATE_IMU|1=RESET_AND_RECALIBRATE_IMU|2=NONE
+2395	var	agent.turret.encoder.filterAcceleration[0]	
+2396	var	agent.turret.encoder.filterAcceleration[1]	
+2397	var	agent.turret.encoder.filterAcceleration[2]	
+2398	var	agent.turret.encoder.filterAcceleration[3]	
+2399	var	agent.turret.encoder.filterAcceleration[4]	
+2400	var	agent.turret.encoder.filterAcceleration[5]	
+2401	var	agent.turret.encoder.filterAcceleration[6]	
+2402	var	agent.turret.encoder.filterBandwidths[0]	
+2403	var	agent.turret.encoder.filterBandwidths[1]	
+2404	var	agent.turret.encoder.filterBandwidths[2]	
+2405	var	agent.turret.encoder.filterBandwidths[3]	
+2406	var	agent.turret.encoder.filterBandwidths[4]	
+2407	var	agent.turret.encoder.filterBandwidths[5]	
+2408	var	agent.turret.encoder.filterBandwidths[6]	
+2409	var	agent.turret.encoder.filterVelocity[0]	
+2410	var	agent.turret.encoder.filterVelocity[1]	
+2411	var	agent.turret.encoder.filterVelocity[2]	
+2412	var	agent.turret.encoder.filterVelocity[3]	
+2413	var	agent.turret.encoder.filterVelocity[4]	
+2414	var	agent.turret.encoder.filterVelocity[5]	
+2415	var	agent.turret.encoder.filterVelocity[6]	
+2416	var	agent.turret.encoder.motor.lastTolerance	
+2417	var	agent.turret.encoder.motor.lastVelocity	
+2418	var	agent.turret.encoder.motor.lastVelocityUnit	0=DEGREES|1=RADIANS
+2419	var	agent.turret.encoder.motor.commandedPower	
+2420	var	agent.turret.encoder.motor.commandedPowerNs	
+2421	var	agent.turret.encoder.motor.hasTargetPosition	0=false|1=true
+2422	var	agent.turret.encoder.motor.lastDirection	0=FORWARD|1=REVERSE
+2423	var	agent.turret.encoder.motor.lastMode	0=RUN_WITHOUT_ENCODER|1=RUN_USING_ENCODER|2=RUN_TO_POSITION|3=STOP_AND_RESET_ENCODER|4=RUN_WITHOUT_ENCODERS|5=RUN_USING_ENCODERS|6=RESET_ENCODERS
+2424	var	agent.turret.encoder.motor.lastPower	
+2425	var	agent.turret.encoder.motor.lastTargetPosition	
+2426	var	agent.turret.encoder.motor.lastZeroPowerBehavior	0=UNKNOWN|1=BRAKE|2=FLOAT
+2427	var	agent.turret.encoder.motor.observedCurrentAmps	
+2428	var	agent.turret.encoder.motor.observedCurrentNs	
+2429	var	agent.turret.encoder.motor.observedVelocity	
+2430	var	agent.turret.encoder.motor.observedVelocityNs	
+2431	var	agent.turret.encoder.motor.windingResistanceOhms	
+2432	var	agent.turret.encoder.p00[0]	
+2433	var	agent.turret.encoder.p00[1]	
+2434	var	agent.turret.encoder.p00[2]	
+2435	var	agent.turret.encoder.p00[3]	
+2436	var	agent.turret.encoder.p00[4]	
+2437	var	agent.turret.encoder.p00[5]	
+2438	var	agent.turret.encoder.p00[6]	
+2439	var	agent.turret.encoder.p01[0]	
+2440	var	agent.turret.encoder.p01[1]	
+2441	var	agent.turret.encoder.p01[2]	
+2442	var	agent.turret.encoder.p01[3]	
+2443	var	agent.turret.encoder.p01[4]	
+2444	var	agent.turret.encoder.p01[5]	
+2445	var	agent.turret.encoder.p01[6]	
+2446	var	agent.turret.encoder.p11[0]	
+2447	var	agent.turret.encoder.p11[1]	
+2448	var	agent.turret.encoder.p11[2]	
+2449	var	agent.turret.encoder.p11[3]	
+2450	var	agent.turret.encoder.p11[4]	
+2451	var	agent.turret.encoder.p11[5]	
+2452	var	agent.turret.encoder.p11[6]	
+2453	var	agent.turret.encoder.score[0]	
+2454	var	agent.turret.encoder.score[1]	
+2455	var	agent.turret.encoder.score[2]	
+2456	var	agent.turret.encoder.score[3]	
+2457	var	agent.turret.encoder.score[4]	
+2458	var	agent.turret.encoder.score[5]	
+2459	var	agent.turret.encoder.score[6]	
+2460	var	agent.turret.encoder.secondDifferences[0]	
+2461	var	agent.turret.encoder.secondDifferences[1]	
+2462	var	agent.turret.encoder.secondDifferences[2]	
+2463	var	agent.turret.encoder.secondDifferences[3]	
+2464	var	agent.turret.encoder.secondDifferences[4]	
+2465	var	agent.turret.encoder.secondDifferences[5]	
+2466	var	agent.turret.encoder.secondDifferences[6]	
+2467	var	agent.turret.encoder.secondDifferences[7]	
+2468	var	agent.turret.encoder.secondDifferences[8]	
+2469	var	agent.turret.encoder.secondDifferences[9]	
+2470	var	agent.turret.encoder.secondDifferences[10]	
+2471	var	agent.turret.encoder.secondDifferences[11]	
+2472	var	agent.turret.encoder.secondDifferences[12]	
+2473	var	agent.turret.encoder.secondDifferences[13]	
+2474	var	agent.turret.encoder.secondDifferences[14]	
+2475	var	agent.turret.encoder.secondDifferences[15]	
+2476	var	agent.turret.encoder.secondDifferences[16]	
+2477	var	agent.turret.encoder.secondDifferences[17]	
+2478	var	agent.turret.encoder.secondDifferences[18]	
+2479	var	agent.turret.encoder.secondDifferences[19]	
+2480	var	agent.turret.encoder.secondDifferences[20]	
+2481	var	agent.turret.encoder.secondDifferences[21]	
+2482	var	agent.turret.encoder.secondDifferences[22]	
+2483	var	agent.turret.encoder.secondDifferences[23]	
+2484	var	agent.turret.encoder.secondDifferences[24]	
+2485	var	agent.turret.encoder.secondDifferences[25]	
+2486	var	agent.turret.encoder.secondDifferences[26]	
+2487	var	agent.turret.encoder.secondDifferences[27]	
+2488	var	agent.turret.encoder.secondDifferences[28]	
+2489	var	agent.turret.encoder.secondDifferences[29]	
+2490	var	agent.turret.encoder.secondDifferences[30]	
+2491	var	agent.turret.encoder.secondDifferences[31]	
+2492	var	agent.turret.encoder.secondDifferences[32]	
+2493	var	agent.turret.encoder.secondDifferences[33]	
+2494	var	agent.turret.encoder.secondDifferences[34]	
+2495	var	agent.turret.encoder.secondDifferences[35]	
+2496	var	agent.turret.encoder.secondDifferences[36]	
+2497	var	agent.turret.encoder.secondDifferences[37]	
+2498	var	agent.turret.encoder.secondDifferences[38]	
+2499	var	agent.turret.encoder.secondDifferences[39]	
+2500	var	agent.turret.encoder.secondDifferences[40]	
+2501	var	agent.turret.encoder.secondDifferences[41]	
+2502	var	agent.turret.encoder.secondDifferences[42]	
+2503	var	agent.turret.encoder.secondDifferences[43]	
+2504	var	agent.turret.encoder.secondDifferences[44]	
+2505	var	agent.turret.encoder.secondDifferences[45]	
+2506	var	agent.turret.encoder.secondDifferences[46]	
+2507	var	agent.turret.encoder.secondDifferences[47]	
+2508	var	agent.turret.encoder.secondDifferences[48]	
+2509	var	agent.turret.encoder.secondDifferences[49]	
+2510	var	agent.turret.encoder.secondDifferences[50]	
+2511	var	agent.turret.encoder.secondDifferences[51]	
+2512	var	agent.turret.encoder.secondDifferences[52]	
+2513	var	agent.turret.encoder.secondDifferences[53]	
+2514	var	agent.turret.encoder.secondDifferences[54]	
+2515	var	agent.turret.encoder.secondDifferences[55]	
+2516	var	agent.turret.encoder.secondDifferences[56]	
+2517	var	agent.turret.encoder.secondDifferences[57]	
+2518	var	agent.turret.encoder.secondDifferences[58]	
+2519	var	agent.turret.encoder.secondDifferences[59]	
+2520	var	agent.turret.encoder.secondDifferences[60]	
+2521	var	agent.turret.encoder.secondDifferences[61]	
+2522	var	agent.turret.encoder.secondDifferences[62]	
+2523	var	agent.turret.encoder.secondDifferences[63]	
+2524	var	agent.turret.encoder.sortBuffer[0]	
+2525	var	agent.turret.encoder.sortBuffer[1]	
+2526	var	agent.turret.encoder.sortBuffer[2]	
+2527	var	agent.turret.encoder.sortBuffer[3]	
+2528	var	agent.turret.encoder.sortBuffer[4]	
+2529	var	agent.turret.encoder.sortBuffer[5]	
+2530	var	agent.turret.encoder.sortBuffer[6]	
+2531	var	agent.turret.encoder.sortBuffer[7]	
+2532	var	agent.turret.encoder.sortBuffer[8]	
+2533	var	agent.turret.encoder.sortBuffer[9]	
+2534	var	agent.turret.encoder.sortBuffer[10]	
+2535	var	agent.turret.encoder.sortBuffer[11]	
+2536	var	agent.turret.encoder.sortBuffer[12]	
+2537	var	agent.turret.encoder.sortBuffer[13]	
+2538	var	agent.turret.encoder.sortBuffer[14]	
+2539	var	agent.turret.encoder.sortBuffer[15]	
+2540	var	agent.turret.encoder.sortBuffer[16]	
+2541	var	agent.turret.encoder.sortBuffer[17]	
+2542	var	agent.turret.encoder.sortBuffer[18]	
+2543	var	agent.turret.encoder.sortBuffer[19]	
+2544	var	agent.turret.encoder.sortBuffer[20]	
+2545	var	agent.turret.encoder.sortBuffer[21]	
+2546	var	agent.turret.encoder.sortBuffer[22]	
+2547	var	agent.turret.encoder.sortBuffer[23]	
+2548	var	agent.turret.encoder.sortBuffer[24]	
+2549	var	agent.turret.encoder.sortBuffer[25]	
+2550	var	agent.turret.encoder.sortBuffer[26]	
+2551	var	agent.turret.encoder.sortBuffer[27]	
+2552	var	agent.turret.encoder.sortBuffer[28]	
+2553	var	agent.turret.encoder.sortBuffer[29]	
+2554	var	agent.turret.encoder.sortBuffer[30]	
+2555	var	agent.turret.encoder.sortBuffer[31]	
+2556	var	agent.turret.encoder.sortBuffer[32]	
+2557	var	agent.turret.encoder.sortBuffer[33]	
+2558	var	agent.turret.encoder.sortBuffer[34]	
+2559	var	agent.turret.encoder.sortBuffer[35]	
+2560	var	agent.turret.encoder.sortBuffer[36]	
+2561	var	agent.turret.encoder.sortBuffer[37]	
+2562	var	agent.turret.encoder.sortBuffer[38]	
+2563	var	agent.turret.encoder.sortBuffer[39]	
+2564	var	agent.turret.encoder.sortBuffer[40]	
+2565	var	agent.turret.encoder.sortBuffer[41]	
+2566	var	agent.turret.encoder.sortBuffer[42]	
+2567	var	agent.turret.encoder.sortBuffer[43]	
+2568	var	agent.turret.encoder.sortBuffer[44]	
+2569	var	agent.turret.encoder.sortBuffer[45]	
+2570	var	agent.turret.encoder.sortBuffer[46]	
+2571	var	agent.turret.encoder.sortBuffer[47]	
+2572	var	agent.turret.encoder.sortBuffer[48]	
+2573	var	agent.turret.encoder.sortBuffer[49]	
+2574	var	agent.turret.encoder.sortBuffer[50]	
+2575	var	agent.turret.encoder.sortBuffer[51]	
+2576	var	agent.turret.encoder.sortBuffer[52]	
+2577	var	agent.turret.encoder.sortBuffer[53]	
+2578	var	agent.turret.encoder.sortBuffer[54]	
+2579	var	agent.turret.encoder.sortBuffer[55]	
+2580	var	agent.turret.encoder.sortBuffer[56]	
+2581	var	agent.turret.encoder.sortBuffer[57]	
+2582	var	agent.turret.encoder.sortBuffer[58]	
+2583	var	agent.turret.encoder.sortBuffer[59]	
+2584	var	agent.turret.encoder.sortBuffer[60]	
+2585	var	agent.turret.encoder.sortBuffer[61]	
+2586	var	agent.turret.encoder.sortBuffer[62]	
+2587	var	agent.turret.encoder.sortBuffer[63]	
+2588	var	agent.turret.encoder.weight[0]	
+2589	var	agent.turret.encoder.weight[1]	
+2590	var	agent.turret.encoder.weight[2]	
+2591	var	agent.turret.encoder.weight[3]	
+2592	var	agent.turret.encoder.weight[4]	
+2593	var	agent.turret.encoder.weight[5]	
+2594	var	agent.turret.encoder.weight[6]	
+2595	var	agent.shooter.cell.flight.k1[0]	
+2596	var	agent.shooter.cell.flight.k1[1]	
+2597	var	agent.shooter.cell.flight.k1[2]	
+2598	var	agent.shooter.cell.flight.k1[3]	
+2599	var	agent.shooter.cell.flight.k1[4]	
+2600	var	agent.shooter.cell.flight.k1[5]	
+2601	var	agent.shooter.cell.flight.k2[0]	
+2602	var	agent.shooter.cell.flight.k2[1]	
+2603	var	agent.shooter.cell.flight.k2[2]	
+2604	var	agent.shooter.cell.flight.k2[3]	
+2605	var	agent.shooter.cell.flight.k2[4]	
+2606	var	agent.shooter.cell.flight.k2[5]	
+2607	var	agent.shooter.cell.flight.k3[0]	
+2608	var	agent.shooter.cell.flight.k3[1]	
+2609	var	agent.shooter.cell.flight.k3[2]	
+2610	var	agent.shooter.cell.flight.k3[3]	
+2611	var	agent.shooter.cell.flight.k3[4]	
+2612	var	agent.shooter.cell.flight.k3[5]	
+2613	var	agent.shooter.cell.flight.k4[0]	
+2614	var	agent.shooter.cell.flight.k4[1]	
+2615	var	agent.shooter.cell.flight.k4[2]	
+2616	var	agent.shooter.cell.flight.k4[3]	
+2617	var	agent.shooter.cell.flight.k4[4]	
+2618	var	agent.shooter.cell.flight.k4[5]	
+2619	var	agent.shooter.cell.flight.key[0]	
+2620	var	agent.shooter.cell.flight.key[1]	
+2621	var	agent.shooter.cell.flight.key[2]	
+2622	var	agent.shooter.cell.flight.key[3]	
+2623	var	agent.shooter.cell.flight.key[4]	
+2624	var	agent.shooter.cell.flight.key[5]	
+2625	var	agent.shooter.cell.flight.key[6]	
+2626	var	agent.shooter.cell.flight.key[7]	
+2627	var	agent.shooter.cell.flight.key[8]	
+2628	var	agent.shooter.cell.flight.key[9]	
+2629	var	agent.shooter.cell.flight.key[10]	
+2630	var	agent.shooter.cell.flight.next[0]	
+2631	var	agent.shooter.cell.flight.next[1]	
+2632	var	agent.shooter.cell.flight.next[2]	
+2633	var	agent.shooter.cell.flight.next[3]	
+2634	var	agent.shooter.cell.flight.next[4]	
+2635	var	agent.shooter.cell.flight.next[5]	
+2636	var	agent.shooter.cell.flight.next[6]	
+2637	var	agent.shooter.cell.flight.next[7]	
+2638	var	agent.shooter.cell.flight.next[8]	
+2639	var	agent.shooter.cell.flight.next[9]	
+2640	var	agent.shooter.cell.flight.next[10]	
+2641	var	agent.shooter.cell.flight.s[0]	
+2642	var	agent.shooter.cell.flight.s[1]	
+2643	var	agent.shooter.cell.flight.s[2]	
+2644	var	agent.shooter.cell.flight.s[3]	
+2645	var	agent.shooter.cell.flight.s[4]	
+2646	var	agent.shooter.cell.flight.s[5]	
+2647	var	agent.shooter.cell.flight.tableDistance[0]	
+2648	var	agent.shooter.cell.flight.tableDistance[1]	
+2649	var	agent.shooter.cell.flight.tableDistance[2]	
+2650	var	agent.shooter.cell.flight.tableDistance[3]	
+2651	var	agent.shooter.cell.flight.tableDistance[4]	
+2652	var	agent.shooter.cell.flight.tableDistance[5]	
+2653	var	agent.shooter.cell.flight.tableDistance[6]	
+2654	var	agent.shooter.cell.flight.tableDistance[7]	
+2655	var	agent.shooter.cell.flight.tableDistance[8]	
+2656	var	agent.shooter.cell.flight.tableDistance[9]	
+2657	var	agent.shooter.cell.flight.tableDistance[10]	
+2658	var	agent.shooter.cell.flight.tableDistance[11]	
+2659	var	agent.shooter.cell.flight.tableDistance[12]	
+2660	var	agent.shooter.cell.flight.tableDistance[13]	
+2661	var	agent.shooter.cell.flight.tableDistance[14]	
+2662	var	agent.shooter.cell.flight.tableDistance[15]	
+2663	var	agent.shooter.cell.flight.tableDistance[16]	
+2664	var	agent.shooter.cell.flight.tableDistance[17]	
+2665	var	agent.shooter.cell.flight.tableDistance[18]	
+2666	var	agent.shooter.cell.flight.tableDistance[19]	
+2667	var	agent.shooter.cell.flight.tableDistance[20]	
+2668	var	agent.shooter.cell.flight.tableDistance[21]	
+2669	var	agent.shooter.cell.flight.tableDistance[22]	
+2670	var	agent.shooter.cell.flight.tableDistance[23]	
+2671	var	agent.shooter.cell.flight.tableDistance[24]	
+2672	var	agent.shooter.cell.flight.tableDistance[25]	
+2673	var	agent.shooter.cell.flight.tableDistance[26]	
+2674	var	agent.shooter.cell.flight.tableDistance[27]	
+2675	var	agent.shooter.cell.flight.tableDistance[28]	
+2676	var	agent.shooter.cell.flight.tableDistance[29]	
+2677	var	agent.shooter.cell.flight.tableDistance[30]	
+2678	var	agent.shooter.cell.flight.tableDistance[31]	
+2679	var	agent.shooter.cell.flight.tableDistance[32]	
+2680	var	agent.shooter.cell.flight.tableDistance[33]	
+2681	var	agent.shooter.cell.flight.tableDistance[34]	
+2682	var	agent.shooter.cell.flight.tableDistance[35]	
+2683	var	agent.shooter.cell.flight.tableDistance[36]	
+2684	var	agent.shooter.cell.flight.tableDistance[37]	
+2685	var	agent.shooter.cell.flight.tableDistance[38]	
+2686	var	agent.shooter.cell.flight.tableDistance[39]	
+2687	var	agent.shooter.cell.flight.tableDistance[40]	
+2688	var	agent.shooter.cell.flight.tableDistance[41]	
+2689	var	agent.shooter.cell.flight.tableDistance[42]	
+2690	var	agent.shooter.cell.flight.tableDistance[43]	
+2691	var	agent.shooter.cell.flight.tableDistance[44]	
+2692	var	agent.shooter.cell.flight.tableDistance[45]	
+2693	var	agent.shooter.cell.flight.tableDistance[46]	
+2694	var	agent.shooter.cell.flight.tableDistance[47]	
+2695	var	agent.shooter.cell.flight.tableDistance[48]	
+2696	var	agent.shooter.cell.flight.tableDistance[49]	
+2697	var	agent.shooter.cell.flight.tableDistance[50]	
+2698	var	agent.shooter.cell.flight.tableDistance[51]	
+2699	var	agent.shooter.cell.flight.tableDistance[52]	
+2700	var	agent.shooter.cell.flight.tableDistance[53]	
+2701	var	agent.shooter.cell.flight.tableDistance[54]	
+2702	var	agent.shooter.cell.flight.tableDistance[55]	
+2703	var	agent.shooter.cell.flight.tableDistance[56]	
+2704	var	agent.shooter.cell.flight.tableDistance[57]	
+2705	var	agent.shooter.cell.flight.tableDistance[58]	
+2706	var	agent.shooter.cell.flight.tableDistance[59]	
+2707	var	agent.shooter.cell.flight.tableDistance[60]	
+2708	var	agent.shooter.cell.flight.tableDistance[61]	
+2709	var	agent.shooter.cell.flight.tableDistance[62]	
+2710	var	agent.shooter.cell.flight.tableDistance[63]	
+2711	var	agent.shooter.cell.flight.tableEntry[0]	
+2712	var	agent.shooter.cell.flight.tableEntry[1]	
+2713	var	agent.shooter.cell.flight.tableEntry[2]	
+2714	var	agent.shooter.cell.flight.tableEntry[3]	
+2715	var	agent.shooter.cell.flight.tableEntry[4]	
+2716	var	agent.shooter.cell.flight.tableEntry[5]	
+2717	var	agent.shooter.cell.flight.tableEntry[6]	
+2718	var	agent.shooter.cell.flight.tableEntry[7]	
+2719	var	agent.shooter.cell.flight.tableEntry[8]	
+2720	var	agent.shooter.cell.flight.tableEntry[9]	
+2721	var	agent.shooter.cell.flight.tableEntry[10]	
+2722	var	agent.shooter.cell.flight.tableEntry[11]	
+2723	var	agent.shooter.cell.flight.tableEntry[12]	
+2724	var	agent.shooter.cell.flight.tableEntry[13]	
+2725	var	agent.shooter.cell.flight.tableEntry[14]	
+2726	var	agent.shooter.cell.flight.tableEntry[15]	
+2727	var	agent.shooter.cell.flight.tableEntry[16]	
+2728	var	agent.shooter.cell.flight.tableEntry[17]	
+2729	var	agent.shooter.cell.flight.tableEntry[18]	
+2730	var	agent.shooter.cell.flight.tableEntry[19]	
+2731	var	agent.shooter.cell.flight.tableEntry[20]	
+2732	var	agent.shooter.cell.flight.tableEntry[21]	
+2733	var	agent.shooter.cell.flight.tableEntry[22]	
+2734	var	agent.shooter.cell.flight.tableEntry[23]	
+2735	var	agent.shooter.cell.flight.tableEntry[24]	
+2736	var	agent.shooter.cell.flight.tableEntry[25]	
+2737	var	agent.shooter.cell.flight.tableEntry[26]	
+2738	var	agent.shooter.cell.flight.tableEntry[27]	
+2739	var	agent.shooter.cell.flight.tableEntry[28]	
+2740	var	agent.shooter.cell.flight.tableEntry[29]	
+2741	var	agent.shooter.cell.flight.tableEntry[30]	
+2742	var	agent.shooter.cell.flight.tableEntry[31]	
+2743	var	agent.shooter.cell.flight.tableEntry[32]	
+2744	var	agent.shooter.cell.flight.tableEntry[33]	
+2745	var	agent.shooter.cell.flight.tableEntry[34]	
+2746	var	agent.shooter.cell.flight.tableEntry[35]	
+2747	var	agent.shooter.cell.flight.tableEntry[36]	
+2748	var	agent.shooter.cell.flight.tableEntry[37]	
+2749	var	agent.shooter.cell.flight.tableEntry[38]	
+2750	var	agent.shooter.cell.flight.tableEntry[39]	
+2751	var	agent.shooter.cell.flight.tableEntry[40]	
+2752	var	agent.shooter.cell.flight.tableEntry[41]	
+2753	var	agent.shooter.cell.flight.tableEntry[42]	
+2754	var	agent.shooter.cell.flight.tableEntry[43]	
+2755	var	agent.shooter.cell.flight.tableEntry[44]	
+2756	var	agent.shooter.cell.flight.tableEntry[45]	
+2757	var	agent.shooter.cell.flight.tableEntry[46]	
+2758	var	agent.shooter.cell.flight.tableEntry[47]	
+2759	var	agent.shooter.cell.flight.tableEntry[48]	
+2760	var	agent.shooter.cell.flight.tableEntry[49]	
+2761	var	agent.shooter.cell.flight.tableEntry[50]	
+2762	var	agent.shooter.cell.flight.tableEntry[51]	
+2763	var	agent.shooter.cell.flight.tableEntry[52]	
+2764	var	agent.shooter.cell.flight.tableEntry[53]	
+2765	var	agent.shooter.cell.flight.tableEntry[54]	
+2766	var	agent.shooter.cell.flight.tableEntry[55]	
+2767	var	agent.shooter.cell.flight.tableEntry[56]	
+2768	var	agent.shooter.cell.flight.tableEntry[57]	
+2769	var	agent.shooter.cell.flight.tableEntry[58]	
+2770	var	agent.shooter.cell.flight.tableEntry[59]	
+2771	var	agent.shooter.cell.flight.tableEntry[60]	
+2772	var	agent.shooter.cell.flight.tableEntry[61]	
+2773	var	agent.shooter.cell.flight.tableEntry[62]	
+2774	var	agent.shooter.cell.flight.tableEntry[63]	
+2775	var	agent.shooter.cell.flight.tableSpeed[0]	
+2776	var	agent.shooter.cell.flight.tableSpeed[1]	
+2777	var	agent.shooter.cell.flight.tableSpeed[2]	
+2778	var	agent.shooter.cell.flight.tableSpeed[3]	
+2779	var	agent.shooter.cell.flight.tableSpeed[4]	
+2780	var	agent.shooter.cell.flight.tableSpeed[5]	
+2781	var	agent.shooter.cell.flight.tableSpeed[6]	
+2782	var	agent.shooter.cell.flight.tableSpeed[7]	
+2783	var	agent.shooter.cell.flight.tableSpeed[8]	
+2784	var	agent.shooter.cell.flight.tableSpeed[9]	
+2785	var	agent.shooter.cell.flight.tableSpeed[10]	
+2786	var	agent.shooter.cell.flight.tableSpeed[11]	
+2787	var	agent.shooter.cell.flight.tableSpeed[12]	
+2788	var	agent.shooter.cell.flight.tableSpeed[13]	
+2789	var	agent.shooter.cell.flight.tableSpeed[14]	
+2790	var	agent.shooter.cell.flight.tableSpeed[15]	
+2791	var	agent.shooter.cell.flight.tableSpeed[16]	
+2792	var	agent.shooter.cell.flight.tableSpeed[17]	
+2793	var	agent.shooter.cell.flight.tableSpeed[18]	
+2794	var	agent.shooter.cell.flight.tableSpeed[19]	
+2795	var	agent.shooter.cell.flight.tableSpeed[20]	
+2796	var	agent.shooter.cell.flight.tableSpeed[21]	
+2797	var	agent.shooter.cell.flight.tableSpeed[22]	
+2798	var	agent.shooter.cell.flight.tableSpeed[23]	
+2799	var	agent.shooter.cell.flight.tableSpeed[24]	
+2800	var	agent.shooter.cell.flight.tableSpeed[25]	
+2801	var	agent.shooter.cell.flight.tableSpeed[26]	
+2802	var	agent.shooter.cell.flight.tableSpeed[27]	
+2803	var	agent.shooter.cell.flight.tableSpeed[28]	
+2804	var	agent.shooter.cell.flight.tableSpeed[29]	
+2805	var	agent.shooter.cell.flight.tableSpeed[30]	
+2806	var	agent.shooter.cell.flight.tableSpeed[31]	
+2807	var	agent.shooter.cell.flight.tableSpeed[32]	
+2808	var	agent.shooter.cell.flight.tableSpeed[33]	
+2809	var	agent.shooter.cell.flight.tableSpeed[34]	
+2810	var	agent.shooter.cell.flight.tableSpeed[35]	
+2811	var	agent.shooter.cell.flight.tableSpeed[36]	
+2812	var	agent.shooter.cell.flight.tableSpeed[37]	
+2813	var	agent.shooter.cell.flight.tableSpeed[38]	
+2814	var	agent.shooter.cell.flight.tableSpeed[39]	
+2815	var	agent.shooter.cell.flight.tableSpeed[40]	
+2816	var	agent.shooter.cell.flight.tableSpeed[41]	
+2817	var	agent.shooter.cell.flight.tableSpeed[42]	
+2818	var	agent.shooter.cell.flight.tableSpeed[43]	
+2819	var	agent.shooter.cell.flight.tableSpeed[44]	
+2820	var	agent.shooter.cell.flight.tableSpeed[45]	
+2821	var	agent.shooter.cell.flight.tableSpeed[46]	
+2822	var	agent.shooter.cell.flight.tableSpeed[47]	
+2823	var	agent.shooter.cell.flight.tableSpeed[48]	
+2824	var	agent.shooter.cell.flight.tableSpeed[49]	
+2825	var	agent.shooter.cell.flight.tableSpeed[50]	
+2826	var	agent.shooter.cell.flight.tableSpeed[51]	
+2827	var	agent.shooter.cell.flight.tableSpeed[52]	
+2828	var	agent.shooter.cell.flight.tableSpeed[53]	
+2829	var	agent.shooter.cell.flight.tableSpeed[54]	
+2830	var	agent.shooter.cell.flight.tableSpeed[55]	
+2831	var	agent.shooter.cell.flight.tableSpeed[56]	
+2832	var	agent.shooter.cell.flight.tableSpeed[57]	
+2833	var	agent.shooter.cell.flight.tableSpeed[58]	
+2834	var	agent.shooter.cell.flight.tableSpeed[59]	
+2835	var	agent.shooter.cell.flight.tableSpeed[60]	
+2836	var	agent.shooter.cell.flight.tableSpeed[61]	
+2837	var	agent.shooter.cell.flight.tableSpeed[62]	
+2838	var	agent.shooter.cell.flight.tableSpeed[63]	
+2839	var	agent.shooter.cell.flight.tableTime[0]	
+2840	var	agent.shooter.cell.flight.tableTime[1]	
+2841	var	agent.shooter.cell.flight.tableTime[2]	
+2842	var	agent.shooter.cell.flight.tableTime[3]	
+2843	var	agent.shooter.cell.flight.tableTime[4]	
+2844	var	agent.shooter.cell.flight.tableTime[5]	
+2845	var	agent.shooter.cell.flight.tableTime[6]	
+2846	var	agent.shooter.cell.flight.tableTime[7]	
+2847	var	agent.shooter.cell.flight.tableTime[8]	
+2848	var	agent.shooter.cell.flight.tableTime[9]	
+2849	var	agent.shooter.cell.flight.tableTime[10]	
+2850	var	agent.shooter.cell.flight.tableTime[11]	
+2851	var	agent.shooter.cell.flight.tableTime[12]	
+2852	var	agent.shooter.cell.flight.tableTime[13]	
+2853	var	agent.shooter.cell.flight.tableTime[14]	
+2854	var	agent.shooter.cell.flight.tableTime[15]	
+2855	var	agent.shooter.cell.flight.tableTime[16]	
+2856	var	agent.shooter.cell.flight.tableTime[17]	
+2857	var	agent.shooter.cell.flight.tableTime[18]	
+2858	var	agent.shooter.cell.flight.tableTime[19]	
+2859	var	agent.shooter.cell.flight.tableTime[20]	
+2860	var	agent.shooter.cell.flight.tableTime[21]	
+2861	var	agent.shooter.cell.flight.tableTime[22]	
+2862	var	agent.shooter.cell.flight.tableTime[23]	
+2863	var	agent.shooter.cell.flight.tableTime[24]	
+2864	var	agent.shooter.cell.flight.tableTime[25]	
+2865	var	agent.shooter.cell.flight.tableTime[26]	
+2866	var	agent.shooter.cell.flight.tableTime[27]	
+2867	var	agent.shooter.cell.flight.tableTime[28]	
+2868	var	agent.shooter.cell.flight.tableTime[29]	
+2869	var	agent.shooter.cell.flight.tableTime[30]	
+2870	var	agent.shooter.cell.flight.tableTime[31]	
+2871	var	agent.shooter.cell.flight.tableTime[32]	
+2872	var	agent.shooter.cell.flight.tableTime[33]	
+2873	var	agent.shooter.cell.flight.tableTime[34]	
+2874	var	agent.shooter.cell.flight.tableTime[35]	
+2875	var	agent.shooter.cell.flight.tableTime[36]	
+2876	var	agent.shooter.cell.flight.tableTime[37]	
+2877	var	agent.shooter.cell.flight.tableTime[38]	
+2878	var	agent.shooter.cell.flight.tableTime[39]	
+2879	var	agent.shooter.cell.flight.tableTime[40]	
+2880	var	agent.shooter.cell.flight.tableTime[41]	
+2881	var	agent.shooter.cell.flight.tableTime[42]	
+2882	var	agent.shooter.cell.flight.tableTime[43]	
+2883	var	agent.shooter.cell.flight.tableTime[44]	
+2884	var	agent.shooter.cell.flight.tableTime[45]	
+2885	var	agent.shooter.cell.flight.tableTime[46]	
+2886	var	agent.shooter.cell.flight.tableTime[47]	
+2887	var	agent.shooter.cell.flight.tableTime[48]	
+2888	var	agent.shooter.cell.flight.tableTime[49]	
+2889	var	agent.shooter.cell.flight.tableTime[50]	
+2890	var	agent.shooter.cell.flight.tableTime[51]	
+2891	var	agent.shooter.cell.flight.tableTime[52]	
+2892	var	agent.shooter.cell.flight.tableTime[53]	
+2893	var	agent.shooter.cell.flight.tableTime[54]	
+2894	var	agent.shooter.cell.flight.tableTime[55]	
+2895	var	agent.shooter.cell.flight.tableTime[56]	
+2896	var	agent.shooter.cell.flight.tableTime[57]	
+2897	var	agent.shooter.cell.flight.tableTime[58]	
+2898	var	agent.shooter.cell.flight.tableTime[59]	
+2899	var	agent.shooter.cell.flight.tableTime[60]	
+2900	var	agent.shooter.cell.flight.tableTime[61]	
+2901	var	agent.shooter.cell.flight.tableTime[62]	
+2902	var	agent.shooter.cell.flight.tableTime[63]	
+2903	var	agent.shooter.cell.flight.w[0]	
+2904	var	agent.shooter.cell.flight.w[1]	
+2905	var	agent.shooter.cell.flight.w[2]	
+2906	var	agent.shooter.cell.flight.w[3]	
+2907	var	agent.shooter.cell.flight.w[4]	
+2908	var	agent.shooter.cell.flight.w[5]	
+2909	var	agent.shooter.shot.model.coeffs[0]	
+2910	var	agent.shooter.shot.model.coeffs[1]	
+2911	var	agent.shooter.shot.model.coeffs[2]	
+2912	var	agent.shooter.shot.model.coeffs[3]	
+2913	var	agent.flywheel.observer.counts.anchorCount[0]	
+2914	var	agent.flywheel.observer.counts.anchorCount[1]	
+2915	var	agent.flywheel.observer.counts.anchorPosition[0]	
+2916	var	agent.flywheel.observer.counts.anchorPosition[1]	
+2917	var	agent.flywheel.observer.counts.anchorTime[0]	
+2918	var	agent.flywheel.observer.counts.anchorTime[1]	
+2919	var	agent.flywheel.observer.counts.in[0]	0=false|1=true
+2920	var	agent.flywheel.observer.counts.in[1]	0=false|1=true
+2921	var	agent.flywheel.observer.counts.miss[0]	
+2922	var	agent.flywheel.observer.counts.miss[1]	
+2923	var	agent.flywheel.observer.counts.offset[0]	
+2924	var	agent.flywheel.observer.counts.offset[1]	
+2925	var	agent.follower.algorithm.config.brake.hasValue	0=false|1=true
+2926	var	agent.follower.algorithm.config.brakeAggression.hasValue	0=false|1=true
+2927	var	agent.follower.algorithm.config.brakeAtEnd.hasValue	0=false|1=true
+2928	var	agent.follower.algorithm.config.coast.hasValue	0=false|1=true
+2929	var	agent.follower.algorithm.config.coastDownToVelocity.hasValue	0=false|1=true
+2930	var	agent.follower.algorithm.config.cosineScale.hasValue	0=false|1=true
+2931	var	agent.follower.algorithm.config.forwardTranslational.hasValue	0=false|1=true
+2932	var	agent.follower.algorithm.config.headingBrakeCoefficients.hasValue	0=false|1=true
+2933	var	agent.follower.algorithm.config.headingConstraint.hasValue	0=false|1=true
+2934	var	agent.follower.algorithm.config.headingDeviationTolerance.hasValue	0=false|1=true
+2935	var	agent.follower.algorithm.config.headingDriveRatio.hasValue	0=false|1=true
+2936	var	agent.follower.algorithm.config.headingFeedback.hasValue	0=false|1=true
+2937	var	agent.follower.algorithm.config.headingStaticFF.hasValue	0=false|1=true
+2938	var	agent.follower.algorithm.config.holdPointHeadingScaling.hasValue	0=false|1=true
+2939	var	agent.follower.algorithm.config.holdPointTranslationalScaling.hasValue	0=false|1=true
+2940	var	agent.follower.algorithm.config.linearBrakeCoefficients.hasValue	0=false|1=true
+2941	var	agent.follower.algorithm.config.maxAccelerationConstraint.hasValue	0=false|1=true
+2942	var	agent.follower.algorithm.config.maxAchievableForwardVelocity.hasValue	0=false|1=true
+2943	var	agent.follower.algorithm.config.maxAchievableStrafeVelocity.hasValue	0=false|1=true
+2944	var	agent.follower.algorithm.config.maxBrakingPower.hasValue	0=false|1=true
+2945	var	agent.follower.algorithm.config.maxDecelerationConstraint.hasValue	0=false|1=true
+2946	var	agent.follower.algorithm.config.maxDecelerationScale.hasValue	0=false|1=true
+2947	var	agent.follower.algorithm.config.maxPathSpeed.hasValue	0=false|1=true
+2948	var	agent.follower.algorithm.config.maxVelocityConstraint.hasValue	0=false|1=true
+2949	var	agent.follower.algorithm.config.minCorrectionDistance.hasValue	0=false|1=true
+2950	var	agent.follower.algorithm.config.naturalForwardDeceleration.hasValue	0=false|1=true
+2951	var	agent.follower.algorithm.config.naturalStrafeDeceleration.hasValue	0=false|1=true
+2952	var	agent.follower.algorithm.config.parametricTConstraint.hasValue	0=false|1=true
+2953	var	agent.follower.algorithm.config.pathSkip.hasValue	0=false|1=true
+2954	var	agent.follower.algorithm.config.quadraticBrakeCoefficients.hasValue	0=false|1=true
+2955	var	agent.follower.algorithm.config.strafeTranslational.hasValue	0=false|1=true
+2956	var	agent.follower.algorithm.config.timeoutConstraint.hasValue	0=false|1=true
+2957	var	agent.follower.algorithm.config.translationalConstraint.hasValue	0=false|1=true
+2958	var	agent.follower.algorithm.config.translationalDeviationTolerance.hasValue	0=false|1=true
+2959	var	agent.follower.algorithm.config.velocityConstraint.hasValue	0=false|1=true
+2960	var	agent.follower.drivetrain.config.backLeftDirection.hasValue	0=false|1=true
+2961	var	agent.follower.drivetrain.config.backLeftName.hasValue	0=false|1=true
+2962	var	agent.follower.drivetrain.config.backRightDirection.hasValue	0=false|1=true
+2963	var	agent.follower.drivetrain.config.backRightName.hasValue	0=false|1=true
+2964	var	agent.follower.drivetrain.config.frontLeftDirection.hasValue	0=false|1=true
+2965	var	agent.follower.drivetrain.config.frontLeftName.hasValue	0=false|1=true
+2966	var	agent.follower.drivetrain.config.frontRightDirection.hasValue	0=false|1=true
+2967	var	agent.follower.drivetrain.config.frontRightName.hasValue	0=false|1=true
+2968	var	agent.follower.drivetrain.config.manualBrakeMode.hasValue	0=false|1=true
+2969	var	agent.follower.drivetrain.config.powerThreshold.hasValue	0=false|1=true
+2970	var	agent.follower.localizer.state.pose.heading	
+2971	var	agent.follower.localizer.state.pose.x	
+2972	var	agent.follower.localizer.state.pose.y	
+2973	var	agent.follower.localizer.state.twist.omega	
+2974	var	agent.follower.localizer.state.twist.vx	
+2975	var	agent.follower.localizer.state.twist.vy	
+2976	var	agent.follower.localizer.state.velocity.omega	
+2977	var	agent.follower.localizer.state.velocity.vx	
+2978	var	agent.follower.localizer.state.velocity.vy	
+2979	var	agent.follower.algorithm.config.brakeAggression.value	
+2980	var	agent.follower.algorithm.config.brakeAtEnd.value	0=false|1=true
+2981	var	agent.follower.algorithm.config.coastDownToVelocity.value	
+2982	var	agent.follower.algorithm.config.cosineScale.value	0=false|1=true
+2983	var	agent.follower.algorithm.config.headingBrakeCoefficients.value.x	
+2984	var	agent.follower.algorithm.config.headingBrakeCoefficients.value.y	
+2985	var	agent.follower.algorithm.config.headingConstraint.value	
+2986	var	agent.follower.algorithm.config.headingDeviationTolerance.value	
+2987	var	agent.follower.algorithm.config.headingDriveRatio.value	
+2988	var	agent.follower.algorithm.config.holdPointHeadingScaling.value	
+2989	var	agent.follower.algorithm.config.holdPointTranslationalScaling.value	
+2990	var	agent.follower.algorithm.config.linearBrakeCoefficients.value.cols	
+2991	var	agent.follower.algorithm.config.linearBrakeCoefficients.value.rows	
+2992	var	agent.follower.algorithm.config.maxAccelerationConstraint.value	
+2993	var	agent.follower.algorithm.config.maxAchievableForwardVelocity.value	
+2994	var	agent.follower.algorithm.config.maxAchievableStrafeVelocity.value	
+2995	var	agent.follower.algorithm.config.maxBrakingPower.value	
+2996	var	agent.follower.algorithm.config.maxDecelerationConstraint.value	
+2997	var	agent.follower.algorithm.config.maxDecelerationScale.value	
+2998	var	agent.follower.algorithm.config.maxPathSpeed.value	
+2999	var	agent.follower.algorithm.config.maxVelocityConstraint.value	
+3000	var	agent.follower.algorithm.config.minCorrectionDistance.value	
+3001	var	agent.follower.algorithm.config.naturalForwardDeceleration.value	
+3002	var	agent.follower.algorithm.config.naturalStrafeDeceleration.value	
+3003	var	agent.follower.algorithm.config.parametricTConstraint.value	
+3004	var	agent.follower.algorithm.config.pathSkip.value	0=false|1=true
+3005	var	agent.follower.algorithm.config.quadraticBrakeCoefficients.value.cols	
+3006	var	agent.follower.algorithm.config.quadraticBrakeCoefficients.value.rows	
+3007	var	agent.follower.algorithm.config.timeoutConstraint.value	
+3008	var	agent.follower.algorithm.config.translationalConstraint.value	
+3009	var	agent.follower.algorithm.config.translationalDeviationTolerance.value	
+3010	var	agent.follower.algorithm.config.velocityConstraint.value	
+3011	var	agent.follower.drivetrain.config.manualBrakeMode.value	0=false|1=true
+3012	var	agent.follower.drivetrain.config.powerThreshold.value	
+3013	var	agent.follower.localizer.raw.motionState.pose.heading	
+3014	var	agent.follower.localizer.raw.motionState.pose.x	
+3015	var	agent.follower.localizer.raw.motionState.pose.y	
+3016	var	agent.follower.localizer.raw.motionState.twist.omega	
+3017	var	agent.follower.localizer.raw.motionState.twist.vx	
+3018	var	agent.follower.localizer.raw.motionState.twist.vy	
+3019	var	agent.follower.localizer.raw.motionState.velocity.omega	
+3020	var	agent.follower.localizer.raw.motionState.velocity.vx	
+3021	var	agent.follower.localizer.raw.motionState.velocity.vy	
+3022	var	agent.follower.algorithm.config.linearBrakeCoefficients.value.data[0]	
+3023	var	agent.follower.algorithm.config.linearBrakeCoefficients.value.data[1]	
+3024	var	agent.follower.algorithm.config.linearBrakeCoefficients.value.data[2]	
+3025	var	agent.follower.algorithm.config.linearBrakeCoefficients.value.data[3]	
+3026	var	agent.follower.algorithm.config.quadraticBrakeCoefficients.value.data[0]	
+3027	var	agent.follower.algorithm.config.quadraticBrakeCoefficients.value.data[1]	
+3028	var	agent.follower.algorithm.config.quadraticBrakeCoefficients.value.data[2]	
+3029	var	agent.follower.algorithm.config.quadraticBrakeCoefficients.value.data[3]	
+3030	phase	phase.init	

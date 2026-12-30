@@ -27,6 +27,19 @@ public class TunedConstants {
     public static double SHOT_GATE_HOLD_BAND = 52;
     public static double SHOT_GATE_DWELL = 0.06;
 
+    public static String FLYWHEEL_AUTOTUNE = "20280629-185133";
+    public static double FLYWHEEL_ACCEL_PER_VOLT = 126.76;
+    public static double FLYWHEEL_KV = 0.00250109;
+    public static double FLYWHEEL_KS = -0.3;
+    public static double FLYWHEEL_FRICTION_F0 = 2.2723;
+    public static double FLYWHEEL_FRICTION_F1 = 2.4151;
+    public static double FLYWHEEL_FRICTION_F2 = 0.646277;
+    public static double FLYWHEEL_SOFTNESS = 1.21891;
+    public static double FLYWHEEL_KP_FAR = 0.124645;
+    public static double FLYWHEEL_KP_CLOSE = 0.082834;
+    public static double FLYWHEEL_KD = 0.000323447;
+    public static String FLYWHEEL_SHOT_TUNE = "20280629-185540";
+
     public static double TURRET_TICKS_PER_DEGREE = 44.8;
     public static double TURRET_AIM_DIRECTION = -1;
     public static double TURRET_ENCODER_SIGN = 1;

@@ -53,7 +53,7 @@ FLYWHEEL = os.path.join(CONSTANTS, 'FlywheelConstants.java')
 TUNED = os.path.join(CONSTANTS, 'TunedConstants.java')
 DRIVE = os.path.join(CONSTANTS, 'DrivetrainConstants.java')
 ACCEPTED = os.path.join(LOOPS, 'accepted.csv')
-SHT_FORMAT = '2'
+SHT_FORMAT = '3'
 
 #SHT knob -> where it lives. ('coef', i) = FLYWHEEL_PIDVS_COEFFICIENTS' i-th argument (kpFar, kpClose, kiFar, kiClose, kd, ..., maxP is 12)
 FLYWHEEL_KNOBS = {
@@ -305,17 +305,52 @@ def last_row(path):
     return {h: cols[h][-1] for h in head if len(cols[h])}, {h: cols[h][0] for h in head if len(cols[h])}
 
 
-def flywheel_code():
-    src = open(FLYWHEEL, encoding='utf-8').read()
+def java_field(src, name):
+    """(text after `name =` up to the ; or , that ends it, its span) or None"""
+    m = re.search(r'\b' + name + r'\s*=\s*([^;,]+)', src)
+    return (m.group(1).strip(), m.span(1)) if m else None
+
+
+def number(text):
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
+def constant_value(name):
+    """A FlywheelConstants number, followed into TunedConstants when it points there. None if the code has no such constant."""
+    f = java_field(open(FLYWHEEL, encoding='utf-8').read(), name)
+    text = f[0] if f else 'TunedConstants.' + name
+    if text.startswith('TunedConstants.'):
+        f = java_field(open(TUNED, encoding='utf-8').read(), text.split('.', 1)[1])
+        text = f[0] if f else ''
+    return number(text)
+
+
+def coefficient_spans(src):
+    """[(text, start, end)] of FLYWHEEL_PIDVS_COEFFICIENTS' arguments, in order (numbers or names)"""
     m = re.search(r'FLYWHEEL_PIDVS_COEFFICIENTS\s*=\s*new FlywheelPIDVSCoefficients\((.*?)\);', src, re.S)
-    nums = [float(x) for x in re.findall(r'-?\d+\.?\d*(?:[eE]-?\d+)?', m.group(1))]
+    out = []
+    for a in re.finditer(r'[^,\s][^,]*', re.sub(r'//[^\n]*', lambda c: ' ' * len(c.group(0)), m.group(1))):
+        text = a.group(0).rstrip()
+        out.append((text, m.start(1) + a.start(), m.start(1) + a.start() + len(text)))
+    return out
+
+
+def coefficient(index):
+    text = coefficient_spans(open(FLYWHEEL, encoding='utf-8').read())[index][0]
+    if not text.startswith('TunedConstants.'):
+        return number(text)
+    f = java_field(open(TUNED, encoding='utf-8').read(), text.split('.', 1)[1])
+    return number(f[0]) if f else None
+
+
+def flywheel_code():
     out = {}
     for knob, (kind, where) in FLYWHEEL_KNOBS.items():
-        if kind == 'coef':
-            out[knob] = nums[where]
-        else:
-            f = re.search(r'\b' + where + r'\s*=\s*(-?[\d.eE-]+)', src)
-            out[knob] = float(f.group(1)) if f else float('nan')
+        v = coefficient(where) if kind == 'coef' else constant_value(where)
+        out[knob] = float('nan') if v is None else v
     return out
 
 
@@ -505,7 +540,7 @@ def cmd_analyze(a):
     #flywheel physics
     code, text = tool('flywheel_fit.py', 'fit', run, '--no-save', capture=True)
     open(os.path.join(out, 'flywheel-fit.txt'), 'w', encoding='utf-8').write(text)
-    md += ['## Flywheel model', '', '`flywheel_fit.py fit %s --no-save` -> `flywheel-fit.txt`. If it says the observer constants fit 5%%+ better, step them toward the fit by hand (docs/VIDEO_SHOT_REVIEW.md).' % run, '']
+    md += ['## Flywheel model', '', '`flywheel_fit.py fit %s --no-save` -> `flywheel-fit.txt`. The wheel model comes from the Flywheel Autotuner (`flywheel_agent.py apply`): `flywheel_fit.py compare` shows where it is wrong; never edit it by hand.' % run, '']
 
     #pods
     p = pods_fit(run)
@@ -553,14 +588,20 @@ def cmd_analyze(a):
 
 
 def set_flywheel(src, knob, value):
+    """src is FlywheelConstants. A knob that lives in TunedConstants is written there right away."""
     kind, where = FLYWHEEL_KNOBS[knob]
-    if kind == 'field':
-        return re.sub(r'(\b' + where + r'\s*=\s*)(-?[\d.eE-]+)', lambda m: m.group(1) + fmt(value), src, count=1)
-    m = re.search(r'(FLYWHEEL_PIDVS_COEFFICIENTS\s*=\s*new FlywheelPIDVSCoefficients\()(.*?)(\);)', src, re.S)
-    nums = list(re.finditer(r'-?\d+\.?\d*(?:[eE]-?\d+)?', m.group(2)))
-    n = nums[where]
-    body = m.group(2)[:n.start()] + fmt(value) + m.group(2)[n.end():]
-    return src[:m.start(2)] + body + src[m.end(2):]
+    if kind == 'coef':
+        text, start, end = coefficient_spans(src)[where]
+    else:
+        f = java_field(src, where)
+        if f is None:
+            sys.exit('FlywheelConstants has no %s: %s not written' % (where, knob))
+        text, (start, end) = f
+    if text.startswith('TunedConstants.'):
+        tuned = open(TUNED, encoding='utf-8').read()
+        open(TUNED, 'w', encoding='utf-8', newline='\n').write(set_tuned(tuned, text.split('.', 1)[1], value))
+        return src
+    return src[:start] + fmt(value) + src[end:]
 
 
 def set_tuned(src, key, value, string=False):
