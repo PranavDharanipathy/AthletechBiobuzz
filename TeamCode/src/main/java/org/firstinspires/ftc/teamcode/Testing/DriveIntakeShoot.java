@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Testing;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -14,8 +15,11 @@ import org.firstinspires.ftc.teamcode.Systems.Intake.IntakeMotor;
 import org.firstinspires.ftc.teamcode.Systems.Drivetrain.plain.RobotCentricDrive;
 import org.firstinspires.ftc.teamcode.Utility.BetterGamepad;
 
+@Config
 @TeleOp(group = "testing")
 public class DriveIntakeShoot extends OpMode {
+
+    public static double POWER = 0.75;
 
     private RobotCentricDrive drive;
 
@@ -68,7 +72,7 @@ public class DriveIntakeShoot extends OpMode {
 
         controller1.getInformation();
 
-        flywheel.setPower(0.66);
+        flywheel.setPower(POWER);
         intake.setPower(1);
         boolean shoot = controller1.right_trigger(GeneralConstants.TRIGGER_THRESHOLD);
         blocker.setPosition(shoot ? BlockerConstants.BLOCKER_CLEAR_POSITION : BlockerConstants.BLOCKER_BLOCK_POSITION);
