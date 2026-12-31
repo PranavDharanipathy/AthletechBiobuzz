@@ -96,7 +96,7 @@ from when the note was moved (2026-12-05) and drift as the code changes.
 
 ## `Systems/Flywheel/CellGeometry.java`
 
-- line 3: tools/field_geometry.py in Java (docs/FIELD.md): the CELL's pentagon opening leaning back 30 deg, a drag-free ball at the launch angle, and how much slower / faster than the speed that hits the aim point still goes in from where the turret is
+- line 3: the CELL model of `bb field` in Java (docs/FIELD.md): the CELL's pentagon opening leaning back 30 deg, a drag-free ball at the launch angle, and how much slower / faster than the speed that hits the aim point still goes in from where the turret is
 - line 11: lo = 1 - slow, hi = 1 + fast, as ratios of aimSpeed (in/s); NaN = no way in from here
 - line 20: goal = the aim point (FieldConstants); close CELLs open toward +y, far ones toward -y
 - line 63: where the ball first crosses the opening's plane coming from the front, clear of every edge by its radius
@@ -183,7 +183,7 @@ from when the note was moved (2026-12-05) and drift as the code changes.
 ## `TeleOp/TemporalLogRedTeleOp.java`
 
 - line 29: open before hardware so INIT's writes are in
-- line 58: same instant in both logs: lines this log up with the robot log, and through it with a video (tools/shot_video.py link)
+- line 58: same instant in both logs: lines this log up with the robot log, and through it with a video (bb shot-video link)
 
 ## `Tuners/FlywheelInterpolationTuner.java`
 

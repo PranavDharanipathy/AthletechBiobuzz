@@ -53,7 +53,7 @@ public final class PoseFilter {
             return;
         }
 
-        if (finite && !isZeroed(rx, ry, rh) && !isJump(goodX, goodY, goodHeading, goodAt, goodSpeed, goodOmega, rx, ry, rh, speed, rOmega, now)) {
+        if (finite && !isZeroed(rx, ry, rh) && !isJump(goodX, goodY, goodHeading, goodAt, goodSpeed, goodOmega, rx, ry, rh, speed, rOmega, now, true) && isSure(rx, ry, rh, speed, rOmega, now)) {
             advance(rx, ry, rh);
             keep(rx, ry, rh, speed, rOmega, now);
             setVelocity(rvx, rvy, rOmega, rh);
@@ -75,7 +75,7 @@ public final class PoseFilter {
             tryReads = 0;
             return;
         }
-        if (tryReads == 0 || isJump(tryX, tryY, tryHeading, tryAt, trySpeed, tryOmega, rx, ry, rh, speed, rOmega, now)) {
+        if (tryReads == 0 || isJump(tryX, tryY, tryHeading, tryAt, trySpeed, tryOmega, rx, ry, rh, speed, rOmega, now, true)) {
             tryReads = 0;
             trySince = now;
         }
@@ -185,11 +185,18 @@ public final class PoseFilter {
         return (rx == 0 && Math.abs(goodX) > 0.5) || (ry == 0 && Math.abs(goodY) > 0.5) || (rh == 0 && Math.abs(wrap(goodHeading)) > Math.toRadians(1));
     }
 
-    private static boolean isJump(double fromX, double fromY, double fromHeading, double fromAt, double fromSpeed, double fromOmega, double rx, double ry, double rh, double speed, double rOmega, double now) {
+    //after a dropout it could have accelerated to nearly anywhere: a read its speed doesn't explain needs a second one that agrees
+    private boolean isSure(double rx, double ry, double rh, double speed, double rOmega, double now) {
 
-        double dt = Math.max(0, now - fromAt);
-        double inches = SLACK_INCHES + 1.5 * Math.max(fromSpeed, speed) * dt + ACCEL * dt * dt;
-        double radians = SLACK_RADIANS + 1.5 * Math.max(Math.abs(fromOmega), Math.abs(rOmega)) * dt + TURN_ACCEL * dt * dt;
+        if (now - goodAt <= COAST_SECONDS || !isJump(goodX, goodY, goodHeading, goodAt, goodSpeed, goodOmega, rx, ry, rh, speed, rOmega, now, false)) return true;
+        return tryReads > 0 && !isJump(tryX, tryY, tryHeading, tryAt, trySpeed, tryOmega, rx, ry, rh, speed, rOmega, now, true);
+    }
+
+    private static boolean isJump(double fromX, double fromY, double fromHeading, double fromAt, double fromSpeed, double fromOmega, double rx, double ry, double rh, double speed, double rOmega, double now, boolean accelerating) {
+
+        double dt = Math.max(0, now - fromAt), grow = accelerating ? dt * dt : 0;
+        double inches = SLACK_INCHES + 1.5 * Math.max(fromSpeed, speed) * dt + ACCEL * grow;
+        double radians = SLACK_RADIANS + 1.5 * Math.max(Math.abs(fromOmega), Math.abs(rOmega)) * dt + TURN_ACCEL * grow;
         return Math.hypot(rx - fromX, ry - fromY) > inches || Math.abs(wrap(rh - fromHeading)) > radians;
     }
 

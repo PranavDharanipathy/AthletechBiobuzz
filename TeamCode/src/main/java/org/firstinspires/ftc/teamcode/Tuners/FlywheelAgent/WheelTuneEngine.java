@@ -28,9 +28,12 @@ public final class WheelTuneEngine {
     private static final double POWERED_AMPS = 1.5;
     private static final double MOVED = 20, DISAGREE_SHARE = 0.15, COUNTS_DISAGREE_SHARE = 0.03;
     private static final double STOPPED = 20, STOP_WAIT_SECONDS = 45, RETRY_STOP_WAIT_SECONDS = 120;
-    private static final double LEAST_BATTERY = 11.8;
+    private static final double LEAST_BATTERY = 11.8, LOADED_BATTERY = 9.5;
+    private double lowestVolts = 99;
+    //the battery's volts at full power, at the fastest it went (it sags less there)
+    private double pushSpeed = 1200, pushVolts = Double.NaN;
     //guards
-    private static final double STALL_POWER = 0.3, STALL_SPEED = 40, STALL_SECONDS = 1;
+    private static final double STALL_POWER = 0.3, STALL_SPEED = 40, STALL_SECONDS = 1, STALL_ASK_SECONDS = 0.25;
     private static final double DEAD_STILL = 15, DEAD_OTHER = 300, DEAD_SECONDS = 0.3;
     //steps: power, speed it ends at (NaN = runs for its time), most seconds
     private static final double[][] PLAN = {
@@ -71,6 +74,7 @@ public final class WheelTuneEngine {
     private static final double ROUGH_HELD_OUT = 60, ROUGH_DRAG_SHARE = 0.5, ROUGH_HOLD_SHARE = 0.25;
     private static final double ROUGH_OVERSHOOT = 80, ROUGH_HOLD_RMS = 45, ROUGH_SHAKE = 1.5, ROUGH_AVERAGE_SECONDS = 2, REACHED = 60;
     private static final int ALONE_TRIES = 4;
+    private static final double ALONE_FROM = 1500, ALONE_WEAK = 0.5;
     private int aloneTries;
     //what a rough wheel can really hold, NaN = the whole table
     private double topSpeed = Double.NaN;
@@ -121,7 +125,7 @@ public final class WheelTuneEngine {
     private final double[] amps = {Double.NaN, Double.NaN};
 
     //steps
-    private int segment, tries, fitting;
+    private int segment, tries, fitting, askedSegment = -1;
     private double segmentStart, fitStart, zeroCount, zero1, zero2, peak, openFrom, openTo, heldOutLoad;
     private double fitRms = Double.NaN, heldOutRms = Double.NaN;
     private FlywheelModel fitted, foresaw, lastTry;
@@ -140,8 +144,12 @@ public final class WheelTuneEngine {
     private int attempt;
     private double kpScale, mostSettle, checkTimeout;
     private double stepStart, inBandSince, settledAt, overshoot, sumSquare, sumV, sumVV;
-    private double upOff, aloneSpeed;
-    private final double[] alone = new double[2], aloneLeast = new double[2];
+    private double upOff, aloneSpeed, sumError, upSpeed;
+    private boolean upFull;
+    private boolean slowEnough;
+    private String changed = "";
+    private final double[] alone = new double[2];
+    private double aloneSince, coastRate, coastSpeed;
     private double upOvershoot = Double.NaN, upSettle = Double.NaN, upRms, upShake;
     private double stepOvershoot = Double.NaN, stepSettle = Double.NaN, holdRms = Double.NaN, voltsShake = Double.NaN;
 
@@ -242,9 +250,34 @@ public final class WheelTuneEngine {
         return bottom > 1e-12 ? (n * sty - st * sy) / bottom : 0;
     }
 
+    //as fast as full power gets this wheel on this battery, NaN = not known
+    public double reach() {
+
+        if (!(pushVolts > 0)) return Double.NaN;
+        double w = 0;
+        while (w < FlywheelConstants.FLYWHEEL_MAX_SPEED && model.acceleration(w, 1, pushVolts, loadVolts == loadVolts ? loadVolts : 0) > 0) w += 5; //exact ok: NaN test
+        return w;
+    }
+
+    //"" when it can do the whole table
+    public String shortOf(List<Double> distances, List<Double> speeds) {
+
+        double reach = reach();
+        StringBuilder far = new StringBuilder();
+        double[] d = ShotTuneEngine.wholeTable(distances), v = ShotTuneEngine.wholeSpeeds(distances, speeds);
+        for (int k = 0; k < d.length; k++) if (v[k] > reach) far.append(far.length() == 0 ? "" : ", ").append(String.format(Locale.US, "%.0f in (%.0f)", d[k], v[k]));
+        return far.length() == 0 ? "" : String.format(Locale.US, "TOO SLOW FOR: %s. On this battery full power gives about %.0f. A fuller battery or freer belts help", far, reach);
+    }
+
     private boolean guard() {
 
         double power = flywheel.getMotorPower();
+        lowestVolts = Math.min(lowestVolts, flywheel.getFilteredVolts());
+        if (power >= 0.98 && speed > pushSpeed) {
+
+            pushSpeed = speed;
+            pushVolts = flywheel.getFilteredVolts();
+        }
         int before = (head - 1 + RING) % RING;
         if (filled > 1 && Math.max(Math.abs(r1[head] - r1[before]), Math.abs(r2[head] - r2[before])) > 100 + 3000 * (rt[head] - rt[before])) {
 
@@ -253,11 +286,21 @@ public final class WheelTuneEngine {
         }
         if (flywheel.isOverspeed() || Math.abs(speed) > FlywheelConstants.FLYWHEEL_MAX_SPEED) {
 
-            if (use1 && use2 && Math.abs(Math.abs(speed1) - Math.abs(speed2)) > 500) fail("one motor ran away from the other: a belt is off, snapped or slipping on motor " + (Math.abs(speed1) > Math.abs(speed2) ? "1 ('shooter')" : "2 ('shooter2')") + ". Fix the belt, then run again");
+            if (Math.abs(Math.abs(speed1) - Math.abs(speed2)) > 500) fail("one motor ran away from the other: a belt is off, snapped or slipping on motor " + (Math.abs(speed1) > Math.abs(speed2) ? "1 ('shooter')" : "2 ('shooter2')") + ". Fix the belt, then run again");
             else fail("the wheel went over " + (int) FlywheelConstants.FLYWHEEL_MAX_SPEED + " ticks/s. Check both encoder cables and FLYWHEEL_MOTOR_TO_WHEEL, then run again");
             return true;
         }
         if (stage == Stage.MOTORS) return false;
+        if (stage == Stage.STEPS && phase == 1 && power > 0.9 && askedSegment != segment && now - segmentStart > 0.6) {
+
+            askedSegment = segment;
+            String lost = unpowered();
+            if (!lost.isEmpty()) {
+
+                fail(lost);
+                return true;
+            }
+        }
 
         if (use1 && use2) {
 
@@ -272,8 +315,15 @@ public final class WheelTuneEngine {
             }
         }
 
+        String lost;
         if (power < STALL_POWER || speed >= STALL_SPEED) stallSince = Double.NaN;
         else if (Double.isNaN(stallSince)) stallSince = now;
+        else if (now - stallSince >= STALL_ASK_SECONDS && !(lost = unpowered()).isEmpty()) {
+
+            //before the flywheel gives up on a wheel that doesn't turn and switches off (0.5 s)
+            fail(lost);
+            return true;
+        }
         else if (now - stallSince >= STALL_SECONDS) {
 
             fail("pushed but the wheel reads under " + (int) STALL_SPEED + " ticks/s: it is jammed, or both encoder cables came off. Check it spins free by hand and both cables, then run again");
@@ -315,8 +365,61 @@ public final class WheelTuneEngine {
         flywheel.setPowers(0, 0);
     }
 
-    private void fail(String reason) {
+    //a motor whose power lead came off draws nothing while the other one does. "" = both fine, or too little current to tell
+    private String unpowered() {
 
+        if (amps1 == null || amps2 == null || flywheel.getMotorPower() < STALL_POWER) return "";
+        //one motor at a time (4, 6): the other one is off on purpose
+        if (stage == Stage.CHECK && (phase == 4 || phase == 6)) return "";
+        double a = 0, b = 0;
+        //twice: a read that fails says 0
+        for (int k = 0; k < 2; k++) {
+
+            a = Math.max(a, amps1.getAsDouble());
+            b = Math.max(b, amps2.getAsDouble());
+            if (!(Math.max(a, b) >= POWERED_AMPS) || !(Math.min(a, b) < 0.25 * Math.max(a, b))) return "";
+        }
+        return String.format(Locale.US, "motor %d ('%s') gets no power (%.1f A, the other one %.1f A): check its power cable and connector, run again", a < b ? 1 : 2, a < b ? "shooter" : "shooter2", Math.min(a, b), Math.max(a, b));
+    }
+
+    private double base1, base2;
+
+    private void countFromHere() {
+
+        base1 = r1[head];
+        base2 = r2[head];
+    }
+
+    //"" while both encoders tell the same turns
+    private String countsDisagree() {
+
+        double a = r1[head] - base1, b = r2[head] - base2;
+        if (!use1 || !use2 || Math.max(a, b) < 1000 || Math.abs(a - b) <= COUNTS_DISAGREE_SHARE * Math.max(a, b)) return "";
+        return String.format(Locale.US, "the encoders counted %.0f and %.0f over the same spin: encoder %d ('%s') loses counts, or a belt skips teeth. Check its encoder cable and both belts, then run again", a, b, a < b ? 1 : 2, a < b ? "shooter" : "shooter2");
+    }
+
+    //true = failed. Compared again and again: a late slip doesn't show in the count of the whole run
+    private boolean countsFail() {
+
+        String loose = countsDisagree();
+        countFromHere();
+        if (loose.isEmpty()) return false;
+        fail(loose);
+        return true;
+    }
+
+    private String trueReason(String reason) {
+
+        if (stage == Stage.MOTORS || !died.isEmpty()) return reason;
+        String found = unpowered();
+        if (found.isEmpty() && (stage == Stage.HOLDS || stage == Stage.CHECK)) found = countsDisagree();
+        if (found.isEmpty() && lowestVolts < LOADED_BATTERY) found = String.format(Locale.US, "the battery fell to %.1f V: put in a charged one and check its plug, run again", lowestVolts);
+        return found.isEmpty() || found.equals(reason) ? reason : found + " (it showed as: " + reason + ")";
+    }
+
+    private void fail(String symptom) {
+
+        String reason = trueReason(symptom);
         String why = died.isEmpty() || reason.equals(died) ? reason : died + " (and then: " + reason + ")";
         failure = why;
         status = "FAILED: " + why;
@@ -334,6 +437,7 @@ public final class WheelTuneEngine {
 
         phase = next;
         phaseStart = now;
+        slowEnough = false;
     }
 
     private boolean still() {
@@ -368,6 +472,7 @@ public final class WheelTuneEngine {
             }
             start1 = r1[head];
             start2 = r2[head];
+            if (run == 2) amps[0] = amps[1] = Double.NaN;
             phase(1);
             status = run == 2 ? "testing both motors" : "testing motor " + (run + 1) + " alone";
         }
@@ -428,7 +533,8 @@ public final class WheelTuneEngine {
             note("a motor alone could not start the wheel, though it draws current: trying both together");
             return;
         }
-        if (!one && !two) fail("the wheel did not move with either motor: it is jammed or stuck, or both motors have no power, or both encoder cables are off. Turn it by hand, then check both motors' power and encoder cables");
+        if (!one && !two && (powered(0) || powered(1))) fail("motor " + (powered(0) ? 2 : 1) + " gets no power, and the other one can't start this wheel alone: check the power cable and connector of '" + (powered(0) ? "shooter2" : "shooter") + "', run again");
+        else if (!one && !two) fail("the wheel did not move with either motor: it is jammed or stuck, or both motors have no power, or both encoder cables are off. Turn it by hand, then check both motors' power and encoder cables");
         else if (!one && silent1) fail("motor 1 drives nothing and its encoder never counts: 'shooter' is unplugged, on another port or named wrong in the config. Check its power and encoder cables");
         else if (!two && silent2) fail("motor 2 drives nothing and its encoder never counts: 'shooter2' is unplugged, on another port or named wrong in the config. Check its power and encoder cables");
         else if (!one) fail("motor 1 drives nothing, or far less than motor 2. Check the power cable and connector of 'shooter', its belt and its config name");
@@ -460,13 +566,16 @@ public final class WheelTuneEngine {
     private void judgeBoth() {
 
         double a = moved[2][0], b = moved[2][1];
-        if (Math.max(use1 ? a : 0, use2 ? b : 0) < MOVED) {
+        if (use1 && use2 && a <= -MOVED && b <= -MOVED) fail("both motors run backward (their encoders count down under power): the red/black power wires of BOTH motors are swapped. Fix them, then run again");
+        else if (use1 && use2 && Math.min(a, b) <= -MOVED && Math.max(a, b) >= MOVED) fail("encoder " + (a < b ? 1 : 2) + " counts backward: the encoder cable of '" + (a < b ? "shooter" : "shooter2") + "' is wired wrong. Swap that cable, then run again");
+        else if (Math.max(use1 ? a : 0, use2 ? b : 0) < MOVED) {
 
-            if (powered(0) && powered(1)) fail(String.format(Locale.US, "both motors get power (%.0f A and %.0f A) but the wheel is stuck. Something holds it (ball, hood, belt too tight, rubbing), or, if it spins free by hand, they push against each other: flip FLYWHEEL_MOTOR_2_DIRECTION", amps[0], amps[1]));
+            if (amps[0] == amps[0] && powered(0) != powered(1)) fail("motor " + (powered(0) ? 2 : 1) + " gets no power any more: check the power cable and connector of '" + (powered(0) ? "shooter2" : "shooter") + "', run again"); //exact ok: NaN test
+            else if (powered(0) && powered(1)) fail(String.format(Locale.US, "both motors get power (%.0f A and %.0f A) but the wheel is stuck. Something holds it (ball, hood, belt too tight, rubbing), or, if it spins free by hand, they push against each other: flip FLYWHEEL_MOTOR_2_DIRECTION, or both turn it backward against the belts", amps[0], amps[1]));
             else fail("with both motors on the wheel barely turned. Check that it spins free and both belts");
         }
-        else if (use1 && a < MOVED) fail("encoder 1 stopped counting. Reseat the encoder cable of 'shooter', then run again");
-        else if (use2 && b < MOVED) fail("encoder 2 stopped counting. Reseat the encoder cable of 'shooter2', then run again");
+        else if (use1 && a < MOVED) silent(1);
+        else if (use2 && b < MOVED) silent(2);
         else if (use1 && use2 && Math.abs(a - b) > DISAGREE_SHARE * Math.max(a, b)) fail("encoder " + (a < b ? 1 : 2) + " counted less than the other with both motors on. Reseat the encoder cable of '" + (a < b ? "shooter" : "shooter2") + "', and check that no belt slips");
     }
 
@@ -686,6 +795,7 @@ public final class WheelTuneEngine {
         }
         gains = gainsFor(model, 1);
         closed();
+        countFromHere();
         stage = Stage.HOLDS;
         hold = 0;
         beginHold();
@@ -721,6 +831,7 @@ public final class WheelTuneEngine {
         double mean = speedOver(0.3);
         //a catch throws it out of the band for a moment: on a rough wheel being there once is enough, the average takes catches along
         boolean near = Math.abs(mean - target) <= (rough ? phase == 1 ? 1e9 : REACHED : HOLD_BAND);
+        if (flywheel.getMotorPower() <= 0 && (phase == 0 || !rough)) near = false;
         if (phase == 0) {
 
             if (!near) nearSince = Double.NaN;
@@ -752,6 +863,12 @@ public final class WheelTuneEngine {
                 holdV[hold] = sumVolts / samples + model.holdVolts(holdW[hold], 0) - voltsFor(holdW[hold], drift);
                 note(String.format(Locale.US, "hold %.0f: read %.0f at %.2f V (sent %.2f, drifting %.0f ticks/s^2)", target, holdW[hold], holdV[hold], sumVolts / samples, drift));
                 hold++;
+                String lost = unpowered();
+                if (!lost.isEmpty()) {
+
+                    fail(lost);
+                    return;
+                }
                 if (hold < MOST_HOLDS) beginHold();
                 else judgeHolds();
                 return;
@@ -841,6 +958,7 @@ public final class WheelTuneEngine {
             fail(String.format(Locale.US, "the wheel drags far too much (%.1f V at 1500 ticks/s). Check bearings, belts and that nothing rubs, run again", drag(model)));
             return;
         }
+        if (countsFail()) return;
         stage = Stage.CHECK;
         attempt = 0;
         kpScale = 1;
@@ -901,7 +1019,7 @@ public final class WheelTuneEngine {
         inBandSince = settledAt = Double.NaN;
         inBandFor = 0;
         lastCheck = now;
-        overshoot = sumSquare = sumV = sumVV = 0;
+        overshoot = sumSquare = sumError = sumV = sumVV = 0;
         samples = 0;
     }
 
@@ -910,7 +1028,7 @@ public final class WheelTuneEngine {
 
         if (phase == 0) {
 
-            if (Math.abs(speed - low) > (rough ? 80 : 40)) inBandSince = Double.NaN;
+            if (Math.abs(speed - low) > (rough ? 80 : 40) || flywheel.getMotorPower() <= 0) inBandSince = Double.NaN;
             else if (Double.isNaN(inBandSince)) inBandSince = now;
             else if (now - inBandSince >= 0.3) {
 
@@ -937,22 +1055,44 @@ public final class WheelTuneEngine {
         if (phase >= 3) {
 
             //each motor alone again, at speed: one that lost its power lead since MOTORS pushes nothing
+            //from below ALONE_FROM: a wheel with little drag is still that fast from before, and a dead motor would get the credit
+            if (!slowEnough) {
+
+                if (speed >= ALONE_FROM) {
+
+                    open(0, 0);
+                    if (now - phaseStart > RETRY_STOP_WAIT_SECONDS) fail(String.format(Locale.US, "the wheel won't slow under %.0f ticks/s with both motors off (reads %.0f). Run again", ALONE_FROM, speed));
+                    return;
+                }
+                slowEnough = true;
+                phaseStart = now;
+            }
+            //3 both off, 4 motor 1, 6 motor 2: what a motor adds to coasting, whatever the wheel drags now
             double t = now - phaseStart;
-            open(phase == 3 ? 1 : 0, phase == 3 ? 0 : 1);
-            if (t < 0.15) aloneSpeed = speed;
-            boolean fast = speed >= NEVER_ABOVE - 150;
-            if (t < 0.5 && !fast) return;
-            alone[phase - 3] = fast ? 1000 : speed - aloneSpeed;
-            //against what the model says one motor does and what coasting does: a lot of drag slows it even while one motor pushes
-            double push = model.drive(aloneSpeed, 1, flywheel.getFilteredVolts(), 0) / 2;
-            aloneLeast[phase - 3] = 0.35 * model.accelPerVolt * (0.5 * push - model.friction(aloneSpeed));
+            open(phase == 4 ? 1 : 0, phase == 6 ? 1 : 0);
+            if (t < 0.15) {
+
+                aloneSpeed = speed;
+                aloneSince = now;
+            }
+            if (t < 0.5 && !(t >= 0.3 && speed >= NEVER_ABOVE - 150)) return;
+            double rate = (speed - aloneSpeed) / (now - aloneSince);
             if (phase == 3) {
 
+                coastRate = rate;
+                coastSpeed = aloneSpeed;
                 phase(4);
                 return;
             }
-            note(String.format(Locale.US, "motor 1 alone %+.0f, motor 2 alone %+.0f ticks/s (dead below %+.0f, %+.0f)", alone[0], alone[1], aloneLeast[0], aloneLeast[1]));
-            if (alone[0] < aloneLeast[0] || alone[1] < aloneLeast[1]) {
+            int motor = phase == 4 ? 0 : 1;
+            alone[motor] = (rate - coastRate * model.friction(aloneSpeed) / Math.max(0.05, model.friction(coastSpeed))) / model.accelPerVolt;
+            if (phase == 4) {
+
+                phase(6);
+                return;
+            }
+            note(String.format(Locale.US, "alone, motor 1 adds %.1f V and motor 2 %.1f V to a coasting wheel (coasts at %.0f ticks/s^2)", alone[0], alone[1], coastRate));
+            if (Math.min(alone[0], alone[1]) < ALONE_WEAK * Math.max(alone[0], alone[1]) || Math.max(alone[0], alone[1]) < 0.5) {
 
                 //a catch slows it as much as a dead motor would, but not every time
                 if (++aloneTries < ALONE_TRIES) {
@@ -961,9 +1101,28 @@ public final class WheelTuneEngine {
                     beginStep(5, high);
                     return;
                 }
-                fail("motor " + (alone[0] - aloneLeast[0] < alone[1] - aloneLeast[1] ? 1 : 2) + " stopped pushing during the run: check its power cable, run again");
+                fail(Math.max(alone[0], alone[1]) < 0.5 ? "neither motor pushes the wheel any more: check the battery, both power cables and both belts, run again" : "motor " + (alone[0] < alone[1] ? 1 : 2) + " ('" + (alone[0] < alone[1] ? "shooter" : "shooter2") + "') pushes far less than the other one: check its power cable, connector and belt, run again");
                 return;
             }
+            if (!changed.isEmpty()) {
+
+                fail(changed);
+                return;
+            }
+            //the last look at its drag, by coasting: a belt that let go or a ball that got in since the check
+            double extra = -coastRate / model.accelPerVolt - model.friction(coastSpeed + 0.175 * coastRate);
+            if (Math.abs(extra) > Math.max(MOST_HELD_OUT_LOAD, dragShare() * drag(model))) {
+
+                if (++aloneTries < ALONE_TRIES) {
+
+                    closed();
+                    beginStep(5, high);
+                    return;
+                }
+                fail(String.format(Locale.US, "coasting, the wheel now drags %.1f V %s than a minute ago: something rubs or a belt let go. Check them, run again", Math.abs(extra), extra > 0 ? "more" : "less"));
+                return;
+            }
+            if (countsFail()) return;
             stage = Stage.DONE;
             valid = true;
             status = "DONE";
@@ -981,7 +1140,7 @@ public final class WheelTuneEngine {
             //rough: time in the band counts even if a catch interrupts it
             double sincelast = Math.min(0.1, now - lastCheck);
             lastCheck = now;
-            boolean in = Math.abs(settling) <= (rough ? 2 * SETTLE_BAND : SETTLE_BAND);
+            boolean in = Math.abs(settling) <= (rough ? 2 * SETTLE_BAND : SETTLE_BAND) && (phase == 1 || flywheel.getMotorPower() > 0);
             if (!in && !rough) inBandFor = 0;
             else inBandFor += in ? sincelast : -Math.min(inBandFor, sincelast);
             if (inBandFor >= SETTLE_STAY) {
@@ -1000,6 +1159,7 @@ public final class WheelTuneEngine {
 
         double volts = flywheel.getMotorPower() * flywheel.getFilteredVolts();
         sumSquare += error * error;
+        sumError += error;
         sumV += volts;
         sumVV += volts * volts;
         samples++;
@@ -1013,7 +1173,10 @@ public final class WheelTuneEngine {
             upSettle = settledAt - stepStart;
             upRms = rms;
             upShake = shake;
+            upFull = sumV / samples >= 0.97 * flywheel.getFilteredVolts();
+            upSpeed = high + sumError / samples;
             upOff = sumV / samples - model.holdVolts(high, 0);
+            if (countsFail()) return;
             beginStep(2, low);
             status = "step check " + (attempt + 1) + ": down to " + (int) low;
             return;
@@ -1023,7 +1186,10 @@ public final class WheelTuneEngine {
         double off = (upOff + sumV / samples - model.holdVolts(low, 0)) / 2;
         if (Math.abs(off) > Math.max(MOST_CHECK_OFF, dragShare() * drag(model))) {
 
-            fail(String.format(Locale.US, "the wheel now needs %.1f V %s than a minute ago: something rubs, a belt moved or a motor lost power. Check them, run again", Math.abs(off), off > 0 ? "more" : "less"));
+            //each motor alone first: that says whether it is one of them
+            changed = String.format(Locale.US, "the wheel now needs %.1f V %s than a minute ago: something rubs, a belt moved or a motor lost power. Check them, run again", Math.abs(off), off > 0 ? "more" : "less");
+            flywheel.runMotor(Flywheel.RunningMotor.DISABLE);
+            phase(3);
             return;
         }
         String numbers = String.format(Locale.US, "overshoot %.0f, settle %.2f s, hold %.1f rms, volts shake %.2f", upOvershoot, upSettle, worstRms, worstShake);
@@ -1060,6 +1226,13 @@ public final class WheelTuneEngine {
     private void retry(String why, boolean softer) {
 
         note(String.format(Locale.US, "step check with kp x%.2f did not pass: %s", kpScale, why));
+        if (upFull && lowerTop(upSpeed)) {
+
+            attempt = 0;
+            kpScale = 1;
+            beginAttempt();
+            return;
+        }
         attempt++;
         if (softer) kpScale *= KP_SOFTER;
         if (attempt < CHECK_TRIES) beginAttempt();
@@ -1070,7 +1243,7 @@ public final class WheelTuneEngine {
             kpScale = 1;
             beginAttempt();
         }
-        else fail(String.format(Locale.US, "the step check never passed (%s; limits overshoot %.0f, settle %.1f s, hold %.0f, shake %.1f V). Fresh battery, check the belts, run again", why, MOST_OVERSHOOT, mostSettle, MOST_HOLD_RMS, MOST_SHAKE));
+        else fail(String.format(Locale.US, "the step check never passed (%s; limits overshoot %.0f, settle %.1f s, hold %.0f, shake %.1f V). Fresh battery, check the belts, run again", why, rough ? ROUGH_OVERSHOOT : MOST_OVERSHOOT, mostSettle, rough ? ROUGH_HOLD_RMS : MOST_HOLD_RMS, rough ? ROUGH_SHAKE : MOST_SHAKE));
     }
 
     public Map<String, String> result() {
@@ -1103,6 +1276,7 @@ public final class WheelTuneEngine {
         r.put("volts_shake", number(voltsShake));
         r.put("rough", String.valueOf(rough));
         r.put("top_speed", number(topSpeed));
+        r.put("reach", number(reach()));
         return r;
     }
 

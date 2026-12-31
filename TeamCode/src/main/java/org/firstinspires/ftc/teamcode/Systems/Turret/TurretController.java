@@ -15,7 +15,7 @@ public class TurretController {
     public boolean pulseEnabled;
     public double pulseNoise, pulseScale, pulseEntryZone, pulseZone, pulseAimRate, pulseOverBreakaway, pulseSeconds, pulseMin, pulseMax, pulseWait, pulseStillVelocity, pulseEnterVelocity;
     public boolean frictionFromVelocity, stribeckFromMeasured;
-    public double travelMin = Double.NEGATIVE_INFINITY, travelMax = Double.POSITIVE_INFINITY, endDecel, endLag;
+    public double travelMin = Double.NEGATIVE_INFINITY, travelMax = Double.POSITIVE_INFINITY, endDecel, endLag, endLongLoop, endMargin, endBrake;
     public double feedLead, feedLeadFilter, feedLeadMinRate, predict;
 
     public double p, i, d, f, v, s, positionalVelocity;
@@ -23,9 +23,13 @@ public class TurretController {
     public double pulseLength = Double.NaN;
     public double frictionTrim, frictionTrimStep, frictionTrimMax;
     public int pulsesWithoutCounts;
+    private double blindPushes;
 
     private double integral, prevError, filteredDerivative, lastPosition, measuredVelocity, lastTravel = Double.NaN, travelAccel;
     private boolean first = true, held, pulseOn, pulsed;
+    //a working one moves ~0.15 s after the push
+    private static final double SLOWED_STILL_SECONDS = 0.2;
+    private double slowedStill;
     private double clock, pulseUntil, waitUntil, pulseFrom, pulseSign, pulseError, tpd = 1;
 
     public void applyConstants(double tpd) {
@@ -80,6 +84,9 @@ public class TurretController {
         travelMax = Math.max(a, b);
         endDecel = TurretConstants.TURRET_END_DECEL_DEGREES_PER_S2 * tpd;
         endLag = TurretConstants.TURRET_END_LAG_SECONDS;
+        endLongLoop = TurretConstants.TURRET_END_LONG_LOOP_SECONDS;
+        endMargin = TurretConstants.TURRET_END_PAST_DEGREES * tpd;
+        endBrake = TurretConstants.TURRET_END_BRAKE;
         feedLead = TurretConstants.TURRET_FEED_LEAD_SECONDS;
         feedLeadFilter = TurretConstants.TURRET_FEED_LEAD_FILTER;
         feedLeadMinRate = TurretConstants.TURRET_FEED_LEAD_MIN_DEGREES_PER_SECOND * tpd;
@@ -91,8 +98,10 @@ public class TurretController {
         integral = 0;
         filteredDerivative = 0;
         positionalVelocity = 0;
+        measuredVelocity = 0;
         lastTravel = Double.NaN;
         travelAccel = 0;
+        slowedStill = 0;
         held = false;
         endPulses();
         first = true;
@@ -149,9 +158,21 @@ public class TurretController {
         }
         double targetVelocity = positionalVelocity + led;
         if (endDecel > 0 && targetVelocity != 0) {
-            double room = (targetVelocity > 0 ? travelMax - position : position - travelMin) - Math.abs(measuredVelocity) * endLag;
+            double left = targetVelocity > 0 ? travelMax - position : position - travelMin;
+            double room = left - Math.abs(measuredVelocity) * endLag;
             double cap = Math.sqrt(2 * endDecel * Math.max(0, room));
-            if (Math.abs(targetVelocity) > cap) targetVelocity = Math.signum(targetVelocity) * cap;
+            //one loop of ~0.3 s (9 in 293000, logs) keeps these volts going: never faster than leaves room for that
+            if (endLongLoop > 0) {
+                double slow = Math.max(0, left + endMargin) / endLongLoop;
+                //pushed like that and it hasn't moved: 10-22 deg before an end that's too weak to start a stiff turret, and for the cutoff to see a
+                //dead encoder, so it pushed on into the chain for good (evolution T44)
+                boolean stuck = Math.abs(measuredVelocity) < pulseStillVelocity && Math.abs(targetVelocity) > slow;
+                slowedStill = stuck && dt > 0 ? slowedStill + dt : 0;
+                if (slowedStill > SLOWED_STILL_SECONDS) slow = Math.max(slow, (TurretConstants.TURRET_FROZEN_ENCODER_OVER_BREAKAWAY_VOLTS + 0.05) * gain);
+                cap = Math.min(cap, slow);
+            }
+            double way = Math.signum(targetVelocity);
+            if (Math.abs(targetVelocity) > cap) targetVelocity = way * (cap - endBrake * Math.max(0, way * measuredVelocity - cap));
         }
         v = gain > 0 ? targetVelocity / gain : 0;
 
@@ -183,8 +204,9 @@ public class TurretController {
         if (!pulseOn && clock >= waitUntil && still) {
             if (pulsed) {
                 double moved = pulseSign * (position - pulseFrom);
-                if (position == pulseFrom) pulsesWithoutCounts++; //exact ok: "no count at all" is what a dead encoder is; a creeping live one must not count
-                else pulsesWithoutCounts = 0;
+                if (position == pulseFrom) blindPushes += clamp(pulseError / pulseScale, 1, TurretConstants.TURRET_PULSE_MAX_SCALE) * pulseLength / pulseMax; //exact ok: "no count at all" is what a dead encoder is; a creeping live one must not count
+                else blindPushes = 0;
+                pulsesWithoutCounts = (int) blindPushes;
                 //a full-length push that only creeps is too weak as well: "didn't move at all" alone never fired on a sticky turret
                 //(Sim, measured sudoxE turret, friction x1.15: trim stayed 0 with the turret 6 deg off)
                 if (moved < 0.25 * pulseError && pulseLength >= pulseMax) frictionTrim = Math.min(frictionTrimMax, frictionTrim + frictionTrimStep);
@@ -208,6 +230,7 @@ public class TurretController {
             }
         }
         pulsing = true;
+        slowedStill = 0;
         integral = 0;
         positionalVelocity = 0;
         filteredDerivative = 0;
@@ -231,7 +254,7 @@ public class TurretController {
     private void endPulses() {
 
         pulsing = pulseOn = pulsed = false;
-        pulsesWithoutCounts = 0;
+        blindPushes = pulsesWithoutCounts = 0;
         waitUntil = 0;
     }
 

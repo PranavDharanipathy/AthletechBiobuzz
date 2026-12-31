@@ -1,0 +1,20 @@
+#!/bin/sh
+# TESTING.md: no commit with a weakened/removed test that has no TEST_LEDGER.md entry. Never bypass (--no-verify).
+cd "$(git rev-parse --show-toplevel)" || exit 1
+PATH="$PATH:/usr/local/go/bin:/opt/homebrew/bin:/c/Program Files/Go/bin"
+export PATH
+if [ -f ./bb ]; then
+	if ! command -v go >/dev/null 2>&1 && [ ! -r go/.bb/bb.current ]; then
+		echo "the test guard needs Go: install it (go.dev/dl), then commit again" >&2
+		exit 1
+	fi
+	exec sh ./bb guard --staged
+fi
+# a branch from before bb
+if [ ! -f tools/test_guard.py ]; then
+	echo "no test guard in this branch: neither bb nor tools/test_guard.py" >&2
+	exit 1
+fi
+PY=python
+command -v python >/dev/null 2>&1 || PY=python3
+exec $PY -I tools/test_guard.py --staged

@@ -1,0 +1,106 @@
+nofolder:  !SQLiteException/sql|[SQLITE_CANTOPEN] Unable to open the database file (unable to open database file)
+nodriver:  !SQLException/sql|No suitable driver found for jdbc:foo:x
+auto: true ok
+timeout: [3000/false/3000/3000/40a7700000000000/false] ok
+fk: [0/false/0/0/0/false] ok
+jm: [delete/false/0/0/0/false] ok
+sync: [2/false/2/2/4000000000000000/false] ok
+setto: true ok
+setfk: false ok
+fk: [1/false/1/1/3ff0000000000000/false] ok
+create: false ok
+create2:  !SQLiteException/sql|[SQLITE_ERROR] SQL error or missing database (table t already exists)
+nn: false ok
+multi: false ok
+m2:  !SQLiteException/sql|[SQLITE_ERROR] SQL error or missing database (no such table: m2)
+syntax:  !SQLiteException/sql|[SQLITE_ERROR] SQL error or missing database (near "SELEC": syntax error)
+notable:  !SQLiteException/sql|[SQLITE_ERROR] SQL error or missing database (no such table: nope)
+empty:  !SQLException/sql|The prepared statement has been finalized
+comment:  !SQLException/sql|The prepared statement has been finalized
+eq ddl:  !SQLException/sql|query does not return ResultSet
+eq ddl2:  !SQLiteException/sql|[SQLITE_ERROR] SQL error or missing database (table zz already exists)
+eq upd:  !SQLException/sql|query does not return ResultSet
+ins0: 1 true 1 false ok
+ins1: 1 true 2 false ok
+ins2: 1 true 3 false ok
+ins3: 1 true 4 false ok
+ins4: 1 true 5 false ok
+ins5: 1 true 6 false ok
+ins6: 1 true 7 false ok
+ins7: 1 true 8 false ok
+ins8: 1 true 9 false ok
+ins9: 1 true 10 false ok
+ins10: 1 true 11 false ok
+ins11: 1 true 12 false ok
+ins12: 1 true 13 false ok
+ins13: 1 true 14 false ok
+ins14: 1 true 15 false ok
+ins15: 1 true 16 false ok
+ins16: 1 true 17 false ok
+ins17: 1 true 18 false ok
+ins18: 1 true 19 false ok
+ins19: 1 true 20 false ok
+rebind: 1 ok
+rebind2: 1 ok
+strs: 1 ok
+uniq:  !SQLiteException/sql|[SQLITE_CONSTRAINT_UNIQUE] A UNIQUE constraint failed (UNIQUE constraint failed: t.s)
+idx0:  !ArrayIndexOutOfBoundsException|Index -1 out of bounds for length 5
+idx9:  !ArrayIndexOutOfBoundsException|Index 8 out of bounds for length 5
+q on upd:  !SQLException/sql|Query does not return results
+all: [1/false/1/1/3ff0000000000000/false][0.0/false/0/0/0/false][s0/false/0/0/0/false][-7/false/-7/-7/c01c000000000000/false][0/false/0/0/0/false][0.0/false/0/0/0/false][2/false/2/2/4000000000000000/false][0.0/false/0/0/0/false][s1/false/0/0/0/false][999996/false/999996/999996/412e847800000000/false][0/false/0/0/0/false][0.0/false/0/0/8000000000000000/false][3/false/3/3/4008000000000000/false][1.0/false/1/1/3ff0000000000000/false][s2/false/0/0/0/false][1999999/false/1999999/1999999/413e847f00000000/false][1/false/1/1/3ff0000000000000/false][1.0/false/1/1/3ff0000000000000/false][4/false/4/4/4010000000000000/false][0.1/false/0/0/3fb999999999999a/false][s3/false/0/0/0/false][3000002/false/3000002/3000002/4146e36100000000/false][0.1/false/0/0/3fb999999999999a/false][0.1/false/0/0/3fb999999999999a/false][5/false/5/5/4014000000000000/false][0.3/false/0/0/3fd3333333333334/false][s4/false/0/0/0/false][4000005/false/4000005/4000005/414e848280000000/false][0.3/false/0/0/3fd3333333333334/false][0.3/false/0/0/3fd3333333333334/false][6/false/6/6/4018000000000000/false][1.0e+300/false/-1/9223372036854775807/7e37e43c8800759c/false][s5/false/0/0/0/false][5000008/false/5000008/5000008/415312d200000000/false][1.0e+300/false/-1/9223372036854775807/7e37e43c8800759c/false][1.0e+300/false/-1/9223372036854775807/7e37e43c8800759c/false][7/false/7/7/401c000000000000/false][4.94065645841247e-324/false/0/0/1/false][s6/false/0/0/0/false][6000011/false/6000011/6000011/4156e362c0000000/false][4.94065645841247e-324/false/0/0/1/false][4.94065645841247e-324/false/0/0/1/false][8/false/8/8/4020000000000000/false][1.79769313486232e+308/false/-1/9223372036854775807/7fefffffffffffff/false][s7/false/0/0/0/false][7000014/false/7000014/7000014/415ab3f380000000/false][1.79769313486232e+308/false/-1/9223372036854775807/7fefffffffffffff/false][1.79769313486232e+308/false/-1/9223372036854775807/7fefffffffffffff/false][9/false/9/9/4022000000000000/false][null/true/0/0/0/true][s8/false/0/0/0/false][8000017/false/8000017/8000017/415e848440000000/false][null/true/0/0/0/true][null/true/0/0/0/true][10/false/10/10/4024000000000000/false][Inf/false/-1/9223372036854775807/7ff0000000000000/false][s9/false/0/0/0/false][9000020/false/9000020/9000020/41612a8a80000000/false][Inf/false/-1/9223372036854775807/7ff0000000000000/false][Inf/false/-1/9223372036854775807/7ff0000000000000/false][11/false/11/11/4026000000000000/false][-Inf/false/0/-9223372036854775808/fff0000000000000/false][s10/false/0/0/0/false][10000023/false/10000023/10000023/416312d2e0000000/false][-Inf/false/0/-9223372036854775808/fff0000000000000/false][-Inf/false/0/-9223372036854775808/fff0000000000000/false][12/false/12/12/4028000000000000/false][0.333333333333333/false/0/0/3fd5555555555555/false][s11/false/0/0/0/false][11000026/false/11000026/11000026/4164fb1b40000000/false][0.333333333333333/false/0/0/3fd5555555555555/false][0.333333333333333/false/0/0/3fd5555555555555/false][13/false/13/13/402a000000000000/false][1.23456789012346e+17/false/-1506741424/123456789012345680/437b69b4ba630f35/false][s12/false/0/0/0/false][12000029/false/12000029/12000029/4166e363a0000000/false][123456789012345680/false/-1506741424/123456789012345680/437b69b4ba630f35/false][1.23456789012346e+17/false/-1506741424/123456789012345680/437b69b4ba630f35/false][14/false/14/14/402c000000000000/false][12.5/false/12/12/4029000000000000/false][s13/false/0/0/0/false][13000032/false/13000032/13000032/4168cbac00000000/false][12.5/false/12/12/4029000000000000/false][12.5/false/12/12/4029000000000000/false][15/false/15/15/402e000000000000/false][1.0e+15/false/-1530494976/1000000000000000/430c6bf526340000/false][s14/false/0/0/0/false][14000035/false/14000035/14000035/416ab3f460000000/false][1000000000000000/false/-1530494976/1000000000000000/430c6bf526340000/false][1.0e+15/false/-1530494976/1000000000000000/430c6bf526340000/false][16/false/16/16/4030000000000000/false][1.0e+16/false/1874919424/10000000000000000/4341c37937e08000/false][s15/false/0/0/0/false][15000038/false/15000038/15000038/416c9c3cc0000000/false][10000000000000000/false/1874919424/10000000000000000/4341c37937e08000/false][1.0e+16/false/1874919424/10000000000000000/4341c37937e08000/false][17/false/17/17/4031000000000000/false][100.0/false/100/100/4059000000000000/false][s16/false/0/0/0/false][16000041/false/16000041/16000041/416e848520000000/false][100/false/100/100/4059000000000000/false][100.0/false/100/100/4059000000000000/false][18/false/18/18/4032000000000000/false][2.5e-07/false/0/0/3e90c6f7a0b5ed8d/false][s17/false/0/0/0/false][17000044/false/17000044/17000044/41703666c0000000/false][2.5e-07/false/0/0/3e90c6f7a0b5ed8d/false][2.5e-07/false/0/0/3e90c6f7a0b5ed8d/false][19/false/19/19/4033000000000000/false][9.00719925474099e+15/false/0/9007199254740992/4340000000000000/false][s18/false/0/0/0/false][18000047/false/18000047/18000047/41712a8af0000000/false][9007199254740992/false/0/9007199254740992/4340000000000000/false][9.00719925474099e+15/false/0/9007199254740992/4340000000000000/false][20/false/20/20/4034000000000000/false][9.3e+18/false/-1/9223372036854775807/43e02207973f6440/false][s19/false/0/0/0/false][19000050/false/19000050/19000050/41721eaf20000000/false][9.3e+18/false/-1/9223372036854775807/43e02207973f6440/false][9.3e+18/false/-1/9223372036854775807/43e02207973f6440/false][21/false/21/21/4035000000000000/false][null/true/0/0/0/true][null/true/0/0/0/true][null/true/0/0/0/true][-9223372036854775808/false/0/-9223372036854775808/c3e0000000000000/false][1099511627776/false/0/1099511627776/4270000000000000/false][22/false/22/22/4036000000000000/false][null/true/0/0/0/true][/false/0/0/0/false][null/true/0/0/0/true][-9223372036854775808/false/0/-9223372036854775808/c3e0000000000000/false][1099511627776/false/0/1099511627776/4270000000000000/false][23/false/23/23/4037000000000000/false][1500.0/false/1500/1500/4097700000000000/false][héllo ☃ 😀/false/0/0/0/false][ 12abc/false/12/12/4028000000000000/false][0x10/false/0/0/0/false][a\0b/false/0/0/0/false] ok
+uniq2:  !SQLiteException/sql|[SQLITE_CONSTRAINT_PRIMARYKEY] A PRIMARY KEY constraint failed (UNIQUE constraint failed: t.id)
+notnull:  !SQLiteException/sql|[SQLITE_CONSTRAINT_NOTNULL] A NOT NULL constraint failed (NOT NULL constraint failed: u.a)
+check:  !SQLiteException/sql|[SQLITE_CONSTRAINT_CHECK] A CHECK constraint failed (CHECK constraint failed: k > 0)
+fkerr:  !SQLiteException/sql|[SQLITE_CONSTRAINT_FOREIGNKEY] A foreign key constraint failed (FOREIGN KEY constraint failed)
+unbound: false ok
+unbound0: false ok
+unboundU: 1 ok
+prep bad:  !SQLiteException/sql|[SQLITE_ERROR] SQL error or missing database (near "FROM": syntax error)
+prep q upd:  !SQLException/sql|Query returns results
+cols: 4 4.0 0.1 !SQLException/sql|no such column: 'bar'
+idx rs:  !SQLException/sql|column 2 out of bounds [1,1]
+idx rs0:  !SQLException/sql|column 0 out of bounds [1,1]
+before next: 7 ok
+after end: truefalsefalse0 ok
+after end n: truefalse0 ok
+empty rs: false0 ok
+closed rs: false ok
+closed rs2:  !SQLException/sql|SQLite JDBC: inconsistent internal state
+closed rs3:  !SQLException/sql|ResultSet closed
+wasnull0:  !SQLException/sql|column -1 out of bounds [1,2]
+two rs: 3false ok
+commit auto:  !SQLException/sql|database in auto-commit mode
+rollback auto:  !SQLException/sql|database in auto-commit mode
+tx: false[0/false/0/0/0/false][2/false/2/2/4000000000000000/false] ok
+tx begin:  !SQLiteException/sql|[SQLITE_ERROR] SQL error or missing database (cannot start a transaction within a transaction)
+tx same:  ok
+batch: [][1, 1, 1, 1, 1][][7/false/7/7/401c000000000000/false][13.0/false/13/13/402a000000000000/false] ok
+batch keep: [1, 1][k1/false/0/0/0/false][5/false/5/5/4014000000000000/false][k2/false/0/0/0/false][5/false/5/5/4014000000000000/false] ok
+batch err:  !SQLiteException/sql|[SQLITE_CONSTRAINT_UNIQUE] A UNIQUE constraint failed (UNIQUE constraint failed: t.s)
+batch err after: [z1/false/0/0/0/false] ok
+batch q:  !BatchUpdateException/sql|batch entry 0: query returns results
+keys upd: 1false0 ok
+keys no: 1true27 ok
+upsert: 11[s3/false/0/0/0/false][77/false/77/77/4053400000000000/false][s333/false/0/0/0/false][77/false/77/77/4053400000000000/false] ok
+text aff: [0.0/false/0/0/0/false][0.0/false/0/0/0/false][0.0/false/0/0/0/false][0.0/false/0/0/0/false][1.0/false/1/1/3ff0000000000000/false][1.0/false/1/1/3ff0000000000000/false][0.1/false/0/0/3fb999999999999a/false][0.1/false/0/0/3fb999999999999a/false][0.3/false/0/0/3fd3333333333333/false][0.3/false/0/0/3fd3333333333334/false][1.0e+300/false/1/1/7e37e43c8800759c/false][1.0e+300/false/-1/9223372036854775807/7e37e43c8800759c/false][4.94065645841247e-324/false/4/4/1/false][4.94065645841247e-324/false/0/0/1/false][1.79769313486232e+308/false/1/1/7ff0000000000000/false][1.79769313486232e+308/false/-1/9223372036854775807/7fefffffffffffff/false][null/true/0/0/0/true][null/true/0/0/0/true][Inf/false/0/0/0/false][Inf/false/-1/9223372036854775807/7ff0000000000000/false][-Inf/false/0/0/8000000000000000/false][-Inf/false/0/-9223372036854775808/fff0000000000000/false][0.333333333333333/false/0/0/3fd555555555554f/false][0.333333333333333/false/0/0/3fd5555555555555/false][1.23456789012346e+17/false/1/1/437b69b4ba630f49/false][1.23456789012346e+17/false/-1506741424/123456789012345680/437b69b4ba630f35/false][12.5/false/12/12/4029000000000000/false][12.5/false/12/12/4029000000000000/false][1.0e+15/false/1/1/430c6bf526340000/false][1.0e+15/false/-1530494976/1000000000000000/430c6bf526340000/false][1.0e+16/false/1/1/4341c37937e08000/false][1.0e+16/false/1874919424/10000000000000000/4341c37937e08000/false][100.0/false/100/100/4059000000000000/false][100.0/false/100/100/4059000000000000/false][2.5e-07/false/2/2/3e90c6f7a0b5ed8d/false][2.5e-07/false/0/0/3e90c6f7a0b5ed8d/false][9.00719925474099e+15/false/9/9/433ffffffffffffe/false][9.00719925474099e+15/false/0/9007199254740992/4340000000000000/false][9.3e+18/false/9/9/43e02207973f6440/false][9.3e+18/false/-1/9223372036854775807/43e02207973f6440/false][5/false/5/5/4014000000000000/false][5.0/false/5/5/4014000000000000/false] ok
+user_version: true2 ok
+getstr int: [9223372036854775807/false/-1/9223372036854775807/43e0000000000000/false][-5/false/-5/-5/c014000000000000/false][4294967297/false/1/4294967297/41f0000000100000/false][1.0/false/1/1/3ff0000000000000/false][1.0e+20/false/-1/9223372036854775807/4415af1d78b58c40/false][abc/false/0/0/0/false][12.7xyz/false/12/12/4029666666666666/false][0.3/false/0/0/3fd3333333333334/false][30000000000.0/false/-64771072/30000000000/421bf08eb0000000/false][1.0e+15/false/-1530494976/1000000000000000/430c6bf526340000/false][100000000000001.0/false/276447232/100000000000000/42d6bcc41e900020/false] ok
+locked: [7/false/7/7/401c000000000000/false] !SQLiteException/sql|[SQLITE_BUSY] The database file is locked (database is locked)
+locked prep:  !SQLiteException/sql|[SQLITE_BUSY] The database file is locked (database is locked)
+mktables:  ok
+closed st:  ok
+closed ps:  !SQLException/sql|statement is not executing
+closed ps set:  !SQLException/sql|statement is not executing
+closed ps upd:  !SQLException/sql|statement is not executing
+close open st:  ok
+close twice:  ok
+closed conn:  !SQLException/sql|database connection closed
+closed conn p:  !SQLException/sql|database connection closed
+closed conn stmt:  !SQLException/sql|The database has been closed
+closed conn ac:  !SQLException/sql|database connection closed
+closed conn commit:  !SQLException/sql|database connection closed
+closed conn sac:  !SQLException/sql|database connection closed
+bad open:  !SQLiteException/sql|[SQLITE_NOTADB] File opened that is not a database file (file is not a database)
+dir open:  !SQLiteException/sql|[SQLITE_CANTOPEN_ISDIR] The file is really a directory (unable to open database file)
+mem: [0/false/0/0/0/false] ok
+uncommitted: [0/false/0/0/0/false] ok

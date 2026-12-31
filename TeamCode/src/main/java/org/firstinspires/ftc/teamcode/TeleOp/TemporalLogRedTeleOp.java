@@ -39,6 +39,7 @@ public class TemporalLogRedTeleOp extends RedTeleOp {
     public void init_loop() {
 
         TemporalLog.beginLoop();
+        super.init_loop();
         TemporalLog.endLoop();
     }
 

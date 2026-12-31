@@ -1,7 +1,7 @@
 # MATCH_REVIEW.md
 
 How the agent reviews our played matches from the event livestream, together with our robot logs and the event data, and
-turns every problem into a fixed, verified, recorded change. Tool: `tools/match_review.py` (data in
+turns every problem into a fixed, verified, recorded change. Tool: `bb match-review` (data in
 `tuning-data/match-reviews/<event>/`). Game facts and plans: [STRATEGY.md](./STRATEGY.md). Shot-by-shot flywheel review of a
 phone video is the older [docs/VIDEO_SHOT_REVIEW.md](./docs/VIDEO_SHOT_REVIEW.md).
 
@@ -12,7 +12,7 @@ phone video is the older [docs/VIDEO_SHOT_REVIEW.md](./docs/VIDEO_SHOT_REVIEW.md
   are `--video 0, 1, ...`.
 - **Event code + our team number** -> `scout` pulls every match from FTCScout (no key): teams per alliance, scores with the
   BIOBUZZ breakdown, `actualStartTime`. Our matches, our alliance and partner come from that, not from guessing.
-- **Our robot logs** for those matches (the build pulls them; `robot_log.py list`): one auto run + one TeleOp run per match.
+- **Our robot logs** for those matches (the build pulls them; `bb robotlog list`): one auto run + one TeleOp run per match.
 - What the drive team remembers (driver notes beat nothing; ask).
 
 ## Steps

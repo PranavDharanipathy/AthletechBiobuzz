@@ -12,7 +12,9 @@ public class MatchLoadConstants {
     public static double INTAKE_CYCLE_SECONDS = 6.5;
     public static boolean TURRET_MOVES = true;
     public static double TURRET_HOLD_DEGREES = 0;
-    public static double TURRET_SPAN_DEGREES = 170;
+    //both ways, so well inside the short side of the travel (165 to the left, where the cable chain ends). 155 until 2026-12-30: with the servos' real delay
+    //it coasted to 171 there, 189 in the tuners with 85-100 ms loops (Sim, TurretChainTest)
+    public static double TURRET_SPAN_DEGREES = 120;
     public static double TURRET_MOVE_SECONDS = 0.32;
     public static double TURRET_STILL_SECONDS = 0.32;
     public static double TURRET_RATE_MEDIAN = 72;

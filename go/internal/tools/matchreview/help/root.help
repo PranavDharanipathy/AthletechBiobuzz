@@ -1,0 +1,25 @@
+usage: bb match-review [-h]
+                       {new,sheet,audio,overlay,glyphs,teach,read,matches,match,field,track,follow,timeline,scout} ...
+
+Match livestream review (MATCH_REVIEW.md). Videos, overlay OCR, match split, our robot from our own logs, timelines.
+
+bb match-review new NAME VIDEO [VIDEO...] [--team N]       start a review (one folder per event)
+bb match-review sheet NAME T0 T1 [--every S] [--video K] [--roi x,y,w,h]   contact sheet to look at
+bb match-review audio NAME [--video K]                     loudness + horn/buzzer candidates (match edges)
+bb match-review overlay NAME --timer R --red R --blue R    overlay boxes (fractions x,y,w,h of the frame)
+bb match-review glyphs NAME T                              show the overlay crops' digit pieces at T
+bb match-review teach NAME T timer=230 red=12 blue=4       label those pieces (digits only, no colon)
+bb match-review read NAME [--fps F] [--video K]            OCR the overlay -> overlay-K.csv
+bb match-review matches NAME [--auto 30] [--teleop 120]    split into matches (timer 2:30->2:00 AUTO, 2:00->0 TELEOP)
+bb match-review match NAME K [--auto-start T] [--teleop-start T] [--auto-run RUN] [--teleop-run RUN] [--auto-lag S] [--teleop-lag S] [--alliance red|blue]
+bb match-review field NAME K --corners "x,y;x,y;x,y;x,y"   pixel corners of field (0,0) (144,0) (144,144) (0,144)
+bb match-review track NAME K [--every S]                   our logged pose drawn on the video (is it us? synced?)
+bb match-review follow NAME K T --box x,y,w,h [--to T] [--label L]      track any robot (no log) -> field path
+bb match-review timeline NAME K                            score changes + our log events -> timeline.md
+bb match-review scout NAME EVENT [--season 2026]           FTCScout: every match (start times, scores, teams) + team stats
+
+positional arguments:
+  {new,sheet,audio,overlay,glyphs,teach,read,matches,match,field,track,follow,timeline,scout}
+
+options:
+  -h, --help            show this help message and exit

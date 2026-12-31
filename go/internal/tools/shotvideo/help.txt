@@ -1,0 +1,236 @@
+@@
+usage: bb shot-video [-h]
+                     {new,balls,audio,report,motion,sheet,frame,sync,shot,link,at,temporal,mark,compare,fit} ...
+
+Match video + robot logs -> which balls scored -> small flywheel table / flywheel tuning changes.
+
+A phone video (any spot, any phone, variable frame rate is fine) is lined up with the robot's recordings
+(logs/RobotLog/<run>/, every OpMode writes one, the Temporal Log TeleOp too). Each ball is found in the log
+from its flywheel dip, shown in the video by its own timestamps, marked score/short/long/left/right by whoever watches
+it, and every marked ball from every review fits a correction to FLYWHEEL_VELOCITIES. The steps are in docs/VIDEO_SHOT_REVIEW.md.
+
+  bb shot-video new NAME VIDEO RUN [RUN ...]    start tuning-data/video-reviews/NAME (RUN as bb robotlog takes it)
+  bb shot-video balls NAME                       balls found in each run's log (+ video time once synced)
+  bb shot-video audio NAME                       sound onsets (launch thumps) + a picture against the log's balls
+  bb shot-video motion NAME --roi X0,Y0,X1,Y1    how much the picture changes in a box (the goal) over time
+  bb shot-video sheet NAME --from S --to S [--fps 4] [--roi ...]   grid of frames, each labeled with its time
+  bb shot-video frame NAME S [--roi ...]          one frame, full size
+  bb shot-video sync NAME --run RUN (--events T,T,... | --audio | --anchor VIDEO_S=LOG)
+                                                                  LOG = seconds, 'move' (first drive), 'ball:N', 'open:N'
+  bb shot-video shot NAME BALL [--roi ...] [--before 0.25] [--after 1.6] [--step 1]   every frame of one shot
+  bb shot-video link NAME --run RUN SESSION     tie a temporal log (logs/TemporalLog/) to its robot-log run
+  bb shot-video at NAME VIDEO_S [--window 0.5]   what the robot was doing at that video moment (+ temporal log around it)
+  bb shot-video temporal NAME BALL [--grep RE]   every shooter change in the temporal log around that ball
+  bb shot-video mark NAME BALL OUTCOME [--conf 1] [--note ...]     score|short|long|left|right|rim|blocked|none|unknown
+  bb shot-video compare RUN                     a run filmed from several POVs (one review each): calls side by side
+  bb shot-video fit [NAME ...] [--apply] [--max-step 25]          all marked balls -> table change + flywheel checks
+  bb shot-video report NAME                      writes the review's REPORT.md
+
+Times: video seconds are what a player shows (first frame = 0). video = log + offset, one offset per run.
+
+positional arguments:
+  {new,balls,audio,report,motion,sheet,frame,sync,shot,link,at,temporal,mark,compare,fit}
+    compare             every ball of a run seen by several videos (POVs):
+                        their calls side by side
+
+options:
+  -h, --help            show this help message and exit
+@@new
+usage: bb shot-video new [-h] [--no-autorotate] name video runs [runs ...]
+
+positional arguments:
+  name
+  video
+  runs
+
+options:
+  -h, --help       show this help message and exit
+  --no-autorotate  the pictures come out sideways: ignore the rotation tag in
+                   the video
+@@balls
+usage: bb shot-video balls [-h] name
+
+positional arguments:
+  name
+
+options:
+  -h, --help  show this help message and exit
+@@audio
+usage: bb shot-video audio [-h] name
+
+positional arguments:
+  name
+
+options:
+  -h, --help  show this help message and exit
+@@report
+usage: bb shot-video report [-h] name
+
+positional arguments:
+  name
+
+options:
+  -h, --help  show this help message and exit
+@@motion
+usage: bb shot-video motion [-h] --roi ROI [--fps FPS] name
+
+positional arguments:
+  name
+
+options:
+  -h, --help  show this help message and exit
+  --roi ROI
+  --fps FPS
+@@sheet
+usage: bb shot-video sheet [-h] --from START --to END [--fps FPS] [--roi ROI]
+                           [--width WIDTH] [--cols COLS]
+                           name
+
+positional arguments:
+  name
+
+options:
+  -h, --help     show this help message and exit
+  --from START
+  --to END
+  --fps FPS
+  --roi ROI
+  --width WIDTH
+  --cols COLS
+@@frame
+usage: bb shot-video frame [-h] [--roi ROI] [--width WIDTH] name t
+
+positional arguments:
+  name
+  t
+
+options:
+  -h, --help     show this help message and exit
+  --roi ROI
+  --width WIDTH
+@@sync
+usage: bb shot-video sync [-h] --run RUN [--events EVENTS] [--audio]
+                          [--anchor ANCHOR] [--window WINDOW] [--tol TOL]
+                          name
+
+positional arguments:
+  name
+
+options:
+  -h, --help       show this help message and exit
+  --run RUN
+  --events EVENTS
+  --audio
+  --anchor ANCHOR
+  --window WINDOW  only video events between A,B s
+  --tol TOL
+@@shot
+usage: bb shot-video shot [-h] [--roi ROI] [--width WIDTH] [--before BEFORE]
+                          [--after AFTER] [--step STEP] [--cols COLS]
+                          name ball
+
+positional arguments:
+  name
+  ball
+
+options:
+  -h, --help       show this help message and exit
+  --roi ROI
+  --width WIDTH
+  --before BEFORE
+  --after AFTER
+  --step STEP
+  --cols COLS
+@@link
+usage: bb shot-video link [-h] --run RUN name session
+
+positional arguments:
+  name
+  session     logs/TemporalLog/<session>, a part of its name, or last
+
+options:
+  -h, --help  show this help message and exit
+  --run RUN
+@@at
+usage: bb shot-video at [-h] [--run RUN] [--window WINDOW] [--grep GREP]
+                        [--kinds KINDS]
+                        name t
+
+positional arguments:
+  name
+  t                video seconds
+
+options:
+  -h, --help       show this help message and exit
+  --run RUN
+  --window WINDOW  also dump the temporal log +- this many s
+  --grep GREP
+  --kinds KINDS
+@@temporal
+usage: bb shot-video temporal [-h] [--before BEFORE] [--after AFTER]
+                              [--grep GREP] [--kinds KINDS]
+                              name ball
+
+positional arguments:
+  name
+  ball
+
+options:
+  -h, --help       show this help message and exit
+  --before BEFORE
+  --after AFTER
+  --grep GREP
+  --kinds KINDS
+@@mark
+usage: bb shot-video mark [-h] [--conf CONF] [--note NOTE] name ball outcome
+
+positional arguments:
+  name
+  ball         one ball or several: R1B03,R1B04
+  outcome
+
+options:
+  -h, --help   show this help message and exit
+  --conf CONF
+  --note NOTE
+@@compare
+usage: bb shot-video compare [-h] run
+
+positional arguments:
+  run
+
+options:
+  -h, --help  show this help message and exit
+@@fit
+usage: bb shot-video fit [-h] [--apply] [--max-step MAX_STEP]
+                         [--min-change MIN_CHANGE] [--window WINDOW]
+                         [--sigma SIGMA] [--gain GAIN] [--gains GAINS]
+                         [--spread SPREAD] [--trust TRUST]
+                         [--prior-offset PRIOR_OFFSET]
+                         [--prior-slope PRIOR_SLOPE]
+                         [names ...]
+
+positional arguments:
+  names
+
+options:
+  -h, --help            show this help message and exit
+  --apply
+  --max-step MAX_STEP
+  --min-change MIN_CHANGE
+  --window WINDOW       one fixed scoring window for every ball, +- ticks/s
+                        (default: each ball from the CELL shape)
+  --sigma SIGMA         ball-to-ball speed spread, ticks/s
+  --gain GAIN           one exit gain: the window in wheel speed / the window
+                        in exit speed (1 = exit speed proportional to wheel
+                        speed)
+  --gains GAINS         range of exit gains kept and weighed by the balls
+                        (docs/FIELD.md)
+  --spread SPREAD       ball-to-ball spread when choosing the table, ticks/s:
+                        the wheel (~5 with the observer) and the balls
+                        themselves (the 2028-05-15 first balls missed as if
+                        ~14)
+  --trust TRUST         never put the table further than this outside the
+                        speeds seen to score near each distance
+  --prior-offset PRIOR_OFFSET
+  --prior-slope PRIOR_SLOPE

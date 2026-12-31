@@ -1,0 +1,561 @@
+path |= | null |  | null | false |  | 1 | z | z |  | 0
+file |= |  | null | false | \k | \k | 1234321 | \
+path .|=. | null | . | null | false |  | 1 | .\z | z | . | 46
+file .|=. | . | null | false | .\k | .\k | 1234367 | .\.
+path ..|=.. | null | .. | null | false | .. | 1 | ..\z | z | .. | 1472
+file ..|=.. | .. | null | false | ..\k | ..\k | 1232977 | ..\..
+path a|=a | null | a | null | false | a | 1 | a\z | z | a | 65
+file a|=a | a | null | false | a\k | a\k | 1234416 | a\a
+path a/b|=a\b | a | b | null | false | a\b | 2 | a\b\z | a\z | a\b | 65383
+file a/b|=a\b | b | a | false | a\b\k | a\b\k | 1286710 | a\b\a\b
+path a\b|=a\b | a | b | null | false | a\b | 2 | a\b\z | a\z | a\b | 65383
+file a\b|=a\b | b | a | false | a\b\k | a\b\k | 1286710 | a\b\a\b
+path a//b/|=a\b | a | b | null | false | a\b | 2 | a\b\z | a\z | a\b | 65383
+file a//b/|=a\b | b | a | false | a\b\k | a\b\k | 1286710 | a\b\a\b
+path /a|=\a | \ | a | \ | false | \a | 1 | \a\z | \z | \a | 2917
+file /a|=\a | a | \ | false | \a\k | \a\k | 1236500 | \a\a
+path \a|=\a | \ | a | \ | false | \a | 1 | \a\z | \z | \a | 2917
+file \a|=\a | a | \ | false | \a\k | \a\k | 1236500 | \a\a
+path C:|=C: | null | null | C: | false | C: | 0 | C:z | z | C: | 2135
+file C:|=C: |  | null | false | C:k | C:\k | 1235366 | C:C:
+path C:/|=C:\ | null | null | C:\ | true | C:\ | 0 | C:\z | z | C:\ | 66277
+file C:/|=C:\ |  | null | true | C:\k | C:\k | 1289876 | C:\C:\
+path C:\a\..\b|=C:\a\..\b | C:\a\.. | b | C:\ | true | C:\b | 3 | C:\a\..\b\z | C:\a\..\z | C:\a\..\b | -843344122
+file C:\a\..\b|=C:\a\..\b | b | C:\a\.. | true | C:\a\..\b\k | C:\a\..\b\k | -1930010953 | C:\a\..\b\C:\a\..\b
+path C:a|=C:a | C: | a | C: | false | C:a | 1 | C:a\z | C:z | C:a | 66250
+file C:a|=C:a | a | C: | false | C:a\k | C:a\k | 1289883 | C:a\C:a
+path c:/A/b.txt|=c:\A\b.txt | c:\A | b.txt | c:\ | true | c:\A\b.txt | 2 | c:\A\b.txt\z | c:\A\z | c:\A\b.txt | -355400508
+file c:/A/b.txt|=c:\A\b.txt | b.txt | c:\A | true | c:\A\b.txt\k | c:\A\b.txt\k | 312158357 | c:\A\b.txt\c:\A\b.txt
+path a/./b|=a\.\b | a\. | b | null | false | a\b | 3 | a\.\b\z | a\.\z | a\.\b | 62816761
+file a/./b|=a\.\b | b | a\. | false | a\.\b\k | a\.\b\k | 93562792 | a\.\b\a\.\b
+path a/../..|=a\..\.. | a\.. | .. | null | false | .. | 3 | a\..\..\z | a\..\z | a\..\.. | 236021249
+file a/../..|=a\..\.. | .. | a\.. | false | a\..\..\k | a\..\..\k | -1429595216 | a\..\..\a\..\..
+path ../a|=..\a | .. | a | null | false | ..\a | 2 | ..\a\z | ..\z | ..\a | 1417509
+file ../a|=..\a | a | .. | false | ..\a\k | ..\a\k | 488660 | ..\a\..\a
+path //srv/share/x|=\\srv\share\x | \\srv\share\ | x | \\srv\share\ | true | \\srv\share\x | 1 | \\srv\share\x\z | \\srv\share\z | \\srv\share\x | -910176522
+file //srv/share/x|=\\srv\share\x | x | \\srv\share | true | \\srv\share\x\k | \\srv\share\x\k | 1297370823 | \\srv\share\x\srv\share\x
+path \\srv\share\x\y|=\\srv\share\x\y | \\srv\share\x | y | \\srv\share\ | true | \\srv\share\x\y | 2 | \\srv\share\x\y\z | \\srv\share\x\z | \\srv\share\x\y | 1493693683
+file \\srv\share\x\y|=\\srv\share\x\y | y | \\srv\share\x | true | \\srv\share\x\y\k | \\srv\share\x\y\k | 371195106 | \\srv\share\x\y\srv\share\x\y
+path a/b/c.tar.gz|=a\b\c.tar.gz | a\b | c.tar.gz | null | false | a\b\c.tar.gz | 3 | a\b\c.tar.gz\z | a\b\z | a\b\c.tar.gz | -30362404
+file a/b/c.tar.gz|=a\b\c.tar.gz | c.tar.gz | a\b | false | a\b\c.tar.gz\k | a\b\c.tar.gz\k | -1304993331 | a\b\c.tar.gz\a\b\c.tar.gz
+path x |!InvalidPathException: Trailing char < > at index 1: x 
+file x |=x  | x  | null | false | x \k | x \k | 1235769 | x \x 
+path a b/c|=a b\c | a b | c | null | false | a b\c | 2 | a b\c\z | a b\z | a b\c | 61048522
+file a b/c|=a b\c | c | a b | false | a b\c\k | a b\c\k | 91503291 | a b\c\a b\c
+path /|=\ | null | null | \ | false | \ | 0 | \z | z | \ | 92
+file /|=\ |  | null | false | \k | \k | 1234381 | \
+path hé/☃|=hé\☃ | hé | ☃ | null | false | hé\☃ | 2 | hé\☃\z | hé\z | hé\☃ | 2350696
+file hé/☃|=hé\☃ | ☃ | hé | false | hé\☃\k | hé\☃\k | 2111481 | hé\☃\hé\☃
+path a/..|=a\.. | a | .. | null | false |  | 2 | a\..\z | a\z | a\.. | 2026299
+file a/..|=a\.. | .. | a | false | a\..\k | a\..\k | 4170378 | a\..\a\..
+path ./a|=.\a | . | a | null | false | a | 2 | .\a\z | .\z | .\a | 47123
+file ./a|=.\a | a | . | false | .\a\k | .\a\k | 1207714 | .\a\.\a
+path C:/..|=C:\.. | C:\ | .. | C:\ | true | C:\ | 1 | C:\..\z | C:\z | C:\.. | 63693669
+file C:/..|=C:\.. | .. | C:\ | true | C:\..\k | C:\..\k | 94111252 | C:\..\C:\..
+path a/b/..|=a\b\.. | a\b | .. | null | false | a | 3 | a\b\..\z | a\b\z | a\b\.. | 1947914837
+file a/b/..|=a\b\.. | .. | a\b | false | a\b\..\k | a\b\..\k | -1428772988 | a\b\..\a\b\..
+path ../../x|=..\..\x | ..\.. | x | null | false | ..\..\x | 3 | ..\..\x\z | ..\..\z | ..\..\x | -721181224
+file ../../x|=..\..\x | x | ..\.. | false | ..\..\x\k | ..\..\x\k | -720277399 | ..\..\x\..\..\x
+path /C:/x|!InvalidPathException: Illegal char <:> at index 3: /C:/x
+file /C:/x|=C:\x | x | C:\ | true | C:\x\k | C:\x\k | 4141954 | C:\x\C:\x
+path \\\a|!InvalidPathException: UNC path is missing sharename: \\\a
+file \\\a|=\\a | a | \\ | true | \\a\k | \\a\k | 1290608 | \\a\a
+resolve a/b a/b|=a\b\a\b | a\a\b | true | true | true | 0 | 0
+resolve a/b /x|=\x | \x | false | false | false | -1 | 1
+resolve a/b C:x|=C:x | C:x | false | false | false | -1 | -1
+resolve a/b D:/q|=D:\q | D:\q | false | false | false | -1 | -1
+resolve a/b |=a\b | a | false | false | false | 1 | 1
+resolve a/b ..|=a\b\.. | a\.. | false | false | false | 1 | 1
+resolve a/b A\B|=a\b\A\B | a\A\B | true | true | true | 0 | 0
+resolve C:/m a/b|=C:\m\a\b | C:\a\b | false | false | false | 1 | 1
+resolve C:/m /x|=C:\x | C:\x | false | false | false | -1 | 1
+resolve C:/m C:x|=C:\m\x | C:\x | false | false | false | 1 | -1
+resolve C:/m D:/q|=D:\q | D:\q | false | false | false | -1 | -1
+resolve C:/m |=C:\m | C:\ | false | false | false | 1 | 1
+resolve C:/m ..|=C:\m\.. | C:\.. | false | false | false | 1 | 1
+resolve C:/m A\B|=C:\m\A\B | C:\A\B | false | false | false | 1 | 1
+resolve C: a/b|=C:a\b | a\b | false | false | false | 1 | 1
+resolve C: /x|=C:\x | \x | false | false | false | -1 | 1
+resolve C: C:x|=C:x | C:x | false | false | false | -1 | -1
+resolve C: D:/q|=D:\q | D:\q | false | false | false | -1 | -1
+resolve C: |=C: |  | false | false | false | 1 | 1
+resolve C: ..|=C:.. | .. | false | false | false | 1 | 1
+resolve C: A\B|=C:A\B | A\B | false | false | false | 1 | 1
+resolve  a/b|=a\b | a\b | false | false | false | -1 | -1
+resolve  /x|=\x | \x | false | false | false | -1 | -1
+resolve  C:x|=C:x | C:x | false | false | false | -1 | -1
+resolve  D:/q|=D:\q | D:\q | false | false | false | -1 | -1
+resolve  |= |  | true | true | true | 0 | 0
+resolve  ..|=.. | .. | false | false | false | -1 | -1
+resolve  A\B|=A\B | A\B | false | false | false | -1 | -1
+resolve /r a/b|=\r\a\b | \a\b | false | false | false | 1 | -1
+resolve /r /x|=\x | \x | false | false | false | -1 | -1
+resolve /r C:x|=C:x | C:x | false | false | false | 1 | -1
+resolve /r D:/q|=D:\q | D:\q | false | false | false | 1 | -1
+resolve /r |=\r | \ | false | false | false | 1 | 1
+resolve /r ..|=\r\.. | \.. | false | false | false | 1 | 1
+resolve /r A\B|=\r\A\B | \A\B | false | false | false | 1 | -1
+resolve //s/h/ a/b|=\\s\h\a\b | a\b | false | false | false | 1 | -1
+resolve //s/h/ /x|=\\s\h\x | \x | false | false | false | 1 | -1
+resolve //s/h/ C:x|=C:x | C:x | false | false | false | 1 | -1
+resolve //s/h/ D:/q|=D:\q | D:\q | false | false | false | 1 | -1
+resolve //s/h/ |=\\s\h\ |  | false | false | false | 1 | 1
+resolve //s/h/ ..|=\\s\h\.. | .. | false | false | false | 1 | 1
+resolve //s/h/ A\B|=\\s\h\A\B | A\B | false | false | false | 1 | -1
+resolve c:\a\b a/b|=c:\a\b\a\b | c:\a\a\b | true | false | false | 1 | 1
+resolve c:\a\b /x|=c:\x | c:\x | false | false | false | -1 | 1
+resolve c:\a\b C:x|=c:\a\b\x | c:\a\x | false | false | false | 1 | -1
+resolve c:\a\b D:/q|=D:\q | D:\q | false | false | false | -1 | -1
+resolve c:\a\b |=c:\a\b | c:\a | false | false | false | 1 | 1
+resolve c:\a\b ..|=c:\a\b\.. | c:\a\.. | false | false | false | 1 | 1
+resolve c:\a\b A\B|=c:\a\b\A\B | c:\a\A\B | true | false | false | 1 | 1
+bad /a<b|!InvalidPathException: Illegal char <<> at index 3: /a<b
+bad /ab:|!InvalidPathException: Illegal char <:> at index 4: /ab:
+bad /C:x|!InvalidPathException: Illegal char <:> at index 3: /C:x
+bad //s/h/a:b|!InvalidPathException: Illegal char <:> at index 8: //s/h/a:b
+bad C:/a/b<c|!InvalidPathException: Illegal char <<> at index 6: C:/a/b<c
+bad /:|!InvalidPathException: Illegal char <:> at index 2: /:
+bad \a\b?|!InvalidPathException: Illegal char <?> at index 5: \a\b?
+bad a<b|!InvalidPathException: Illegal char <<> at index 1: a<b
+bad a:b|=a:b
+bad ab?|!InvalidPathException: Illegal char <?> at index 2: ab?
+bad a|!InvalidPathException: Illegal char <> at index 1: a
+bad a"|!InvalidPathException: Illegal char <"> at index 1: a"
+bad a|b|!InvalidPathException: Illegal char <|> at index 1: a|b
+bad C:/x:y|!InvalidPathException: Illegal char <:> at index 4: C:/x:y
+bad //srv|!InvalidPathException: UNC path is missing sharename: //srv
+bad //|!InvalidPathException: UNC path is missing hostname: //
+bad a /b|!InvalidPathException: Trailing char < > at index 1: a /b
+get more|=a\b\c\d
+get null|!NullPointerException: null
+mk|=ROOT\d\x\y
+mk again|=ROOT\d\x\y
+write|=ROOT\d\f.txt
+mk over file|!FileAlreadyExistsException: ROOT\d\f.txt
+mk under file|!NoSuchFileException: ROOT\d\f.txt\sub
+size|=17
+size no|!NoSuchFileException: ROOT\d\nope
+read no|!NoSuchFileException: ROOT\d\nope
+read no2|!NoSuchFileException: ROOT\d\no\nope
+read under file|!NoSuchFileException: ROOT\d\f.txt\nope
+read dir|!AccessDeniedException: ROOT\d
+write dir|!AccessDeniedException: ROOT\d
+write no|!NoSuchFileException: ROOT\d\no\f
+lines|=[l1, l2, l3, l4, , end]
+lines size|=6
+lines no|!NoSuchFileException: ROOT\d\nope
+empty|=0
+one nl|=[]
+two cr|=4
+bad utf 0|!MalformedInputException: Input length = 1
+bad utf reader 0|!MalformedInputException: Input length = 1
+bad utf isr 0|=[<�>]
+bad utf chars 0|=65533 
+bad utf 1|!MalformedInputException: Input length = 1
+bad utf reader 1|!MalformedInputException: Input length = 1
+bad utf isr 1|=[<a�>]
+bad utf chars 1|=97 65533 
+bad utf 2|!MalformedInputException: Input length = 2
+bad utf reader 2|!MalformedInputException: Input length = 2
+bad utf isr 2|=[<�x>]
+bad utf chars 2|=65533 120 
+bad utf 3|=[☃k]
+bad utf reader 3|=[<☃k>]
+bad utf isr 3|=[<☃k>]
+bad utf chars 3|=9731 107 
+bad utf 4|=[😀]
+bad utf reader 4|=[<😀>]
+bad utf isr 4|=[<😀>]
+bad utf chars 4|=55357 56832 
+bad utf 5|!MalformedInputException: Input length = 2
+bad utf reader 5|!MalformedInputException: Input length = 2
+bad utf isr 5|=[<�a>]
+bad utf chars 5|=65533 97 
+bad utf 6|!MalformedInputException: Input length = 3
+bad utf reader 6|!MalformedInputException: Input length = 3
+bad utf isr 6|=[<�>]
+bad utf chars 6|=65533 
+bad utf 7|!MalformedInputException: Input length = 1
+bad utf reader 7|!MalformedInputException: Input length = 1
+bad utf isr 7|=[<��>]
+bad utf chars 7|=65533 65533 
+bad utf 8|!MalformedInputException: Input length = 1
+bad utf reader 8|!MalformedInputException: Input length = 1
+bad utf isr 8|=[<�xyz>]
+bad utf chars 8|=65533 120 121 122 
+bad utf 9|!MalformedInputException: Input length = 1
+bad utf reader 9|!MalformedInputException: Input length = 1
+bad utf isr 9|=[<�>]
+bad utf chars 9|=65533 1 2 3 
+bad utf 10|!MalformedInputException: Input length = 1
+bad utf reader 10|!MalformedInputException: Input length = 1
+bad utf isr 10|=[<�>, <b>]
+bad utf chars 10|=65533 10 98 
+bad utf 11|!MalformedInputException: Input length = 2
+bad utf reader 11|!MalformedInputException: Input length = 2
+bad utf isr 11|=[<�>]
+bad utf chars 11|=65533 
+bad utf 12|!MalformedInputException: Input length = 3
+bad utf reader 12|!MalformedInputException: Input length = 3
+bad utf isr 12|=[<�>]
+bad utf chars 12|=65533 
+isr charset|!UnsupportedEncodingException: nope-8
+bufreader|=[<l1>, <l2>, <l3>, <l4>, <>, <end>]
+mixed read|=l1l2l3l4/endnull-1
+writer|!MalformedInputException: Input length = 1
+writer closed|!IOException: Stream closed
+writer null|!NullPointerException: Cannot invoke "String.length()" because "str" is null
+osw|=318890
+fis no|!FileNotFoundException: ROOT\d\nope (The system cannot find the file specified)
+fis no2|!FileNotFoundException: ROOT\d\no\nope (The system cannot find the path specified)
+fis dir|!FileNotFoundException: ROOT\d (Access is denied)
+fos dir|!FileNotFoundException: ROOT\d (Access is denied)
+fos no|!FileNotFoundException: ROOT\d\no\f (The system cannot find the path specified)
+nis no|!NoSuchFileException: ROOT\d\nope
+nbr no|!NoSuchFileException: ROOT\d\nope
+nbw no|!NoSuchFileException: ROOT\d\no\f
+append|=ab
+create new|!FileAlreadyExistsException: ROOT\d\ap
+copy|=ROOT\d\g.txt
+copy again|!FileAlreadyExistsException: ROOT\d\g.txt
+copy rep|=ROOT\d\g.txt
+copy rep size|=2
+copy time|=true
+copy no|!NoSuchFileException: ROOT\d\nope
+copy no dir|!NoSuchFileException: ROOT\d\ap -> ROOT\d\no\g.txt
+copy full dir|!DirectoryNotEmptyException: ROOT\d\x
+empty file|=true true false true true /null
+list|=ROOT\d\ap ROOT\d\e ROOT\d\f.txt ROOT\d\g.txt ROOT\d\w ROOT\d\x 
+list no|!NoSuchFileException: ROOT\d\nope
+list file|!NotDirectoryException: ROOT\d\ap
+walk|=ROOT\d ROOT\d\ap ROOT\d\e ROOT\d\f.txt ROOT\d\g.txt ROOT\d\w ROOT\d\x ROOT\d\x\y 
+walk no|!NoSuchFileException: ROOT\d\nope
+listFiles|=[ROOT\d\ap, ROOT\d\e, ROOT\d\f.txt, ROOT\d\g.txt, ROOT\d\w, ROOT\d\x]
+listFiles dirs|=[ROOT\d\x]
+listFiles no|=true
+listFiles file|=true
+mkdirs|=true false true true false true false false true false
+is|=true false true false false true
+del|=true false
+del full|!DirectoryNotEmptyException: ROOT\d\x
+abs|=true true true
+gzdata|1f8b08000000000000ffedd371634a7b1c80f123c3414842083f198661320c61321c8464084332849084211c0907c3641886c910862484300907433284300943488610eebdefe2fef17d9ed7f0c130ac1ca37c4c45bc0ab306bb36978762e3da083a0b45c4e0d4318aa9ea0c92cada663a6cbb407b7c6fc2bf710e8a4fea231daf5a486dc93fe1bc5b12c258a8bd6858fa3c6a7bc145cfab081325126335ab72adf4b3b2aafc2e12259963b9eeffc5694b28745badb74a63905036d778ace81dde3c65a27e4f6109869227e8f7ba5ee3adc4b38c27bd5194a25c677d18e51333b3cff92b27c848b3fb077fa076171de6f5d3eca4cb9038639fe76ffc68ea54a09668769e1b4b906f747e891d419d0d3696aeb007512a753edc22cd48ff499c6e7ac422487ba8a56247717542eff82e98610ea0b49cfbec219937f0be86cb8c5e6421964c5e62f4365cc50764de610fcff1a174f307c17c0783585fdc4071309444d2ac51a6f7894b6876da817077aa18a9ec15a4bb835da907b1739c35e5164c92f759b429d0897a1cbfd4d32ca30869e9869a6b3c0ddd487b93bfc01d477a1356fbbb657f244cd191d66a4a17d2793b1a3f890fe1935d4df52f92f330796113fdcb94fdf8b4a276c6af320732940eb2d6d5f989a39c45fefe162e592a39c35f5b368e16e456d23c256c283332c9d3b3a03ef52dfd9ee838cac2d425439d1df2eb503f55cfa557920a5036be383cc527a57bd85a9bea65e16444fd56f124f536e1149e161c89cb47b9dccdec0dcc35f8ca98e58c6518f9efcb18cb6356e26b981bd89bb9b9283fee88e0b4d049dc4e7da278ab8e9078563d536b5b0f5aea9b125e8c67a382a42bd2e7aa9f549dfc0ecea1256a2c0b1d17dd4bff46d52fe8e99914c94436e2a9a652ae801e57b6967f46524a722dfdfd8b384709bfaeae7550a90139645f8ded8aa6e1fb535eea9b14cab1bce417faa6aec9f821f1276347af0eb994d5ac23a326e2637637ffea042f19e75ec0bfa96d446b78d7340d692d2aca68e6591aff98ea14d824fa9c27c12cf29ace39b10fa8aec1ddd20a76152aa6ba870fa4b1e92589ef4da3583499143aa86850bc9e6038e60b3e98d3912f6738fb4ee600fcaaa137e312998c1592bd18970d7df11b9943d8f773d250c03c43f0dda127aa17ef50b40cd94982f5c8343df10f6d4c6b113e4fa5a2a07d85b471f02c3522f68b73a33c0173e7cd16d50a9ca246c7fff5eccb10a3327aa7a61f2f4cefd20ee4ff709b49594265ffb9ec99043ffad0ba4e9982a2de93c659e256f86bd75efd8464849514eed14f4c698ebf2b3a669c2b13a298d25bd6ad3a05d196f3cb7fdd92432a255df855cb9ed1d6dc559ab1442262465e792e166ca7e6a50f13b5472c2c5472d779227f0bb550355eda27291e71f0dfe1373e0f7dc176d8b42d8b2233d4531563520713226167419bb858c4e3d666d76056c12bc6946794c3fe0bfc837ff00ffec13ff807ffe01ffc837ff00ffec13ff807ffe01ffc837ff00ffec13ff807ffe01ffc837ff00ffec13ff807ffe01ffc837ff00ffec13ff807ffe01ffc837ff00ffec13ff807ffe01ffc837ff00ffec13ff807ffe01ffc837ff00ffec13ff807ffe01ffc837ff00ffec13ff807ffe01ffcff8ffcff03d8fab64e204e0000
+gz|=-281062079
+gz two|=-380152833
+gz tail|=-281062079
+gz cut|!EOFException: Unexpected end of ZLIB input stream
+gz cut 1000|=966 -77 EOFException: Unexpected end of ZLIB input stream
+gz cut 3333|=20000 -8
+gz cut 1167|=18571 76 EOFException: Unexpected end of ZLIB input stream
+gz cut 1178|=20000 -8 EOFException: Unexpected end of ZLIB input stream
+gz cut 1179|=20000 -8 EOFException: null
+gz cut trailer|!EOFException: null
+gz cut head|!EOFException: null
+gz empty|!EOFException: null
+gz not|!ZipException: Not in GZIP format
+gz crc|!ZipException: Corrupt GZIP trailer
+gz size|!ZipException: Corrupt GZIP trailer
+sha|=ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+sha no|!NoSuchAlgorithmException: SHA-999 MessageDigest not available
+bb|=16909060 144964032628459760 3.918231976653277E-294 1.5636842E-36 10
+bb le|=67305985 -1150661982357814526 1.0019598231449443 1.0082514E-34 LITTLE_ENDIAN
+bb over|!IndexOutOfBoundsException: null
+bb neg|!IndexOutOfBoundsException: null
+bb far|!IndexOutOfBoundsException: null
+instant 0 0|=1970-01-01T00:00:00Z 1970-01-01T00:00:00Z 1970-01-01T00:00:00Z 1970-01-01T00:00:00Z 1970-01-01T00:00:00Z 0 0 0
+instant 1 1|=1970-01-01T00:00:01.000000001Z 1970-01-01T00:00:01Z 1970-01-01T00:00:01Z 1970-01-01T00:00:00Z 1970-01-01T00:00:00Z 1000 52 1
+instant 1700000000 123000000|=2023-11-14T22:13:20.123Z 2023-11-14T22:13:20Z 2023-11-14T22:13:20.123Z 2023-11-14T22:13:00Z 2023-11-14T00:00:00Z 1700000000123 -616934592 1
+instant 1700000000 123456000|=2023-11-14T22:13:20.123456Z 2023-11-14T22:13:20Z 2023-11-14T22:13:20.123Z 2023-11-14T22:13:00Z 2023-11-14T00:00:00Z 1700000000123 -593678592 1
+instant 1700000000 123456789|=2023-11-14T22:13:20.123456789Z 2023-11-14T22:13:20Z 2023-11-14T22:13:20.123Z 2023-11-14T22:13:00Z 2023-11-14T00:00:00Z 1700000000123 -593638353 1
+instant -1 5|=1969-12-31T23:59:59.000000005Z 1969-12-31T23:59:59Z 1969-12-31T23:59:59Z 1969-12-31T23:59:00Z 1969-12-31T00:00:00Z -1000 255 -1
+instant -1 999999999|=1969-12-31T23:59:59.999999999Z 1969-12-31T23:59:59Z 1969-12-31T23:59:59.999Z 1969-12-31T23:59:00Z 1969-12-31T00:00:00Z -1 -539607603 -1
+instant 1830000000 -1|=2027-12-28T13:19:59.999999999Z 2027-12-28T13:19:59Z 2027-12-28T13:19:59.999Z 2027-12-28T13:19:00Z 2027-12-28T00:00:00Z 1829999999999 1290392396 1
+instant 253402300800 0|=+10000-01-01T00:00:00Z +10000-01-01T00:00:00Z +10000-01-01T00:00:00Z +10000-01-01T00:00:00Z +10000-01-01T00:00:00Z 253402300800000 -769606 1
+instant -62167219201 0|=-0001-12-31T23:59:59Z -0001-12-31T23:59:59Z -0001-12-31T23:59:59Z -0001-12-31T23:59:00Z -0001-12-31T00:00:00Z -62167219201000 2037677070 -1
+instant -62167219200 0|=0000-01-01T00:00:00Z 0000-01-01T00:00:00Z 0000-01-01T00:00:00Z 0000-01-01T00:00:00Z 0000-01-01T00:00:00Z -62167219200000 2037677041 -1
+instant -99999999999 7|=-1199-02-15T14:13:21.000000007Z -1199-02-15T14:13:21Z -1199-02-15T14:13:21Z -1199-02-15T14:13:00Z -1199-02-15T00:00:00Z -99999999999000 1215752526 -1
+instant 1700000000 1000|=2023-11-14T22:13:20.000001Z 2023-11-14T22:13:20Z 2023-11-14T22:13:20Z 2023-11-14T22:13:00Z 2023-11-14T00:00:00Z 1700000000000 1700051000 1
+instant 5 1500000000|=1970-01-01T00:00:06.500Z 1970-01-01T00:00:06Z 1970-01-01T00:00:06.500Z 1970-01-01T00:00:00Z 1970-01-01T00:00:00Z 6500 -269803770 1
+props 0|={a=b}
+props 1|={a=b }
+props 2|={a=b, c=d, e=}
+props 3|={a=1, b=2, c=3}
+props 4|={a=b=c}
+props 5|={a=bc}
+props 6|={a=b\, c=d}
+props 7|={a=A	\nq}
+props 8|!IllegalArgumentException: Malformed \uxxxx encoding.
+props 9|={a==b}
+props 10|={a== b}
+props 11|={ a=b}
+props 12|={a:b=c}
+props 13|={a=b}
+props 14|={a=12}
+props 15|={a=1#not, b=2}
+props 16|={=v}
+props 17|={=}
+props 18|={a=b}
+props 19|={a=x\y}
+props 20|={a=b}
+props 21|={hé=☃}
+props 22|={a=2}
+props 23|={z=1}
+props 24|={a=b, c=d}
+props 25|={a=b}
+props 26|={a=}
+props 27|={k=v\, x=1}
+props 28|={k=a}
+props 29|!IllegalArgumentException: Malformed \uxxxx encoding.
+props bytes|={a=hÃ©}
+eq 0|!ComparisonFailure: expected:<ab[c]> but was:<ab[d]>
+eq m 0|!ComparisonFailure: msg expected:<ab[c]> but was:<ab[d]>
+eq e 0|!ComparisonFailure: expected:<ab[c]> but was:<ab[d]>
+ne 0|=ok
+ne m 0|=ok
+eq 1|!ComparisonFailure: expected:<...ps over the lazy dog[]> but was:<...ps over the lazy dog[!]>
+eq m 1|!ComparisonFailure: msg expected:<...ps over the lazy dog[]> but was:<...ps over the lazy dog[!]>
+eq e 1|!ComparisonFailure: expected:<...ps over the lazy dog[]> but was:<...ps over the lazy dog[!]>
+ne 1|=ok
+ne m 1|=ok
+eq 2|!ComparisonFailure: expected:<the quick brown fox [jum]ps over the lazy dog> but was:<the quick brown fox [lea]ps over the lazy dog>
+eq m 2|!ComparisonFailure: msg expected:<the quick brown fox [jum]ps over the lazy dog> but was:<the quick brown fox [lea]ps over the lazy dog>
+eq e 2|!ComparisonFailure: expected:<the quick brown fox [jum]ps over the lazy dog> but was:<the quick brown fox [lea]ps over the lazy dog>
+ne 2|=ok
+ne m 2|=ok
+eq 3|!ComparisonFailure: expected:<[]> but was:<[x]>
+eq m 3|!ComparisonFailure: msg expected:<[]> but was:<[x]>
+eq e 3|!ComparisonFailure: expected:<[]> but was:<[x]>
+ne 3|=ok
+ne m 3|=ok
+eq 4|!ComparisonFailure: expected:<[x]> but was:<[]>
+eq m 4|!ComparisonFailure: msg expected:<[x]> but was:<[]>
+eq e 4|!ComparisonFailure: expected:<[x]> but was:<[]>
+ne 4|=ok
+ne m 4|=ok
+eq 5|!AssertionError: expected:<null> but was:<x>
+eq m 5|!AssertionError: msg expected:<null> but was:<x>
+eq e 5|!AssertionError: expected:<null> but was:<x>
+ne 5|=ok
+ne m 5|=ok
+eq 6|!AssertionError: expected:<x> but was:<null>
+eq m 6|!AssertionError: msg expected:<x> but was:<null>
+eq e 6|!AssertionError: expected:<x> but was:<null>
+ne 6|=ok
+ne m 6|=ok
+eq 7|!AssertionError: expected:<a> but was:<1>
+eq m 7|!AssertionError: msg expected:<a> but was:<1>
+eq e 7|!AssertionError: expected:<a> but was:<1>
+ne 7|=ok
+ne m 7|=ok
+eq 8|!AssertionError: expected: java.lang.Integer<1> but was: java.lang.Long<1>
+eq m 8|!AssertionError: msg expected: java.lang.Integer<1> but was: java.lang.Long<1>
+eq e 8|!AssertionError: expected: java.lang.Integer<1> but was: java.lang.Long<1>
+ne 8|=ok
+ne m 8|=ok
+eq 9|!AssertionError: expected:<1.0> but was:<1>
+eq m 9|!AssertionError: msg expected:<1.0> but was:<1>
+eq e 9|!AssertionError: expected:<1.0> but was:<1>
+ne 9|=ok
+ne m 9|=ok
+eq 10|=ok
+eq m 10|=ok
+eq e 10|=ok
+ne 10|!AssertionError: Values should be different. Actual: null
+ne m 10|!AssertionError: msg. Actual: null
+eq 11|!ComparisonFailure: expected:<a[a]> but was:<a[]>
+eq m 11|!ComparisonFailure: msg expected:<a[a]> but was:<a[]>
+eq e 11|!ComparisonFailure: expected:<a[a]> but was:<a[]>
+ne 11|=ok
+ne m 11|=ok
+eq 12|!ComparisonFailure: expected:<ab[ab]> but was:<ab[]>
+eq m 12|!ComparisonFailure: msg expected:<ab[ab]> but was:<ab[]>
+eq e 12|!ComparisonFailure: expected:<ab[ab]> but was:<ab[]>
+ne 12|=ok
+ne m 12|=ok
+eq 13|!AssertionError: expected:<0.0> but was:<-0.0>
+eq m 13|!AssertionError: msg expected:<0.0> but was:<-0.0>
+eq e 13|!AssertionError: expected:<0.0> but was:<-0.0>
+ne 13|=ok
+ne m 13|=ok
+eq 14|=ok
+eq m 14|=ok
+eq e 14|=ok
+ne 14|!AssertionError: Values should be different. Actual: NaN
+ne m 14|!AssertionError: msg. Actual: NaN
+eq 15|!AssertionError: expected: java.lang.Character<a> but was: java.lang.String<a>
+eq m 15|!AssertionError: msg expected: java.lang.Character<a> but was: java.lang.String<a>
+eq e 15|!AssertionError: expected: java.lang.Character<a> but was: java.lang.String<a>
+ne 15|=ok
+ne m 15|=ok
+eq 16|!AssertionError: expected:<true> but was:<false>
+eq m 16|!AssertionError: msg expected:<true> but was:<false>
+eq e 16|!AssertionError: expected:<true> but was:<false>
+ne 16|=ok
+ne m 16|=ok
+eq 17|!ComparisonFailure: expected:<?[?]> but was:<?[?]>
+eq m 17|!ComparisonFailure: msg expected:<?[?]> but was:<?[?]>
+eq e 17|!ComparisonFailure: expected:<?[?]> but was:<?[?]>
+ne 17|=ok
+ne m 17|=ok
+eq 18|!AssertionError: expected: java.lang.String<null> but was: null<null>
+eq m 18|!AssertionError: msg expected: java.lang.String<null> but was: null<null>
+eq e 18|!AssertionError: expected: java.lang.String<null> but was: null<null>
+ne 18|=ok
+ne m 18|=ok
+eq 19|!AssertionError: expected:<2.5> but was:<2.25>
+eq m 19|!AssertionError: msg expected:<2.5> but was:<2.25>
+eq e 19|!AssertionError: expected:<2.5> but was:<2.25>
+ne 19|=ok
+ne m 19|=ok
+eqd 0|!AssertionError: expected:<1.0> but was:<1.1>
+eqd m 0|!AssertionError: msg expected:<1.0> but was:<1.1>
+ned 0|=ok
+eqf 0|!AssertionError: expected:<1.0> but was:<1.1>
+eqd 1|=ok
+eqd m 1|=ok
+ned 1|!AssertionError: Values should be different. Actual: 1.1
+eqf 1|=ok
+eqd 2|=ok
+eqd m 2|=ok
+ned 2|!AssertionError: Values should be different. Actual: -0.0
+eqf 2|=ok
+eqd 3|=ok
+eqd m 3|=ok
+ned 3|!AssertionError: Values should be different. Actual: NaN
+eqf 3|=ok
+eqd 4|!AssertionError: expected:<NaN> but was:<1.0>
+eqd m 4|!AssertionError: msg expected:<NaN> but was:<1.0>
+ned 4|=ok
+eqf 4|!AssertionError: expected:<NaN> but was:<1.0>
+eqd 5|!AssertionError: expected:<1.0> but was:<NaN>
+eqd m 5|!AssertionError: msg expected:<1.0> but was:<NaN>
+ned 5|=ok
+eqf 5|!AssertionError: expected:<1.0> but was:<NaN>
+eqd 6|!AssertionError: expected:<1.0> but was:<2.0>
+eqd m 6|!AssertionError: msg expected:<1.0> but was:<2.0>
+ned 6|=ok
+eqf 6|!AssertionError: expected:<1.0> but was:<2.0>
+eqd 7|=ok
+eqd m 7|=ok
+ned 7|!AssertionError: Values should be different. Actual: Infinity
+eqf 7|=ok
+eqd 8|=ok
+eqd m 8|=ok
+ned 8|!AssertionError: Values should be different. Actual: 1.0
+eqf 8|=ok
+eqd 9|=ok
+eqd m 9|=ok
+ned 9|!AssertionError: Values should be different. Actual: 1.0
+eqf 9|=ok
+eqd 10|!AssertionError: expected:<1.0> but was:<2.0>
+eqd m 10|!AssertionError: msg expected:<1.0> but was:<2.0>
+ned 10|=ok
+eqf 10|!AssertionError: expected:<1.0> but was:<2.0>
+eqd 11|!AssertionError: expected:<0.0> but was:<-0.0>
+eqd m 11|!AssertionError: msg expected:<0.0> but was:<-0.0>
+ned 11|=ok
+eqf 11|!AssertionError: expected:<0.0> but was:<-0.0>
+eqd 12|!AssertionError: expected:<1.0E20> but was:<1.5E-7>
+eqd m 12|!AssertionError: msg expected:<1.0E20> but was:<1.5E-7>
+ned 12|=ok
+eqf 12|!AssertionError: expected:<1.0E20> but was:<1.5E-7>
+eql|!AssertionError: expected:<3> but was:<4>
+eql m|!AssertionError: m expected:<3> but was:<4>
+eql ok|=ok
+nel|!AssertionError: Values should be different. Actual: 4
+true|!AssertionError: null
+true m|!AssertionError: m
+true null|!AssertionError: null
+false|!AssertionError: null
+false m|!AssertionError: m
+nn|!AssertionError: null
+nn m|!AssertionError: m
+nn ok|=ok
+null|!AssertionError: expected null, but was:<x>
+null m|!AssertionError: m expected null, but was:<2.0>
+null e|!AssertionError:  expected null, but was:<2.0>
+null ok|=ok
+fail|!AssertionError: null
+fail m|!AssertionError: m
+fail null|!AssertionError: null
+assume|!AssumptionViolatedException: got: <false>, expected: is <true>
+assume m|!AssumptionViolatedException: m
+arr 0 0|=ok
+arr m 0 0|=ok
+arr 0 1|!ArrayComparisonFailure: array lengths differed, expected.length=3 actual.length=2; arrays first differed at element [2]; expected:<3.0> but was:<end of array>
+arr m 0 1|!ArrayComparisonFailure: msg: array lengths differed, expected.length=3 actual.length=2; arrays first differed at element [2]; expected:<3.0> but was:<end of array>
+arr 0 2|!ArrayComparisonFailure: arrays first differed at element [2]; expected:<3.0> but was:<4.0>
+arr m 0 2|!ArrayComparisonFailure: msg: arrays first differed at element [2]; expected:<3.0> but was:<4.0>
+arr 0 3|!ArrayComparisonFailure: array lengths differed, expected.length=3 actual.length=0; arrays first differed at element [0]; expected:<1.0> but was:<end of array>
+arr m 0 3|!ArrayComparisonFailure: msg: array lengths differed, expected.length=3 actual.length=0; arrays first differed at element [0]; expected:<1.0> but was:<end of array>
+arr 0 4|!AssertionError: actual array was null
+arr m 0 4|!AssertionError: msg: actual array was null
+arr 0 5|=ok
+arr m 0 5|=ok
+arr 1 0|!ArrayComparisonFailure: array lengths differed, expected.length=2 actual.length=3; arrays first differed at element [2]; expected:<end of array> but was:<3.0>
+arr m 1 0|!ArrayComparisonFailure: msg: array lengths differed, expected.length=2 actual.length=3; arrays first differed at element [2]; expected:<end of array> but was:<3.0>
+arr 1 1|=ok
+arr m 1 1|=ok
+arr 1 2|!ArrayComparisonFailure: array lengths differed, expected.length=2 actual.length=3; arrays first differed at element [2]; expected:<end of array> but was:<4.0>
+arr m 1 2|!ArrayComparisonFailure: msg: array lengths differed, expected.length=2 actual.length=3; arrays first differed at element [2]; expected:<end of array> but was:<4.0>
+arr 1 3|!ArrayComparisonFailure: array lengths differed, expected.length=2 actual.length=0; arrays first differed at element [0]; expected:<1.0> but was:<end of array>
+arr m 1 3|!ArrayComparisonFailure: msg: array lengths differed, expected.length=2 actual.length=0; arrays first differed at element [0]; expected:<1.0> but was:<end of array>
+arr 1 4|!AssertionError: actual array was null
+arr m 1 4|!AssertionError: msg: actual array was null
+arr 1 5|!ArrayComparisonFailure: array lengths differed, expected.length=2 actual.length=3; arrays first differed at element [2]; expected:<end of array> but was:<3.0>
+arr m 1 5|!ArrayComparisonFailure: msg: array lengths differed, expected.length=2 actual.length=3; arrays first differed at element [2]; expected:<end of array> but was:<3.0>
+arr 2 0|!ArrayComparisonFailure: arrays first differed at element [2]; expected:<4.0> but was:<3.0>
+arr m 2 0|!ArrayComparisonFailure: msg: arrays first differed at element [2]; expected:<4.0> but was:<3.0>
+arr 2 1|!ArrayComparisonFailure: array lengths differed, expected.length=3 actual.length=2; arrays first differed at element [2]; expected:<4.0> but was:<end of array>
+arr m 2 1|!ArrayComparisonFailure: msg: array lengths differed, expected.length=3 actual.length=2; arrays first differed at element [2]; expected:<4.0> but was:<end of array>
+arr 2 2|=ok
+arr m 2 2|=ok
+arr 2 3|!ArrayComparisonFailure: array lengths differed, expected.length=3 actual.length=0; arrays first differed at element [0]; expected:<1.0> but was:<end of array>
+arr m 2 3|!ArrayComparisonFailure: msg: array lengths differed, expected.length=3 actual.length=0; arrays first differed at element [0]; expected:<1.0> but was:<end of array>
+arr 2 4|!AssertionError: actual array was null
+arr m 2 4|!AssertionError: msg: actual array was null
+arr 2 5|!ArrayComparisonFailure: arrays first differed at element [2]; expected:<4.0> but was:<3.0>
+arr m 2 5|!ArrayComparisonFailure: msg: arrays first differed at element [2]; expected:<4.0> but was:<3.0>
+arr 3 0|!ArrayComparisonFailure: array lengths differed, expected.length=0 actual.length=3; arrays first differed at element [0]; expected:<end of array> but was:<1.0>
+arr m 3 0|!ArrayComparisonFailure: msg: array lengths differed, expected.length=0 actual.length=3; arrays first differed at element [0]; expected:<end of array> but was:<1.0>
+arr 3 1|!ArrayComparisonFailure: array lengths differed, expected.length=0 actual.length=2; arrays first differed at element [0]; expected:<end of array> but was:<1.0>
+arr m 3 1|!ArrayComparisonFailure: msg: array lengths differed, expected.length=0 actual.length=2; arrays first differed at element [0]; expected:<end of array> but was:<1.0>
+arr 3 2|!ArrayComparisonFailure: array lengths differed, expected.length=0 actual.length=3; arrays first differed at element [0]; expected:<end of array> but was:<1.0>
+arr m 3 2|!ArrayComparisonFailure: msg: array lengths differed, expected.length=0 actual.length=3; arrays first differed at element [0]; expected:<end of array> but was:<1.0>
+arr 3 3|=ok
+arr m 3 3|=ok
+arr 3 4|!AssertionError: actual array was null
+arr m 3 4|!AssertionError: msg: actual array was null
+arr 3 5|!ArrayComparisonFailure: array lengths differed, expected.length=0 actual.length=3; arrays first differed at element [0]; expected:<end of array> but was:<1.0>
+arr m 3 5|!ArrayComparisonFailure: msg: array lengths differed, expected.length=0 actual.length=3; arrays first differed at element [0]; expected:<end of array> but was:<1.0>
+arr 4 0|!AssertionError: expected array was null
+arr m 4 0|!AssertionError: msg: expected array was null
+arr 4 1|!AssertionError: expected array was null
+arr m 4 1|!AssertionError: msg: expected array was null
+arr 4 2|!AssertionError: expected array was null
+arr m 4 2|!AssertionError: msg: expected array was null
+arr 4 3|!AssertionError: expected array was null
+arr m 4 3|!AssertionError: msg: expected array was null
+arr 4 4|=ok
+arr m 4 4|=ok
+arr 4 5|!AssertionError: expected array was null
+arr m 4 5|!AssertionError: msg: expected array was null
+arr 5 0|=ok
+arr m 5 0|=ok
+arr 5 1|!ArrayComparisonFailure: array lengths differed, expected.length=3 actual.length=2; arrays first differed at element [2]; expected:<3.0> but was:<end of array>
+arr m 5 1|!ArrayComparisonFailure: msg: array lengths differed, expected.length=3 actual.length=2; arrays first differed at element [2]; expected:<3.0> but was:<end of array>
+arr 5 2|!ArrayComparisonFailure: arrays first differed at element [2]; expected:<3.0> but was:<4.0>
+arr m 5 2|!ArrayComparisonFailure: msg: arrays first differed at element [2]; expected:<3.0> but was:<4.0>
+arr 5 3|!ArrayComparisonFailure: array lengths differed, expected.length=3 actual.length=0; arrays first differed at element [0]; expected:<1.0> but was:<end of array>
+arr m 5 3|!ArrayComparisonFailure: msg: array lengths differed, expected.length=3 actual.length=0; arrays first differed at element [0]; expected:<1.0> but was:<end of array>
+arr 5 4|!AssertionError: actual array was null
+arr m 5 4|!AssertionError: msg: actual array was null
+arr 5 5|=ok
+arr m 5 5|=ok
+arr i|!ArrayComparisonFailure: arrays first differed at element [1]; expected:<2> but was:<3>
+arr b|!ArrayComparisonFailure: arrays first differed at element [1]; expected:<-2> but was:<3>
+arr s|!ArrayComparisonFailure: arrays first differed at element [1]; expected:<b[c]d> but was:<b[x]d>
+arr s null|!ArrayComparisonFailure: arrays first differed at element [1]; expected:<null> but was:<bxd>
+arr s ok|=ok
+arr l|!ArrayComparisonFailure: arrays first differed at element [1]; expected:<2> but was:<3>
+arr z|!ArrayComparisonFailure: arrays first differed at element [0]; expected:<true> but was:<false>

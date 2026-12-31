@@ -31,5 +31,5 @@ when_to_use: motor constants, stall current, free speed, gear ratio, servo speed
 - Encoder CPR from the datasheet, then check on the robot (turn N times, count).
 
 ## Where numbers live
-Profile DB `Sim/data/robot_profile.db` (`drive.motor_*`, `launcher.*`, source kinds), `Sim/.../physics/` (motor, battery,
+Profile DB `Sim/data/robot_profile.db` (`drive.motor_*`, `launcher.*`, source kinds), `go/sim` (motor, battery,
 projectile), `REALITY.md` (as-built values), `FTC.md` (hardware). Measured beats manual beats sim beats placeholder.

@@ -1,0 +1,67 @@
+> list
+20280701-000000 ok    130 s | intake 0.7005 cycle 2.675 | aim moving None at 61.3 deg/s | flywheel hold rms None | turret hold rms None track rms None | loop None ms | battery None->None V | fit period 0.03 tau 0 (trusted)
+20280702-000000 ok     61 s | intake  .5  cycle 0 | aim moving None at None deg/s | flywheel hold rms None | turret hold rms None track rms None | loop None ms | battery 12.9->None V | fit period None tau None
+20280703-000000 short    60 s | intake 9 cycle None | aim moving None at None deg/s | flywheel hold rms None | turret hold rms None track rms None | loop None ms | battery None->None V | fit period None tau None
+20280704-000000 short   nan s | intake None cycle None | aim moving None at None deg/s | flywheel hold rms None | turret hold rms None track rms None | loop None ms | battery None->None V | fit period None tau None
+= 0
+> show
+no report.md in 20280704-000000
+= 0
+> show 0702
+# run 2
+
+text ±
+
+= 0
+> show it's
+no session like "it's"
+= 1
+> apply --dry --voltage
+2 sessions, 191 s of play: 20280701-000000, 20280702-000000
+  MatchLoadConstants.java INTAKE_DUTY = 0.637
+  MatchLoadConstants.java INTAKE_CYCLE_SECONDS = 1.82
+  MatchLoadConstants.java FLYWHEEL_VELOCITY = 1452.0
+  MatchLoadConstants.java TURRET_MOVE_SECONDS = 0.331
+  MatchLoadConstants.java TURRET_STILL_SECONDS = 0.357
+  MatchLoadConstants.java TURRET_RATE_MEDIAN = 77.6
+  MatchLoadConstants.java TURRET_RATE_SIGMA = 1.109  (NOT FOUND, skipped)
+  voltage filter from 20280701-000000 (rms 0.01 V vs None V now)
+  FlywheelConstants.java FLYWHEEL_VOLTAGE_SAMPLE_PERIOD = 0.03
+  FlywheelConstants.java FLYWHEEL_VOLTAGE_FILTER_TAU = 0.0
+dry run: nothing written
+= 0
+> apply --last 1 --voltage
+1 sessions, 61 s of play: 20280702-000000
+  MatchLoadConstants.java INTAKE_DUTY = 0.5
+  MatchLoadConstants.java TURRET_STILL_SECONDS = 0.357
+  no trusted voltage fit (needs >= 0.2 V of sag and a better fit than now): FlywheelConstants unchanged
+written. Build and deploy; every tuner loads the robot with it from then on.
+= 0
+> apply --voltage
+2 sessions, 191 s of play: 20280701-000000, 20280702-000000
+  MatchLoadConstants.java INTAKE_DUTY = 0.637
+  MatchLoadConstants.java INTAKE_CYCLE_SECONDS = 1.82
+  MatchLoadConstants.java FLYWHEEL_VELOCITY = 1452.0
+  MatchLoadConstants.java TURRET_MOVE_SECONDS = 0.331
+  MatchLoadConstants.java TURRET_STILL_SECONDS = 0.357
+  MatchLoadConstants.java TURRET_RATE_MEDIAN = 77.6
+  MatchLoadConstants.java TURRET_RATE_SIGMA = 1.109  (NOT FOUND, skipped)
+  voltage filter from 20280701-000000 (rms 0.01 V vs None V now)
+  FlywheelConstants.java FLYWHEEL_VOLTAGE_SAMPLE_PERIOD = 0.03
+  FlywheelConstants.java FLYWHEEL_VOLTAGE_FILTER_TAU = 0.0
+written. Build and deploy; every tuner loads the robot with it from then on.
+= 0
+# MatchLoadConstants.java
+class M {
+    public static double INTAKE_DUTY = 0.637;
+    public static double INTAKE_CYCLE_SECONDS = 1.82; //s
+    public static int FLYWHEEL_VELOCITY = 1452;
+    public static double TURRET_MOVE_SECONDS = 0.331;
+    public static double TURRET_STILL_SECONDS = 0.357;
+    public static double TURRET_RATE_MEDIAN = 77.6;
+}
+# FlywheelConstants.java
+class F {
+    public static double FLYWHEEL_VOLTAGE_SAMPLE_PERIOD = 0.03;
+    public static double FLYWHEEL_VOLTAGE_FILTER_TAU = 0;
+}

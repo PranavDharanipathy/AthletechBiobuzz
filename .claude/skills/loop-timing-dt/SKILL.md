@@ -31,6 +31,6 @@ when_to_use: "dt", "loop time", "Hz", jitter, lag, stale reads, bulk caching, ti
     Check: `python -I .claude/skills/control-theory/scripts/loop_margin.py margins ... --dead 0.12 --dt 0.029 0.049 0.077`.
 
 ## Measure
-- `python -I .claude/skills/vibration-noise/scripts/signal_stats.py dt run.csv --t time.t` (csv from `tools/robot_log.py csv RUN -c time.t,...`).
-- `tools/robot_log.py summary RUN` reports loop stats; the DS "Loop" line (`TickRateChecker`) shows last/avg/worst-5 s.
+- `python -I .claude/skills/vibration-noise/scripts/signal_stats.py dt run.csv --t time.t` (csv from `bb robotlog csv RUN -c time.t,...`).
+- `bb robotlog summary RUN` reports loop stats; the DS "Loop" line (`TickRateChecker`) shows last/avg/worst-5 s.
 - Sim: `sim loop` / `predict loop` (`LoopTimingModel`) put loop parts into the profile's `control.*`.

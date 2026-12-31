@@ -1,10 +1,12 @@
 package org.firstinspires.ftc.teamcode.Tuners.Load;
 
+import org.firstinspires.ftc.teamcode.Systems.Turret.TurretController;
+
 import java.util.Random;
 
 public final class AimProfile {
 
-    private static final double MIN_SEGMENT_SECONDS = 0.001;
+    private static final double MIN_SEGMENT_SECONDS = 0.001, FENCE_DEGREES = 5;
 
     private final long seed;
     private Random random;
@@ -15,6 +17,14 @@ public final class AimProfile {
 
         this.seed = seed;
         random = new Random(seed);
+    }
+
+    //just past its swing the travel ends for the controller, which slows down for that (LOAD.md): one long loop threw it 60 deg past
+    public static void fence(TurretController c, double center, double span, double tpd) {
+
+        if (!(span > 0)) return;
+        c.travelMin = Math.max(c.travelMin, (center - span - FENCE_DEGREES) * tpd);
+        c.travelMax = Math.min(c.travelMax, (center + span + FENCE_DEGREES) * tpd);
     }
 
     public void reset(double now, double center) {

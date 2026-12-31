@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Shot Cam</title>
+<style>
+:root { --bg:#e9ecef; --card:#fff; --ink:#111; --soft:#4b5157; --line:#c3c9cf; --blue:#1b64be; --old:#777d84; --band:#b6d5f8; --good:#0a7a1e; --warn:#ffc400; --bad:#c01818; --hive-red:#c01818; --hive-blue:#1b64be; color-scheme:light }
+:root[data-theme=dark] { --bg:#0c0e10; --card:#1a1d20; --ink:#fff; --soft:#b9c0c7; --line:#3d444b; --blue:#6aabf1; --old:#9aa1a8; --band:#1d3f66; --good:#1f9a35; --warn:#ffc400; --bad:#d62b2b; --hive-red:#ff6a6a; --hive-blue:#6aabf1; color-scheme:dark }
+* { box-sizing:border-box; margin:0 }
+html, body { height:100% }
+body { background:var(--bg); color:var(--ink); font:600 16px/1.25 "Segoe UI",system-ui,sans-serif; overflow:hidden; display:grid; grid-template-rows:clamp(152px,21vh,250px) minmax(0,1fr) 92px 30px; gap:8px; padding:8px }
+button { font:700 22px/1 "Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--card); border:2px solid var(--ink); border-radius:8px; padding:0 18px; height:46px; cursor:pointer; white-space:nowrap }
+button:hover { background:var(--ink); color:var(--card) }
+button:focus-visible { outline:4px solid var(--blue); outline-offset:2px }
+#top { display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:8px }
+#say { background:var(--card); border-radius:10px; padding:8px 20px; display:flex; flex-direction:column; justify-content:center; overflow:hidden }
+#say.go { background:var(--good); color:#fff } #say.halt { background:var(--bad); color:#fff } #say.look { background:var(--warn); color:#111 }
+#big { font-weight:800; line-height:1.04; letter-spacing:-.01em; overflow-wrap:anywhere }
+#row { display:flex; gap:10px; align-items:center; margin-top:8px; min-height:0 }
+#small { flex:1; font-size:24px; line-height:1.15 }
+#todo { display:flex; gap:8px }
+#todo button { border-color:currentColor; background:#fff; color:#111 }
+#todo button:hover { background:#111; color:#fff }
+#todo button.big { font-size:34px; height:64px; padding:0 30px }
+#stop { height:100%; background:var(--bad); color:#fff; border:0; border-radius:10px; font-size:48px; font-weight:800; white-space:normal; padding:6px }
+#stop:hover { background:#8f0f0f; color:#fff }
+#stop small { display:block; font-size:16px; font-weight:600; line-height:1.15; margin-top:8px }
+#mid { display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px; min-height:0 }
+#cam { position:relative; height:100%; aspect-ratio:16/9; background:#000; border-radius:10px; overflow:hidden }
+#cam img, #cam canvas { position:absolute; inset:0; width:100%; height:100% }
+#cam p { position:absolute; left:0; bottom:0; background:#000c; color:#fff; padding:4px 12px; font-size:18px; border-radius:0 8px 0 0 }
+#cam p.sick { background:var(--warn); color:#111; font-size:20px; max-width:100% }
+#side { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1.25fr) minmax(0,1fr); gap:8px; min-height:0; min-width:0 }
+.card { background:var(--card); border-radius:10px; position:relative; min-height:0; min-width:0; overflow:hidden }
+.card h2 { position:absolute; left:10px; top:6px; font-size:16px; font-weight:700; z-index:1 }
+.card canvas { position:absolute; inset:0; width:100%; height:100% }
+#curve { grid-column:1/3 }
+#key { position:absolute; right:10px; top:6px; font-size:14px; color:var(--soft); display:flex; gap:14px; z-index:1 }
+#key i { display:inline-block; width:22px; height:0; border-top:4px solid var(--blue); vertical-align:middle; margin-right:5px } #key i.old { border-top:3px dashed var(--old) } #key i.band { border-top:10px solid var(--band) }
+#lights { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px }
+.light { background:var(--card); border-radius:10px; padding:7px 10px; overflow:hidden; border-left:12px solid var(--line) }
+.light b { font-size:19px; margin-right:8px } .light span { font-size:14px; font-weight:800; padding:1px 7px; border-radius:4px; border:2px solid var(--line) }
+.light p { font-size:14px; line-height:1.18; margin-top:4px; color:var(--soft); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
+.s0 { border-left-color:var(--good) } .s0 span { background:var(--good); border-color:var(--good); color:#fff }
+.s1 { border-left-color:var(--warn) } .s1 span { background:var(--warn); border-color:var(--warn); color:#111 }
+.s2 { border-left-color:var(--bad) } .s2 span { background:var(--bad); border-color:var(--bad); color:#fff } .s2 p { color:var(--ink) }
+#foot { display:flex; gap:8px; align-items:center; font-size:14px; color:var(--soft); white-space:nowrap; overflow:hidden }
+#foot button { height:28px; font-size:14px; font-weight:600; padding:0 10px; border:1px solid var(--line) }
+#foot span { overflow:hidden; text-overflow:ellipsis } #foot .gap { flex:1 }
+#tip { position:fixed; background:var(--ink); color:var(--card); padding:6px 10px; border-radius:6px; font-size:16px; pointer-events:none; display:none; z-index:5; white-space:pre }
+#ask { position:fixed; z-index:6; background:var(--card); border:3px solid var(--ink); border-radius:10px; padding:12px; display:none; gap:8px; flex-direction:column; font-size:18px; max-width:300px }
+#pick { position:fixed; inset:0; background:#000; z-index:10; display:none; cursor:crosshair }
+#pick img, #pick canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+#pick header { position:absolute; left:0; right:0; top:0; background:#000d; color:#fff; font-size:30px; font-weight:800; padding:10px 20px; display:flex; gap:12px; align-items:center }
+#pick header.low { top:auto; bottom:0 } #pick header div { flex:1 } #pick header button { background:#fff; color:#111 }
+</style>
+</head>
+<body>
+<div id="top">
+  <section id="say" aria-live="polite"><div id="big">Getting ready</div><div id="row"><div id="small"></div><div id="todo"></div></div></section>
+  <button id="stop">STOP<small id="how">or press the space bar</small></button>
+</div>
+<div id="mid">
+  <div id="cam"><img id="pic" alt=""><canvas id="over"></canvas><p id="note"></p></div>
+  <div id="side">
+    <div class="card"><h2 id="last">Last balls</h2><canvas id="hole"></canvas></div>
+    <div class="card"><h2 id="fname">Field</h2><canvas id="map"></canvas></div>
+    <div class="card" id="curve"><h2 id="tname">Wheel speed table</h2><div id="key"><span><i></i>new</span><span id="kband"><i class="band"></i>not sure yet</span><span id="kold"><i class="old"></i>old</span></div><canvas id="chart"></canvas></div>
+  </div>
+</div>
+<div id="lights"></div>
+<div id="foot"><button id="corners">Click corners</button><button id="undo">Undo last stop</button><button id="over2">Start over</button><button id="pictures">Delete old pictures</button><span id="info"></span><span class="gap"></span><span id="proof"></span><button id="theme">Dark</button><button id="quit">Quit</button></div>
+<div id="tip"></div>
+<div id="ask"></div>
+<div id="pick"><img id="still" alt=""><canvas id="dots"></canvas><header><div id="which"></div><button id="done">Use these</button><button id="back">Back one</button><button id="leave">Cancel</button></header></div>
+<script>
+'use strict'
+const $ = id => document.getElementById(id), css = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim()
+const NAMES = {camera:'Camera', light:'Light', place:'Place', robot:'Robot', battery:'Battery'}, WORD = ['OK', 'LOOK', 'FIX', '?']
+const LABEL = {go:'Go on', again:'Try again', fits:'Yes, it fits', doesnt:"No, it doesn't", corners:'Click corners', over:'Start over', emptied:"It's empty", back:"Yes, it's back", looked:'I looked', install:'Put it into matches', explain:'Explain', pictures:'Delete old pictures'}
+const TONE = {ready:'go', shoot:'go', done:'go', stopped:'halt', failed:'halt', check:'halt', disk:'halt', battery:'halt', confirm:'look', tip:'look'}
+let S = {}, alive = 0, spots = [], picking = null
+
+function press(what, more = {}) {
+  return fetch('/press', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({do:what, ...more})}).catch(() => {})
+}
+function button(name) {
+  const b = document.createElement('button')
+  b.textContent = name == 'corners' && S.feet ? 'Click the feet' : LABEL[name] || name
+  if (name == 'emptied' || name == 'back') b.className = 'big'
+  b.onclick = () => name == 'corners' ? pick(S.feet) : sure(name) && press(name)
+  return b
+}
+const sure = name => name != 'over' && name != 'pictures' && name != 'quit' || confirm({over:'Start a new session? This one stays on the disk, but its stops are not used any more.', pictures:'Delete the pictures of all older sessions? Their numbers stay.', quit:'Close Shot Cam?'}[name])
+
+addEventListener('keydown', e => {
+  if (e.code != 'Space') return
+  e.preventDefault(); e.stopPropagation()
+  if (!e.repeat) press('stop')
+}, true)
+addEventListener('keyup', e => { if (e.code == 'Space') e.preventDefault() }, true)
+$('stop').onclick = () => press('stop')
+$('corners').onclick = () => pick()
+for (const [id, name] of [['undo', 'undo'], ['over2', 'over'], ['pictures', 'pictures'], ['quit', 'quit']]) $(id).onclick = () => sure(name) && press(name)
+
+function theme(t) { document.documentElement.dataset.theme = t; $('theme').textContent = t == 'dark' ? 'Bright' : 'Dark'; try { localStorage.theme = t } catch {} ; draw() }
+$('theme').onclick = () => theme(document.documentElement.dataset.theme == 'dark' ? 'light' : 'dark')
+
+function fit(el, text, sizes, height) {
+  if (el.textContent == text && el.dataset.h == height) return
+  el.textContent = text; el.dataset.h = height
+  for (const s of sizes) { el.style.fontSize = s + 'px'; if (el.scrollHeight <= height) break }
+}
+
+function show() {
+  const gone = Date.now() - alive > 1500
+  const s = gone ? {...S, phase:'stopped', big:'SHOT CAM IS NOT RUNNING', small:'The robot has shut itself. Start Shot Cam again: it goes on where it was.', buttons:[], lights:(S.lights || []).map(l => ({...l, state:3, say:'', cure:''}))} : S
+  $('say').className = TONE[s.phase] || (s.phase == 'light' && (s.buttons || []).includes('again') || s.phase == 'camera' || s.phase == 'place' && (s.lights || []).some(l => l.name == 'place' && l.state == 2) ? 'halt' : '')
+  let small = s.small || ''
+  const w = s.work || {}
+  if (['done', 'failed'].includes(s.phase) && w.say) small = w.say
+  $('small').textContent = small
+  const names = w.on ? [] : (s.buttons || [])
+  const key = names.join() + !!S.feet
+  if ($('todo').dataset.n != key) { $('todo').dataset.n = key; $('todo').replaceChildren(...names.map(button)) }
+  const k = $('top').offsetHeight / 152  // a bigger screen: bigger words, not more empty space
+  $('small').style.fontSize = (small.length > 170 ? 17 : small.length > 95 ? 20 : 24) * k + 'px'
+  fit($('big'), s.big || '', [68, 58, 50, 42, 36].map(p => p * k), 136 * k - Math.max($('row').offsetHeight, 0) - 8)
+  $('lights').replaceChildren(...(s.lights || []).map(l => {
+    const d = document.createElement('div'), b = document.createElement('b'), t = document.createElement('span'), p = document.createElement('p')
+    d.className = 'light s' + l.state; b.textContent = NAMES[l.name] || l.name; t.textContent = WORD[l.state]; p.textContent = [l.say, l.state ? l.cure : ''].filter(Boolean).join(' ')
+    d.append(b, t, p); return d
+  }))
+  $('how').textContent = document.hasFocus() ? 'or press the space bar' : 'click here once, then the space bar works too'
+  const sick = s.doctor && !['done', 'failed'].includes(s.phase)
+  $('note').textContent = sick ? `${s.doctor.say} ${s.doctor.cure}` : s.rehearsal ? 'REHEARSAL: nothing here is real' : !s.hive ? 'No drawing yet' : ''
+  $('note').className = sick ? 'sick' : ''
+  $('note').style.display = $('note').textContent ? '' : 'none'
+  $('info').textContent = s.session ? `${s.session}, ${s.size} MB, ${s.device || 'starting'}` : ''
+  $('proof').textContent = s.proven ? '' : 'NOT YET CHECKED ON REAL BALLS'
+  $('corners').disabled = !!picking || !S.color
+  // the four corners weren't enough: straight on to the feet
+  if (S.feet && !wasFeet && !picking) pick(true)
+  wasFeet = !!S.feet
+  draw()
+}
+
+function canvas(id) {
+  const c = $(id), r = c.getBoundingClientRect(), k = devicePixelRatio || 1
+  if (c.width != Math.round(r.width * k) || c.height != Math.round(r.height * k)) { c.width = Math.round(r.width * k); c.height = Math.round(r.height * k) }
+  const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, r.width, r.height)
+  g.font = '700 16px "Segoe UI",sans-serif'; g.lineCap = g.lineJoin = 'round'
+  return [g, r.width, r.height]
+}
+function line(g, pts, color, width, dash = []) {
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))
+  g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash); g.stroke(); g.setLineDash([])
+}
+function word(g, text, x, y, color, back, align = 'center') {
+  g.textAlign = align; g.textBaseline = 'middle'
+  const w = g.measureText(text).width
+  if (back) { g.fillStyle = back; g.fillRect(align == 'left' ? x - 3 : align == 'right' ? x - w - 3 : x - w / 2 - 3, y - 10, w + 6, 20) }
+  g.fillStyle = color; g.fillText(text, x, y)
+}
+
+function draw() { over(); hole(); map(); chart() }
+
+function over() {
+  const [g, w] = canvas('over'), k = w / 1920
+  if (S.hive) {
+    const color = ['#35e04f', '#ffc400', '#ff4040', '#ffc400'][S.hive.state]
+    for (const l of S.hive.lines) line(g, l.map(p => [p[0] * k, p[1] * k]), '#000a', 5)
+    for (const l of S.hive.lines) line(g, l.map(p => [p[0] * k, p[1] * k]), color, 2.5, S.hive.state ? [8, 6] : [])
+  }
+  S.glare && S.glare.forEach(([a, b, c, d], i) => {
+    const q = [[a, b], [c, b], [c, d], [a, d], [a, b]].map(p => [p[0] * k, p[1] * k])
+    line(g, q, '#000c', 5); line(g, q, '#ff7bf0', 2.5, [5, 5])
+    if (!i) { g.font = '800 17px "Segoe UI",sans-serif'; word(g, 'GLARE', (a + c) / 2 * k, Math.max(12, b * k - 12), '#ff7bf0', '#000c') }
+  })
+  const taken = [], count = {}, said = {}
+  for (const p of S.paths || []) count[p.word] = (count[p.word] || 0) + 1
+  for (const p of S.paths || []) if (p.px.length > 1) {
+    const q = p.px.map(a => [a[0] * k, a[1] * k])
+    line(g, q, '#000c', 7); line(g, q, p.word == 'IN' ? '#35e04f' : '#fff', 3)
+    if (said[p.word]) continue
+    said[p.word] = 1
+    let [x, y] = q[q.length - 1]; y -= 16
+    while (taken.some(t => Math.abs(t[0] - x) < 60 && Math.abs(t[1] - y) < 21)) y -= 21
+    taken.push([x, y]); g.font = '800 17px "Segoe UI",sans-serif'; word(g, `${count[p.word]} ${p.word}`, x, y, '#fff', '#000c')
+  }
+}
+
+function hole() {
+  const [g, w, h] = canvas('hole'), balls = S.balls || []
+  spots = []
+  const last = balls.length ? balls[balls.length - 1].burst : null, now = balls.filter(b => b.burst == last)
+  $('last').textContent = now.length ? `Last balls, ${Math.round(now[0].dist)} in${now[0].used ? '' : ': not used'}` : 'Last balls'
+  const k = Math.min((w - 20) / 32, (h - 62) / 25), X = u => w / 2 + u * k, Y = v => h - 34 - (v + 5) * k
+  if (!(S.poly || []).length) { g.font = '600 18px "Segoe UI",sans-serif'; return word(g, 'No balls yet', w / 2, h / 2, css('soft')) }
+  g.beginPath(); S.poly.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.closePath()
+  g.fillStyle = css('bg'); g.fill(); g.strokeStyle = css('ink'); g.lineWidth = 4; g.stroke()
+  const seen = balls.filter(b => b.u != null && b.h != null)
+  for (const b of seen) {
+    const old = b.burst != last, x = Math.max(16, Math.min(w - 16, X(b.u))), y = Math.max(40, Math.min(h - 40, Y(b.h))), r = Math.max(7, 1.4 * k)
+    g.globalAlpha = old ? .35 : 1
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = b.word == 'IN' ? css('good') : css('card'); g.fill()
+    g.lineWidth = b.grade ? 2 : 4; g.setLineDash(b.grade ? [4, 3] : []); g.strokeStyle = b.word == 'IN' ? css('good') : css('ink'); g.stroke(); g.setLineDash([])
+    g.globalAlpha = 1
+    if (!old) spots.push({x, y, r, b})
+  }
+  // words go to the free side, one under the other
+  g.font = '800 16px "Segoe UI",sans-serif'
+  for (const side of [-1, 1]) {
+    const q = spots.filter(s => side < 0 ? s.x < w / 2 : s.x >= w / 2).sort((a, b) => a.y - b.y)
+    let y0 = 34
+    for (const s of q) {
+      if (s.b.word == 'IN' && now.length > 1 && now.every(b => b.word == 'IN' || b.word == 'NOT SEEN')) continue
+      const y = Math.max(s.y, y0); y0 = y + 21
+      const edge = side < 0 ? 8 : w - 8
+      line(g, [[side < 0 ? 8 + g.measureText(s.b.word).width + 5 : w - 13 - g.measureText(s.b.word).width, y], [s.x + side * s.r, s.y]], css('soft'), 1.5)
+      word(g, s.b.word, edge, y, css('ink'), css('card'), side < 0 ? 'left' : 'right')
+    }
+  }
+  const n = {}; for (const b of now) n[b.word] = (n[b.word] || 0) + 1
+  const order = ['IN', 'BOUNCED OUT', 'SHORT', 'LONG', 'WIDE', 'NOT SURE', 'NOT SEEN']
+  g.font = '800 19px "Segoe UI",sans-serif'
+  word(g, order.filter(o => n[o]).map(o => n[o] + ' ' + o).join(', '), w / 2, h - 15, css('ink'))
+}
+
+function map() {
+  const [g, w, h] = canvas('map'), want = S.laptop ? [] : [['red', -50], ['blue', 194]].filter(q => !S.color || q[0] == S.color)
+  // the laptop stands outside the wall, so the window is wider than the field
+  const at = S.laptop ? [S.laptop[0]] : want.map(q => q[1])
+  const left = Math.max(-75, Math.min(-6, ...at.map(x => x - 26))), right = Math.min(219, Math.max(150, ...at.map(x => x + 26)))
+  const k = Math.min((w - 8) / (right - left), (h - 40) / 150), X = x => w / 2 + (x - (left + right) / 2) * k, Y = y => (h + 28) / 2 - (y - 72) * k
+  g.fillStyle = css('bg'); g.fillRect(X(0), Y(144), 144 * k, 144 * k); g.strokeStyle = css('ink'); g.lineWidth = 3; g.strokeRect(X(0), Y(144), 144 * k, 144 * k)
+  g.fillStyle = css('hive-red'); g.fillRect(X(49), Y(94), 20 * k, 44 * k); g.fillStyle = css('hive-blue'); g.fillRect(X(75), Y(94), 20 * k, 44 * k)
+  g.font = '600 13px "Segoe UI",sans-serif'; word(g, 'audience', X(72), Y(144 - 137), css('soft'))
+  for (const [c, x] of want) {
+    g.strokeStyle = css('hive-' + c); g.lineWidth = 3; g.setLineDash([5, 4]); g.strokeRect(X(x) - 14, Y(100) - 10, 28, 20); g.setLineDash([])
+    word(g, 'laptop', X(x), Y(100) + 21, css('ink')); word(g, S.color ? 'here' : c + '?', X(x), Y(100) + 38, css('ink'))
+  }
+  if (S.laptop) {
+    const x = Math.max(28, Math.min(w - 28, X(S.laptop[0]))), y = Math.max(34, Math.min(h - 14, Y(S.laptop[1])))
+    g.fillStyle = css('ink'); g.fillRect(x - 11, y - 7, 22, 14); word(g, 'laptop', x, y + 17, css('ink'))
+  }
+  $('fname').textContent = S.next && !['done', 'failed'].includes(S.phase) ? `Next: ${+S.next.dist.toFixed(1)} in` : S.laptop ? 'Field' : 'Put the laptop here'
+  if (S.next && S.aim && !['done', 'failed'].includes(S.phase)) {
+    const [x, y] = S.next.at, a = Math.atan2(-(y - S.aim[1]), x - S.aim[0])
+    line(g, [[X(S.aim[0]), Y(S.aim[1])], [X(x), Y(y)]], css('blue'), 2, [5, 5])
+    g.beginPath(); g.arc(X(S.aim[0]), Y(S.aim[1]), S.next.dist * k, a - .35, a + .35); g.strokeStyle = css('blue'); g.lineWidth = 3; g.stroke()
+    g.beginPath(); g.arc(X(x), Y(y), 11, 0, 7); g.lineWidth = 5; g.stroke()
+  }
+  if (S.robot) {
+    g.save(); g.translate(X(S.robot.x), Y(S.robot.y)); g.rotate(-S.robot.h * Math.PI / 180)
+    const r = 8.5 * k; g.fillStyle = css('card'); g.strokeStyle = css('ink'); g.lineWidth = 3; g.fillRect(-r, -r, 2 * r, 2 * r); g.strokeRect(-r, -r, 2 * r, 2 * r)
+    g.beginPath(); g.moveTo(r * .9, 0); g.lineTo(-r * .3, -r * .6); g.lineTo(-r * .3, r * .6); g.closePath(); g.fillStyle = css('ink'); g.fill(); g.restore()
+  }
+}
+
+let plot = null
+function chart() {
+  const [g, w, h] = canvas('chart'), t = S.table, L = 52, R = 14, T = 44, B = 26
+  plot = null
+  $('kold').style.display = t && t.old ? '' : 'none'; $('kband').style.display = t && t.low ? '' : 'none'
+  if (!t) return
+  $('tname').textContent = S.phase == 'done' ? 'Wheel speed table, saved' : `Table after ${t.balls} balls${S.left ? `, about ${S.left} stops left` : ''}`
+  const all = [...t.v, ...(t.old || []), ...(t.low || []), ...(t.high || [])].filter(v => v != null)
+  let lo = Math.floor((Math.min(...all) - 15) / 50) * 50, hi = Math.ceil((Math.max(...all) + 15) / 50) * 50
+  const X = d => L + (d - 32) / 41 * (w - L - R), Y = v => T + (hi - v) / (hi - lo) * (h - T - B)
+  g.font = '600 14px "Segoe UI",sans-serif'
+  const step = hi - lo > 900 ? 400 : hi - lo > 450 ? 200 : 100
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) { line(g, [[L, Y(v)], [w - R, Y(v)]], css('line'), 1); word(g, v, L - 6, Y(v), css('soft'), null, 'right') }
+  for (const d of [36, 42, 48, 54, 60, 66, 72]) word(g, d + (d == 72 ? ' in' : ''), X(d) - (d == 72 ? 6 : 0), h - 12, css('soft'))
+  if (t.low) { g.beginPath(); t.d.forEach((d, i) => i ? g.lineTo(X(d), Y(t.high[i])) : g.moveTo(X(d), Y(t.high[i]))); for (let i = t.d.length - 1; i >= 0; i--) g.lineTo(X(t.d[i]), Y(t.low[i])); g.closePath(); g.fillStyle = css('band'); g.fill() }
+  if (t.old) line(g, t.d.map((d, i) => [X(d), Y(t.old[i])]), css('old'), 2.5, [7, 6])
+  line(g, t.d.map((d, i) => [X(d), Y(t.v[i])]), css('blue'), 3.5)
+  for (const [d, v, role] of t.dots) if (v > lo && v < hi) { g.beginPath(); g.arc(X(d), Y(v), 5, 0, 7); g.fillStyle = role == 'check' ? css('blue') : css('card'); g.fill(); g.strokeStyle = css('ink'); g.lineWidth = 2; g.stroke() }
+  plot = {X, t, w, h, L, R}
+}
+
+const tip = (e, text) => { const t = $('tip'); t.textContent = text; t.style.display = text ? 'block' : 'none'; t.style.left = Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8) + 'px'; t.style.top = Math.min(e.clientY + 14, innerHeight - t.offsetHeight - 8) + 'px' }
+$('chart').onmousemove = e => {
+  if (!plot) return
+  const x = e.offsetX, {t, X} = plot; let i = 0
+  t.d.forEach((d, j) => { if (Math.abs(X(d) - x) < Math.abs(X(t.d[i]) - x)) i = j })
+  tip(e, `${t.d[i]} in\nnew ${Math.round(t.v[i])}${t.old ? `\nold ${Math.round(t.old[i])}` : ''}\nexpected in: ${Math.round(100 * t.p[i])} of 100, at least ${Math.round(100 * t.lo[i])}`)
+}
+const near = e => spots.filter(s => Math.hypot(s.x - e.offsetX, s.y - e.offsetY) < s.r + 10).sort((a, b) => Math.hypot(a.x - e.offsetX, a.y - e.offsetY) - Math.hypot(b.x - e.offsetX, b.y - e.offsetY))[0]
+$('hole').onmousemove = e => { const s = near(e); $('hole').style.cursor = s ? 'pointer' : ''; tip(e, s ? `${s.b.word}: ${s.b.h.toFixed(1)} in up${s.b.grade ? '\n' + s.b.grade : ''}${s.b.why ? '\n' + s.b.why : ''}\nClick to correct` : '') }
+for (const c of ['chart', 'hole']) $(c).onmouseleave = e => tip(e, '')
+$('hole').onclick = e => {
+  const s = near(e), a = $('ask'); if (!s) return
+  const head = document.createElement('div'); head.textContent = `I say ${s.b.word}. What was it?`
+  a.replaceChildren(head, ...[['It went in', 'in'], ['It missed', 'out'], ['It was in and bounced out', 'bounced'], ['That is no ball', 'not a ball'], ['Back to what I saw', '']].map(([t, o]) => {
+    const b = document.createElement('button'); b.textContent = t; b.onclick = () => { press('tap', {burst:s.b.burst, ball:s.b.ball, outcome:o}); a.style.display = 'none' }; return b
+  }))
+  a.style.display = 'flex'; a.style.left = Math.min(e.clientX, innerWidth - a.offsetWidth - 10) + 'px'; a.style.top = Math.min(e.clientY, innerHeight - a.offsetHeight - 10) + 'px'; e.stopPropagation()
+}
+addEventListener('click', e => { if (!$('ask').contains(e.target)) $('ask').style.display = 'none' })
+
+// four corners on a full size still
+let feet = false, wasFeet = false, held = -1, drag = false
+async function pick(legs = false) {
+  feet = legs; press('clicking')
+  const r = await fetch('/still.jpg').catch(() => null); if (!r || !r.ok) return
+  $('still').src = URL.createObjectURL(await r.blob()); await $('still').decode().catch(() => {})
+  // the check didn't agree: the same points again, to look at them once more
+  picking = !legs && S.points ? S.points.map(p => [...p]) : []; held = picking.length - 1; mouse = null; $('pick').style.display = 'block'; dots()
+}
+// all points are camera pixels of 1920 x 1080, whatever the size of the page
+const shape = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); return [k, (innerWidth - 1920 * k) / 2, (innerHeight - 1080 * k) / 2] }
+const at = e => { const [k, x0, y0] = shape(); return [(e.clientX - x0) / k, (e.clientY - y0) / k] }
+const inside = p => p.map((v, i) => Math.min([1920, 1080][i], Math.max(0, v)))
+const touched = p => { const [k] = shape(); let b = -1, d = 24 / k; picking.forEach((q, i) => { const e = Math.hypot(q[0] - p[0], q[1] - p[1]); if (e < d) { d = e; b = i } }); return b }
+const enough = () => feet ? picking.length > 1 : picking.length == 4
+let mouse = null
+function cross(g, x, y, on) { for (const [c, w] of [['#000', 5], [on ? '#ffd400' : '#35e04f', 2]]) { line(g, [[x - 14, y], [x + 14, y]], c, w); line(g, [[x, y - 14], [x, y + 14]], c, w) } }
+function dots() {
+  if (!picking) return
+  $('done').style.display = enough() ? '' : 'none'
+  $('back').disabled = !picking.length
+  const n = picking.length + 1, hint = ' Drag a point or move the yellow one with the arrow keys, then Use these.'
+  $('which').textContent = feet ? (n > 3 ? 'The feet.' + hint : `Now click where the HIVE's legs touch the floor: 2 or 3 feet. Now ${n}`)
+    : n > 4 ? (S.points ? 'These did not fit. Check each one: outer edge, lower corner.' : 'Look at each one: outer edge, lower corner.') + hint
+    : `Click the 4 lower corners of the ${(S.color || '').toUpperCase()} HIVE's upper CELL: 2 at the opening, 2 at the back, outer edge. Any order. Now ${n} of 4`
+  const [g, w, h] = canvas('dots'), [k, x0, y0] = shape()
+  picking.forEach((p, i) => { const x = x0 + p[0] * k, y = y0 + p[1] * k; cross(g, x, y, i == held); word(g, i + 1, x + 18, y - 14, '#fff', '#000') })
+  const p = drag || !mouse ? picking[held] : mouse
+  if (!p) return
+  const x = x0 + p[0] * k, y = y0 + p[1] * k, r = 130, z = $('still').naturalWidth / 1920, s = r / 2 * z
+  const cx = x + 2 * r + 60 > w ? x - r - 50 : x + r + 50, cy = Math.min(h - r - 6, Math.max(r + 6, y))
+  $('pick').querySelector('header').classList.toggle('low', y < 110)
+  g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.clip(); g.fillStyle = '#000'; g.fillRect(cx - r, cy - r, 2 * r, 2 * r); g.imageSmoothingEnabled = false
+  g.drawImage($('still'), p[0] * z - s / 2, p[1] * z - s / 2, s, s, cx - r, cy - r, 2 * r, 2 * r); g.restore()
+  line(g, [[cx - 40, cy], [cx + 40, cy]], '#35e04f', 1); line(g, [[cx, cy - 40], [cx, cy + 40]], '#35e04f', 1)
+  g.beginPath(); g.arc(cx, cy, r, 0, 7); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke()
+}
+function closePick() { picking = null; $('pick').style.display = 'none'; URL.revokeObjectURL($('still').src) }
+$('dots').onpointermove = e => { mouse = at(e); if (drag) picking[held] = inside(mouse); dots() }
+$('dots').onpointerdown = e => {
+  mouse = at(e)
+  if (e.button || mouse[0] < 0 || mouse[1] < 0 || mouse[0] > 1920 || mouse[1] > 1080) return
+  const i = touched(mouse)
+  if (i >= 0) held = i; else if (picking.length < (feet ? 3 : 4)) held = picking.push(mouse) - 1; else return
+  drag = true; $('dots').setPointerCapture(e.pointerId); dots()
+}
+$('dots').onpointerup = $('dots').onpointercancel = () => { drag = false; dots() }
+addEventListener('keydown', e => {
+  if (!picking) return
+  const d = {ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[e.key]
+  if (d && picking[held]) { e.preventDefault(); mouse = null; picking[held] = inside(picking[held].map((v, i) => v + d[i] * (e.shiftKey ? 5 : 1))); dots() }
+  else if (e.key == 'Enter' && enough()) { e.preventDefault(); send() }
+  else if (e.key == 'Escape') closePick()
+})
+function send() { press('corners', {xy:picking, feet}); closePick() }
+$('done').onclick = send
+$('back').onclick = () => { picking.pop(); held = picking.length - 1; dots() }
+$('leave').onclick = closePick
+async function poll() {
+  const c = new AbortController(), late = setTimeout(() => c.abort(), 1200)
+  try { const r = await fetch('/state', {signal:c.signal}); if (r.ok) { S = await r.json(); alive = Date.now() } } catch {}
+  clearTimeout(late); show(); setTimeout(poll, 200)
+}
+async function live() {
+  try { const r = await fetch('/live.jpg'); if (r.ok) { const u = URL.createObjectURL(await r.blob()), old = $('pic').src; $('pic').src = u; await $('pic').decode(); if (old) URL.revokeObjectURL(old) } } catch {}
+  setTimeout(live, 100)
+}
+addEventListener('resize', () => { show(); dots() })
+let first = 'dark'; try { first = localStorage.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') } catch {}
+theme(first); poll(); live()
+</script>
+</body>
+</html>

@@ -41,74 +41,77 @@ dependencies {
     implementation project(':FtcRobotController')
 }
 
-//TunerTeleOp, Turret + Drivetrain Autotuner, Shooter HyperTuning and every OpMode's recording (RobotLog): whenever a robot is on adb, new runs get pulled into tuning-data before the build,
-//then :Sim:analyzeTuning turns them into Constants/TunedConstants.java
-def tuningSdkDir = android.sdkDirectory
+//before every build: new tuner runs and logs off the robot if one is on adb, then the tuned numbers into Constants/TunedConstants.java and the ShooterConstants shot table
+//(bb tuning, go/internal/tools/tuningpull). -PskipTuningPull=true leaves adb alone. Without Go the constants stay as they are and the build goes on
+def repoRoot = rootProject.projectDir
+def tuningArgs = providers.gradleProperty('skipTuningPull').getOrElse('') == 'true' ? ['tuning', 'analyze'] : ['tuning']
 
-tasks.register('pullTuningData') {
+tasks.register('tuning') {
     group = 'tuning'
-    def sets = [
-            [remote: '/sdcard/FIRST/data/TunerTeleOp', file: 'loop.csv', pattern: /\/TunerTeleOp\/(\d{8}-\d{6})\/loop\.csv (\d+)/, local: rootProject.file('logs/TunerTeleOp')],
-            [remote: '/sdcard/FIRST/data/TurretAutotune', file: 'result.csv', pattern: /\/TurretAutotune\/(\d{8}-\d{6}(?:-[a-z]+)?)\/result\.csv (\d+)/, local: rootProject.file('logs/TurretAutotune')],
-            [remote: '/sdcard/FIRST/data/DriveAutotune', file: 'result.csv', pattern: /\/DriveAutotune\/(\d{8}-\d{6})\/result\.csv (\d+)/, local: rootProject.file('logs/DriveAutotune')],
-            [remote: '/sdcard/FIRST/data/ShooterHyperTuning', file: 'gains.csv', pattern: /\/ShooterHyperTuning\/(\d{8}-\d{6})\/gains\.csv (\d+)/, local: rootProject.file('logs/ShooterHyperTuning')],
-            [remote: '/sdcard/FIRST/data/FlywheelAgent/agent', file: 'result.properties', pattern: /\/FlywheelAgent\/agent\/(\d{8}-\d{6})\/result\.properties (\d+)/, local: rootProject.file('logs/FlywheelAgent/agent'), rewritten: true],
-            [remote: '/sdcard/FIRST/data/FlywheelAgent/human', file: 'plant.properties', pattern: /\/FlywheelAgent\/human\/(\d{8}-\d{6})\/plant\.properties (\d+)/, local: rootProject.file('logs/FlywheelAgent/human')],
-            [remote: '/sdcard/FIRST/data/MatchLoadTuner', file: 'result.properties', pattern: /\/MatchLoadTuner\/(\d{8}-\d{6})\/result\.properties (\d+)/, local: rootProject.file('logs/MatchLoadTuner')],
-            [remote: '/sdcard/FIRST/data/RobotLog', file: 'frames.bin', pattern: /\/RobotLog\/(\d{8}-\d{6}-[A-Za-z0-9]+)\/frames\.bin (\d+)/, local: rootProject.file('logs/RobotLog')]
-    ]
+    description = 'New tuner runs off the robot and into the constants (bb tuning)'
     doLast {
-        def isWindows = System.getProperty('os.name').toLowerCase().contains('win')
-        def adb = new File(tuningSdkDir, 'platform-tools/adb' + (isWindows ? '.exe' : ''))
-        def run = { List<String> cmd, long seconds ->
-            def outFile = File.createTempFile('adb', '.txt')
-            def p = new ProcessBuilder(cmd.collect { it.toString() } as List<String>).redirectErrorStream(true).redirectOutput(outFile).start() //GStrings break ProcessBuilder
-            def done = p.waitFor(seconds, java.util.concurrent.TimeUnit.SECONDS)
-            if (!done) p.destroyForcibly()
-            def text = outFile.text
-            outFile.delete()
-            return done && p.exitValue() == 0 ? text : null
-        }
-        if (project.findProperty('skipTuningPull') == 'true') {
-            logger.lifecycle('tuning: skipTuningPull=true, not touching adb')
-            return
-        }
-        if (!adb.isFile()) {
-            logger.lifecycle('tuning: no adb, not pulling')
-            return
-        }
-        def devices = run([adb.path, 'devices'], 10)
-        def serial = devices?.readLines()?.findAll { it.endsWith('\tdevice') }?.collect { it.split('\t')[0] }?.find()
-        if (serial == null) {
-            logger.lifecycle('tuning: no robot on adb, not pulling')
-            return
-        }
-        sets.each { set -> try {
-            def listing = run([adb.path, '-s', serial, 'shell', "stat -c '%n %s' ${set.remote}/*/${set.file} 2>/dev/null"], 20)
-            if (listing == null) {
-                logger.lifecycle("tuning: nothing in ${set.remote}")
-                return
+        def why = null
+        try {
+            def windows = System.getProperty('os.name').toLowerCase().startsWith('windows')
+            def home = System.getProperty('user.home')
+            def builder = new ProcessBuilder((windows ? ['cmd', '/d', '/c', '.\\bb.cmd'] : ['sh', './bb']) + tuningArgs)
+            builder.directory(repoRoot).redirectErrorStream(true)
+            def env = builder.environment()
+            ['BB_ROOT', 'BB_BOOT', 'BB_CWD', 'BB_SAME'].each { env.remove(it) }
+            //a Mac's Android Studio doesn't have the terminal's PATH
+            def goPlaces = windows ? ['C:\\Program Files\\Go\\bin', home + '\\sdk\\go\\bin'] : ['/usr/local/go/bin', '/opt/homebrew/bin', '/usr/local/bin', '/usr/lib/go/bin', '/snap/bin', home + '/go/bin', home + '/sdk/go/bin']
+            env.put('PATH', ([env.get('PATH') ?: ''] + goPlaces).join(File.pathSeparator))
+            if (tuningArgs.size() > 1) logger.lifecycle('tuning: skipTuningPull=true, not touching adb')
+            def p = builder.start()
+            p.outputStream.close()
+            def say = { String text ->
+                text.readLines().each {
+                    if (it.contains('NOT UPDATED')) why = it
+                    it =~ /NOT UPDATED|couldn't|can't|skipped/ ? logger.warn(it) : logger.lifecycle(it)
+                }
             }
-            set.local.mkdirs()
-            int pulled = 0
-            listing.readLines().each { line ->
-                def m = line.trim() =~ set.pattern
-                if (!m.find()) return
-                def name = m.group(1)
-                long remoteSize = m.group(2) as long
-                def local = new File(set.local, "${name}/${set.file}")
-                if (local.isFile() && local.length() == remoteSize) return
-                if (!set.rewritten && (new File(local.path + ".gz").isFile() || new File(set.local, name).isDirectory())) return
-                if (run([adb.path, '-s', serial, 'pull', "${set.remote}/${name}", set.local.path], 120) != null) pulled++
-                else logger.warn("tuning: couldn't pull ${name}")
+            def text = new ByteArrayOutputStream()
+            def buffer = new byte[8192]
+            def until = System.nanoTime() + 15L * 60 * 1000000000L
+            while (true) {
+                def alive = p.isAlive()
+                def n = p.inputStream.available()
+                if (n > 0) {
+                    text.write(buffer, 0, p.inputStream.read(buffer, 0, Math.min(n, buffer.length)))
+                    def s = text.toString('UTF-8')
+                    def end = s.lastIndexOf('\n') + 1
+                    if (end > 0) {
+                        say(s.substring(0, end))
+                        text.reset()
+                        text.write(s.substring(end).getBytes('UTF-8'))
+                    }
+                    continue
+                }
+                if (!alive) break
+                if (System.nanoTime() > until) {
+                    p.descendants().forEach { it.destroyForcibly() }
+                    p.destroyForcibly()
+                    why = 'bb took over 15 minutes'
+                    break
+                }
+                Thread.sleep(20)
             }
-            logger.lifecycle("tuning: pulled ${pulled} new from ${set.remote} on ${serial}")
+            say(text.toString('UTF-8'))
+            if (why == null && p.exitValue() != 0) why = "bb tuning ended with code ${p.exitValue()}"
+        } catch (InterruptedException e) {
+            throw e
         } catch (Exception e) {
-            logger.warn("tuning: couldn't pull from ${set.remote} (${e.message}), building anyway")
-        } }
+            why = "bb didn't start: ${e.message}"
+        }
+        if (why != null) {
+            logger.warn('*' * 100)
+            logger.warn("WARNING: the tuner results were NOT brought into the constants (${why}).")
+            logger.warn('The robot is built with TunedConstants.java as it is now. Needs Go (go.dev/dl); try in a terminal: ./bb tuning')
+            logger.warn('*' * 100)
+        }
     }
 }
 
 tasks.named('preBuild') {
-    dependsOn(':Sim:analyzeTuning')
+    dependsOn('tuning')
 }

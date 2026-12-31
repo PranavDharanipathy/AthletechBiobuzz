@@ -85,6 +85,7 @@ public class Drivetrain {
         controller.leash[DriveController.FORWARD] = controller.leash[DriveController.LEFT] = DrivetrainConstants.DRIVE_LEASH_INCHES;
         controller.leash[DriveController.TURN] = Math.toRadians(DrivetrainConstants.DRIVE_LEASH_DEGREES);
         controller.accelFraction = DrivetrainConstants.DRIVE_ACCEL_FRACTION;
+        controller.commandDelay = DrivetrainConstants.DRIVE_COMMAND_DELAY_SECONDS;
     }
 
     public void update() {
@@ -119,6 +120,14 @@ public class Drivetrain {
         rightFront.setPower(wheels[1]);
         leftBack.setPower(wheels[2]);
         rightBack.setPower(wheels[3]);
+        sentAt = Clock.seconds();
+    }
+
+    private double sentAt = Double.NaN;
+
+    //Clock.seconds() when the wheels got their last powers
+    public double getSentTime() {
+        return sentAt;
     }
 
     private double shape(double stick) {

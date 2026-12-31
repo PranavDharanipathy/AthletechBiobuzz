@@ -23,7 +23,7 @@ exists here.** Never add `com.pedropathing:ftc` (Pedro 2, mixes core 2.x/3.x).
 - Follower: `update()` once per loop (before `drivetrain.update()`), `follow(path)`, `holdEnd.set(true)`, `pose()`, `velocity()`,
   `atParametricEnd()`, `hold(pose)`, `manual(f, l, turn)`. Pose: `com.pedropathing.math.Pose`, `x() y() heading()` (radians).
 - Poses: `FieldConstants` turret frame = Pedro visualizer BIOBUZZ field, inches 0..144, no mirroring. `docs/AUTOS.md`, `docs/autos/*.pp`.
-- Check paths: `python tools/auto_clearance.py`, `tools/check_auto_path.py`.
+- Check paths: `./bb auto-clearance`.
 
 ## Concepts (version independent)
 - Heading: linear (blend start->end), constant, tangential. Turning while translating costs traction; big turns on short

@@ -37,7 +37,7 @@ at that instant → the ball goes in or not. Nothing in that chain is tuned alon
 
 1. **Play.** Run a hypertuning OpMode like a match. Shooter Hyper Tuner is the full RED TeleOp. It writes
    `/sdcard/FIRST/data/ShooterHyperTuning/<time>/`, as described in "What a session leaves" below.
-2. **Pull.** Plug in and build. `:TeamCode:pullTuningData` copies new sessions to `logs/ShooterHyperTuning/<time>/`. Commit
+2. **Pull.** Plug in and build. `bb tuning pull` (every build runs it) copies new sessions to `logs/ShooterHyperTuning/<time>/`. Commit
    them: they are the evidence.
 3. **Read.** The agent reads the newest `findings.md`, then `balls.csv` and `bursts.csv` (what limited the shots), then the
    windows behind it in `loop.csv` and `events.csv`.
@@ -47,9 +47,10 @@ at that instant → the ball goes in or not. Nothing in that chain is tuned alon
    - Put it behind a constant (`TurretConstants`, `FlywheelConstants`, `DrivetrainConstants`) defaulting to *off*, or to a
      value that changes nothing.
    - Keep the logic in a pure class the Sim can run.
-   - Add a code-in-the-loop test in `Sim/src/test` that reproduces the evidence, and show the principle fixes it there.
+   - Add a code-in-the-loop test in `go/simtest` that reproduces the evidence, and show the principle fixes it there.
    - Status: `trial`.
 6. **Give the hypertuner a knob for it.** That's an `OnlineTuner.Knob`: continuous, or `0..1` with step 1 for an on/off A/B.
+   Never a knob that changes what the score is measured with (the observer's lag, gain, model): it judges itself. And its step has to change the score by more than `OnlineTuner.smallest()`.
    If the new principle is a cost, add it to the cost too. Add a hint for its knob in `HyperTune.hint`.
 7. **Play again.** The tuner keeps the principle only if it scores better on the robot. Two or more sessions where it's
    kept: status `adopted`, and make it the default. It loses, or its knob never moves the cost: status `removed`. Delete the
@@ -93,7 +94,7 @@ at that instant → the ball goes in or not. Nothing in that chain is tuned alon
 ## The costs (what "better" means)
 
 - **Flywheel stability.** At speed, not feeding for 0.6 s, inside ±40 ticks/s, scored over 1.5 s windows: RMS error +
-  0.5 × RMS loop-to-loop jitter. Knobs: `kp_close`, `kd`.
+  0.5 × RMS loop-to-loop jitter. Knob: `kd`.
 - **Flywheel shots.** Per burst, from the first feed until it's back inside ±30 for 0.15 s:
   - |mean speed error at contact| + spread of it, which is what changes the shot;
   - plus 0.5 × mean dip below target;
@@ -110,7 +111,7 @@ at that instant → the ball goes in or not. Nothing in that chain is tuned alon
 - **A cost term:** add it where the tuner scores (`HyperTune.FlywheelTune.update`). Write down the
   units and weight in "The costs" above.
 - **A new hypertuning OpMode** (drive, intake, auto paths): reuse `OnlineTuner` and the `HyperTune` pattern (one OpMode, one brain, one ledger). Write its own folder under
-  `/sdcard/FIRST/data/`, and add a pull set in `TeamCode/build.gradle`.
+  `/sdcard/FIRST/data/`, and add a pull set in `go/internal/tools/tuningpull/pull.go`.
 
 ## Principles register
 

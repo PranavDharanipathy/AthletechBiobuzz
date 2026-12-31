@@ -49,7 +49,7 @@ public class FlywheelAutotuner extends OpMode {
     private Telemetry telemetry;
     private double volts = Double.NaN, startVolts = Double.NaN, began = Double.NaN, ended = Double.NaN, nextScreen;
     private boolean over, passed, stillTurning;
-    private String why = "", saveProblem = "";
+    private String why = "", saveProblem = "", slow = "";
     private Map<String, String> result;
 
     @Override
@@ -136,9 +136,7 @@ public class FlywheelAutotuner extends OpMode {
         }
         startVolts = volts;
         began = now;
-        double[] speeds = new double[ShooterConstants.FLYWHEEL_VELOCITIES.size()];
-        for (int k = 0; k < speeds.length; k++) speeds[k] = ShooterConstants.FLYWHEEL_VELOCITIES.get(k);
-        engine = new WheelTuneEngine(flywheel, FlywheelModel.fromConstants(), speeds);
+        engine = new WheelTuneEngine(flywheel, FlywheelModel.fromConstants(), ShotTuneEngine.wholeSpeeds(ShooterConstants.FLYWHEEL_DISTANCES, ShooterConstants.FLYWHEEL_VELOCITIES));
         engine.allowOneEncoder = ALLOW_ONE_ENCODER;
         engine.amps1 = () -> first.getCurrent(CurrentUnit.AMPS);
         engine.amps2 = () -> second.getCurrent(CurrentUnit.AMPS);
@@ -195,6 +193,7 @@ public class FlywheelAutotuner extends OpMode {
         if (engine != null) lines.addAll(engine.history);
         lines.add(String.format(Locale.US, "battery at start %.2f V", startVolts));
         if (over) lines.add((passed ? "PASS: " : "FAILED: ") + why);
+        if (!slow.isEmpty()) lines.add(slow);
         saveProblem = session.save(lines, values);
     }
 
@@ -206,6 +205,7 @@ public class FlywheelAutotuner extends OpMode {
         ended = Clock.seconds();
         nextScreen = 0;
         result = buildResult(pass, pass ? "" : reason);
+        slow = pass && engine != null ? engine.shortOf(ShooterConstants.FLYWHEEL_DISTANCES, ShooterConstants.FLYWHEEL_VELOCITIES) : "";
         save(result);
         if (pass && !FlywheelSession.saveLatestWheel(result) && saveProblem.isEmpty()) saveProblem = "couldn't write " + FlywheelSession.LATEST_WHEEL.getPath();
         session.mark("result.pass", pass ? 1 : 0);
@@ -236,6 +236,7 @@ public class FlywheelAutotuner extends OpMode {
         nextScreen = now + SCREEN_SECONDS;
         telemetry.addLine(passed && saveProblem.isEmpty() ? "PASS" : "FAILED");
         telemetry.addLine("Why: " + (passed && !saveProblem.isEmpty() ? "the checks passed but the result was not saved" : why));
+        if (!slow.isEmpty()) telemetry.addLine(slow);
         if (!saveProblem.isEmpty()) telemetry.addLine("NOT SAVED: " + saveProblem + ". Fix that and run Flywheel Autotuner again.");
         else if (passed) telemetry.addLine("Next: OpMode Flywheel Shot Tuner. To use it in matches: connect the robot to the computer and build.");
         else if (why.equals(STOPPED)) telemetry.addLine("Next: run Flywheel Autotuner again when ready. Nothing from this run is used.");

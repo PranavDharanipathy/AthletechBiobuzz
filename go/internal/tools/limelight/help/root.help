@@ -1,0 +1,37 @@
+usage: bb limelight [-h] [--host HOST] [--timeout TIMEOUT]
+                    {find,status,results,watch,switch,get,set,sweep,record,inputs,pull,push,snap,snaps,urls} ...
+
+Talk to the Limelight 3A from the laptop through its REST API (port 5807). Standard library only.
+
+Reach it one of two ways:
+  - Limelight plugged into the laptop by USB-C: host limelight.local
+  - Limelight on the Control Hub, laptop on the robot's Wi-Fi, "Limelight Lab" OpMode running (it forwards
+    ports 5800-5809): host 192.168.43.1
+With no --host it tries both (plus the USB addresses) and uses the first that answers.
+
+Pipelines and SnapScripts live in TeamCode/src/main/assets/limelight as p<index>_<name>.json / p<index>_<name>.py,
+so they're versioned in git, ship in the APK (the Lab OpMode can upload them), and push from here.
+
+  bb limelight find                         which host answers, plus status
+  bb limelight status | results [--raw]
+  bb limelight watch [--hz 10]              one live line: pipeline, valid, tx, ty, ta, fps, python out
+  bb limelight switch 9
+  bb limelight get [filter] [--index N]     pipeline settings (current pipeline by default)
+  bb limelight set exposure=1200 sensor_gain=15 [--save]   live change; --save writes it to disk
+  bb limelight sweep exposure 300 3000 300 [--settle 0.6] [--samples 15]   restores the value after
+  bb limelight record 20 [--out tools/out/x.csv]           log results while you move the target
+  bb limelight inputs 100 120 60 130 255 255 1 0           llrobot for SnapScripts
+  bb limelight pull 0|all                   camera pipeline(s) -> assets json
+  bb limelight push [files...] [--yes]      assets -> camera (backs up the camera's pipelines first)
+  bb limelight snap NAME | snaps
+  bb limelight urls                         web UI / stream / REST links
+Setting names: run `get` to see the real keys before `set` or `sweep`.
+
+positional arguments:
+  {find,status,results,watch,switch,get,set,sweep,record,inputs,pull,push,snap,snaps,urls}
+
+options:
+  -h, --help            show this help message and exit
+  --host HOST           Limelight or bridge address (default: try
+                        192.168.43.1, limelight.local, 172.29.0.1, 172.28.0.1)
+  --timeout TIMEOUT

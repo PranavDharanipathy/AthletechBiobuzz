@@ -10,18 +10,18 @@
   CELL's side (over ~50°) nothing goes in under ~42 in.
 
 ## The starting table before it (predicted)
-Reproduce: `python -I tools/shot_table.py table` (`--angle A` once the hood angle is known).
+Reproduce: `./bb shot-table table` (`--angle A` once the hood angle is known).
 - Ball flight (`field_geometry.Flight` = `BallFlight`) to the CELL, averaged over launch angles 60-76°; launch speed = eta x
   wheel surface speed, eta ~0.485 (guess, plausible 0.42-0.53; rolling on a fixed hood = 0.5).
 - Sim only: untuned it puts ~35% of balls in. Tune it before trusting it.
 - **Tune:** OpMode "Flywheel Shot Tuner": counted bursts (SHORT / IN / LONG) at 45, 66 and 33 in, then a check set at ~54 (66% must
   go IN). `ShotTableFit` fits launch angle and exit gain; the next build writes the table (once per run).
-- By hand from counts: `shot_table.py fit counts.csv`, `shot_table.py next counts.csv DISTANCE`.
-- `shot_table.py grid` rewrites `ShotLaunchGrid.java`; rerun it if `BallFlight` / `Flight` changes.
+- By hand from counts: `bb shot-table fit counts.csv`, `bb shot-table next counts.csv DISTANCE`.
+- `bb shot-table grid` rewrites `ShotLaunchGrid.java`; rerun it if `BallFlight` / `Flight` changes.
 
 ## Old one-motor shooter (2026-12-11), superseded
 sudoxE's undershooter: table from geeg's LM2 table (commit `8042619`) moved by ball flight to exits 1.93 in lower; fitted 69°
-(68-72). Its script (`flywheel_table.py`) is deleted; details in git history.
+(68-72). Its script is deleted; details in git history.
 - Speed vs distance bottoms out near ~42 in (the peak just reaches the aim height) and **rises** closer: a line can't fit it.
 - 35 scored geeg video balls: launch speed 0.494 x wheel surface speed (flight computed, not filmed).
 - The undershooter spins the ball forward (topspin); the code's lift is backspin. Size unmeasured.

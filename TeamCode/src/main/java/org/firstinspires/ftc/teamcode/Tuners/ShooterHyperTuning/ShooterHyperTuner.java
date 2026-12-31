@@ -25,6 +25,7 @@ import org.firstinspires.ftc.teamcode.Utility.Clock;
 import org.firstinspires.ftc.teamcode.Utility.CsvLogger;
 import org.firstinspires.ftc.teamcode.Utility.Monitoring.HardwareMonitor;
 import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
+import org.firstinspires.ftc.teamcode.Utility.RunFolder;
 import org.firstinspires.ftc.teamcode.Utility.TemporalLog.TemporalLog;
 
 import java.io.BufferedReader;
@@ -49,7 +50,8 @@ public class ShooterHyperTuner extends TeleOpBaseOpMode {
     public static final String FOLDER = "ShooterHyperTuning";
     public static boolean TEMPORAL_LOG = true;
     public static double SYNC_MARK_SECONDS = 10;
-    public static final String FORMAT = "3";
+    //5: of the flywheel's shots only kp_close is tried. 4 kept observer numbers that had judged themselves
+    public static final String FORMAT = "5";
     public static boolean PROBE = true;
     public static double[] PROBE_OFFSETS = {0, 0, -20, 0, 0, 12, 0, 0, -35};
 
@@ -120,6 +122,8 @@ public class ShooterHyperTuner extends TeleOpBaseOpMode {
         blocker.feedGateOn = true;
         shooter.provideComponents(flywheel, turret, follower, controller1, controller2);
         addDriverTelemetry(shooter);
+        //the lines below come anew every loop, kept they fill the 255 the SDK holds in 2 s. The () -> ones stay
+        telemetry.setAutoClear(true);
         recorder.channel("sht", "probe", "ticks/s", "added to the table's speed this burst", () -> shooter.tableOffset);
         record(shooter, blocker, intake, drivetrain);
         setUpLynxModule();
@@ -134,10 +138,12 @@ public class ShooterHyperTuner extends TeleOpBaseOpMode {
     public void init_loop() {
 
         TemporalLog.beginLoop();
+        super.init_loop();
         TemporalLog.endLoop();
         telemetry.addLine("SHOOTER HYPER TUNER (red): play it like a match.");
         telemetry.addLine("Shoot a lot, in bursts, from different spots.");
-        telemetry.addLine("Flywheel and turret gains change while you play, every change is logged. Starting from: " + resumedFrom);
+        telemetry.addLine("Turret gains and the flywheel's kp_close change while you play, every change is logged. Starting from: " + resumedFrom);
+        telemetry.addLine("NOT for a new wheel, belts or table: Flywheel Autotuner, then Flywheel Shot Tuner. Under " + HyperTune.FlywheelTune.ENOUGH_BURSTS + " bursts it finds nothing, on worn belts neither.");
         telemetry.addLine("Hold still on targets sometimes and turn while aiming sometimes: the turret is scored on both.");
         telemetry.update();
     }
@@ -147,14 +153,19 @@ public class ShooterHyperTuner extends TeleOpBaseOpMode {
 
         TemporalLog.mark("phase.start", 0);
         shooter.start(alliance);
-        folder = new File(new File(AppUtil.ROBOT_DATA_DIR, FOLDER), new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()));
+        String clock = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date());
+        //after every run the code uses, also when the hub's clock went back
+        folder = RunFolder.next(FOLDER, TunedConstants.FLYWHEEL_AUTOTUNE, TunedConstants.TURRET_AUTOTUNE, TunedConstants.TUNE_LOOP_SHT);
         String[] columns = new String[LOOP_COLUMNS.length + allKnobs.length];
         System.arraycopy(LOOP_COLUMNS, 0, columns, 0, LOOP_COLUMNS.length);
         for (int k = 0; k < allKnobs.length; k++) columns[LOOP_COLUMNS.length + k] = allKnobs[k].name;
         loopRow = new double[columns.length];
         loopLog = new CsvLogger(new File(folder, "loop.csv"), columns);
         eventLog = new CsvLogger(new File(folder, "events.csv"), "t", "tuner", "knob", "from", "to", "cost", "baseline_kept");
-        writeFormat();
+        writeText("format.txt", FORMAT);
+        writeText("from.txt", HyperTune.startedFrom());
+        //the robot log of this session is named by the clock
+        writeText("clock.txt", clock);
         String[] gainColumns = new String[allKnobs.length + 1];
         gainColumns[0] = "t";
         for (int k = 0; k < allKnobs.length; k++) gainColumns[k + 1] = allKnobs[k].name;
@@ -227,6 +238,7 @@ public class ShooterHyperTuner extends TeleOpBaseOpMode {
         telemetry.addData("Last ball (whole shot)", "score %.2f: speed %+.2f, aim %.2f of the CELL", ledger.lastBallScore, ledger.lastSpeedScore, ledger.lastAimScore);
         telemetry.addData("Flywheel stability", status(flywheelTuner.stability, flywheelTuner.lastSteadyCost));
         telemetry.addData("Flywheel shots", status(flywheelTuner.shots, flywheelTuner.lastShotCost));
+        telemetry.addData("Flywheel tuning", flywheelTuner.honest());
         telemetry.addData("Balls", "%d seen hitting, %d outside their window (%.0f%%)", flywheelTuner.contacts, flywheelTuner.outside, flywheelTuner.contacts > 0 ? 100.0 * flywheelTuner.outside / flywheelTuner.contacts : 0.0);
         telemetry.addData("Last ball", "%+.0f ticks/s (window -%.0f/+%.0f), burst score %.2f, overshoot %.0f, gate held %.2f s", flywheelTuner.lastContactError, flywheel.windowBelow, flywheel.windowAbove, flywheelTuner.lastWindowScore, flywheelTuner.lastOvershoot, flywheelTuner.lastHeld);
         telemetry.addData("Feed gate", "%s, next ball %+.0f ticks/s, %d holds, %d presses with no ball out", blocker.feedGate.open ? "open" : "shut", blocker.feedGate.predictedError, blocker.feedGate.holds, blocker.feedGate.starved);
@@ -327,7 +339,8 @@ public class ShooterHyperTuner extends TeleOpBaseOpMode {
     private void logGains(double t) {
 
         gainsRow[0] = t;
-        for (int k = 0; k < allKnobs.length; k++) gainsRow[k + 1] = allKnobs[k].value;
+        int column = 1;
+        for (OnlineTuner tuner : tune.tuners()) for (OnlineTuner.Knob knob : tuner.knobs) gainsRow[column++] = tuner.kept(knob);
         gainsLog.row(gainsRow);
     }
 
@@ -379,18 +392,18 @@ public class ShooterHyperTuner extends TeleOpBaseOpMode {
         return String.format(Locale.US, "cost %.4g (base %.4g), %s, %d/%d kept", lastCost, o.baseline, trying.isEmpty() ? "measuring" : "trying " + trying, o.keeps, o.trials);
     }
 
-    private void writeFormat() {
+    private void writeText(String name, String text) {
 
-        try (Writer w = new OutputStreamWriter(new FileOutputStream(new File(folder, "format.txt")), Charset.forName("UTF-8"))) {
-            w.write(FORMAT);
+        try (Writer w = new OutputStreamWriter(new FileOutputStream(new File(folder, name)), Charset.forName("UTF-8"))) {
+            w.write(text);
         } catch (IOException e) {
-            telemetry.log().add("couldn't write format.txt");
+            telemetry.log().add("couldn't write " + name);
         }
     }
 
-    private static String readFormat(File session) {
+    private static String readLine(File session, String name) {
 
-        File f = new File(session, "format.txt");
+        File f = new File(session, name);
         if (!f.isFile()) return "";
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(f), Charset.forName("UTF-8")))) {
             String line = reader.readLine();
@@ -412,7 +425,11 @@ public class ShooterHyperTuner extends TeleOpBaseOpMode {
                 return;
             }
             File gains = new File(sessions[s], "gains.csv");
-            if (!gains.isFile() || !FORMAT.equals(readFormat(sessions[s]))) continue;
+            if (!gains.isFile() || !FORMAT.equals(readLine(sessions[s], "format.txt"))) continue;
+            if (!HyperTune.startedFrom().equals(readLine(sessions[s], "from.txt"))) {
+                resumedFrom = "the code (new autotuner results since " + sessions[s].getName() + ")";
+                return;
+            }
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(gains), Charset.forName("UTF-8")))) {
                 String header = reader.readLine(), line, lastLine = null;
                 while ((line = reader.readLine()) != null) if (!line.trim().isEmpty()) lastLine = line;

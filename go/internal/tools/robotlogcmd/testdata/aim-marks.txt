@@ -1,0 +1,10 @@
+   t s     x      y   heading  turret  dist  trim (deg, + = had to aim further left)
+   6.0  100.4   88.7    182.4    79.4    47   +1.5
+  11.3   59.0   19.7    382.9   292.9    48   +1.2
+  16.6   44.0   10.6     19.0   -71.0    50   +1.0  (moving)
+  21.9   85.4   69.2     94.9    -7.9    51   +0.8  (moving)
+  27.2   97.3  131.4    313.6   223.6    53   +0.6  (moving)
+  32.5   53.0  121.8     22.1   -67.9    54   +0.5
+trim: mean +0.93 deg, spread 0.35 (sd) over 6 marks
+fit: offset +0.94 deg, +0.0010 deg per turret deg (ticks/deg x 0.9990), heading terms +0.13 sin -0.29 cos, residual sd 0.25 deg
+read it: big offset = turret not forward at INIT; scale = ticks/deg; heading terms = pose/goal error; residual = what is left

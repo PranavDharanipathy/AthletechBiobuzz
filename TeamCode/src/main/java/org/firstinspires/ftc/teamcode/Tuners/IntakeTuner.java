@@ -41,6 +41,16 @@ public class IntakeTuner extends OpMode {
         telemetry = new MultipleTelemetry(super.telemetry, FtcDashboard.getInstance().getTelemetry());
 
         telemetry.setMsTransmissionInterval(50);
+        telemetry.addLine(load.warning("START"));
+        telemetry.update();
+    }
+
+    @Override
+    public void stop() {
+
+        intake.setVelocity(0);
+        intake.update();
+        load.stop();
     }
 
     @Override
@@ -51,6 +61,7 @@ public class IntakeTuner extends OpMode {
     @Override
     public void loop() {
 
+        long began = System.nanoTime();
         intake.setCoefficients(KP, KD, KFF);
         intake.setVelocity(VELOCITY);
         intake.update();
@@ -61,8 +72,10 @@ public class IntakeTuner extends OpMode {
         telemetry.addData("p", intake.p);
         telemetry.addData("d", intake.d);
         telemetry.addData("ff", intake.ff);
+        telemetry.addData("match load", load.describe());
         telemetry.update();
 
-        sleep(LOOP_TIME);
+        //what is left of it: on top of the work it made 75-85 ms loops, and the loaded turret coasts further in those
+        sleep(Math.max(0, LOOP_TIME - (System.nanoTime() - began) / 1000000));
     }
 }

@@ -31,7 +31,7 @@ For each item, find the code that handles it or report it missing. Cite `file:li
 9. **Repo rules**: Java 8 only; hardware through `Utility/Hardware` wrappers; constants in `Constants/`; no Pinpoint
    `setPosition`; WIPTest updated if a mechanism changed.
 
-Also run (read-only) `python -I tools/safety_lint.py` if it exists and include its output.
+Also run (read-only) `./bb lint` and `./bb review`, and include their output.
 
 ## Return
 Findings ranked most severe first: `file:line` - problem - concrete failure scenario (inputs/state -> what goes wrong on the

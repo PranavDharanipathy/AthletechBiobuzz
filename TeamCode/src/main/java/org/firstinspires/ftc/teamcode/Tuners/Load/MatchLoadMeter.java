@@ -268,7 +268,7 @@ public final class MatchLoadMeter {
 
         Map<String, String> r = finish();
         StringBuilder b = new StringBuilder("# ").append(title).append("\n\n");
-        if (!Boolean.parseBoolean(r.get("valid"))) b.append("Under ").append((int) MIN_PLAY_SECONDS).append(" s of play: duty not used by `tools/match_load.py apply`.\n\n");
+        if (!Boolean.parseBoolean(r.get("valid"))) b.append("Under ").append((int) MIN_PLAY_SECONDS).append(" s of play: duty not used by `./bb match-load apply`.\n\n");
         if (!Boolean.parseBoolean(r.get("fit.trusted"))) b.append("Voltage filter fit not trusted (too little sag or no better than now).\n\n");
         b.append("| key | value |\n|---|---|\n");
         for (Map.Entry<String, String> e : r.entrySet()) b.append("| ").append(e.getKey()).append(" | ").append(e.getValue()).append(" |\n");

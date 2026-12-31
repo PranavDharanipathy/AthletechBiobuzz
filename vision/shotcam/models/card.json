@@ -1,0 +1,62 @@
+{
+ "name": "g3_s0",
+ "n": 4,
+ "made": "2026-12-30 16:02",
+ "files": {
+  "fp16": "ball.onnx",
+  "int8": "ball_int8.onnx",
+  "corners": "corners.onnx"
+ },
+ "sha256": {
+  "ball.onnx": "7785d38e40b41cd0074ef2d4e7cf0f6f2a57fc85d43efe46e86a1b870f924b08",
+  "ball_int8.onnx": "21b99ab94466bb4da50692849171ef43f874868916214aeee86a25093697ae50",
+  "corners.onnx": "fdc006ab0928910be474e705d94b8f1df1a1e1d055b4c37822317da05c285b45"
+ },
+ "inputs": {
+  "y": "uint8 [1,3,H,W], Y of t-1, t, t+1, full range as in the JPEG, H and W multiples of 32, never resized",
+  "c": "uint8 [1,6,H/2,W/2]: Cb, Cr of t-1, then t, then t+1"
+ },
+ "outputs": {
+  "maps": "float32 [1,6,H/4,W/4]: 0 logit of a flying ball centred in this cell, 1 dx, 2 dy, 3 ln radius (px), 4 logit of the visible share, 5 logit of a resting ball",
+  "centre": "x = (column + 0.5 + dx) * 4, y = (row + 0.5 + dy) * 4; the picture starts at 0, the middle of pixel i is i + 0.5; ball at mid exposure",
+  "evidence": "clip(logit - ln(0.02 / 0.98), -1.5, 6)"
+ },
+ "calibration": {
+  "a": 3.395,
+  "b": -0.524,
+  "what": "already inside the graph"
+ },
+ "parity_against_torch_fp32": {
+  "fp32": {
+   "p_max": 0.0006,
+   "p_median": 0.0,
+   "xy_px_max": 0.002
+  },
+  "fp16": {
+   "p_max": 0.0002,
+   "p_median": 0.0,
+   "xy_px_max": 0.0
+  },
+  "int8": {
+   "p_max": 0.0864,
+   "p_median": 0.0001,
+   "xy_px_max": 0.105
+  }
+ },
+ "note": "from a1_s0, 5000 steps: crops-v2 + glare crops, look-alikes and missed balls judged on training frames, warm walls and glare in the maker",
+ "dev": {
+  "what": "18 videos never trained on, 256 frames, 789 moving POLLEN (341 found by a colour scanner, 448 by looking at the nets' marks). False = judged no POLLEN by eye, resting POLLEN not counted. The dev set also chose this net and fitted its calibration.",
+  "recall_at_false_marks_a_frame": {"0.5": 0.956, "1": 0.970, "2": 0.980},
+  "on_the_341": {"0.5": 0.977, "1": 0.982, "2": 0.991},
+  "at_0_5_by_hardness": {"ordinary (644)": 0.963, "warm lamps (76)": 0.908, "glare (69)": 0.942}
+ },
+ "data": "a1_s0's data (painted balls over CC0 panoramas and over frames of 41 YouTube videos outside dev and hold, path-traced crops-v1, judged crops of those clips), then path-traced crops-v2 and crops-glare and 7 newer clips (videos2: XRItBMddvH8_2, vYMLcMNz12A_1, dSKkItHmxOQ_4030, w0JsEiOlfSw_60, PeLOOaXJaRU_60, 0dpwvuYL6lk_2, PmJC79his84_20). Not used: opentt, frc_fuel, fmo, tracknet_tennis, pickleball_p2, any hold or dev video",
+ "licences": "panoramas CC0; the YouTube clips state no reuse licence and show people: the weights are shared by the decision of Pranav, 2026-12-31; the clips are not",
+ "corners": {
+  "name": "c1",
+  "input": "bgr uint8 [1,3,544,960]: the 1920 x 1080 picture halved (INTER_AREA), 4 rows of its last line repeated below",
+  "output": "heat float32 [1,44,136,240], p of each corner; order geom.corners44",
+  "fp16_against_fp32_p_max": 0.0013,
+  "data": "path-traced views only, CC0 rooms"
+ }
+}

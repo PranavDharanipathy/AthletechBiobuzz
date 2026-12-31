@@ -1,6 +1,6 @@
 # TEST_LEDGER.md — every weakened, removed or rewritten test (TESTING.md)
 
-Keys are what `python -I tools/test_guard.py` prints. Agents write `approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
+Keys are what `./bb guard` prints. Agents write `approved: Pranav 2026-12-10 (in chat to Claude: "i approve of all tests")
 
 ## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelDiagnosisTest.java
 - date: 2026-12-10
@@ -1044,4 +1044,439 @@ Also on 2026-12-21, not flagged by the guard: `LauncherCapabilityTest` and `Unde
 - why: the hood was measured at 59 deg (Shot Tuner 20280629-185540). Six old tests failed there: their distances (24-36 in) and "comes down on the goal" checks only exist for a 72 deg hood; at 59 there is no shot at 24 in and balls under ~54 in enter rising.
 - evidence: at 59 deg 225 of 240 moving shots solve, worst 0.004 in off; still shots within 0.03 in from 33 to 72 in; the table is within 0.4 of the CELL's half window from 34 to 72 in. Suite: 258 run, 1 failed (`waitingForTheDipPutsMoreBallsIn`, left failing), 6 skipped.
 - lost: at 59 deg nothing says why 15 of the 240 moving shots don't solve (SOTM is off, so the robot doesn't use them).
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/simtest (all 258 tests moved from JUnit to Go)
+- date: 2026-12-30
+- change: the 52 files of `Sim/src/test/java` (50 with tests, 2 helpers) became `go/simtest/*_test.go`, the Sim they use `go/sim`, their CSVs `go/simtest/testdata`; the Java
+  files go. The robot classes under test aren't ported: they are translated from TeamCode's Java on every run. After the conversion the Go was changed by hand for speed:
+  seeds of one test run at once (`atOnce`), log replays read only the channels they need, `TurretStickLeadReplay`'s globals are arguments, `WheelTuneEngineTest`'s wheels each have
+  their own copy of the gains. No assert, seed, limit or printed line changed.
+- why: edit -> verdict was gradle + a JVM; now it's one program. One source for the Sim instead of two.
+- evidence, parity (reference: the Java suite on fdlibm math, `-XX:-UseLibmIntrinsic`): 258 of 258 the same verdict (251 pass, 6 skip,
+  `FeedGateTest.waitingForTheDipPutsMoreBallsIn` fails in both with the same message) and the same stdout, with temp folder names masked and one line different:
+  `ProjectileRobustnessTest.flightAllocationDoesNotGrowWithIntegrationSteps` prints allocated bytes, 752 in Java, 104 in Go.
+- evidence, does it judge like Java: every test on broken robot code, and with other random seeds:
+
+  | | mutants |
+  |---|---|
+  | valid (219 changed lines in 43 robot classes, 16 dirty statics) | 235 |
+  | caught by both | 113 |
+  | missed by both | 122 |
+  | Java and Go differ | 1 (st07: caught by both, Java survives running out of memory, the Go process was ended) |
+  | differed at first, fixed except st07 | 17 (15 of the dirty statics, which `atOnce` hid; st01; st07) |
+
+  Six seed shifts: the same verdict and stdout in both on every test run. About 3,350 random Java programs: the same output.
+- found, not changed: 9 tests that pass today fail with other seeds, in Java too. In all five listed shifts: `DriveCodeTest.noisySensingGetsASofterHoldThatStillWorks`,
+  `WheelTuneEngineTest.aWheelWhoseBeltsCatchTunes`, `FlywheelIdentifierTest.madeUpWheels`. In some: `CodeInTheLoopTest.flywheelExpectsTheBall`,
+  `WheelTuneEngineTest.theRealDraggingWheelTunes`, `FlywheelBurstTest.shtTunerDoesNoHarmOnTheRealWheel`, `FeedGateTest.anAutosShotGetsTheBallsOut`,
+  `TurretTrimRecoveryTest.noLurchesAfterAStickySpell`, `TurretAutotuneTest.fromTheCurrentGains`.
+- lost:
+  - nothing runs the robot's Java on a JVM any more. A translator or `go/jrt` bug could hide one of ours; `go test ./translate ./jrt` compares them with real Java, but `bb cycle` doesn't
+    run those.
+  - `TurretTuningPullTest` and `FlywheelTuningPullTest` test the Sim's copy (`go/sim/simcode/tuning_analyzer.go`). The build now runs `go/internal/tools/tuningpull`, which only
+    its own `go test` checks (against what the Java wrote).
+  - a null array reads as an empty one (index error instead of NullPointerException, `.length` 0).
+  - out of memory ends the whole process instead of failing one test. A static left dirty by one test shows less, because slow tests have their own process.
+  - on a Mac the tests that open the profile DB can't run yet (no SQLite in the build there).
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/PhysicsTest.java
+- date: 2026-12-30. change: file deleted, 11 tests -> `go/simtest/physics_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/PredictTest.java
+- date: 2026-12-30. change: file deleted, 5 tests -> `go/simtest/predict_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/ProfileDbTest.java
+- date: 2026-12-30. change: file deleted, 17 tests -> `go/simtest/profile_db_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/ProjectileRobustnessTest.java
+- date: 2026-12-30. change: file deleted, 4 tests -> `go/simtest/projectile_robustness_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/AimProfileTest.java
+- date: 2026-12-30. change: file deleted, 5 tests -> `go/simtest/aim_profile_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/CodeInTheLoopTest.java
+- date: 2026-12-30. change: file deleted, 5 tests -> `go/simtest/code_in_the_loop_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/DriveCodeTest.java
+- date: 2026-12-30. change: file deleted, 8 tests -> `go/simtest/drive_code_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FeedGateTest.java
+- date: 2026-12-30. change: file deleted, 2 tests -> `go/simtest/feed_gate_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBursts.java
+- date: 2026-12-30. change: file deleted, helper -> `go/simtest/flywheel_bursts_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelBurstTest.java
+- date: 2026-12-30. change: file deleted, 7 tests -> `go/simtest/flywheel_burst_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelContactReplayTest.java
+- date: 2026-12-30. change: file deleted, 1 test -> `go/simtest/flywheel_contact_replay_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelCountObserverTest.java
+- date: 2026-12-30. change: file deleted, 4 tests -> `go/simtest/flywheel_count_observer_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelEncoderReplayTest.java
+- date: 2026-12-30. change: file deleted, 2 tests -> `go/simtest/flywheel_encoder_replay_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelIdentifierTest.java
+- date: 2026-12-30. change: file deleted, 10 tests -> `go/simtest/flywheel_identifier_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelSpeedReaderTest.java
+- date: 2026-12-30. change: file deleted, 13 tests -> `go/simtest/flywheel_speed_reader_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelTuning.java
+- date: 2026-12-30. change: file deleted, 2 tests -> `go/simtest/flywheel_tuning_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelTuningPullTest.java
+- date: 2026-12-30. change: file deleted, 4 tests -> `go/simtest/flywheel_tuning_pull_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/FlywheelVelocityModelTest.java
+- date: 2026-12-30. change: file deleted, 6 tests -> `go/simtest/flywheel_velocity_model_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/HandoffTest.java
+- date: 2026-12-30. change: file deleted, 3 tests -> `go/simtest/handoff_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/HyperTuningTest.java
+- date: 2026-12-30. change: file deleted, 13 tests -> `go/simtest/hyper_tuning_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/IntakeEncoderCheckTest.java
+- date: 2026-12-30. change: file deleted, 2 tests -> `go/simtest/intake_encoder_check_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/LauncherCapabilityTest.java
+- date: 2026-12-30. change: file deleted, 1 test -> `go/simtest/launcher_capability_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/LoadScheduleTest.java
+- date: 2026-12-30. change: file deleted, 5 tests -> `go/simtest/load_schedule_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/MatchFixesTest.java
+- date: 2026-12-30. change: file deleted, 6 tests -> `go/simtest/match_fixes_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/MatchLoadMeterTest.java
+- date: 2026-12-30. change: file deleted, 8 tests -> `go/simtest/match_load_meter_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/PoseFilterTest.java
+- date: 2026-12-30. change: file deleted, 6 tests -> `go/simtest/pose_filter_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/PoseOffsetTest.java
+- date: 2026-12-30. change: file deleted, 2 tests -> `go/simtest/pose_offset_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/ShotSolverTest.java
+- date: 2026-12-30. change: file deleted, 12 tests -> `go/simtest/shot_solver_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/ShotTableFitTest.java
+- date: 2026-12-30. change: file deleted, 4 tests -> `go/simtest/shot_table_fit_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/ShotTuneEngineTest.java
+- date: 2026-12-30. change: file deleted, 9 tests -> `go/simtest/shot_tune_engine_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/SimPlantSyncTest.java
+- date: 2026-12-30. change: file deleted, 7 tests -> `go/simtest/sim_plant_sync_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretAbsoluteTest.java
+- date: 2026-12-30. change: file deleted, 1 test -> `go/simtest/turret_absolute_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretAutotuneTest.java
+- date: 2026-12-30. change: file deleted, 5 tests -> `go/simtest/turret_autotune_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretBatteryTest.java
+- date: 2026-12-30. change: file deleted, 1 test -> `go/simtest/turret_battery_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretCalibrationTest.java
+- date: 2026-12-30. change: file deleted, 6 tests -> `go/simtest/turret_calibration_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretControllerTest.java
+- date: 2026-12-30. change: file deleted, 2 tests -> `go/simtest/turret_controller_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretJamReplayTest.java
+- date: 2026-12-30. change: file deleted, 4 tests -> `go/simtest/turret_jam_replay_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretMovingFit.java
+- date: 2026-12-30. change: file deleted, 1 test -> `go/simtest/turret_moving_fit_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlantFit.java
+- date: 2026-12-30. change: file deleted, 1 test -> `go/simtest/turret_plant_fit_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretPlants.java
+- date: 2026-12-30. change: file deleted, helper -> `go/simtest/turret_plants_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretRingingReplay.java
+- date: 2026-12-30. change: file deleted, 2 tests -> `go/simtest/turret_ringing_replay_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretRouteTest.java
+- date: 2026-12-30. change: file deleted, 3 tests -> `go/simtest/turret_route_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretStickLeadReplay.java
+- date: 2026-12-30. change: file deleted, 1 test -> `go/simtest/turret_stick_lead_replay_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretStuckShortTest.java
+- date: 2026-12-30. change: file deleted, 1 test -> `go/simtest/turret_stuck_short_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretTrimRecoveryTest.java
+- date: 2026-12-30. change: file deleted, 1 test -> `go/simtest/turret_trim_recovery_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretTuning.java
+- date: 2026-12-30. change: file deleted, 1 test -> `go/simtest/turret_tuning_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretTuningPullTest.java
+- date: 2026-12-30. change: file deleted, 3 tests -> `go/simtest/turret_tuning_pull_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/TurretTurnStopTest.java
+- date: 2026-12-30. change: file deleted, 3 tests -> `go/simtest/turret_turn_stop_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/WallFixTest.java
+- date: 2026-12-30. change: file deleted, 5 tests -> `go/simtest/wall_fix_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/scenarios/WheelTuneEngineTest.java
+- date: 2026-12-30. change: file deleted, 17 tests -> `go/simtest/wheel_tune_engine_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/UndeterminablesTest.java
+- date: 2026-12-30. change: file deleted, 12 tests -> `go/simtest/undeterminables_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## Sim/src/test/java/org/athletech/sim/UtilTest.java
+- date: 2026-12-30. change: file deleted, 4 tests -> `go/simtest/util_test.go`. why: the Sim and its tests are Go now. evidence: parity and mutants in the entry "go/simtest (all 258 tests ...)" above. lost: see there.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/simtest/known-failures.txt::FeedGateTest.waitingForTheDipPutsMoreBallsIn@f3dcbdc7
+- date: 2026-12-30
+- change: the one test that has failed since 2026-12-29 is written down with its message. `bb cycle` and `bb test` stay red, but say "only the known failure" and exit 3 instead of 1.
+- why: a red that is always there hid new ones: an agent couldn't tell the old failure from its own.
+- evidence: fails with this message to the letter in Java (reference run on fdlibm math) and in Go. Exact match: when it passes, is skipped, is gone or says anything else (another number is enough), that's exit 1, and a new message needs its own entry (the key has its hash). `gotest/known_test.go`, `testguard` `TestKnownFailures`.
+- lost: nothing: the test, its limits and its FAIL stay. The fix is still the wheel's drag (DEV_NOTES 2026-12-29 evening).
+- approved: Pranav 2026-12-30 (standing approval)
+
+## vision/tests/test_trust.py::test_a_wide_spread_is_the_shooters_unless_the_measuring_is_bad
+- date: 2026-12-30
+- change: a first burst whose heights lie 12 in apart was red (thrown away), now a yellow note when each ball's own error is under 1 in and
+  the two ways of measuring the height agree. Red stays, and stays tested, when the measuring is bad.
+- why: the check blamed the camera for the shooter's real spread and threw away good bursts.
+- evidence: two rendered bursts whose balls were all within 0.4 in of the truth were rejected by it (FLIGHTS' report, 2026-12-30).
+- lost: a camera error that moves both height measures the same way and only spreads the balls is no longer stopped here (the pose and distance checks remain).
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/simtest/code_in_the_loop_test.go::TestCodeInTheLoopTest_matchAimNeverRunsPastTheTravel
+- date: 2026-12-30
+- change: compared the largest angle either way with MAX + margin only; now each side with its own end + margin (`PastEndDeg`). `TurretScenario_matchSpin` gives the route the aim and the
+  turret in aim degrees and turns its answer into encoder ticks, as `Shooter.update` does (it mixed the two frames, MISTAKES M20).
+- why: red since the travel became -200..165: the swap in the sim only showed once the ends weren't where it had them, and MAX is the shorter end now.
+- evidence: `matchAimUsesTheWholeTravel`, unchanged, passes with the same sim fix. Shooter.java, TurretTuning_replay do it this way.
+- lost: nothing. Stricter: the old one let it run to 205 on the side that ended at -165.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## vision/tests/test_cam.py (slow camera and 720p)
+- date: 2026-12-30
+- change: 15 pictures a second is now yellow instead of red (red under 12), and a camera that only gives 720p is accepted instead of refused.
+- why: the first real run is at the field with nobody to repair a camera; a weaker picture that still measures is better than a stop. The page says that it is weaker, and the light test still has to find the balls before anything is shot.
+- evidence: `camera.md`; the fallbacks are tested on simulated cameras only.
+- lost: a camera that is slow or coarse no longer stops the program by itself.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## vision/tests/test_tune.py (the moved-hood test)
+- date: 2026-12-30
+- change: the made shooter in it now has 0.75 deg of launch angle scatter instead of the world's measured spread (about 2 deg).
+- why: the world got the scatter measured on 48 real balls (2.1 deg, other teams' robots). Behind that much scatter a 2 deg hood move mostly can't be seen by anybody, so the test asked for the impossible; it still proves that a steady shooter's moved hood is noticed.
+- evidence: `vision/eval/tuner_rounds.md`, footage study 2026-12-30.
+- lost: that a moved hood is noticed on a shooter that scatters a lot. It isn't, mostly; the S1 runs with the fault "hood" keep measuring what that costs (silent wrong stays under the limit).
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/simtest/wheel_tune_engine_test.go::WheelTuneEngineTest_Motor.Slip
+- date: 2026-12-30
+- change: the made robot's motors can count too many or too few of their turns from some moment on (`Slip`, `SlipFrom`), used by `WheelTuneFaultsTest`. 0 = as before, not a bit changes for the older tests.
+- why: a belt that starts slipping or a cable that comes loose after the steps ended in PASS, and no test could show it.
+- evidence: the older WheelTune tests print the same with and without it. `WheelTuneFaultsTest` failed on the engine of that morning (42 of 48 slips passed) and passes now.
+- lost: nothing. Its limits: healthy catching wheels may fail 1 of 40 (398 of 400 passed before the change too); `reach` within 200 ticks/s = 1 V of drag, what the tuner lets it wander.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/simtest: FixedBugTest in flywheel_fixes, hyper_fixes and shot_tune_fixes
+- date: 2026-12-30
+- change: new tests that set fields of the code: the flywheel's model (a wheel with free belts, the code knowing it, as after a tune), `Hub`, `CountStamps`, `TunedConstants.FLYWHEEL_AUTOTUNE` / `TURRET_AUTOTUNE`
+  (a newer run was pulled) and `ShotTuneEngine.wheelTop` (what the engine sets itself). All put back afterwards.
+- why: the bugs only show with a dead encoder and a late read, a new autotune, or a wheel too slow for the table.
+- evidence: each failed on the code of that morning (kept wrong, 2410 of 1477 ticks/s, 5 of 100 sessions thrown away and 17 with a bad distance) and passes now.
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/simtest: the turret's volts go out 19 ms after its angle is read (`turretSent`, turret_late_test.go)
+- date: 2026-12-30
+- change: every closed-loop turret test (autotune, battery, calibration, controller, ringing, stick lead, stuck short, trim recovery, tuning, turn-stop) gives the servos their volts 0.019 s after the encoder read, not at the
+  same instant. No limit, seed or case changed.
+- why: the robot does. Without it the Sim's turret was too quick and `TurretRingingReplay` couldn't make the old controller ring as in the log.
+- evidence: HardwareMonitor events of 54 TeleOps, 293150 loops: 17.8 ms left, 19.6 right; `turret.p` worked back in 47 TeleOps gives the same loop (35 ms angle to angle). Harder, not easier: with TURRET_KP_SCALE 0.6 / predict 0.03
+  `TurretTrimRecoveryTest` then fails (mean 1.57 deg, limit 1.5) and so does the hold in `TurretRingingReplay` (0.708 against 0.597 + 0.1); its first check, the old controller at least 3 deg past the goal, now passes (5.4, robot 4.2).
+  Both are green with 0.7 / 0.033, which was chosen on logged turn-stops (evolution/turret.md T39), not on them.
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/simtest/turret_calibration_test.go::TurretCalibrationTest.aSmallScaleErrorKeepsTuningOnTheMeasuredScale
+- date: 2026-12-30
+- change: now `marksAFewPercentOffKeepTuningOnTheGears`: it still must not stop for a rebuild and still reports what was measured (within 2%), but tunes on the gears' 44.444 instead of the marks' number. Added: 15% off is marked twice and stops.
+  The person in this file marks what the screen asks for, so a second set if it asks (it knew only one).
+- why: teeth and encoder make exactly 44.444. Marks by eye read 43.48, 44.67, 44.80 and 44.88, and the robot ran on 43.48 (meta of 20280612-043429): 5 deg off at 165.
+- evidence: CAD teeth 18 / 72, datasheet 4000 counts; those four runs.
+- lost: a turret whose real scale is 2-10% off the gears isn't followed any more. With whole teeth there is none.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/simtest/drive_autotune_promise_test.go::TestDriveAutotunePromiseTest_itMeasuresTheTraction
+- date: 2026-12-30
+- change: the most acceleration is compared with the mean over 10-90 % of a full-power push on a drive without noise or delay (`hardestPush`), for all three axes, still within 20%. The old comparison (best single ms) stays for forward and left, and as an upper
+  limit for the turn. Braking unchanged.
+- why: in a turn the wheels slip 40 ms only, so the best ms (61 rad/s^2) isn't what the robot can hold.
+- evidence: the robot's own 31.5 rad/s^2 over the first 0.1 s of 83 hard turns (evolution/robot.md D-sim); tuner 35, by the new yardstick within 20%.
+- lost: that the turn's number is near its best ms. It never was on the robot.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/internal/tools/tuningpull: analyze_test.go::TestCalibrationWithoutTheFrontMarkIsRefused, golden_test.go and testdata/java
+- date: 2026-12-30
+- change: the made calibration says 52 ticks/deg instead of 46 (golden: 52.0005), with the two expected lines to match.
+- why: 46 is within 10% of the gears, so the pull keeps the gears' number now; the tests are about a calibration that does get written.
+- evidence: `TestMarksByEyeKeepTheGearsTicks` (new) covers 43.5, 45.9, 46.5 and puts a wrong 23.7 back.
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/internal/tools/robotlogcmd/testdata/summary.txt
+- date: 2026-12-30
+- change: turret error at 60-150 deg/s 12.5 -> 16.6 deg (p90 13.0 -> 17.4), one row moves between the bands, the last turn is left out of the overshoot (its log ends 0.6 s after it) and a line says so.
+- why: a row's target is one loop older than its angle; overshoot counted swings and the next turn (median 8.4 deg for 805 turns, 1.1 where the aim stood).
+- evidence: by hand: the made run turns at 120 deg/s with 34 ms loops, 4.1 deg more. LOGS.md "What one RobotLog row is".
+- lost: that this file is the old Python's output to the letter; every other one still is.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/simtest/code_in_the_loop_test.go::TestCodeInTheLoopTest_flywheelExpectsTheBall
+- date: 2026-12-30
+- change: the ball's mass x4.5 instead of x9, and a new check that the dip without the pre-kick is 100 +-20 ticks/s. "The pre-kick makes it smaller" is unchanged.
+- why: the test says it plays the robot's real dip of ~100 ticks/s. Since the Sim's wheel, launcher and battery are the measured ones, x9 dipped 250, with the power at full: no pre-kick can add to that.
+- evidence: logs 2028-05-15 (~100), `bb sim-vs-log` bursts of 06-11..16 (deepest dip median 80-100). Dips by mass: x3 64.4 -> 64.1, x3.6 78 -> 73, x4.5 98.8 -> 92.6, x6 137 -> 131, x7.5 189.4 -> 189.9, x9 248.7 -> 248.3 (without -> with; the test's own seed 247.7 -> 248.3).
+- lost: that a pre-kick helps against dips over ~150. It doesn't, and the robot's aren't.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/simtest/known-failures.txt::FeedGateTest.waitingForTheDipPutsMoreBallsIn@2e45c11a
+- date: 2026-12-30
+- change: the message of the one known failing test, as it reads since the Sim has the measured battery. The test, its limits and its FAIL are untouched.
+- why: it still fails, in fewer places: before, "as measured" (26.3% misses against 30.2%, wants 0.7x); now that passes, and only "reopens 0.30 s" and "10 V" of the 11 worlds don't.
+- evidence: three full runs on 2026-12-30 (16:48, 17:20, 17:25), the same message to the letter. In both the waiting gate misses less (18.3 / 18.8, 61.6 / 63.9 %) but gets 0.7 / 0.6 points fewer of the asked balls in.
+- lost: nothing. The gate is the flywheel's (Systems/Flywheel): waiting costs a ball now and then when they come late or the battery is low.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## vision/tests/test_hive.py::Hive.test_the_whole_swing_and_no_witness_is_overruled
+- date: 2026-12-30
+- change: "only the new fit says it moved, the picture is unchanged -> refused" became two checks: a NEW picture that stands (slide < .05 in, likeness >= .95, own pixels >= .9) outvotes the fit and the stored pose is kept with a note; the same fit still refuses when any of the three is worse, or when the camera repeats its picture. The swing part (every 4 deg, both rooms) is unchanged.
+- why: in dim, grainy rooms the fit alone wobbles over the .30 in limit while nothing moves; three healthy recorded bursts were thrown away (garage-own-none-13 ids 3 and 4: .312, .311; garage-own-none-1 id 6: .325). The lead of the Shot Cam work allowed it.
+- evidence: 24 rendered swings, a frame every 2 deg: all refused from 2 deg on, there likeness is .80 and own pixels .68 at most. 16 renders in normal, dim, warm and glare: .5 deg (.22 in at the opening) kept, 1 and 1.5 deg refused in all. New `test_a_slow_creep_adds_up`.
+- lost: that the fit alone can refuse. A movement that leaves the picture within all three limits is no longer noticed.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/simtest/turret_tuning_pull_test.go (all three) and go/internal/tools/tuningpull: analyze_test.go, golden_test.go
+- date: 2026-12-30
+- change: the made TunedConstants these tests start from has no turret run in it (TURRET_AUTOTUNE / TURRET_CALIBRATION empty). What they expect is unchanged.
+- why: they started from today's constants (run 20280612-044637) and pulled made runs of May. The build no longer puts an older run over a newer one that isn't on this computer.
+- evidence: older_test.go, new: 7 of its tests fail on the old pull, and on the real logs the old pull replaced the turret run in the code with 20280610-205838 when the newer ones were missing.
+- lost: nothing. That an older run is refused has its own test.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/internal/tools/tuningpull/pull_test.go
+- date: 2026-12-30
+- change: the made robot also answers md5sum, and a result saved again with the same length must be pulled again. The old checks are as they were.
+- why: Shot Cam's page saves the next table over the last one, often to the byte as long: it was never pulled.
+- evidence: fails on the old pull.
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/internal/tools/shotvideo/testdata/golden.json: the four fit steps
+- date: 2026-12-30
+- change: their expected text and files are bb's own now, not the Python's. Every other step still is the Python's.
+- why: the Python (and bb) moved the whole table for balls at 46-51 in, and worked it out on a cubic; the robot runs degree 6, up to 49 ticks/s apart at 33 in.
+- evidence: table_test.go: of made sessions on right tables 7 of 10 scored worse after the old fit, 0 of 7 after the new; tables that scored under 70%: 6 of 6 better. go/simtest/table_curve_test.go holds the curve to the robot's class.
+- lost: parity with the Python for that command.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/internal/tools/tuneloop/tuneloop_test.go, testdata/loop/in/logs/ShooterHyperTuning/20280601-100005/format.txt
+- date: 2026-12-30
+- change: the made session is dated 20280630-100000 instead of 20280515-002941, and the other one says format 5. Expected gains unchanged.
+- why: gains of a session older than the Autotuner run in the code, or from before format 5, aren't applied any more.
+- evidence: stale_test.go, new: 9 cases, all fail on the old tune loop.
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/internal/evolve/pool_test.go::TestStopAndResume
+- date: 2026-12-30
+- change: the run is stopped after its 3rd, 5th, 7th... line of output instead of after fixed times. "Stopped at least 3 times" and "ends with what an undisturbed run says" are unchanged.
+- why: a whole run takes 0.7 s on a fast PC, so the clock came after the end and it counted too few stops.
+- evidence: passes with the PC idle and busy. It showed a real fault too, fixed in cmd.go: a run that finished just as Ctrl-C came said it was stopped.
+- lost: nothing.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/internal/tools/flywheelfit/parity_test.go
+- date: 2026-12-30
+- change: TestMain sets everyRow, so the comparison with the Python goes on using every row of the log. No expected number changed.
+- why: the Python fitted the Autotuner's one-motor stage and the minutes with the wheel standing still. bb leaves both out now; the arithmetic is still held to the Python's.
+- evidence: tuner_run_test.go, new, on the real run 20280629-185134: rms 117 -> 25, accel 120 (the Autotuner found 127) instead of 106. Both tests fail on the old code.
+- lost: nothing; the rows left out have their own test.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/simtest/turret_chain_test.go::TestTurretChainTest_theLoadedTurretStaysOffTheChain
+- date: 2026-12-30
+- change: the controller gets the load's fence (`AimProfile.fence`, as `MatchLoad` does now), and the worlds grew from 64 runs to 900: 20 seeds instead of 8, 20 ms loops too, a half-speed turret too, and the long loops it left out (none, as many as the logs have, 25 times that). Both limits (165 deg, over 100 deg) are unchanged.
+- why: it passed by luck of its seeds: a span of 115 instead of 120 reached 175 deg, and the plant's corrected delay (0.057 s) took seed 7 to 168.
+- evidence: without the fence 9000 runs reach 170-190 deg; with it 149 at most in the 900 (20 seeds). evolution/turret.md T43.
+- lost: nothing. The comment "in one of those no swing is short enough" is no longer true.
+- approved: Pranav 2026-12-21 (standing approval)
+
+## go/simtest/turret_late_test.go and go/sim/simcode/turret_scenario.go: when the volts get to the turret
+- date: 2026-12-30
+- change: the 0.019 s from the encoder read to the servos comes out of the plant file (`turret.readToSend`) instead of a constant in the test, and the Sim's own turret scenarios have it now too. `turret.deadTime` 0.048 -> 0.057, `turret.startDelay` stays 0.09.
+- why: the scenarios sent the volts at the read, a loop part too soon; 0.048 was counted from log rows that mix two loops.
+- evidence: 59 fit runs, 28 held-out runs, two signals each (the plant file's own line, evolution/turret.md T40). It makes every turret test harder; the one that failed at first was theLoadedTurretStaysOffTheChain (above), fixed in the robot's code.
+- lost: nothing.
 - approved: Pranav 2026-12-21 (standing approval)

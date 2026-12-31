@@ -1,0 +1,25 @@
+session   testdata/session
+records   3030 over 1.4 s (9 keys)
+loops     241 loop ms: median 39.8  p95 49.0  p99 49.8  max 49.9
+by kind   read 934, var 917, write 477, loop 240, ? 223, phase 220, meta 19
+
+slowest hardware calls (mean us, count):
+      2594      254  far.key
+      2592      477  turret.power
+      2484      680  hub.bulk "A", b
+
+busiest keys:
+       680  hub.bulk "A", b
+       477  turret.power
+       417  pose.x
+       261  teleop.shooter.on
+       254  far.key
+       240  loop
+       239  teleop.route
+       220  aim
+       182  key8
+        23  key-3
+        19  temporal.dropped_records
+        18  key99999
+
+WARNING: temporal.dropped_records was logged: some records were lost

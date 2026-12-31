@@ -1,0 +1,19 @@
+usage: bb match-load [-h] {list,show,apply} ...
+
+Match Load Tuner sessions -> MatchLoadConstants (the duty every tuner loads the robot with) and the flywheel voltage filter.
+
+  bb match-load list                 every session in logs/MatchLoadTuner: play time, duty, holds, fit
+  bb match-load show [SESSION]       one session's report.md (default: newest)
+  bb match-load apply [--last N] [--voltage] [--dry]
+      pools the valid sessions (>= 60 s of play; newest N, default all) weighted by play time and writes MatchLoadConstants:
+      INTAKE_DUTY, INTAKE_CYCLE_SECONDS, FLYWHEEL_VELOCITY, and the turret aim profile (TURRET_MOVE/STILL_SECONDS,
+      TURRET_RATE_MEDIAN/SIGMA) scaled from the measured motion (see REF). --voltage also writes FlywheelConstants'
+      FLYWHEEL_VOLTAGE_SAMPLE_PERIOD / FILTER_TAU from the newest session whose fit is trusted.
+
+Sessions come off the robot with bb logs move (or the build's pullTuningData). Steps: Tuners/Load/LOAD.md.
+
+positional arguments:
+  {list,show,apply}
+
+options:
+  -h, --help         show this help message and exit

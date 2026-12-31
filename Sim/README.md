@@ -1,6 +1,6 @@
 # Sim: robot physics sims + the robot profile database
 
-A plain Java desktop module (no phone, no robot). It does two jobs:
+`bb sim` and `bb profile` (code: `go/sim`, `go/sim/simcode`; no phone, no robot). They do two jobs:
 
 1. **Simulates the robot**: motors, battery sag, mecanum drive dynamics, the flywheel launcher, ball
    flight with drag and spin, the turret, and odometry drift. It runs prediction algorithms on top: the
@@ -22,14 +22,16 @@ A plain Java desktop module (no phone, no robot). It does two jobs:
    draw, shot accuracy, localization drift, and action times. [PROFILE.md](PROFILE.md) is the data
    dictionary. The file starts **empty** apart from values copied from the BIOBUZZ game manual.
 
-Everything runs through Gradle from the repo root (PowerShell needs the `./`):
+From the repo root (`bb` without `./` in cmd). Paths in a command start in this folder:
 
 ```bash
-./gradlew :Sim:run --args="help"
-./gradlew :Sim:test
+./bb sim help
+./bb test
 ```
 
 ## Filling the profile
+
+`profile ...` = `./bb profile ...`, `sim ...` = `./bb sim ...`.
 
 | step | command | fills |
 |---|---|---|
@@ -57,11 +59,11 @@ Everything runs through Gradle from the repo root (PowerShell needs the `./`):
 ## Code in the loop: the robot's own control code
 
 `sim turret` and `sim flywheel` don't use a model of the controller. They run TeamCode's real
-classes, copied in at build time (`copyTeamCodeSources` in `build.gradle.kts`, compiled against the
-SDK stand-ins in `src/ftcStubs`):
+classes, translated from the Java to Go on every run (`go/translate/robot-files.txt`, with the SDK
+stand-ins in `go/translate/stubs`):
 
 - **`sim turret`**: `TurretAutotuneEngine` and `TurretController` with
-  the robot's `TurretConstants`, against `robot/CrServoTurret`. That turret has speed per volt, lag,
+  the robot's `TurretConstants`, against `go/sim/cr_servo_turret.go`. That turret has speed per volt, lag,
   dead time, stick-slip friction and encoder noise, from `turret.*`. It prints:
   - what the autotuner would find;
   - how the robot's current constants and the tuned ones do on a 30° step and with the robot spinning;
@@ -84,14 +86,14 @@ missing entries with placeholders, and runs there. Every real value is kept, and
 placeholder it used:
 
 ```bash
-./gradlew :Sim:run --args="sim all --assume"
+./bb sim all --assume
 ```
 
 Or start from nothing:
 
 ```bash
-./gradlew :Sim:run --args="profile init --example --db out/example_profile.db"
-./gradlew :Sim:run --args="sim all --save --db out/example_profile.db"
+./bb profile init --example --db out/example_profile.db
+./bb sim all --save --db out/example_profile.db
 ```
 
 `--example` fills empty inputs with generic FTC numbers marked `placeholder`. Anything the sims compute
@@ -100,30 +102,29 @@ from them is also `placeholder`, so it can never pass for real data. Reports go 
 ## Quick predictions
 
 ```bash
-./gradlew :Sim:run --args="predict shot --distance 2.2 --ball pollen --battery 12.2"
-./gradlew :Sim:run --args="predict drive --distance 1.5 --battery 12.2"
-./gradlew :Sim:run --args="predict turn --angle 90"
-./gradlew :Sim:run --args="predict loop --sensor-reads 3 --motor-writes 6"
-./gradlew :Sim:run --args="predict disconnect --humidity 20 --strap 0"
+./bb sim predict shot --distance 2.2 --ball pollen --battery 12.2
+./bb sim predict drive --distance 1.5 --battery 12.2
+./bb sim predict turn --angle 90
+./bb sim predict loop --sensor-reads 3 --motor-writes 6
+./bb sim predict disconnect --humidity 20 --strap 0
 ```
 
-## Code map (`org.athletech.sim`)
+## Code map (`go/sim`, one file per type)
 
-| package | what |
+| what | files |
 |---|---|
-| `config` | `Catalog` (every entry, the single source of truth), `ProfileDb` (SQLite), `ProfileSchema`, `RobotParams` (profile to models), export/report |
-| `physics` | `MotorSpec`/`DcMotor` (linear DC motor), `Battery` (Voc - I*R sag), `Projectile` (RK4 flight, drag, Magnus) |
-| `robot` | `MecanumDrive`, `Flywheel`, `Launcher`, `Turret` |
-| `field` | `Aperture` (scoring openings at any orientation) |
-| `undeterminables` | `Distribution` (error models), `OdometryErrorModel` (drift), `LoopTimingModel` (loop = reads + code + writes + jitter), `RobotCharge` / `TileChargeGrid` / `ChargeSim` / `Electrostatics` (static charge), `Disconnects` (stress to failures) |
-| `predict` | `AimSolver` (shooting table), `ShotPredictor` (Monte Carlo), `DriveTimePredictor` (bang-bang move times), `LoopControlSim` (controllers run once per loop) |
-| `robot` (also) | `MatchDriver`: a full physics match (driving, hits, pushing, flywheel) for the electrical and static sims |
-| `scenarios` | `DriveScenario`, `LauncherScenario`, `LocalizationScenario`, `LoopTimingScenario`, `EsdScenario`: run the sims, save curves, write reports |
-| `input` | `MonitorImport` (HardwareMonitor sessions), `ObservationImport` (shot/pose CSVs) |
-| `input` (also) | `ObservationImport.importDisconnects` (disconnect log) |
-| `visualization`, `telemetry`, `utility` | SVG/HTML reports, time-series recorder, CSV/JSON/stats helpers |
+| profile | `catalog` (every entry, the single source of truth), `profile_db` (SQLite), `profile_schema`, `robot_params` (profile to models), `profile_export`, `profile_report`, `measured_plant` |
+| physics | `motor_spec`, `dc_motor` (linear DC motor), `battery` (Voc - I*R sag), `projectile` (RK4 flight, drag, Magnus) |
+| robot | `mecanum_drive`, `flywheel`, `launcher`, `turret`, `cr_servo_turret`, `aperture` (scoring openings at any orientation) |
+| whole match | `match_driver`: driving, hits, pushing, flywheel, for the electrical and static sims |
+| undeterminables | `distribution` (error models), `odometry_error_model` (drift), `loop_timing_model` (loop = reads + code + writes + jitter), `robot_charge` / `tile_charge_grid` / `charge_sim` / `electrostatics` (static charge), `disconnects` (stress to failures) |
+| predictions | `aim_solver` (shooting table), `shot_predictor` (Monte Carlo), `drive_time_predictor` (bang-bang move times), `loop_control_sim` (controllers run once per loop) |
+| scenarios | `drive_`, `launcher_`, `localization_`, `loop_timing_`, `esd_scenario`: run the sims, save curves, write reports |
+| importers | `monitor_import` (HardwareMonitor sessions), `observation_import` (shot, pose, disconnect CSVs) |
+| robot code (`simcode/`) | `turret_`, `flywheel_code_`, `drive_code_scenario`, `sim_clock` and the sim motors, `main` (the command line) |
+| reports, helpers | `html_report`, `svg_chart`, `recorder`, `csv`, `json`, `stats` |
 
-To add a new piece of information, add it to `Catalog.java` (follow the `category.name_unit` naming),
+To add a new piece of information, add it to `catalog.go` (follow the `category.name_unit` naming),
 then run `profile init` (adds the empty row, keeps every value) and `profile docs` (refreshes PROFILE.md).
 
 ## Model limits

@@ -6,7 +6,7 @@ when_to_use: reviewing a diff or PR of robot code, before deploying, 'check my c
 
 # FTC code review
 
-**In this repo:** Also run `robustness-audit` for control code and `python -I tools/context_check.py`; rules in AGENTS.md, MISTAKES.md, TESTING.md.
+**In this repo:** Also run `robustness-audit` for control code and `./bb check`; rules in AGENTS.md, MISTAKES.md, TESTING.md.
 
 ## Review order
 1. Does it compile against the checked-out SDK/dependencies?

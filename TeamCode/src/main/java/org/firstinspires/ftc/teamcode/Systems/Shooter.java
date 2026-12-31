@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.Systems.Alliance.AllianceState;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.CellGeometry;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.Flywheel;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.FlywheelVelocityModel;
+import org.firstinspires.ftc.teamcode.Systems.Flywheel.ShotRange;
 import org.firstinspires.ftc.teamcode.Systems.Flywheel.ShotSolver;
 import org.firstinspires.ftc.teamcode.Systems.Turret.TurretBase;
 import org.firstinspires.ftc.teamcode.Systems.Turret.TurretRoute;
@@ -137,8 +138,8 @@ public class Shooter extends Subsystem {
         }
         if (controller1.yHasJustBeenPressed && turret.isEncoderFrozen()) {
             //cut off (jam or encoder): Y re-arms it once the driver sees it free, instead of toggling the lock
-            turret.rearm();
-            Recorder.note("driver", "turret re-armed after a cutoff");
+            if (turret.rearm()) Recorder.note("driver", "turret re-armed after a cutoff");
+            else controller1.rumble(3 * GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME);
         }
         else if (controller1.yHasJustBeenPressed) {
             turretLocked = !turretLocked;
@@ -149,6 +150,17 @@ public class Shooter extends Subsystem {
             controller1.rumble(3 * GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME);
         }
         updateMechanisms(true, autoAim && !turretLocked && poseKnown);
+        if (poseKnown && controller1.right_triggerHasJustBeenPressed && !shotProblem().isEmpty()) {
+            Recorder.note("driver", "shot that can't go in: " + shotProblem(), shotDistance);
+            controller1.rumble(3 * GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME);
+        }
+    }
+
+    //"" when a shot from here can go in (or nobody knows where here is)
+    public String shotProblem() {
+
+        if (!poseKnown || manualFlywheelVelocity == manualFlywheelVelocity || !ShooterConstants.FLYWHEEL_DISTANCE_FIT || !FLYWHEEL_MODEL.isValid()) return "";
+        return ShotRange.problem(shotDistance, FLYWHEEL_MODEL.minDistance(), FLYWHEEL_MODEL.maxDistance(), ShooterConstants.FLYWHEEL_FIT_EXTRAPOLATE_INCHES, cell.open);
     }
 
     public void provideComponents(Flywheel flywheel, TurretBase turret, Follower follower) {
@@ -273,11 +285,9 @@ public class Shooter extends Subsystem {
     private void shotWindow(boolean goalSet) {
 
         double exit = CellGeometry.aimZ() - ShooterConstants.SHOT_RISE_INCHES;
-        boolean in = goalSet && cell.update(goalCoordinate.x(), goalCoordinate.y(), scoringSideCell, turretPose.x(), turretPose.y(), exit, ShooterConstants.SHOT_LAUNCH_ANGLE_DEGREES);
-        double scale = FlywheelConstants.FEED_GATE_WINDOW_SCALE * flywheelTargetVelocity;
-        double min = FlywheelConstants.FEED_GATE_MIN_BAND, max = FlywheelConstants.FEED_GATE_MAX_BAND;
-        flywheel.windowBelow = in ? MathUtil.clamp(scale * cell.slow, min, max) : FlywheelConstants.FEED_GATE_DEFAULT_BELOW;
-        flywheel.windowAbove = in ? MathUtil.clamp(scale * cell.fast, min, max) : FlywheelConstants.FEED_GATE_DEFAULT_ABOVE;
+        if (goalSet) cell.update(goalCoordinate.x(), goalCoordinate.y(), scoringSideCell, turretPose.x(), turretPose.y(), exit, ShooterConstants.SHOT_LAUNCH_ANGLE_DEGREES);
+        flywheel.windowBelow = goalSet ? cell.bandBelow(flywheelTargetVelocity) : FlywheelConstants.FEED_GATE_DEFAULT_BELOW;
+        flywheel.windowAbove = goalSet ? cell.bandAbove(flywheelTargetVelocity) : FlywheelConstants.FEED_GATE_DEFAULT_ABOVE;
     }
 
     private static final FlywheelVelocityModel FLYWHEEL_MODEL = new FlywheelVelocityModel();

@@ -1,0 +1,110 @@
+{
+ "loop": "L",
+ "sht": "20280601-100005",
+ "run": "20280601-100003-ShooterHyperTuner",
+ "items": [
+  {
+   "kind": "table",
+   "key": "FLYWHEEL_VELOCITIES",
+   "ready": true,
+   "why": "proposed FLYWHEEL_VELOCITIES: 1440, 1475"
+  },
+  {
+   "kind": "flywheel",
+   "key": "kp_far",
+   "from": 0.12,
+   "to": 0.12,
+   "ready": false,
+   "why": "same"
+  },
+  {
+   "kind": "flywheel",
+   "key": "kp_close",
+   "from": 0.08,
+   "to": 0.09,
+   "ready": true,
+   "why": "SHT kept it"
+  },
+  {
+   "kind": "flywheel",
+   "key": "kd",
+   "from": 0.0003,
+   "to": 0.0003,
+   "ready": false,
+   "why": "vetoed: kept at 14 s on 4 balls, 2 spoiled in the video (B09, B11)"
+  },
+  {
+   "kind": "flywheel",
+   "key": "max_p",
+   "from": 8.5,
+   "to": 8.5,
+   "ready": false,
+   "why": "same"
+  },
+  {
+   "kind": "flywheel",
+   "key": "accel_per_volt",
+   "from": 110.0,
+   "to": 123.456789,
+   "ready": true,
+   "why": "SHT kept it"
+  },
+  {
+   "kind": "flywheel",
+   "key": "observer_lag",
+   "from": 0.035,
+   "to": 0.035,
+   "ready": false,
+   "why": "same"
+  },
+  {
+   "kind": "turret",
+   "key": "turret_kp_close",
+   "from": 6.6,
+   "to": 7.6,
+   "ready": true,
+   "why": "SHT kept it"
+  },
+  {
+   "kind": "turret",
+   "key": "turret_kd_close",
+   "from": 0.46,
+   "to": 0.46,
+   "ready": false,
+   "why": "same"
+  },
+  {
+   "kind": "turret",
+   "key": "turret_kp_far",
+   "from": 5.251998,
+   "to": 5.251998,
+   "ready": false,
+   "why": "same"
+  },
+  {
+   "kind": "pods",
+   "key": "xPodOffset,yPodOffset",
+   "from": [
+    -3.5,
+    1.25
+   ],
+   "to": [
+    -4.11,
+    0.8
+   ],
+   "ready": true,
+   "why": "turns in place: 0.61 / -0.45 in per rad"
+  }
+ ],
+ "notes": [],
+ "pods": {
+  "samples": 522,
+  "segments": 4,
+  "turned_deg": 3430.04,
+  "forward_err": 0.6052415218676978,
+  "left_err": -0.45077753248767155,
+  "forward_se": 0.0008994179070073174,
+  "left_se": 0.0009998854715696022,
+  "resid_in_s": 0.14696201125867348
+ }
+}

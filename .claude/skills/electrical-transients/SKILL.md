@@ -6,7 +6,7 @@ when_to_use: robot reset or lost a device mid-match, pose jumped to 0, encoder j
 
 # Electrical transients
 
-These can't be modelled per event; design so none of them hurts. The Sim models their rates (`Sim/undeterminables`:
+These can't be modelled per event; design so none of them hurts. The Sim models their rates (`go/sim`:
 `Disconnects`, `ChargeSim`, `Electrostatics`, `TileChargeGrid`, `RobotCharge`; `sim esd`, `predict disconnect`), the code
 must survive any single one.
 
@@ -37,4 +37,4 @@ must survive any single one.
 
 ## Check a change
 Run the `robustness-audit` skill on the diff; for logs use `log-power-analysis`. Events land in `events.tsv`
-(`tools/robot_log.py events RUN`).
+(`bb robotlog events RUN`).

@@ -1,0 +1,14 @@
+index	group	name	unit	what
+0	time	t	s	since the recorder started
+1	flywheel	power		sent
+2	flywheel	volts	V	filtered supply
+3	flywheel	raw_velocity	ticks/s	both encoders together (FlywheelSpeedReader)
+4	agent	stage		WheelTuneEngine.Stage ordinal, -1 before it begins
+5	power	battery_v	V	battery (sampled)
+6	blocker	clear	0/1	open: balls go to the flywheel
+7	flywheel	feeding	0/1	
+8	flywheel	count1	ticks	shooter's encoder, wheel ticks since the OpMode built the flywheel
+9	flywheel	count2	ticks	shooter2's encoder, wheel ticks
+10	flywheel	count_time	s	when the counts were read, on the same clock as time.t
+11	flywheel	loop_dt	s	
+12	flywheel	estimate	ticks/s	

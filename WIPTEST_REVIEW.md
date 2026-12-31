@@ -301,3 +301,158 @@ Mechanism changes that left WIPTest as it was, and why (CONTEXT.md duty 1; conte
 - 2026-12-29
 - files: AthletechRobot.java, BallFlight.java, CellGeometry.java, DeviceConstants.java, FLYWHEEL.md, FeedGate.java, Flywheel.java, FlywheelActuator.java, FlywheelConstants.java, FlywheelCounts.java, FlywheelModel.java, FlywheelObserver.java, FlywheelSpeedReader.java, FlywheelVelocityModel.java, Intake.java, ShooterConstants.java, ShotLaunchGrid.java, ShotSolver.java, ShotTableFit.java, TunedConstants.java, TurretBase.java
 - why WIPTest still matches: WIPTest is the full one again (493568e) with both flywheel motors: drive, intake, blocker, dropdown, FIArm, turret, pose, flywheel at the tuned table's slowest speed
+
+## d5aa544e11c5
+- 2026-12-30
+- files: FLYWHEEL.md, README.md, TURRET.md
+- why WIPTest still matches: only command names in the mds changed (python tools/*.py and gradlew :Sim -> bb, 2026-12-30): no mechanism, constant or control changed
+
+## 94af5a7ce9a4
+- 2026-12-30
+- files: FLYWHEEL.md, FlywheelVelocityModel.java, README.md, TURRET.md
+- why WIPTest still matches: No mechanism changed. FlywheelVelocityModel only gained a PCHIP mode for tables with more than 20 points (Shot Cam); today's table has fewer, so its curve is as before, and WIPTest runs one fixed FLYWHEEL_VELOCITY. FLYWHEEL.md, TURRET.md and the Vision README only changed tool command names.
+
+## 761bad8fc12b
+- 2026-12-30
+- files: FLYWHEEL.md, FlywheelVelocityModel.java, README.md, ShooterConstants.java, TURRET.md, TurretController.java
+- why WIPTest still matches: Turret travel is now -200..+165 (aim degrees, was on the wrong side); WIPTest aims through Shooter, which reads the same constants, so it follows by itself. Other changes: PoseFilter, tuners, TurretController.reset; no device, position or button changed.
+
+## 25fdafcda9c4
+- 2026-12-30
+- files: FLYWHEEL.md, FlywheelCounts.java, FlywheelVelocityModel.java, README.md, ShooterConstants.java, TURRET.md, TurretController.java
+- why WIPTest still matches: No mechanism, device, position, direction or button changed. FlywheelCounts only waits when one encoder has just stopped agreeing, so a dead one (speed 0) can't decide alone; WIPTest reads its speed through the same class. Turret travel and the PCHIP mode were reviewed earlier today; the md files changed text only.
+
+## e6c9acee7547
+- 2026-12-30
+- files: FLYWHEEL.md, FlywheelCounts.java, FlywheelVelocityModel.java, README.md, ShooterConstants.java, ShotLaunchGrid.java, TURRET.md, TurretController.java
+- why WIPTest still matches: No mechanism, device, position, direction or button changed. ShotLaunchGrid only got four more hood angles (54-57 deg) for the Shot Tuner's fit (ShotTableFit, its one user); the shot table and air numbers in ShooterConstants are unchanged and WIPTest runs one fixed table speed. FlywheelCounts, PCHIP and turret travel were reviewed earlier today.
+
+## f19b6bc396a4
+- 2026-12-30
+- files: FLYWHEEL.md, FlywheelCounts.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, README.md, ShooterConstants.java, ShotLaunchGrid.java, TURRET.md, TurretController.java
+- why WIPTest still matches: WIPTest now shows IntakePowerCheck's line (an intake motor without power). No mechanism, device, position, direction or button changed; FlywheelCounts, PCHIP, grid and travel were reviewed earlier today.
+
+## e2a68045f97c
+- 2026-12-30
+- files: FLYWHEEL.md, FlywheelCounts.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, ShooterConstants.java, ShotLaunchGrid.java, TURRET.md, TurretController.java
+- why WIPTest still matches: No mechanism, device, position, direction or button changed. New since the last review: the tuners' MatchLoad swings the turret +-155 instead of +-170 (inside the chain's left end) and text in the flywheel tuners; WIPTest runs neither. The Systems files named here were reviewed today (counts, PCHIP, intake power warning, which WIPTest shows).
+
+## b05a8e6b6cfb
+- 2026-12-30
+- files: FLYWHEEL.md, FlywheelCounts.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, ShooterConstants.java, ShotLaunchGrid.java, ShotTableFit.java, TURRET.md, TurretController.java
+- why WIPTest still matches: Only the Shot Tuner changed since the last review (ShotTableFit learns a shared distance error after a relocalization, ShotTuneEngine, FlywheelInterpolationTuner). No mechanism, device, position, direction or button changed and WIPTest runs none of it.
+
+## 9f23c5cd4485
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Read the diff and WIPTest. No device, position, direction or button changed. New driver warnings (a flywheel motor without power, slow turret, turret encoder counting backwards = cut off) are shown in WIPTest already. Turret gains (KP_SCALE 0.7, PREDICT 0.033) reach it through TurretConstants. The feed gate bands and shot range are not used there (fixed wheel speed, plain blocker), and the drive hold delay is not either (RobotCentricDrive).
+
+## b797edeaa6cd
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Only DriveController changed since the review a minute ago (after the sticks let go it waits until the robot has rolled out before holding the spot). WIPTest drives with RobotCentricDrive and never runs DriveController. Nothing else about a mechanism changed.
+
+## 918102870403
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: the turret line shows TurretSpeedCheck (one servo out, encoder backwards), new turret gains come through TurretConstants; the drive change is only the pose hold, which WIPTest's robot-centric drive hasn't
+
+## 918102870403
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: flywheel power line added to WIPTest; Flywheel, CellGeometry and Shooter changes reach it by themselves (fixed speed, no table, so no SHOT line); it drives with RobotCentricDrive, not Drivetrain
+
+## 16b7eea74ad3
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Read the diff since the last review: TurretController counts holding pushes without an encoder count by their size and length (dead-encoder limit 8 -> 12 full-length ones), and starts with a measured speed of 0 after a reset. WIPTest gets both through TurretBase and shows the cutoff line. The rest is tuner code. No device, position, direction or button changed.
+
+## c62c5b48283b
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Since the last review only TURRET.md (text for the turret changes already reviewed) and HyperTune.java (tuner brain, WIPTest doesn't use it) were saved. No mechanism code changed.
+
+## 870b694d1268
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Read the diff since the last review: TurretController now slows the turret toward an end of its travel so one ~0.3 s loop can't carry it into the chain (TURRET_END_LONG_LOOP_SECONDS). It only lowers speed near the ends and reaches WIPTest through TurretBase. The other two files are the Hyper Tuner. No device, position, direction or button changed.
+
+## d9675996caac
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Read the diff since the last review: what Y does after a turret cutoff changed (backwards encoder = off until the OpMode restarts; a second cutoff without a count = a short test push each way first). WIPTest gets it through Shooter and TurretBase and already shows turret.driverLine(), which says it. Same button, no device, position or direction changed; the rest is log channels.
+
+## 597391a3adc9
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Read the diff since the last review: Y after any turret cutoff now gives one short test push and turns the turret on only if the encoder counts (it was the second cutoff only). WIPTest gets it through Shooter and TurretBase and shows turret.driverLine(), which says it. MatchLoad, AimProfile and the drive tuner aren't used by WIPTest. No device, position, direction or button changed.
+
+## 5ca6ef5c8aaf
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Since the last review: the turret's test push after Y is 0.15 s instead of 0.2 (TurretConstants, reaches WIPTest through TurretBase), text in FLYWHEEL.md, and tuners (Hyper Tuner, Flywheel Manual, Turret Auto and Manual) that WIPTest doesn't use. No device, position, direction or button changed.
+
+## 2f841e41feca
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Read the diff since the last review: the turret now brakes when it nears a travel end too fast (TURRET_END_BRAKE), and the test push after Y is 0.2 s again and goes back for as long as the last one lasted. Both reach WIPTest through TurretBase. No device, position, direction or button changed.
+
+## d1bf6fd943b3
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Only TURRET.md and LOAD.md were saved since the last review, text for the changes already reviewed. No robot code changed.
+
+## ad36f57de3cf
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Compared with a snapshot of the last review: only the turret's slowing near its travel ends was adjusted (TURRET_END_LONG_LOOP_SECONDS 0.5, TURRET_END_PAST_DEGREES 15, TURRET_END_BRAKE 1). It reaches WIPTest through TurretBase. No device, position, direction or button changed.
+
+## 42620fa8bb03
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Compared with a snapshot of the last review: only the three numbers for the turret's slowing near its travel ends changed (0.37 s, 6 deg, brake 0.5). They reach WIPTest through TurretBase. No device, position, direction or button changed.
+
+## 277498cb18bd
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelEncoderCheck.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Compared with a snapshot of the last review: a flywheel cut off because it doesn't turn is now tried again every 5 s (it stayed off before); counting backward still stays off. WIPTest gets it through Flywheel and shows getWheelFault(). No device, position, direction or button changed. Open for the lead: the retry while somebody clears a jam.
+
+## 97f2851c91cf
+- 2026-12-30
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelEncoderCheck.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Compared with a snapshot of the last review: FlywheelPowerCheck clears its warning sooner once both motors draw current again (text only, WIPTest shows it), a comment in TurretConstants and TURRET.md. No device, position, direction or button changed.
+
+## 7783437e252b
+- 2026-12-31
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelEncoderCheck.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Compared with a snapshot of the last review: ShotTableFit (the Shot Tuner's math) skips logarithms that count for nothing, same result, and LOAD.md text. WIPTest uses neither; no mechanism changed.
+
+## 288bab626dd4
+- 2026-12-31
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelEncoderCheck.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Compared with a snapshot of the last review: the flywheel's 'not turning' message now says that it tries again every 5 s and to press STOP before touching it. WIPTest shows it through getWheelFault(). Text only, and tuner code. That closes the open point about the retry.
+
+## a7e01137edd7
+- 2026-12-31
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelEncoderCheck.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Compared with a snapshot of the last review: only FLYWHEEL.md and FLYWHEEL_AGENT.md changed, text for the retry already reviewed. No robot code changed.
+
+## 22b6f93367ff
+- 2026-12-31
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelEncoderCheck.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Compared with a snapshot of the last review: the turret is now also cut off after 0.6 s of a weak push without an encoder count (a dead encoder near an end was not seen before), and forgets an old push after a 1 s pause. WIPTest gets it through TurretBase and shows the cutoff line. No device, position, direction or button changed.
+
+## 7374507b081c
+- 2026-12-31
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelEncoderCheck.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Compared with a snapshot of the last review: the weak-push cutoff (0.6 s) is gone again; instead a turret standing still near an end gets a push strong enough to move it, which the normal dead-encoder cutoff can judge. WIPTest gets it through TurretBase. No device, position, direction or button changed.
+
+## d192b198d755
+- 2026-12-31
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelEncoderCheck.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Compared with a snapshot of the last review: the stronger push for a turret standing still near an end now comes only after 0.2 s of a gentle one that didn't move it. WIPTest gets it through TurretBase. No device, position, direction or button changed.
+
+## 6393e980bdde
+- 2026-12-31
+- files: CellGeometry.java, DriveController.java, Drivetrain.java, DrivetrainConstants.java, FLYWHEEL.md, Flywheel.java, FlywheelCounts.java, FlywheelEncoderCheck.java, FlywheelPowerCheck.java, FlywheelVelocityModel.java, INTAKE.md, IntakeMotor.java, IntakePowerCheck.java, MatchLoadConstants.java, README.md, Shooter.java, ShooterConstants.java, ShotLaunchGrid.java, ShotRange.java, ShotTableFit.java, TURRET.md, TurretBase.java, TurretConstants.java, TurretController.java, TurretSafety.java, TurretSpeedCheck.java
+- why WIPTest still matches: Compared with a snapshot of the last review: only TURRET.md and LOAD.md changed, text for the turret changes already reviewed. No robot code changed.

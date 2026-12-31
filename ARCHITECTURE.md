@@ -5,10 +5,10 @@ How the code is shaped and why. Details per system live in the folder mds ([CONT
 ## Modules
 
 - `TeamCode`: the robot app (Android). Everything we write for the robot.
-- `Sim`: desktop JVM. Physics, the robot profile DB, and **code in the loop**: it compiles chosen pure-Java TeamCode classes
-  (`copyTeamCodeSources`) against `Sim/src/ftcStubs`. [SIMS.md](./SIMS.md).
-- `tools/`: Python for the robot's data: logs, fits, video review, apply-to-code. They read SD-card data the build pulls into
-  `tuning-data/` and write constants back into `Constants/`.
+- `go/`: everything else, one Go program `bb` ([go/README.md](./go/README.md)): physics, the robot profile DB, **code in the loop** (TeamCode's
+  pure-Java classes in `go/translate/robot-files.txt`, translated to Go on every run), the tests, code review, `evolve`, and the tools
+  for the robot's data (logs, fits, video review, apply-to-code). They read `logs/` and write constants back into `Constants/`.
+- `Sim/`: the profile DB, the measured robot, templates. [SIMS.md](./SIMS.md).
 - `FtcRobotController`: vendor, never edited (one manifest exception, DEV_NOTES).
 
 ## Layers in TeamCode (dependencies only point down)
@@ -34,13 +34,15 @@ How the code is shaped and why. Details per system live in the folder mds ([CONT
   change.
 - **One loop**: `HardwareMonitor.get().update()` first (clears bulk caches, times the loop), then follower, then mechanisms,
   then telemetry. No hardware off-thread; at most one low-priority I/O thread (DEV_NOTES threading rule).
+- **Shot Cam's link** (`Utility/ShotLink`, Flywheel Shot Tuner only): `ShotLink` thread on port 31666, `PadWatch` on the SDK's packet threads, all decisions in
+  the pure `Tuners/FlywheelAgent/CameraBurst` on the loop. The laptop wishes, a person's trigger shoots (`Utility/ShotLink/SHOTLINK.md`).
 - **Everything recorded**: `RobotRecording.<mechanism>(recorder, ...)` channels read cached state only.
 - **Tuners run at match load** (`Tuners/Load/MatchLoad`), so the battery and hub current match a match.
 
 ## Data loop (robot -> code)
 
-robot run -> SD card (`RobotLog`, tuner folders, `TemporalLog`) -> `tools/logs.py move` (or the build) into tracked `logs/`
-(LOGS.md) -> `tools/*.py` fit/review ->
+robot run -> SD card (`RobotLog`, tuner folders, `TemporalLog`) -> `bb logs move` (or the build) into tracked `logs/`
+(LOGS.md) -> `bb` fit/review tools ->
 constants (`TunedConstants`, or `apply` into `Constants/`) and Sim models (`tuning-data/*/plant.properties`, profile DB) -> sims
 check -> robot.
 

@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
 import org.firstinspires.ftc.teamcode.Constants.IntakeConstants;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
+import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotor;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredDcMotorEx;
 import org.firstinspires.ftc.teamcode.Utility.MathUtil;
 
@@ -19,6 +20,7 @@ public class IntakeMotor {
     private double target, velocity, power, error, prevError, lastTime = Double.NaN;
     private boolean closedLoop = true;
     private final IntakeEncoderCheck encoderCheck = new IntakeEncoderCheck(IntakeConstants.INTAKE_DEAD_ENCODER_POWER, IntakeConstants.INTAKE_DEAD_ENCODER_SECONDS);
+    private final IntakePowerCheck powerCheck = new IntakePowerCheck();
 
     public IntakeMotor(DcMotorEx left, DcMotorEx right) {
 
@@ -61,6 +63,10 @@ public class IntakeMotor {
 
         double now = Clock.seconds();
         velocity = left.getVelocity();
+        if (left instanceof MonitoredDcMotor && right instanceof MonitoredDcMotor) {
+            MonitoredDcMotor l = (MonitoredDcMotor) left, r = (MonitoredDcMotor) right;
+            powerCheck.update(now, power, l.getObservedCurrentAmps(), l.getObservedCurrentNs() / 1e9, r.getObservedCurrentAmps(), r.getObservedCurrentNs() / 1e9);
+        }
         double dt = MathUtil.isFinite(lastTime) ? now - lastTime : 0;
         lastTime = now;
         if (!closedLoop) return;
@@ -106,6 +112,11 @@ public class IntakeMotor {
 
     public double getPower() {
         return power;
+    }
+
+    //"" when both motors pull
+    public String driverLine() {
+        return powerCheck.line();
     }
 
     public DcMotorEx getEncoderMotor() {

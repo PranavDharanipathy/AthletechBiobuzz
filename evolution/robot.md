@@ -9,7 +9,15 @@ DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx â
 - Versions: `RobotCentricDrive` -> `Drivetrain` + `DriveController` (xÂ² sticks, FF+PID on identified model, traction cap, 4 in /
   20Â° leash, relocalization carried over). Hold off by default (`DRIVE_HOLD_ENABLED`), gamepad 1 back toggles.
 - **D1** [measured, old robot] Foresight: 89.3 in/s top, strafe efficiency 0.818 (DN 11-06).
-- **D2** [sim] Pose hold only in `DriveCodeTest`; no Drivetrain Autotuner run pulled yet. Whether it helps is unknown.
+- **D-sim** [measured, 26 + 11 held-out runs 06-12..16, `bb sim-vs-log`, 12-30] Command to motor push is ~0.04 s, not 0.12 (that was until the pose moved, motor lag included). The drive acts ~1.8 kg heavier than it weighs (spinning rotors).
+  - Done 12-30, Sim only: `DRIVE_COMMAND_DELAY_SECONDS` 0.12 -> **0.06** (back: 0.12): a shove moves it 8 % at worst instead of 27 %, as good up to 0.09 s of real delay, even at 0.12-0.15. The tuner's hold trials begin at 2 rad/s (were 4). After the sticks are let go it no
+    longer holds where the reference stopped until it has rolled out: rolled back 0.5-1.1 in on 6 seeds before, 0.02 now. On the robot, before `DRIVE_HOLD_ENABLED`: shove it from the side, let it stand 10 s.
+  - Drivetrain Autotuner: next to a wall it ended DONE with strafe kV 10x too big; blind (Pinpoint dead) it drove 74 in; kV hung on the battery (0.101-0.168 turning). Now a fault with the reason, and a model at 12 V. Never run on sudoxE. A Pinpoint that dies on the way drove it up to 129 in through the full-power burst (Sim); it stops after 0.3 s now, 34-44 in.
+  - `itMeasuresTheTraction`, turning 35 against 61 rad/s^2: 61 was the best single ms. The robot does 31 in the first 0.1 s (83 hard turns): the tuner is right, the test's truth is now 10-90 %.
+  - `flywheelExpectsTheBall`: its 9x ball dipped ~100 on the old numbers, 250 now, at full power: nothing left to give. Back to the robot's ~100 (4.5x): the pre-kick takes 6 ticks/s off.
+- **P5** [measured, 26 + 15 held-out runs 06-11..16, supply every loop, 12-30] Battery + wiring: 0.113 ohm at once, 0.053 more when a load lasts (12 s), ~13.0 V rested at LM3, 0.56 V/Ah. Runs alone 0.10-0.13; two-motor robot 0.13-0.14. Datasheet currents against the hubs: intake + shooter within ~5 %, the drive ~1 A low. Sampled currents (1.5 a second per hub) are too late for sag: use the motors' own.
+- **D-turn** [measured, 83 hard turns, 12-30] The Sim turns in ~30 % too fast. Weigh the robot (CAD 9.38 kg has no wiring; the logs like ~11.7).
+- **D2** [sim] Pose hold only in `DriveCodeTest`; no Drivetrain Autotuner run pulled yet. Whether it helps is unknown. Made matches (Sim, 12-30): no steadier standing than without it (0.8 in both), and balls over 4 deg off 6.4 -> 9.4 % (just tuned 9.9), so it stays off.
 - Directions measured 12-09 (REALITY.md). Foresight since 12-12: 96.6 forward / 76.4 strafe in/s (`DrivetrainConstants`).
 
 ## Localization
@@ -17,6 +25,9 @@ DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx â
 - **L2** [measured] Goals, START and barriers must share one frame (`FieldConstants`): the old âˆ’35 barrier from last season's frame
   always picked CLOSE (DN 11-06).
 - **L3** [measured] Relocalization jumps > 90Â° cost the turret ~1 s per jump until re-pick (turret T-file).
+- **L4** [measured, `bb robotlog summary` "turning in place", 06-12 -> 06-16] Turning moved the pose 1.0-3.1 in per radian in all 5 LM3 TeleOps (11:12, 11:57, 13:18, 13:53,
+  worst 14:12), against 0.3-0.6 in all 8 runs of 06-16 with over 200 turning rows and under 0.8 in most of 06-12's (00:32, 00:38, 11:41: 1.0-1.3). So the match drift is worse than practice shows, and a pod
+  offset isn't it (it would show in both). Shoves, balls under a pod or the tiles: the logs can't tell. Wall snap (gamepad 1 A) is what fixes it in a match.
 - Superseded: Pinpoint data "in mm" (`PINPOINT_RAW_MM`) -> it was inches/radians already (Blaze's driver converted it, DN 11-14).
 
 ## Autos
@@ -100,7 +111,7 @@ DN = DEV_NOTES entry of that date. Old-robot data only (robot clock 2028-05-xx â
   cutoffs, flywheel short. That sag means a weak battery or a bad main connector/switch: check before tuning anything.
 - [measured, 2 Tips auto 06:09] Preload shot with the dropdown up (0.13): 2 wheel dips, intake free at 2300, rest stayed in; the dropdown-down shots
   fed (FLOWER: 5 dips). Dropdown now drops at START. Robot: unverified (watch the dropdown against the wall: front 8.11 vs 7.88 in).
-- 2028-06-12 11:11 blue 2 Tips log: straights tracked within 0.5 in at 80 in/s (the 45 in/s in `auto_clearance.py` is low); a 179 deg turn over 20.8 in ran 8.3 in off the path; the lane on the wall tiles hit a partner (80 -> 40 in/s in 0.2 s at x 122, y 77). The preload got 1/3/2 of 4 out in three autos: the dropdown dropped at START against the wall. Fixed: back off 7.5 in first, lane off the partner tiles in straight lines, 90 deg turned on the first and on the last straight, sideways past the HIVE (MISTAKES M14). Not yet run.
+- 2028-06-12 11:11 blue 2 Tips log: straights tracked within 0.5 in at 80 in/s (the 45 in/s in `bb auto-clearance` is low); a 179 deg turn over 20.8 in ran 8.3 in off the path; the lane on the wall tiles hit a partner (80 -> 40 in/s in 0.2 s at x 122, y 77). The preload got 1/3/2 of 4 out in three autos: the dropdown dropped at START against the wall. Fixed: back off 7.5 in first, lane off the partner tiles in straight lines, 90 deg turned on the first and on the last straight, sideways past the HIVE (MISTAKES M14). Not yet run.
 - 2028-06-12 12:44 TeleOps: relocalization left one axis 253/261 in off (old value) after 5 PoseGuard re-sends; the Pinpoint took the write ~2 loops, then reverted. Now `SoftPoseLocalizer`: no Pinpoint writes at all (MISTAKES M15). Not yet run. Full-turn swings (4-6 a run while spinning) are the 365 deg travel, not a fault.
 - [sim, 2026-12-21] Drive hold against a sideways shove at 92% of grip: 0.12 s of delay alone costs 0.176 of the unheld travel; ours gets 0.175-0.219 over 40 tuner seeds. Only less delay beats that, not gains.
 - [measured, 18 runs 2028-06-12 13:17-14:12 + 06-16, pulled 12-29, old shooter] At the trigger press the turret was 0.3-1.6 deg off and the wheel 1-11 ticks/s off (medians

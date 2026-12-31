@@ -12,7 +12,7 @@ Written into `TeamCode/.../Constants/TunedConstants.java`. The flywheel model, g
 - **Flywheel vibration** (shooter on, settled, not feeding): 13.2 ticks/s RMS, about 1.7 Hz. Shot gate bands 26 / 52, dwell 0.060 s.
 - TURRET_VIBRATION_RMS kept: not enough turret holding time.
 - Drivetrain model kept: no finished Drivetrain Autotuner run pulled yet.
-- Turret ticks/deg kept at 44.8000: 20280612-044637 measured 44.878, within 2% (marks by eye).
+- Turret ticks/deg: the gears' 44.4444. 20280612-044637 measured 44.878, marks by eye.
 - **Turret calibration** from Turret Autotuner 20280612-044637: 44.878 ticks/deg, aim direction -1, encoder sign +1.
 - **Turret** from Turret Autotuner 20280612-044637: 151.1 deg/s per V, friction 0.94 / 0.94 V, score 7.193921366274834 -> 1.5297234327622966, match course 7.518965376401587 -> 6.568361240296658.
 - Flywheel model and gains kept: 20280629-185133 is already in, nothing newer is usable.

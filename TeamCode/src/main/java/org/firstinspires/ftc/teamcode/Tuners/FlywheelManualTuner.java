@@ -117,7 +117,8 @@ public class FlywheelManualTuner extends LinearOpMode {
         load = MatchLoad.tuning(MatchLoad.Part.FLYWHEEL, MatchLoad.Part.BLOCKER, MatchLoad.Part.INTAKE, MatchLoad.Part.DROPDOWN).build(hardwareMap);
 
         telemetry.addData("Start values from", valuesFrom);
-        telemetry.addLine("VELOCITY is 0: nothing spins until you set it in FTC Dashboard > FlywheelManualTuner");
+        telemetry.addLine("VELOCITY is 0: the flywheel stands still until you set it in FTC Dashboard > FlywheelManualTuner");
+        telemetry.addLine(load.warning("START"));
         telemetry.update();
 
         if (isStopRequested()) return;
@@ -138,6 +139,7 @@ public class FlywheelManualTuner extends LinearOpMode {
 
             while (opModeIsActive()) {
 
+                long began = System.nanoTime();
                 HardwareMonitor.get().update();
 
                 boolean usable = applyValues();
@@ -190,7 +192,7 @@ public class FlywheelManualTuner extends LinearOpMode {
                 telemetry.addData("Log", recorder.status());
                 telemetry.update();
 
-                sleep(LOOP_TIME);
+                sleep(Math.max(0, LOOP_TIME - (System.nanoTime() - began) / 1000000));
             }
         }
         finally {

@@ -17,7 +17,7 @@ Adapted from ncssm-robotics/ftc-claude `pinpoint` (MIT). Their config examples a
   yPodOffset -6.55 in, x FORWARD, y **REVERSED** (WIPTests read stick-right as left, and turns showed 2 x 6.55 x omega sideways).
 - `createFollower` wraps `PinpointLocalizer` in `Utility/SoftPoseLocalizer`: pose writes move a software offset.
   **Never call `setPosition` on the Pinpoint** (it let one axis snap back; MISTAKES M15). `PoseGuard` reads every write back.
-- Pod offsets can be fitted from turns in place: `tools/tune_loop.py ... --pods` (writes only with the user's OK).
+- Pod offsets can be fitted from turns in place: `bb tune-loop ... --pods` (writes only with the user's OK).
 
 ## Facts that matter
 - Pinpoint fuses its own IMU + 2 pods at ~1.5 kHz; the hub reads it over I2C (a read costs loop time; bulk caching

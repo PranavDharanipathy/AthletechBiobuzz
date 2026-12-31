@@ -1,0 +1,125 @@
+> list
+20270101-000000 ?      refused: no result.properties: the session never finished
+20280101-000000 wheel  applied
+20280102-000000 wheel  ok
+20280103-000000 shots  ok
+20280104-000000 wheel  refused: an IGNORED file is in its folder
+20280105-000000 wheel  refused: impossible numbers: accel_per_volt=900, kd=0
+20280106-000000 shots  refused: the table is broken: 3 distances, 3 speeds, distances must rise
+20280107-000000 ?      refused: no result.properties: the session never finished
+20280108-000000 wheel  refused: valid=false: motor 2 = slow
+20280109-000000 wheel  refused: an IGNORED file is in its folder
+= 0
+> show
+session ROOT/logs/FlywheelAgent/agent/20280109-000000
+shooter two_motor_1_2, kind wheel, valid true, accel_per_volt 112.5, kv 0.0021, ks -0.3, friction_f0 0.35, friction_f1 1.25, friction_f2 0.6, softness 1.2, kp_far 0.14, kp_close 0.093, kd 3.6E-5, ignored 
+REFUSED: an IGNORED file is in its folder
+next build, wheel: puts 20280102-000000 into TunedConstants FLYWHEEL_* on its own (now: 20280101-000000)
+next build, shots: puts 20280103-000000 into the ShooterConstants shot table on its own (now: none)
+= 0
+> show 0102
+session ROOT/logs/FlywheelAgent/agent/20280102-000000
+shooter two_motor_1_2, kind wheel, valid true, accel_per_volt 112.5, kv 0.0021, ks -0.3, friction_f0 0.35, friction_f1 1.25, friction_f2 0.6, softness 1.2, kp_far 0.14, kp_close 0.093, kd 3.6E-5
+usable
+next build, wheel: puts 20280102-000000 into TunedConstants FLYWHEEL_* on its own (now: 20280101-000000)
+next build, shots: puts 20280103-000000 into the ShooterConstants shot table on its own (now: none)
+= 0
+> show 0107
+session ROOT/logs/FlywheelAgent/agent/20280107-000000
+no result.properties
+REFUSED: no result.properties: the session never finished
+ a 
+b café
+next build, wheel: puts 20280102-000000 into TunedConstants FLYWHEEL_* on its own (now: 20280101-000000)
+next build, shots: puts 20280103-000000 into the ShooterConstants shot table on its own (now: none)
+= 0
+> show it's
+no session like "it's" in ROOT/logs/FlywheelAgent: run the Flywheel Autotuner or Shot Tuner, then bb logs move
+= 1
+> apply
+session ROOT/logs/FlywheelAgent/agent/20280109-000000
+REFUSED 20280109-000000: an IGNORED file is in its folder
+= 1
+> apply 0101
+session ROOT/logs/FlywheelAgent/agent/20280101-000000
+REFUSED 20280101-000000: already applied (TunedConstants.FLYWHEEL_AUTOTUNE)
+= 1
+> apply 0102
+session ROOT/logs/FlywheelAgent/agent/20280102-000000
+FLYWHEEL_ACCEL_PER_VOLT 0.5 -> 112.5
+FLYWHEEL_KV 1.5 -> 0.0021
+FLYWHEEL_KS 2.5 -> -0.3
+FLYWHEEL_FRICTION_F0 3.5 -> 0.35
+FLYWHEEL_FRICTION_F1 4.5 -> 1.25
+FLYWHEEL_FRICTION_F2 5.5 -> 0.6
+FLYWHEEL_SOFTNESS 6.5 -> 1.2
+FLYWHEEL_KP_FAR 7.5 -> 0.14
+FLYWHEEL_KP_CLOSE 8.5 -> 0.093
+FLYWHEEL_KD 9.5 -> 3.6e-05
+next build, wheel: puts 20280102-000000 into TunedConstants FLYWHEEL_* on its own (now: 20280101-000000)
+next build, shots: puts 20280103-000000 into the ShooterConstants shot table on its own (now: none)
+(dry run: add --apply to write)
+= 0
+> apply 0102 --apply
+session ROOT/logs/FlywheelAgent/agent/20280102-000000
+FLYWHEEL_ACCEL_PER_VOLT 0.5 -> 112.5
+FLYWHEEL_KV 1.5 -> 0.0021
+FLYWHEEL_KS 2.5 -> -0.3
+FLYWHEEL_FRICTION_F0 3.5 -> 0.35
+FLYWHEEL_FRICTION_F1 4.5 -> 1.25
+FLYWHEEL_FRICTION_F2 5.5 -> 0.6
+FLYWHEEL_SOFTNESS 6.5 -> 1.2
+FLYWHEEL_KP_FAR 7.5 -> 0.14
+FLYWHEEL_KP_CLOSE 8.5 -> 0.093
+FLYWHEEL_KD 9.5 -> 3.6e-05
+next build, wheel: puts 20280102-000000 into TunedConstants FLYWHEEL_* on its own (now: 20280101-000000)
+next build, shots: puts 20280103-000000 into the ShooterConstants shot table on its own (now: none)
+written. Build and test on the robot.
+= 0
+> apply 0103 --apply
+session ROOT/logs/FlywheelAgent/agent/20280103-000000
+FLYWHEEL_DISTANCES [36.0, 42.0] -> [33.0, 45.05, 66.25]
+FLYWHEEL_VELOCITIES [1450.0, 1460.0] -> [1400.45, 1500.0, 1700.0]
+next build, wheel: TunedConstants FLYWHEEL_* already holds 20280102-000000
+next build, shots: puts 20280103-000000 into the ShooterConstants shot table on its own (now: none)
+written. Build and test on the robot.
+= 0
+> apply 0103
+session ROOT/logs/FlywheelAgent/agent/20280103-000000
+REFUSED 20280103-000000: already applied (TunedConstants.FLYWHEEL_SHOT_TUNE)
+= 1
+> list
+20270101-000000 ?      refused: no result.properties: the session never finished
+20280101-000000 wheel  ok
+20280102-000000 wheel  applied
+20280103-000000 shots  applied
+20280104-000000 wheel  refused: an IGNORED file is in its folder
+20280105-000000 wheel  refused: impossible numbers: accel_per_volt=900, kd=0
+20280106-000000 shots  refused: the table is broken: 3 distances, 3 speeds, distances must rise
+20280107-000000 ?      refused: no result.properties: the session never finished
+20280108-000000 wheel  refused: valid=false: motor 2 = slow
+20280109-000000 wheel  refused: an IGNORED file is in its folder
+= 0
+# TunedConstants.java
+public class TunedConstants {
+    public static String FLYWHEEL_AUTOTUNE = "20280102-000000";
+    public static double FLYWHEEL_ACCEL_PER_VOLT = 112.5;
+    public static double FLYWHEEL_KV = 0.0021;
+    public static double FLYWHEEL_KS = -0.3;
+    public static double FLYWHEEL_FRICTION_F0 = 0.35;
+    public static double FLYWHEEL_FRICTION_F1 = 1.25;
+    public static double FLYWHEEL_FRICTION_F2 = 0.6;
+    public static double FLYWHEEL_SOFTNESS = 1.2;
+    public static double FLYWHEEL_KP_FAR = 0.14;
+    public static double FLYWHEEL_KP_CLOSE = 0.093;
+    public static double FLYWHEEL_KD = 3.6e-05;
+    public static String FLYWHEEL_SHOT_TUNE = "20280103-000000";
+}
+# ShooterConstants.java
+class S {
+    static List<Double> FLYWHEEL_DISTANCES = new ArrayList<>(Arrays.asList(33.0, 45.0, 66.2)); //in
+    static List<Double> FLYWHEEL_VELOCITIES = new ArrayList<>(Arrays.asList(1400.5, 1500.0, 1700.0));
+}
+# CHANGES.md
+- TODAY, 20280102-000000: FLYWHEEL_ACCEL_PER_VOLT 0.5 -> 112.5; FLYWHEEL_KV 1.5 -> 0.0021; FLYWHEEL_KS 2.5 -> -0.3; FLYWHEEL_FRICTION_F0 3.5 -> 0.35; FLYWHEEL_FRICTION_F1 4.5 -> 1.25; FLYWHEEL_FRICTION_F2 5.5 -> 0.6; FLYWHEEL_SOFTNESS 6.5 -> 1.2; FLYWHEEL_KP_FAR 7.5 -> 0.14; FLYWHEEL_KP_CLOSE 8.5 -> 0.093; FLYWHEEL_KD 9.5 -> 3.6e-05
+- TODAY, 20280103-000000: shot table 3 points (angle 71.5, exit gain ?)

@@ -85,7 +85,7 @@ be on the **other half**, and so on each TIP.
 
 ## Scouting and alliances
 
-- FTCScout per event (`match_review.py scout`): OPR, avg TIPS, AUTO points. Pick partners whose AUTO doesn't fight ours for the
+- FTCScout per event (`bb match-review scout`): OPR, avg TIPS, AUTO points. Pick partners whose AUTO doesn't fight ours for the
   same preload TIP, who can TIP alone, and ideally handle NECTAR/FLOWERS (what we don't).
 - In a match: agree who TIPS first in AUTO, who works which half, who parks when, who handles NECTAR.
 

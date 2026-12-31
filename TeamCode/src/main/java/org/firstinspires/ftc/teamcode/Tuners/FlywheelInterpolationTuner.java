@@ -8,6 +8,7 @@ import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
 import org.firstinspires.ftc.teamcode.Constants.GeneralConstants;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
@@ -24,17 +25,27 @@ import org.firstinspires.ftc.teamcode.Systems.Flywheel.ShotTableFit;
 import org.firstinspires.ftc.teamcode.Systems.Intake.Intake;
 import org.firstinspires.ftc.teamcode.Systems.Shooter;
 import org.firstinspires.ftc.teamcode.TeleOp.TeleOpBaseOpMode;
+import org.firstinspires.ftc.teamcode.Tuners.FlywheelAgent.CameraBurst;
+import org.firstinspires.ftc.teamcode.Tuners.FlywheelAgent.CornerCheck;
 import org.firstinspires.ftc.teamcode.Tuners.FlywheelAgent.FlywheelSession;
 import org.firstinspires.ftc.teamcode.Tuners.FlywheelAgent.ShotTuneEngine;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
+import org.firstinspires.ftc.teamcode.Utility.HubRecovery;
 import org.firstinspires.ftc.teamcode.Utility.PoseGuard;
 import org.firstinspires.ftc.teamcode.Utility.Recording.Recorder;
+import org.firstinspires.ftc.teamcode.Utility.ShotLink.PadWatch;
+import org.firstinspires.ftc.teamcode.Utility.ShotLink.ShotLink;
+import org.firstinspires.ftc.teamcode.Utility.ShotLink.ShotWire;
 import org.firstinspires.ftc.teamcode.Utility.TemporalLog.TemporalLog;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -52,7 +63,7 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
     private static final double READY_TICKS = 60, UNDO_WAIT = 1.5;
     private double discardedAt = Double.NEGATIVE_INFINITY;
 
-    private static final int PAGE_SHOTS = 0, PAGE_MANUAL = 1, PAGE_TABLE = 2;
+    private static final int PAGE_SHOTS = 0, PAGE_MANUAL = 1, PAGE_TABLE = 2, PAGE_CAMERA = 3;
     private static final String[] ROWS = {"IN", "SHORT / too low", "LONG / too high", "WIDE (left/right)", "STAYED in robot"};
 
     private final List<Double> distances = new ArrayList<>();
@@ -62,6 +73,8 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
     private final Intake intakeSystem = new Intake().asSubsystem();
     private final Blocker blockerSystem = new Blocker().asSubsystem();
     private final int[] counts = new int[ROWS.length];
+    private CornerCheck corner = new CornerCheck();
+    private double drivenBefore;
 
     private Drivetrain drivetrain;
     private Telemetry telemetry;
@@ -75,6 +88,19 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
     private String wheelText = "", wheelRun = "", saved = "";
     private String[] tableRows = new String[0];
     private String tableDistances = "", tableVelocities = "";
+
+    //Shot Cam (SHOTLINK.md). Until a laptop has spoken none of it changes what this tuner does
+    private static final double MAX_POSE_AGE = 240, MAX_POSE_INCHES = 300, POSE_JUMP_INCHES = 3, HUB_FAULT_SECONDS = 2;
+    private CameraBurst burst;
+    private ShotLink link;
+    private final PadWatch pads = new PadWatch();
+    private final ShotWire.State state = new ShotWire.State();
+    private ShotWire.Want want = new ShotWire.Want();
+    private CameraBurst.Step lastStep = CameraBurst.Step.WAIT_LAPTOP;
+    private String bigLine = "";
+    private boolean cameraOpened, cameraSaved, poseJumped, wasPermitted, started;
+    private double loopAt, lastLoopAt = Double.NaN, localizedAt = Double.NaN, driven, lastX = Double.NaN, lastY = Double.NaN, hubResetAt = Double.NEGATIVE_INFINITY, openedAt, publishSeconds;
+    private int hubResets = HubRecovery.count;
 
     @Override
     public void init() {
@@ -90,7 +116,8 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         shooter.provideComponents(flywheel, turret, follower);
         turret.setVolts(0, 0);
         clearCounts();
-        engine = new ShotTuneEngine(new ShotTableFit(), tableDistances());
+        engine = new ShotTuneEngine(new ShotTableFit(), ShotTuneEngine.wholeTable(ShooterConstants.FLYWHEEL_DISTANCES));
+        engine.relocalizes = true;
         //only for saving the result: the run is recorded by this OpMode's own recorder, so its second one never starts
         session = new FlywheelSession("FlywheelShotTuner", "agent", this);
         TemporalLog.close();
@@ -100,15 +127,16 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         recorder.channel("interp", "points", "", "recorded by hand", () -> distances.size());
         recorder.channel("shot_tune", "phase", "", "station 0, verify 1, done 2, failed 3", () -> engine.phase().ordinal());
         recorder.channel("shot_tune", "step", "", "waiting 0, shooting 1, counting 2", () -> engine.step().ordinal());
+        recorder.channel("link", "publish_us", "us", "copying this loop's numbers for the laptop", () -> 1e6 * publishSeconds);
+        recorder.channel("link", "permit", "0/1", "CAMERA page: the blocker may open", () -> burst.permit() ? 1 : 0);
+        recorder.channel("link", "step", "", "CameraBurst.Step", () -> burst.step().ordinal());
+        recorder.channel("link", "burst", "", "the laptop's burst number", () -> burst.burst());
         record(shooter, blockerSystem, intakeSystem, drivetrain);
         setUpLynxModule();
-    }
-
-    private static double[] tableDistances() {
-
-        double[] d = new double[ShooterConstants.FLYWHEEL_DISTANCES.size()];
-        for (int i = 0; i < d.length; i++) d[i] = ShooterConstants.FLYWHEEL_DISTANCES.get(i);
-        return d;
+        burst = new CameraBurst(Long.toHexString(System.currentTimeMillis()) + Long.toHexString(System.nanoTime() & 0xffffff));
+        link = new ShotLink(burst.session(), FlywheelInterpolationTuner::statusPage);
+        pads.start();
+        link.start();
     }
 
     //puts the newest wheel result on the live flywheel; wheel is null after if it can't be used
@@ -167,7 +195,11 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         telemetry.addLine("Alliance:  " + ALLIANCE + "      (X = BLUE,  B = RED)");
         telemetry.addLine("Before START: turret straight forward, balls clear of the flywheel.");
         telemetry.addLine("After START: drive into the " + ALLIANCE + " GARDEN corner, press MAIN (PS / guide).");
+        telemetry.addLine(link.problem().isEmpty() ? "Shot Cam: plug in the laptop, or leave it out and count by hand" : "Shot Cam: " + link.problem());
         telemetry.update();
+        loopAt = Clock.seconds();
+        pads.read();
+        publish();
     }
 
     @Override
@@ -178,6 +210,7 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         refused = wheel == null && !ALLOW_WITHOUT_WHEEL;
         flywheel.reset();
         seenContacts = flywheel.getContacts();
+        started = true;
     }
 
     @Override
@@ -186,6 +219,8 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         clearCacheOfLynxModule();
         controller1.getInformation();
         follower.update();
+        boolean feed = laptop();
+        intakeSystem.shootOnRightTrigger = feed;
         intakeSystem.update();
         drivetrain.update();
 
@@ -197,17 +232,20 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
             if (refused) showRefused();
             else showLocalize();
             telemetry.update();
+            publish();
             return;
         }
 
         boolean still = still();
+        int before = page;
         handleButtons(still);
+        if (cameraOpened && page != before) feed = false;
         target = runSpeed();
-        boolean spin = spinning && !(page == PAGE_SHOTS && engine.phase() == ShotTuneEngine.Phase.FAILED);
+        boolean spin = page == PAGE_CAMERA ? burst.speed() > 0 : spinning && !(page == PAGE_SHOTS && engine.phase() == ShotTuneEngine.Phase.FAILED);
         shooter.manualFlywheelVelocity = target;
         //a ball shot before the wheel is up would be fitted as if it was at the set speed: shut until it is, then the burst runs free
-        boolean ready = page != PAGE_SHOTS || engine.phase() == ShotTuneEngine.Phase.DONE || engine.step() != ShotTuneEngine.Step.WAIT || !flywheel.isEncoderDead() && Math.abs(flywheel.getCurrentVelocity() - target) <= READY_TICKS;
-        if (spin && ready) blockerSystem.update();
+        boolean ready = page != PAGE_SHOTS || engine.phase() == ShotTuneEngine.Phase.DONE || engine.step() != ShotTuneEngine.Step.WAIT || engine.mayShoot() && !flywheel.isEncoderDead() && Math.abs(flywheel.getCurrentVelocity() - target) <= READY_TICKS;
+        if (spin && ready && feed) blockerSystem.update();
         else {
             blockerSystem.setState(Blocker.BlockerState.BLOCK);
             flywheel.setFeeding(false);
@@ -215,13 +253,17 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         shooter.updateAutonomous(spin);
         distance = Goal.isSet(shooter.goalCoordinate) ? shooter.shotDistance : Double.NaN;
 
-        if (page == PAGE_SHOTS && spin) watchBalls(still, ready);
+        //slow for want of a cable: plug it in, don't move the stations
+        if (page == PAGE_SHOTS && spin && !flywheel.isEncoderDead() && flywheel.getPowerLine().isEmpty()) engine.reaching(Clock.seconds(), flywheel.getPower(), flywheel.getCurrentVelocity(), target);
+        if (page == PAGE_SHOTS && spin) watchBalls(still, ready && feed);
         else seenContacts = flywheel.getContacts();
 
         if (page == PAGE_SHOTS) showShots(still);
         else if (page == PAGE_MANUAL) showManual(still);
+        else if (page == PAGE_CAMERA) showCamera();
         else showTable();
         telemetry.update();
+        publish();
     }
 
     private boolean still() {
@@ -232,6 +274,7 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
 
     private double runSpeed() {
 
+        if (page == PAGE_CAMERA) return Math.min(burst.speed(), ShotTuneEngine.maxSpeed());
         double speed = page == PAGE_SHOTS ? engine.speed(distance) : FLYWHEEL_VELOCITY;
         //NaN would make the Shooter use the old table
         if (speed != speed) speed = FLYWHEEL_VELOCITY;
@@ -252,22 +295,23 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
 
         if (controller1.optionsHasJustBeenPressed) {
             if (page == PAGE_SHOTS && target == target) FLYWHEEL_VELOCITY = Math.round(target);
-            page = (page + 1) % 3;
+            if (page == PAGE_CAMERA) burst.leavePage(loopAt);
+            page = (page + 1) % (cameraOpened ? 4 : 3);
             note = "";
         }
-        if (controller1.bHasJustBeenPressed) {
+        if (controller1.bHasJustBeenPressed && page != PAGE_CAMERA) {
             spinning = !spinning;
             note = spinning ? "flywheel ON" : "flywheel OFF";
         }
         if (controller1.yHasJustBeenPressed && turret.isEncoderFrozen()) {
-            turret.rearm();
-            Recorder.note("driver", "turret re-armed after a cutoff");
-            note = "turret re-armed";
+            boolean testing = turret.rearm();
+            if (testing) Recorder.note("driver", "turret: test push after a cutoff");
+            note = testing ? "turret: one short test push, on again if its encoder counts" : turret.driverLine();
             return;
         }
         if (page == PAGE_SHOTS) shotButtons(still);
         else if (page == PAGE_MANUAL) manualButtons(still);
-        else if (controller1.xHasJustBeenPressed) undoPoint();
+        else if (page == PAGE_TABLE && controller1.xHasJustBeenPressed) undoPoint();
     }
 
     private void shotButtons(boolean still) {
@@ -319,6 +363,10 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
 
     private void save() {
 
+        if (cameraSaved) {
+            note = "not saved: the table Shot Cam checked is in this run's file. Start the OpMode again to save by hand";
+            return;
+        }
         List<String> lines = new ArrayList<>();
         lines.add(wheelText);
         for (ShotTuneEngine.Burst b : engine.bursts()) lines.add(String.format(Locale.US, "%.1f in at %.0f: in %d short %d long %d wide %d stayed %d", b.distance, b.wheel, b.in, b.shortBalls, b.longBalls, b.wide, b.stayed));
@@ -349,11 +397,39 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
             Recorder.note("interp", note);
             return;
         }
-        PoseGuard.set(follower, Garden.forAlliance(alliance.getAlliance()).relocalizationPose());
+        Pose garden = Garden.forAlliance(alliance.getAlliance()).relocalizationPose();
+        //the laptop checks the position in its own way
+        boolean twice = page != PAGE_CAMERA;
+        if (twice) {
+            Pose at = follower.pose();
+            if (corner.isDone()) drivenBefore = driven;
+            if (!corner.press(at.x(), at.y(), at.heading(), garden.x(), garden.y(), garden.heading())) {
+                note = corner.note();
+                controller1.rumble(3 * GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME);
+                return;
+            }
+            garden = new Pose(corner.x, corner.y, corner.heading);
+        }
+        else corner = new CornerCheck();
+        PoseGuard.set(follower, garden);
         shooter.wallSnapButton = false;
         if (!localized) shooter.start(alliance);
         localized = true;
-        note = "localized at " + poseText(follower.pose());
+        localizedAt = Clock.seconds();
+        driven = 0;
+        poseJumped = false;
+        lastX = Double.NaN;
+        if (!twice) {
+            //the bursts by hand need one of their own
+            engine.cornerBegun();
+            note = "localized at " + poseText(follower.pose());
+            return;
+        }
+        engine.cornerBegun();
+        if (corner.isDone()) engine.relocalized(corner.jump, drivenBefore);
+        note = corner.note();
+        Recorder.note("interp", "corner: " + note, corner.jump);
+        controller1.rumble((corner.isDone() ? 1 : 2) * GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME);
     }
 
     private void recordPoint(boolean still) {
@@ -408,6 +484,202 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         tableVelocities = vs.toString();
     }
 
+    //---- Shot Cam. True = blocker and intake may feed, from this loop's own look at the pad, the laptop and the robot
+
+    private boolean laptop() {
+
+        loopAt = Clock.seconds();
+        pads.read();
+        watchPose();
+        if (link.takeGone()) burst.gone();
+        ShotWire.Want w = link.take();
+        if (w != null) {
+            want = w;
+            burst.want(w.seen, w.session, w.burst, w.balls, w.distance, w.speed, w.eyes, w.stop);
+        }
+        //by itself once, and never into a burst by hand
+        if (!cameraOpened && link.hasSpoken() && !refused && engine.step() == ShotTuneEngine.Step.WAIT && controller1.right_trigger() < CameraBurst.RELEASED) {
+            cameraOpened = true;
+            page = PAGE_CAMERA;
+            burst.leavePage(loopAt);
+            note = "";
+        }
+        if (page != PAGE_CAMERA) return !cameraOpened || burst.byHand(loopAt, pads.trigger, controller1.right_trigger());
+        double turretError = turret.aimBlocked ? Double.NaN : turret.getAimErrorDegrees();
+        boolean other = PadWatch.other(gamepad1, true) || PadWatch.other(gamepad2, false) || pads.otherAt > lastLoopAt;
+        Pose p = follower.pose();
+        burst.update(loopAt, pads.trigger, loopAt - pads.packetAt, pads.upUntil, other, still(), turret.isOnTarget(), turretError, distance, flywheel.getCurrentVelocity(), ShotTuneEngine.maxSpeed(), flywheel.getFilteredVolts(), p.x(), p.y(), Math.toDegrees(p.heading()), cameraFault());
+        lastLoopAt = loopAt;
+        if (want.d != null) burst.table(want.tableId, want.ok, want.d, want.s);
+        if (burst.confirm(want.echoOk)) saveCameraTable();
+        cameraNews();
+        bigLine = burst.line();
+        //the feed gate still remembers the last burst: it isn't updated while there's no permit
+        if (burst.permit() && !wasPermitted) blockerSystem.feedGate.reset();
+        wasPermitted = burst.permit();
+        return burst.permit();
+    }
+
+    private void cameraNews() {
+
+        int rumble = burst.takeRumble();
+        if (rumble != CameraBurst.NONE) controller1.rumble(rumble * GeneralConstants.NORMAL_CONTROLLER_RUMBLE_TIME);
+        if (burst.step() == lastStep) return;
+        lastStep = burst.step();
+        Recorder.note("shotcam", lastStep.name() + " burst " + burst.burst() + (lastStep == CameraBurst.Step.SETTLE ? " ended: " + burst.endReason() : "") + (lastStep == CameraBurst.Step.FAULT ? ": " + burst.fault() : ""), burst.speed());
+    }
+
+    private void watchPose() {
+
+        Pose p = follower.pose();
+        double moved = Math.hypot(p.x() - lastX, p.y() - lastY);
+        if (moved == moved) {
+            Velocity v = follower.velocity();
+            if (!(moved <= POSE_JUMP_INCHES + 2 * Math.hypot(v.vx, v.vy) * (loopAt - lastLoopAt))) poseJumped = true;
+            driven += moved;
+        }
+        corner.moved(p.x(), p.y());
+        engine.driven(driven);
+        lastX = p.x();
+        lastY = p.y();
+        if (page != PAGE_CAMERA) lastLoopAt = loopAt;
+        if (hubResets == HubRecovery.count) return;
+        hubResets = HubRecovery.count;
+        hubResetAt = loopAt;
+    }
+
+    private String cameraFault() {
+
+        if (!localized) return "DRIVE INTO THE GARDEN CORNER, press MAIN";
+        if (!pads.problem.isEmpty()) return pads.problem;
+        if (!TurretConstants.TURRET_ENABLED) return "TURRET DISABLED";
+        if (turret.isEncoderFrozen()) return "TURRET CUT OFF: free it, then Y";
+        if (flywheel.isEncoderDead()) return "FLYWHEEL ENCODER NOT READING: check the cable";
+        if (flywheel.isOverspeed()) return "FLYWHEEL OVERSPEED";
+        if (!flywheel.getWheelFault().isEmpty()) return flywheel.getWheelFault();
+        if (loopAt - hubResetAt < HUB_FAULT_SECONDS) return "A HUB RESTARTED: check the battery";
+        if (poseJumped) return "THE POSITION JUMPED: GARDEN corner, press MAIN";
+        //too old is no reason to stop a burst
+        boolean old = loopAt - localizedAt > MAX_POSE_AGE || driven > MAX_POSE_INCHES;
+        return old && burst.step() != CameraBurst.Step.SHOOT ? "RELOCALIZE: GARDEN corner, press MAIN" : "";
+    }
+
+    private void saveCameraTable() {
+
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("shooter", FlywheelSession.SHOOTER);
+        m.put("kind", "shots");
+        m.put("valid", "true");
+        m.put("failure", "");
+        m.put("distances", list(burst.distances()));
+        m.put("velocities", list(burst.speeds()));
+        if (want.angle == want.angle) m.put("angle", String.format(Locale.US, "%.2f", want.angle));
+        if (want.gain == want.gain) m.put("exit_gain", String.format(Locale.US, "%.4f", want.gain));
+        m.put("shots", want.shots);
+        m.put("verify_in", Integer.toString(want.verifyIn));
+        m.put("verify_balls", Integer.toString(want.verifyBalls));
+        m.put("wheel_run", wheelRun);
+        m.put("source", "shotcam");
+        String bad = session.save(Arrays.asList(wheelText, "Shot Cam table " + want.echoOk + ", check " + want.verifyIn + " of " + want.verifyBalls + " in"), m);
+        if (bad.isEmpty()) cameraSaved = true;
+        Recorder.note("shotcam", bad.isEmpty() ? "table saved" : bad, want.echoOk);
+        burst.saved(want.echoOk, bad);
+    }
+
+    private static String list(List<Double> values) {
+
+        StringBuilder b = new StringBuilder();
+        for (double v : values) b.append(b.length() > 0 ? "," : "").append(String.format(Locale.US, "%.1f", v));
+        return b.toString();
+    }
+
+    private static byte[] statusPage() throws IOException {
+
+        InputStream in = AppUtil.getDefContext().getAssets().open("shotlink/index.html");
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] b = new byte[4096];
+            for (int n = in.read(b); n > 0; n = in.read(b)) out.write(b, 0, n);
+            return out.toByteArray();
+        }
+        finally {
+            in.close();
+        }
+    }
+
+    //the end of every loop: only numbers that are already there
+    private void publish() {
+
+        double begin = Clock.seconds();
+        Pose p = follower.pose();
+        Velocity v = follower.velocity();
+        boolean open = blockerSystem.getState() == Blocker.BlockerState.CLEAR;
+        if (open && !state.blocker) openedAt = begin;
+        state.alliance = ALLIANCE == Alliance.RED ? "RED" : "BLUE";
+        state.step = !started ? "INIT" : refused ? "REFUSED" : cameraOpened && page != PAGE_CAMERA ? "BY_HAND" : burst.step().name();
+        state.burst = burst.burst();
+        state.spent = burst.spent();
+        state.end = burst.endReason();
+        state.fault = refused ? wheelText : page == PAGE_CAMERA ? burst.fault() : started && !localized ? "DRIVE INTO THE GARDEN CORNER, press MAIN" : "";
+        state.line = page == PAGE_CAMERA ? bigLine : "";
+        state.t = loopAt;
+        state.x = p.x();
+        state.y = p.y();
+        state.heading = Math.toDegrees(p.heading());
+        state.vx = v.vx;
+        state.vy = v.vy;
+        state.omega = Math.toDegrees(v.omega);
+        state.turretX = shooter.turretPose != null ? shooter.turretPose.x() : Double.NaN;
+        state.turretY = shooter.turretPose != null ? shooter.turretPose.y() : Double.NaN;
+        state.turret = turret.getCurrentPosition() / ShooterConstants.TURRET_TICKS_PER_DEGREE;
+        state.turretError = turret.getAimErrorDegrees();
+        state.distance = localized ? distance : Double.NaN;
+        state.phi = shooter.cell.approachDegrees;
+        state.onTarget = turret.isOnTarget();
+        state.still = still();
+        state.target = flywheel.getTargetVelocity();
+        state.wheel = flywheel.getCurrentVelocity();
+        state.count1 = flywheel.getFirstCount();
+        state.count2 = flywheel.getSecondCount();
+        state.countTime = flywheel.getCountTime();
+        state.power = flywheel.getMotorPower();
+        state.contacts = flywheel.getContacts();
+        state.permit = burst.permit();
+        state.blocker = open;
+        state.blockerTime = openedAt;
+        state.trigger = pads.trigger;
+        state.padMs = 1000 * (loopAt - pads.packetAt);
+        state.battery = flywheel.getFilteredVolts();
+        state.top = Math.min(CameraBurst.TOP_SPEED, ShotTuneEngine.maxSpeed());
+        state.poseAge = loopAt - localizedAt;
+        state.sinceRelocalized = localized ? driven : Double.NaN;
+        state.loopMs = tickRate.getTimePerTick();
+        state.tableSaved = burst.savedId();
+        state.tableProblem = burst.tableProblem();
+        state.echoId = burst.echoId();
+        state.echo = burst.echo();
+        link.publish(state);
+        publishSeconds = Clock.seconds() - begin;
+    }
+
+    private void showCamera() {
+
+        telemetry.addLine("SHOT CAM  |  " + ALLIANCE + "  |  burst " + burst.burst());
+        telemetry.addLine();
+        telemetry.addLine(bigLine);
+        if (!want.line1.isEmpty()) telemetry.addLine(want.line1);
+        if (!want.line2.isEmpty()) telemetry.addLine(want.line2);
+        if (!burst.endReason().isEmpty()) telemetry.addLine("last burst: " + burst.endReason());
+        if (!burst.tableProblem().isEmpty()) telemetry.addLine("!! table refused: " + burst.tableProblem());
+        if (!note.isEmpty()) telemetry.addLine("> " + note);
+        if (!link.problem().isEmpty()) telemetry.addLine("!! " + link.problem());
+        telemetry.addLine();
+        alerts();
+        telemetry.addLine(String.format(Locale.US, "DISTANCE %.1f in   SPEED %.0f   ACTUAL %.0f   BATTERY %.1f", distance, target, flywheel.getCurrentVelocity(), flywheel.getFilteredVolts()));
+        telemetry.addLine("Nobody behind the HIVE, eyes covered");
+        telemetry.addLine("RT hold = shoot, let go = stop   START by hand   MAIN relocalize");
+    }
+
     private void showRefused() {
 
         telemetry.addLine("FLYWHEEL SHOT TUNER: NOT SHOOTING");
@@ -424,6 +696,7 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         telemetry.addLine("1. Drive into the " + ALLIANCE + " GARDEN corner:");
         telemetry.addLine("    front on the GARDEN's wall, side on the other wall.");
         telemetry.addLine("2. Press MAIN (PS / guide). Then it aims and spins up.");
+        telemetry.addLine("3. Drive OUT, square in again, MAIN: that checks the position.");
         telemetry.addLine();
         if (!note.isEmpty()) telemetry.addLine("> " + note);
         telemetry.addLine("Pose  " + poseText(follower.pose()));
@@ -433,9 +706,11 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
 
         if (!TurretConstants.TURRET_ENABLED) telemetry.addLine("!! TURRET DISABLED (TurretConstants.TURRET_ENABLED)");
         else if (turret.isEncoderFrozen()) telemetry.addLine("!! TURRET CUT OFF (jam or encoder). Free it, then Y re-arms");
-        if (flywheel.isEncoderDead()) telemetry.addLine("!! FLYWHEEL ENCODER NOT READING: don't shoot, fix the cable");
+        if (flywheel.isEncoderDead()) telemetry.addLine("!! FLYWHEEL DOESN'T TURN OR ISN'T READ: don't shoot. Check both motors' power leads, then the encoder cables");
         if (!flywheel.getSpeedReader().driverLine().isEmpty()) telemetry.addLine(flywheel.getSpeedReader().driverLine());
+        if (!flywheel.getPowerLine().isEmpty()) telemetry.addLine("!! " + flywheel.getPowerLine() + ". STOP and plug it in: on one motor the close shots get lost");
         if (flywheel.isOverspeed()) telemetry.addLine("!! FLYWHEEL OVERSPEED: power cut");
+        if (!intake.driverLine().isEmpty()) telemetry.addLine("!! " + intake.driverLine() + ". Balls come too slowly for this");
         if (wheel == null) telemetry.addLine("!! NO WHEEL RESULT: built-in numbers");
         if (!saved.isEmpty()) telemetry.addLine("!! " + saved);
     }
@@ -512,7 +787,7 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
         telemetry.addLine("Copy into ShooterConstants:");
         telemetry.addLine("FLYWHEEL_DISTANCES = " + tableDistances);
         telemetry.addLine("FLYWHEEL_VELOCITIES = " + tableVelocities);
-        telemetry.addLine("(or: python tools/robot_log.py interp <run>)");
+        telemetry.addLine("(or on the computer: ./bb robotlog interp <run>)");
         telemetry.addLine();
         telemetry.addLine("X undo last");
     }
@@ -524,8 +799,10 @@ public class FlywheelInterpolationTuner extends TeleOpBaseOpMode {
     @Override
     public void stop() {
 
+        pads.stop();
         flywheel.setVelocity(0, true);
         flywheel.update();
+        link.stop();
         super.stop();
     }
 }

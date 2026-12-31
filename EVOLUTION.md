@@ -30,14 +30,14 @@ next experiments**. Budget 120 lines: merge and supersede instead of growing.
 
 ## When (no one asks)
 
-- `context_check.py` says a knowledge file has unlearned data (new logs, tuner runs, video reviews pulled by the build).
+- `bb check` says a knowledge file has unlearned data (new logs, tuner runs, video reviews pulled by the build).
 - After any robot result the user reports, a tuner/SHT session, a video review, a sim that disagrees with the robot.
 - When a system gets a new version (new hardware, a branch, a restore) or an idea is tried and kept or dropped.
 - When the user corrects the agent: that's a lesson about the robot or about how to work (`evolution/robot.md` Process).
 
 ## How
 
-1. **Ingest** with the tools (`flywheel_fit.py fit/compare`, `turret_fit.py`, `robot_log.py summary`, `shot_video.py`,
+1. **Ingest** with the tools (`bb flywheel-fit fit/compare`, `bb turret-fit`, `bb robotlog summary`, `bb shot-video`,
    tuner `REPORT.md` / `findings.md`).
 2. **Compare** with what the knowledge predicted. Agreement raises confidence; disagreement is the valuable part: find why,
    and fix the sim model (SIMS.md) or the lesson.

@@ -9,11 +9,11 @@ context: fork
 # Power + timing analysis of run $ARGUMENTS
 
 Run: $ARGUMENTS (default `last`). Logs live in `logs/RobotLog/` (LOGS.md). If a robot is on adb, first
-`python -I tools/logs.py move` and quote its last line. Read-only otherwise: do not edit code.
+`./bb logs move` and quote its last line. Read-only otherwise: do not edit code.
 
 ## Steps
-1. `python -I tools/robot_log.py summary RUN` and `events RUN` (resets, cutoffs, faults, relocalizations).
-2. Export: `python -I tools/robot_log.py csv RUN -c time.t,loop.loop_ms,power.battery_v,power.current_a,<mechanism columns> -o <scratch>/run.csv`
+1. `./bb robotlog summary RUN` and `events RUN` (resets, cutoffs, faults, relocalizations).
+2. Export: `./bb robotlog csv RUN -c time.t,loop.loop_ms,power.battery_v,power.current_a,<mechanism columns> -o <scratch>/run.csv`
    (`channels RUN` lists columns; use the session scratchpad dir, never the repo).
 3. Power: `python -I .claude/skills/power-budget/scripts/power_calc.py fit <scratch>/run.csv` -> Voc, total resistance.
    Count rows under 10 V / 8 V, the minimum, and what each mechanism was commanded then (drive sticks, flywheel volts, intake, turret).

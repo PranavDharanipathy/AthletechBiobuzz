@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.Systems.Flywheel;
 
+import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
+
 import java.util.Arrays;
 
 //distance -> wheel ticks/s from counted balls: grid posterior over (launch angle, exit gain), same as tools/shot_table.py fit
@@ -54,7 +56,34 @@ public class ShotTableFit {
             }
         }
         balls = 0;
+        place = new double[0][][];
         forget();
+    }
+
+    //out to 2.5 sd each way
+    private static final double NODE_INCHES = 0.4, NODE_SDS = 2.5;
+    private double[][] before;
+    //[distance error][angle][gain], empty = the distances are right
+    private double[][][] place = new double[0][][];
+    private double[] nodeOff, nodeWeight;
+
+    //relocalized: all bursts from here on share one unknown distance error, sd in inches (0 = none)
+    public void newPosition(double sd) {
+
+        int each = sd > 0 ? (int) Math.ceil(NODE_SDS * sd / NODE_INCHES) : 0;
+        place = new double[each > 0 ? 2 * each + 1 : 0][ANGLES][GAINS];
+        if (each == 0) return;
+        before = new double[ANGLES][];
+        for (int a = 0; a < ANGLES; a++) before[a] = logPosterior[a].clone();
+        nodeOff = new double[place.length];
+        nodeWeight = new double[place.length];
+        double total = 0;
+        for (int o = 0; o < place.length; o++) {
+            nodeOff[o] = (o - each) * NODE_SDS * sd / each;
+            nodeWeight[o] = Math.exp(-0.5 * square(nodeOff[o] / sd));
+            total += nodeWeight[o];
+        }
+        for (int o = 0; o < place.length; o++) nodeWeight[o] /= total;
     }
 
     //distances a burst can be used from
@@ -72,14 +101,31 @@ public class ShotTableFit {
         if (shortBalls < 0 || in < 0 || longBalls < 0 || shortBalls + in + longBalls == 0) return false;
 
         double logWheel = Math.log(wheelAtContact);
+        int nodes = place.length;
         for (int a = 0; a < ANGLES; a++) {
-            double low = logEdge(a, distance, 1);
-            double high = logEdge(a, distance, 2);
+            for (int o = 0; o < Math.max(1, nodes); o++) {
+                double from = nodes == 0 ? distance : distance + nodeOff[o];
+                double low = logEdge(a, from, 1);
+                double high = logEdge(a, from, 2);
+                for (int j = 0; j < GAINS; j++) {
+                    //no window at this angle = it can't have gone in
+                    double x = Double.isNaN(low) ? 0 : cdf((logWheel - (low - logGain[j])) / SIGMA);
+                    double y = Double.isNaN(high) ? 0 : cdf((logWheel - (high - logGain[j])) / SIGMA);
+                    //slow on the hub: only the logs that count
+                    double l = 0;
+                    if (shortBalls > 0) l += shortBalls * Math.log(chance(1 - x));
+                    if (in > 0) l += in * Math.log(chance(x - y));
+                    if (longBalls > 0) l += longBalls * Math.log(chance(y));
+                    if (nodes == 0) logPosterior[a][j] += l;
+                    else place[o][a][j] += l;
+                }
+            }
+            if (nodes == 0) continue;
             for (int j = 0; j < GAINS; j++) {
-                //no window at this angle = it can't have gone in
-                double x = Double.isNaN(low) ? 0 : cdf((logWheel - (low - logGain[j])) / SIGMA);
-                double y = Double.isNaN(high) ? 0 : cdf((logWheel - (high - logGain[j])) / SIGMA);
-                logPosterior[a][j] += shortBalls * Math.log(chance(1 - x)) + in * Math.log(chance(x - y)) + longBalls * Math.log(chance(y));
+                double most = -Double.MAX_VALUE, sum = 0;
+                for (int o = 0; o < nodes; o++) most = Math.max(most, place[o][a][j]);
+                for (int o = 0; o < nodes; o++) sum += nodeWeight[o] * Math.exp(place[o][a][j] - most);
+                logPosterior[a][j] = before[a][j] + most + Math.log(sum);
             }
         }
         balls += shortBalls + in + longBalls;
@@ -240,6 +286,14 @@ public class ShotTableFit {
             else low = mid;
         }
         return high;
+    }
+
+    //launch speed in the middle of what goes in with the hood in ShooterConstants, NaN if nothing does
+    public static double straightOn(double distance) {
+
+        int a = (int) Math.round((ShooterConstants.SHOT_LAUNCH_ANGLE_DEGREES - ShotLaunchGrid.ANGLE_MIN) / ShotLaunchGrid.ANGLE_STEP);
+        a = Math.max(0, Math.min(ANGLES - 1, a));
+        return 0.5 * (Math.exp(logEdge(a, distance, 1)) + Math.exp(logEdge(a, distance, 2)));
     }
 
     //ln(wheel ticks/s * gain) of the grid's aim (0), low (1) or high (2) launch speed

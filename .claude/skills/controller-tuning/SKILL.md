@@ -18,7 +18,7 @@ when_to_use: "tune", "gains", "kp", autotuner, "is it better", A/B, re-tune afte
 6. **Score what matters**: settle time, overshoot, final error, holding jitter, volt flips (shake), and outcome (balls in).
    One number hides trade-offs; log them all.
 7. **Small steps, one knob at a time** unless the tuner searches jointly; keep the previous value to revert.
-8. **Sim before robot when the Sim runs the code**: replay logs (`TURRET_TUNE=1 ./gradlew :Sim:test --tests "*TurretTuning*"`,
+8. **Sim before robot when the Sim runs the code**: replay logs (`TURRET_TUNE=1 ./bb test TurretTuning.tune -timeout 60m`,
    `FLYWHEEL_TUNE=1`), check against stickier/worse plants too (robustness), then the robot decides.
 9. **Write it down**: `evolution/<system>.md` after any data (what, numbers, kept/dropped, why). Tests aren't re-fit to pass (TESTING.md).
 
@@ -26,11 +26,11 @@ when_to_use: "tune", "gains", "kp", autotuner, "is it better", A/B, re-tune afte
 | System | Tuner | Output path |
 |---|---|---|
 | Turret | Turret Autotuner (kicks, CALIBRATE, breakaway, speed holds, step trials, match course) | SD -> build pull -> `TunedConstants.TURRET_*` |
-| Flywheel | Flywheel Autotuner (identify, FF, steps, feed, target) / Manual | FLYWHEEL_AGENT.md, `tools/flywheel_fit.py` |
-| Shooter as a whole | Shooter Hyper Tuner (live ABBA, probes, ledger) | SHT.md, `tools/tune_loop.py`, `tools/shot_video.py` |
+| Flywheel | Flywheel Autotuner (identify, FF, steps, feed, target) / Manual | FLYWHEEL_AGENT.md, `bb flywheel-fit` |
+| Shooter as a whole | Shooter Hyper Tuner (live ABBA, probes, ledger) | SHT.md, `bb tune-loop`, `bb shot-video` |
 | Drive | Drivetrain Autotuner | `TunedConstants.DRIVE_*` |
 | Intake | Intake Tuner | INTAKE.md |
-| Match load | Match Load Tuner | `tools/match_load.py apply` |
+| Match load | Match Load Tuner | `bb match-load apply` |
 
 ## Methods (when no tuner exists)
 - **Step test**: command a step, log 2-3 s at the loop rate. Delay = first motion; tau = 63% time; K = final/step.

@@ -31,5 +31,5 @@ when_to_use: "predict", "observer", "Kalman", "fuse", "latency", "lead", "where 
 
 ## Repo pointers
 `Systems/Flywheel/FlywheelObserver` (FLYWHEEL.md), `Shooter` aim + `TurretRoute`, `Utility/SoftPoseLocalizer`, `PoseGuard`,
-`Sim/.../predict/` (AimSolver, ShotPredictor, DriveTimePredictor, LoopControlSim), `Sim/.../undeterminables/` (error distributions,
+`go/sim` (AimSolver, ShotPredictor, DriveTimePredictor, LoopControlSim, error distributions,
 odometry drift). Latency numbers: `loop-timing-dt`.

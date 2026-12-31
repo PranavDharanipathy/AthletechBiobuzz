@@ -9,13 +9,15 @@ AGENTS.md is always loaded (CLAUDE.md imports it). Then read by task, smallest f
 
 | Task | Read |
 |---|---|
-| any code change | [ARCHITECTURE.md](./ARCHITECTURE.md), then the md in or above the folder you touch (`python -I tools/context_check.py route <file>`) |
+| any code change | [ARCHITECTURE.md](./ARCHITECTURE.md), then the md in or above the folder you touch (`./bb check route <file>`) |
 | hardware, wiring, ports, hubs, servos, firmware | [FTC.md](./FTC.md), [REALITY.md](./REALITY.md) |
 | what the robot really is (vs CAD), measured values, bring-up | [REALITY.md](./REALITY.md) |
 | how a system really behaves, lessons, what worked/failed, before changing or tuning it | [EVOLUTION.md](./EVOLUTION.md) -> `evolution/<system>.md` |
+| `bb`, the Go side: adding a test, sim, tool or rule | [go/README.md](./go/README.md) |
 | sims, tests, models, real-vs-sim | [SIMS.md](./SIMS.md), [Sim/README.md](./Sim/README.md), [TESTING.md](./TESTING.md) (forced) |
 | build, deploy, run | [AGENTOPS.md](./AGENTOPS.md) |
 | flywheel / shots | `Systems/Flywheel/FLYWHEEL.md`, `Tuners/FlywheelAgent/FLYWHEEL_AGENT.md` |
+| Shot Cam: the robot's end, the lines to the laptop | `Utility/ShotLink/SHOTLINK.md` |
 | intake, dropdown, FIArm | `Systems/Intake/INTAKE.md` |
 | turret | `Systems/Turret/TURRET.md`, AGENTS.md "Turret control and tuning" |
 | match load in tuners | `Tuners/Load/LOAD.md` |
@@ -28,11 +30,12 @@ AGENTS.md is always loaded (CLAUDE.md imports it). Then read by task, smallest f
 | reviewing played matches (livestream + logs + event data) | [MATCH_REVIEW.md](./MATCH_REVIEW.md) |
 | logs: getting them off the robot, where they are, reading them, new log kinds | [LOGS.md](./LOGS.md) |
 | any doc you can't find | AGENTS.md "Every doc in the repo" (all md/txt, generated) |
+| tune the flywheel and the shots on the robot, step by step (for the driver) | [docs/TUNING_STEPS.md](./docs/TUNING_STEPS.md) |
 | logs + video tuning | [docs/TUNE_LOOP.md](./docs/TUNE_LOOP.md), [docs/VIDEO_SHOT_REVIEW.md](./docs/VIDEO_SHOT_REVIEW.md) |
 | why something was decided | DEV_NOTES.md: **grep its `## ` headings, read only that entry** (2000+ lines; never read whole) |
 
 Budgets: system md ≤ 60 lines, root guide ≤ 150 (AGENTS.md and DEV_NOTES.md are the legacy exceptions). Over budget: split by
-folder, don't grow. `context_check.py` reports sizes.
+folder, don't grow. `bb check` reports sizes.
 
 ## Standing duties (no one asks; do them every time)
 
@@ -47,9 +50,9 @@ folder, don't grow. `context_check.py` reports sizes.
    a lesson (or raises/supersedes one), per [EVOLUTION.md](./EVOLUTION.md). The checker flags data pulled but not learned.
 6. **STRATEGY**: a rule change (Team Update), a match result, or a measured cycle/TIP number updates STRATEGY.md; a new
    feature is ranked by its points (STRATEGY.md "How we spend our time").
-7. **Logs**: robot on adb (or the user says it's plugged in) -> `python -I tools/logs.py move`, then tell the user its last line
+7. **Logs**: robot on adb (or the user says it's plugged in) -> `./bb logs move`, then tell the user its last line
    word for word; then learn the new runs (duty 5).
-8. **Doc index**: a md/txt added, moved or deleted -> `python -I tools/context_check.py index`.
+8. **Doc index**: a md/txt added, moved or deleted -> `./bb check index`.
 9. **Tests** ([TESTING.md](./TESTING.md), forced): any test you weaken, delete or rewrite gets a [TEST_LEDGER.md](./TEST_LEDGER.md)
    entry (`approved: pending`) and you tell the user; report exactly what ran and what failed (a "pre-existing" failure is run on
    HEAD first). Never approve your own entry.
@@ -57,10 +60,25 @@ folder, don't grow. `context_check.py` reports sizes.
    run and rows and is confirmed by a second, independent signal. A mistake Pranav catches gets an entry and a blocking check, same
    turn.
 11. **WIPTest is checked, not remembered:** after any mechanism change, update WIPTest or run
-   `python -I tools/context_check.py wiptest-reviewed "<why it still matches>"`. A device WIPTest leaves out needs a `WIP_SKIP`
+   `./bb check wiptest-reviewed "<why it still matches>"`. A device WIPTest leaves out needs a `WIP_SKIP`
    with a check that expires.
-12. Before ending: `python -I tools/context_check.py` (the Stop hook runs it too) and fix every ERROR; a warning you can't fix, tell
+12. Before ending: `./bb check` (the Stop hook runs it too) and fix every ERROR; a warning you can't fix, tell
    Pranav.
+
+## The cycle: every code change, any agent (Pranav, 2026-12-29)
+
+Speed over token cost. Tests are never weakened for it, nobody waits for memory (smaller batches, `-n 2`, keep going), no terminal windows.
+1. **Slices**: 3+ parts that don't need each other -> one agent each, even in one file (`swarm` skill). Otherwise alone.
+2. **Edit** with `./bb watch` running, or `./bb cycle` after each edit: compiles, tests, checks, one verdict. Red = fix it before the next
+   edit. The last line is the verdict: `RED, only the known failure` (exit 3) is as good as it gets while SIMS.md names one; plain `RED` (exit 1) is something new, yours until
+   shown otherwise. Changes in `go/` run bb's own tests too. `./bb test <regex>` for just the tests you're at.
+3. **Review** at once: `./bb review`. Over ~150 changed lines: `./bb review --pack <dir>`, then the `fast-review` workflow with its `index.json`.
+4. **Evolve**: a constant or control change is compared with the code as it is: `./bb evolve`. Only BETTER (held-out seeds, every world)
+   counts; it's still a sim, so say so, and ask before it goes on the robot.
+5. **Attack**: an agent that wrote none of it tries to break it, each bug with a repro.
+6. **Docs, ledger**: the duties above, then `./bb check` clean. `./bb apk` when the app has to build; only that proves it.
+
+Details: [CYCLE.md](./go/internal/cycle/CYCLE.md), [EVOLVE.md](./go/internal/evolve/EVOLVE.md).
 
 ## Coding goes to several agents at once (Pranav, 2026-12-29)
 
@@ -68,12 +86,12 @@ folder, don't grow. `context_check.py` reports sizes.
 1. **Lead (Opus)** studies first (parallel Opus agents if there are several questions) and writes one contract file: units,
    interfaces, numbers, rules. Every agent reads it first.
 2. **Squads**: one Opus commander each, with 2-4 Sonnet coders (`.claude/agents/robot-coder.md`) working at once. Split by files:
-   every file has one owner.
+   every file has one owner, or slices of it do (`bb swarm`: claims, edits under a lock, races).
 3. The commander reads its coders' files line by line, fixes them and tests them hard. Only one agent runs gradle in this tree.
 4. **Integrate**: one Opus agent makes everything build and pass. **Attack**: Opus agents that wrote nothing try to break it.
 5. The lead runs the whole suite itself, reads the diff and answers for it. Docs, ledger and git stay with the lead.
 
-Run it as one Workflow (squads in parallel). The `orchestrating-swarms` skill describes the same patterns for the older team tools.
+Run it as one Workflow: `swarm-build` (coders, reviewers as slices finish, integrator, attackers), steps in the `swarm` skill.
 
 ## Where a doc goes
 

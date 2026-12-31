@@ -5,9 +5,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && out=$(python -I tools/context_check.py 2>&1) || { printf \"%s\\nFix every ERROR before ending the turn (CONTEXT.md, MISTAKES.md, TESTING.md). Never approve your own ledger entry.\\n\" \"$out\" >&2; exit 2; }",
-            "timeout": 120,
-            "statusMessage": "Repo checks: WIPTest, safety lint, tests, docs (context_check)"
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && PATH=\"$PATH:/usr/local/go/bin:/opt/homebrew/bin:/c/Program Files/Go/bin\" && export PATH && out=$(sh ./bb check 2>&1) || { printf \"%s\\nbb check failed or couldn't run. Fix every ERROR before ending the turn (CONTEXT.md, MISTAKES.md, TESTING.md). Never approve your own ledger entry.\\n\" \"$out\" >&2; exit 2; }",
+            "timeout": 300,
+            "statusMessage": "Repo checks: WIPTest, safety lint, tests, docs (bb check)"
           }
         ]
       }

@@ -908,13 +908,13 @@ So this repo keeps them as source files:
 ```
 TeamCode/src/main/assets/limelight/
   p9_blob.py          SnapScript for pipeline 9 (the p<index>_ prefix is the target pipeline)
-  p0_<name>.json      a pipeline's full settings, from `tools/limelight.py pull 0`
+  p0_<name>.json      a pipeline's full settings, from `bb limelight pull 0`
 ```
 
 Being in `assets/`, they're versioned in git, show up in Android Studio, and ship inside the APK. There are two
 ways to get them onto the camera:
 
-1. **From the laptop:** `python tools/limelight.py push`. It lists what goes where, asks before overwriting,
+1. **From the laptop:** `./bb limelight push`. It lists what goes where, asks before overwriting,
    backs up the camera's current pipelines to `tools/out/limelight_backup_<time>/`, uploads pipeline JSON first
    (it can change the pipeline type) and SnapScripts second, then reloads.
 2. **From the robot:** deploy the APK from Android Studio, run **Limelight Lab**, and hold **A+B** for 1 s. It
@@ -951,17 +951,17 @@ Its telemetry shows open ports, connections and bytes moved, plus the live resul
 
 Controls: **dpad up/down** switches pipeline, **X** takes a snapshot, **hold A+B** uploads the assets.
 
-## The CLI (`tools/limelight.py`, standard library only)
+## The CLI (`bb limelight`, standard library only)
 
 ```
-python tools/limelight.py find                     which address answers
-python tools/limelight.py watch                    live: pipeline, valid, tx, ty, ta, latency, fps, python out
-python tools/limelight.py get exposure             show settings whose name contains "exposure"
-python tools/limelight.py set exposure=900 sensor_gain=20         live only; add --save to keep it
-python tools/limelight.py sweep exposure 300 3000 300             valid % and jitter per value, then restores it
-python tools/limelight.py record 20                log 20 s to tools/out/*.csv: valid %, tx/ty sd, times lost
-python tools/limelight.py inputs 100 120 60 130 255 255 1 1      llrobot for p9_blob.py: HSV bounds, use, debug
-python tools/limelight.py pull all | push | switch 9 | snap name | urls
+./bb limelight find                     which address answers
+./bb limelight watch                    live: pipeline, valid, tx, ty, ta, latency, fps, python out
+./bb limelight get exposure             show settings whose name contains "exposure"
+./bb limelight set exposure=900 sensor_gain=20         live only; add --save to keep it
+./bb limelight sweep exposure 300 3000 300             valid % and jitter per value, then restores it
+./bb limelight record 20                log 20 s to tools/out/*.csv: valid %, tx/ty sd, times lost
+./bb limelight inputs 100 120 60 130 255 255 1 1      llrobot for p9_blob.py: HSV bounds, use, debug
+./bb limelight pull all | push | switch 9 | snap name | urls
 ```
 
 Run `get` before `set` or `sweep`: the setting names come from the camera's own pipeline JSON.
@@ -973,7 +973,7 @@ With the Claude in Chrome extension connected, Claude can open `http://192.168.4
 
 - move sliders (exposure, sensor gain, black level, HSV thresholds, contour filters);
 - paste SnapScript changes into the code editor;
-- read the numbers with `tools/limelight.py`.
+- read the numbers with `bb limelight`.
 
 Claude does the clicking and measuring. You move the target. A session goes like this:
 
@@ -1004,7 +1004,7 @@ Rules for that session:
 
 ## Rules for vision code in this repo
 
-- **Java 8 only** (see AGENTS.md). Format with `python tools/pranavfmt.py`.
+- **Java 8 only** (see AGENTS.md). Format with `./bb fmt`.
 - **No allocation per frame or per loop.** `Mat`s, arrays and pose buffers are fields created once.
 - The **camera thread is EOCV's own.** Don't start more threads for vision. Pass results to the loop through
   `volatile` fields or one swapped object.

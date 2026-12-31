@@ -7,6 +7,7 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareDevice;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.Systems.Blocker;
 import org.firstinspires.ftc.teamcode.Systems.Drivetrain.DriveController;
@@ -59,7 +60,16 @@ public final class RobotRecording {
         r.channel("power", "current_a", "A", "all hubs (sampled)", () -> HardwareMonitor.get().getTotalCurrentAmps());
         r.channel("power", "energy_wh", "Wh", "used so far", () -> HardwareMonitor.get().getEnergyWh());
         r.channel("loop", "heap_mb", "MB", "Java heap in use", () -> (runtime.totalMemory() - runtime.freeMemory()) / 1048576.0);
+        for (final String motor : MOTORS) {
+            r.channel("amps", motor, "A", "HardwareMonitor's last sample of it", () -> HardwareMonitor.get().getMotorAmps(motor));
+            r.channel("amps", motor + "_age", "s", "how old that sample is", () -> HardwareMonitor.get().getMotorAmpsAge(motor));
+        }
     }
+
+    private static final String[] MOTORS = {
+            DeviceConstants.leftFrontMotorDeviceName, DeviceConstants.rightFrontMotorDeviceName, DeviceConstants.leftBackMotorDeviceName, DeviceConstants.rightBackMotorDeviceName,
+            DeviceConstants.flywheelMotorDeviceName, DeviceConstants.flywheelMotor2DeviceName, DeviceConstants.leftIntakeMotorDeviceName, DeviceConstants.rightIntakeMotorDeviceName
+    };
 
     public static void gamepad(Recorder r, String name, final BetterGamepad g) {
 
@@ -126,6 +136,7 @@ public final class RobotRecording {
         r.channel("drive", "wheel_rf", "", "", () -> d.getWheels()[1]);
         r.channel("drive", "wheel_lb", "", "", () -> d.getWheels()[2]);
         r.channel("drive", "wheel_rb", "", "", () -> d.getWheels()[3]);
+        r.channel("drive", "sent_time", "s", "when the wheels got those, on the clock of time.t", () -> r.time() - (Clock.seconds() - d.getSentTime()));
         final DriveController c = d.getController();
         if (c == null) return;
         r.channel("drive", "ref_x", "in", "pose hold reference", c::referenceX);
@@ -143,9 +154,15 @@ public final class RobotRecording {
 
         if (t == null) return;
         final TurretController c = t.getController();
-        r.channel("turret", "target", "deg", "where it's told to go", () -> t.getTargetPosition() / tpd());
-        r.channel("turret", "position", "deg", "encoder", () -> t.getCurrentPosition() / tpd());
-        r.channel("turret", "error", "deg", "target - position", () -> (t.getTargetPosition() - t.getCurrentPosition()) / tpd());
+        //rows are taken at the top of a loop: position is this loop's reading, everything else in the group is what the loop before made of its own (LOGS.md)
+        r.channel("turret", "target", "deg", "where it's told to go (the loop before's)", () -> t.getTargetPosition() / tpd());
+        r.channel("turret", "position", "deg", "encoder, just read", () -> t.getCurrentPosition() / tpd());
+        r.channel("turret", "error", "deg", "target - position: one loop apart, too small while the robot turns. used_error is right", () -> (t.getTargetPosition() - t.getCurrentPosition()) / tpd());
+        r.channel("turret", "used_position", "deg", "encoder, the reading target, volts and the terms below were made from", () -> t.getPosition() / tpd());
+        r.channel("turret", "used_error", "deg", "target - used_position", () -> t.getError() / tpd());
+        r.channel("turret", "read_time", "s", "when used_position was read, on the clock of time.t", () -> r.time() - (Clock.seconds() - t.getReadTime()));
+        r.channel("turret", "sent_time", "s", "when the servos got volts, on the clock of time.t", () -> r.time() - (Clock.seconds() - t.getSentTime()));
+        r.channel("turret", "speed_share", "", "of its speed on the last hard push: ~0.7 = one servo out", t::getSpeedShare);
         r.channel("turret", "aim_error", "deg", "what the aim gate checks (smoothed)", t::getAimErrorDegrees);
         r.channel("turret", "velocity", "deg/s", "filtered", () -> t.getVelocity() / tpd());
         r.channel("turret", "raw_velocity", "deg/s", "encoder", () -> t.getRawVelocity() / tpd());
@@ -291,7 +308,7 @@ public final class RobotRecording {
     public static void intake(Recorder r, final Intake i) {
 
         if (i == null) return;
-        r.channel("intake", "state", "", "1 in, -1 reverse, 0 idle", () -> i.getState() == Intake.IntakeState.INTAKE ? 1 : i.getState() == Intake.IntakeState.REVERSE_INTAKE ? -1 : 0);
+        r.channel("intake", "state", "", "1 in, 2 in while shooting (0 until 2026-12-30), -1 reverse, 0 idle", () -> i.getState() == Intake.IntakeState.INTAKE ? 1 : i.getState() == Intake.IntakeState.SHOOT ? 2 : i.getState() == Intake.IntakeState.REVERSE_INTAKE ? -1 : 0);
         r.channel("intake", "target_velocity", "ticks/s", "its state's", () -> i.getState().getVelocity());
     }
 

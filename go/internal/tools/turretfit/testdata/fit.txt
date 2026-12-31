@@ -1,0 +1,13 @@
+20280507-080650-stationary              153 samples,     4 s, |u|>0.3 V   31%
+20280507-080723-driving                 699 samples,    18 s, |u|>0.3 V    0%
+sht-20280507-230429                     700 samples,    24 s, |u|>0.3 V   97%
+match-20280508-130539-RedTeleOp         700 samples,    22 s, |u|>0.3 V   92%
+windows 185
+autotuner model, linear      train 60.909 test 57.676 deg^2
+autotuner model, coast       train 68.583 test 67.596 deg^2
+fit linear train 48.120 test 39.010 :: gain=7978, tau=0.02926, dead=0.06346, kinetic=0.9425, breakaway=1.508, start_delay=0.0822, max_accel=1.657e+05, max_speed=2.5e+04, coast_decel=0, robot_coupling=0.4436
+fit coast  train 47.410 test 36.348 :: gain=8511, tau=0.04363, dead=0.05035, kinetic=1.055, breakaway=1.132, start_delay=0.08787, max_accel=1.689e+05, max_speed=2.789e+04, coast_decel=1.11e+05, robot_coupling=0.0443
+  20280507-080650-stationary              6 windows: autotuner 0.660, fit 0.626 deg^2
+  20280507-080723-driving                 1 windows: autotuner 0.000, fit 0.000 deg^2
+  match-20280508-130539-RedTeleOp        40 windows: autotuner 98.738, fit 46.972 deg^2
+  sht-20280507-230429                    45 windows: autotuner 53.105, fit 34.254 deg^2

@@ -50,6 +50,7 @@ public class FlywheelVoltageFilterTuner extends LinearOpMode {
         double spinVelocity = Collections.max(ShooterConstants.FLYWHEEL_VELOCITIES);
 
         telemetry.addLine("The flywheel will spin up and coast down on its own.");
+        telemetry.addLine(load.warning("START"));
         telemetry.addData("Run time (s)", CYCLES * (SPIN_SECONDS + COAST_SECONDS));
         telemetry.addData("Top speed (ticks/s)", spinVelocity);
         telemetry.addLine("Remove all balls and keep clear of the flywheel, then press START.");

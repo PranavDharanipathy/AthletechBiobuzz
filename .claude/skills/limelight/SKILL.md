@@ -4,13 +4,13 @@ description: Limelight 3A in this repo - Limelight3A API (start, getLatestResult
 paths:
   - "**/Vision/**"
   - "**/LimelightLab*"
-  - "tools/limelight.py"
+  - "go/internal/tools/limelight/**"
 ---
 
 # Limelight 3A (this repo)
 
 **Read first:** `TeamCode/.../Systems/Vision/README.md` (the full stack guide, Part 6 = Limelight Lab) and
-`tools/limelight.py` (watch / record / pipeline upload). This skill is only the rules that bite.
+`bb limelight` (watch / record / pipeline upload). This skill is only the rules that bite.
 
 Adapted from ncssm-robotics/ftc-claude `limelight` (MIT). Their COORDINATES.md says +tx = left; that is wrong:
 +tx = target RIGHT of the crosshair, +ty = above (Limelight docs). Their examples are Kotlin + Pedro 2; here: Java 8, Pedro 3.

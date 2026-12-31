@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigu
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.Utility.Monitoring.HardwareMonitor;
 
-public class MonitoredDcMotor extends MonitoredDevice<DcMotor> implements DcMotor {
+public class MonitoredDcMotor extends MonitoredDevice<DcMotor> implements DcMotor, ObservedCurrent {
 
     protected final CacheSlot powerSlot;
     protected final CacheSlot positionSlot;
@@ -250,10 +250,12 @@ public class MonitoredDcMotor extends MonitoredDevice<DcMotor> implements DcMoto
         return commandedPowerNs;
     }
 
+    @Override
     public double getObservedCurrentAmps() {
         return observedCurrentAmps;
     }
 
+    @Override
     public long getObservedCurrentNs() {
         return observedCurrentNs;
     }

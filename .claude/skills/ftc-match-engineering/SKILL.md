@@ -6,7 +6,7 @@ when_to_use: strategy, what to score, cycle times, alliance plans, match review
 
 # FTC match engineering
 
-**In this repo:** STRATEGY.md, MATCH_REVIEW.md (`tools/match_review.py`).
+**In this repo:** STRATEGY.md, MATCH_REVIEW.md (`bb match-review`).
 
 ## Rule-grounded strategy
 Start from the latest official BIOBUZZ manual and team updates. Build a scoring/action matrix with rule citations. Do not assume scoring values, timings, or interaction permissions from unofficial summaries.

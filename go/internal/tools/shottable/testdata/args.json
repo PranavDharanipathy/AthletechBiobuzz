@@ -1,0 +1,117 @@
+[
+ {
+  "args": [],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb shot-table [-h] [--angle ANGLE] [--angle-sd ANGLE_SD] [--exit EXIT]\n                     [--eta ETA] [--angle-band ANGLE_BAND]\n                     [--eta-band ETA_BAND]\n                     {table,fit,next,grid} [file] [distance]\nbb shot-table: error: the following arguments are required: cmd\n"
+ },
+ {
+  "args": [
+   "tab"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb shot-table [-h] [--angle ANGLE] [--angle-sd ANGLE_SD] [--exit EXIT]\n                     [--eta ETA] [--angle-band ANGLE_BAND]\n                     [--eta-band ETA_BAND]\n                     {table,fit,next,grid} [file] [distance]\nbb shot-table: error: argument cmd: invalid choice: 'tab' (choose from table, fit, next, grid)\n"
+ },
+ {
+  "args": [
+   "fit"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb shot-table [-h] [--angle ANGLE] [--angle-sd ANGLE_SD] [--exit EXIT]\n                     [--eta ETA] [--angle-band ANGLE_BAND]\n                     [--eta-band ETA_BAND]\n                     {table,fit,next,grid} [file] [distance]\nbb shot-table: error: fit needs counts.csv\n"
+ },
+ {
+  "args": [
+   "next",
+   "a.csv"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb shot-table [-h] [--angle ANGLE] [--angle-sd ANGLE_SD] [--exit EXIT]\n                     [--eta ETA] [--angle-band ANGLE_BAND]\n                     [--eta-band ETA_BAND]\n                     {table,fit,next,grid} [file] [distance]\nbb shot-table: error: next needs counts.csv DISTANCE\n"
+ },
+ {
+  "args": [
+   "next",
+   "a.csv",
+   "x"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb shot-table [-h] [--angle ANGLE] [--angle-sd ANGLE_SD] [--exit EXIT]\n                     [--eta ETA] [--angle-band ANGLE_BAND]\n                     [--eta-band ETA_BAND]\n                     {table,fit,next,grid} [file] [distance]\nbb shot-table: error: argument distance: invalid float value: 'x'\n"
+ },
+ {
+  "args": [
+   "fit",
+   "--angle",
+   "60",
+   "a.csv",
+   "1",
+   "2"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb shot-table [-h] [--angle ANGLE] [--angle-sd ANGLE_SD] [--exit EXIT]\n                     [--eta ETA] [--angle-band ANGLE_BAND]\n                     [--eta-band ETA_BAND]\n                     {table,fit,next,grid} [file] [distance]\nbb shot-table: error: unrecognized arguments: 2\n"
+ },
+ {
+  "args": [
+   "--angle",
+   "60",
+   "grid",
+   "--zz"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb shot-table [-h] [--angle ANGLE] [--angle-sd ANGLE_SD] [--exit EXIT]\n                     [--eta ETA] [--angle-band ANGLE_BAND]\n                     [--eta-band ETA_BAND]\n                     {table,fit,next,grid} [file] [distance]\nbb shot-table: error: unrecognized arguments: --zz\n"
+ },
+ {
+  "args": [
+   "table",
+   "--angl",
+   "6"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb shot-table [-h] [--angle ANGLE] [--angle-sd ANGLE_SD] [--exit EXIT]\n                     [--eta ETA] [--angle-band ANGLE_BAND]\n                     [--eta-band ETA_BAND]\n                     {table,fit,next,grid} [file] [distance]\nbb shot-table: error: ambiguous option: --angl could match --angle, --angle-sd, --angle-band\n"
+ },
+ {
+  "args": [
+   "table",
+   "--e=6"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb shot-table [-h] [--angle ANGLE] [--angle-sd ANGLE_SD] [--exit EXIT]\n                     [--eta ETA] [--angle-band ANGLE_BAND]\n                     [--eta-band ETA_BAND]\n                     {table,fit,next,grid} [file] [distance]\nbb shot-table: error: ambiguous option: --e=6 could match --exit, --eta, --eta-band\n"
+ },
+ {
+  "args": [
+   "next",
+   "--angle=60",
+   "--eta",
+   "0x1"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb shot-table [-h] [--angle ANGLE] [--angle-sd ANGLE_SD] [--exit EXIT]\n                     [--eta ETA] [--angle-band ANGLE_BAND]\n                     [--eta-band ETA_BAND]\n                     {table,fit,next,grid} [file] [distance]\nbb shot-table: error: argument --eta: invalid float value: '0x1'\n"
+ },
+ {
+  "args": [
+   "-h"
+  ],
+  "rc": 0,
+  "out": "usage: bb shot-table [-h] [--angle ANGLE] [--angle-sd ANGLE_SD] [--exit EXIT]\n                     [--eta ETA] [--angle-band ANGLE_BAND]\n                     [--eta-band ETA_BAND]\n                     {table,fit,next,grid} [file] [distance]\n\nNew shooter's distance -> WHEEL ticks/s table from geometry, and its fit from counted bursts (same rules as ShotTableFit.java).\n\n  bb shot-table table                        starting table: launch angle unknown (58-76 deg), nothing counted\n  bb shot-table table --angle 68 [--exit Z] [--eta 0.485] [--angle-band 4] [--eta-band 0.04]\n  bb shot-table fit counts.csv [--angle A --angle-sd S]      counts.csv: distance,wheel,short,in,long (wheel = ticks/s at contact)\n  bb shot-table next counts.csv DISTANCE [--angle A]         speed for the next burst there\n  bb shot-table grid                         writes ShotLaunchGrid.java (angle x distance -> aim/lo/hi launch in/s)\n\nFlight = bb field Flight (= BallFlight.java). eta = launch speed / wheel surface speed (rolling on a fixed hood = 0.5).\nNothing has been measured on the new shooter.\n\npositional arguments:\n  {table,fit,next,grid}\n  file\n  distance\n\noptions:\n  -h, --help            show this help message and exit\n  --angle ANGLE\n  --angle-sd ANGLE_SD\n  --exit EXIT\n  --eta ETA\n  --angle-band ANGLE_BAND\n  --eta-band ETA_BAND\n",
+  "err": ""
+ },
+ {
+  "args": [
+   "fit",
+   "--",
+   "--angle",
+   "2",
+   "3"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb shot-table [-h] [--angle ANGLE] [--angle-sd ANGLE_SD] [--exit EXIT]\n                     [--eta ETA] [--angle-band ANGLE_BAND]\n                     [--eta-band ETA_BAND]\n                     {table,fit,next,grid} [file] [distance]\nbb shot-table: error: unrecognized arguments: 3\n"
+ }
+]

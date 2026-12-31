@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Systems.Turret;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -11,6 +12,7 @@ import org.firstinspires.ftc.teamcode.Constants.DeviceConstants;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.Constants.TunedConstants;
 import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
+import org.firstinspires.ftc.teamcode.Utility.Clock;
 import org.firstinspires.ftc.teamcode.Utility.Encoder;
 import org.firstinspires.ftc.teamcode.Utility.HubVoltage;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredCRServo;
@@ -125,7 +127,7 @@ public class TurretBase {
     }
 
     private TurretBase(HardwareMap hardwareMap, CRServo left) {
-        this(left, new MonitoredCRServo(hardwareMap, DeviceConstants.rightTurretCRServoDeviceName, false), new Encoder(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.turretEncoderDeviceName, false)), HubVoltage.forDevice(hardwareMap, left));
+        this(left, new MonitoredCRServo(hardwareMap, DeviceConstants.rightTurretCRServoDeviceName, false), new Encoder(new MonitoredDcMotorEx(hardwareMap.get(DcMotorEx.class, DeviceConstants.turretEncoderDeviceName), "turret_encoder", false)), HubVoltage.forDevice(hardwareMap, left));
     }
 
     private static CRServo leftServo(HardwareMap hardwareMap) {
@@ -267,9 +269,16 @@ public class TurretBase {
         v = controller.v - (controller.p + controller.i + controller.d) / controller.gain;
 
         int auto = safety.autoRearms;
+        boolean slow = safety.speed.slowTurret, backwards = safety.speed.backwards, kicking = safety.kicking;
         safety.learnedFriction = controller.frictionTrim;
         volts = safety.apply(MathUtil.millisecondsToSeconds(currTime), volts, currentPosition, controller.pulsesWithoutCounts);
         if (safety.justWoke) controller.reset();
+        if (safety.speed.slowTurret && !slow) Recorder.note("turret", "turns slowly, share of its speed", safety.speed.share);
+        if (safety.speed.backwards && !backwards) Recorder.note("turret", "cut off: the encoder counts backwards", currentPosition / ShooterConstants.TURRET_TICKS_PER_DEGREE);
+        if (kicking && !safety.kicking) {
+            controller.reset();
+            Recorder.note("turret", safety.frozen ? "tested: no count, still off" : "tested: it counts, on again", currentPosition / ShooterConstants.TURRET_TICKS_PER_DEGREE);
+        }
         if (safety.autoRearms != auto) {
             controller.reset();
             Recorder.note("turret", "re-armed itself (encoder counted while cut: a jam)", safety.autoRearms);
@@ -289,17 +298,36 @@ public class TurretBase {
     }
 
     public boolean isEncoderFrozen() {
-        return safety.frozen;
+        return safety.frozen || safety.kicking || safety.speed.backwards;
+    }
+
+    //share of its speed on the last hard push, 1 = all of it
+    public double getSpeedShare() {
+        return safety.speed.share;
+    }
+
+    //"" = nothing wrong
+    public String driverLine() {
+
+        if (safety.speed.backwards) return "OFF until the OpMode is started again: its encoder counts BACKWARDS (wires swapped, or TURRET_ENCODER_SIGN). Y does nothing";
+        if (safety.kicking) return "TESTING: one short push, on again if the encoder counts";
+        if (safety.frozen && safety.kicked) return "STILL STOPPED: a test push and no count. If it MOVED, its encoder cable is off and Y can't help. If not, it's jammed: free it, Y tests the other way";
+        if (safety.frozen) return "STOPPED: pushed but not moving (jammed, or encoder cable). Free it, then gamepad 1 Y: a short test push, on again if it counts";
+        if (safety.speed.slowTurret) return "TURNS SLOWLY: one of its two servos may be out. Power off, check both plugs";
+        return "";
     }
 
     public int getRearms() {
         return safety.rearms + safety.autoRearms;
     }
 
-    public void rearm() {
+    //false = it won't, the encoder counts backwards
+    public boolean rearm() {
 
-        safety.rearm();
+        boolean ok = safety.rearm();
         controller.reset();
+        if (!ok) Recorder.note("turret", "Y refused: the encoder counts backwards", getRearms());
+        return ok;
     }
 
     public void readSensors() {
@@ -315,6 +343,7 @@ public class TurretBase {
 
         lastCurrentPosition = currentPosition;
         currentPosition = getCurrentPosition();
+        readAt = Clock.seconds();
         int raw = encoder.getRawPosition();
         //a brownout resets the hub: after a loop stall its count reads ~0 (2028-06-11 01:07 / 01:12: +114 / +122 deg -> exactly 0 after
         //a 0.3-0.6 s freeze, the flywheel to 0 with it). The turret didn't move in that stall: keep its angle
@@ -369,6 +398,18 @@ public class TurretBase {
         power = 0.5 * (leftPower + rightPower);
         leftTurretBase.setPower(leftPower);
         rightTurretBase.setPower(rightPower);
+        sentAt = Clock.seconds();
+    }
+
+    private double readAt = Double.NaN, sentAt = Double.NaN;
+
+    //Clock.seconds() of the angle the controller used, and of the volts made from it: ~0.019 s apart
+    public double getReadTime() {
+        return readAt;
+    }
+
+    public double getSentTime() {
+        return sentAt;
     }
 
     private double toPower(double volts) {

@@ -11,7 +11,8 @@ public class DriveController {
     public final double[] maxIntegral = {0.3, 0.3, 0.3}, leash = {4, 4, Math.toRadians(20)};
     public double accelFraction = 0.9;
     public double maxCorrection = 1, nominalVolts = 12;
-    public double commandDelay = 0.12, pushFilter = 0.05, unwind = 6;
+    //DrivetrainConstants.DRIVE_COMMAND_DELAY_SECONDS
+    public double commandDelay = 0.06, pushFilter = 0.05, unwind = 6;
     public double jumpInches = 6, jumpRadians = Math.toRadians(20);
 
     public final double[] kP = new double[3], kD = new double[3], kI = new double[3];
@@ -20,6 +21,9 @@ public class DriveController {
     private double refX, refY, refH;
     private final double[] refV = new double[3], lastRefV = new double[3], integral = new double[3], refRobot = new double[3];
     private final boolean[] slowing = new boolean[3];
+    //s since the sticks let go while it still rolls: holding where the reference stopped pulled it back 0.5-1 in (Sim)
+    private final double[] rolling = {Double.NaN, Double.NaN, Double.NaN};
+    private static final double ROLLED_OUT = 0.03, ROLL_SECONDS = 0.6;
     private double lastX, lastY, lastH;
     private boolean started;
     private static final int SENT = 32;
@@ -61,6 +65,7 @@ public class DriveController {
             refY = lastY = y;
             refH = lastH = heading;
             for (int a = 0; a < 3; a++) refV[a] = lastRefV[a] = integral[a] = shove[a] = lastV[a] = 0;
+            for (int a = 0; a < 3; a++) rolling[a] = Double.NaN;
             for (int k = 0; k < SENT; k++) sentDt[k] = sent[k][0] = sent[k][1] = sent[k][2] = 0;
             started = true;
         }
@@ -89,6 +94,13 @@ public class DriveController {
             lastRefV[a] = v;
             refV[a] = v + clamp(want - v, -step, step);
             slowing[a] = want * v < 0 || Math.abs(want) < Math.abs(v) - 1e-9;
+            if (Math.abs(command[a]) >= 1e-3) rolling[a] = Double.NaN;
+            else if (slowing[a]) rolling[a] = 0;
+            else if (rolling[a] == rolling[a]) { //exact ok: NaN test
+                rolling[a] += dt;
+                if (Math.abs(aheadV[a]) < ROLLED_OUT * maxVelocity(a) || rolling[a] > ROLL_SECONDS) rolling[a] = Double.NaN;
+                else slowing[a] = true;
+            }
         }
         refH += refV[TURN] * dt;
         double c = Math.cos(refH), s = Math.sin(refH);
@@ -158,7 +170,7 @@ public class DriveController {
         return true;
     }
 
-    //where it will be when this loop's power lands (~0.12 s late), from the powers still on their way
+    //where it will be when this loop's power lands (commandDelay later), from the powers still on their way
     private void lookAhead(double dt, double heading, double vx, double vy, double omega) {
 
         double h = heading;

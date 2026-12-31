@@ -11,6 +11,97 @@ Newest notes at the top.
 - flywheel agent + human tuner, wheel model, sim-vs-real review: `TeamCode/.../Tuners/FlywheelAgent/FLYWHEEL_AGENT.md`.
 - turret: `TeamCode/.../Systems/Turret/TURRET.md`. Cross-cutting: CONTEXT, ARCHITECTURE, FTC, SIMS, REALITY (root).
 
+**2026-12-30: turret, drive, their tuners, the logs and MatchLoad** (Pranav: "verified and fixed and improved"). Sim and old logs only, nothing of it has run on a robot.
+- **Log rows mix two loops** (LOGS.md): the Sim's turret was a loop too quick. `bb sim-vs-log`, `bb robotlog summary` and the turret tests have the real timing. Done the same evening in `Sim/data` and `go/sim`: `turret.deadTime` 0.048 -> 0.057
+  (counted from the servos), and `turret_scenario.go` sends its volts 0.019 s after the read (it did at the read).
+- `TURRET_KP_SCALE` 0.6 -> 0.7, `TURRET_PREDICT_SECONDS` 0.03 -> 0.033; `DRIVE_COMMAND_DELAY_SECONDS` 0.12 -> 0.06 (new constant; pose hold is still off). Back = those numbers.
+- `TurretSpeedCheck`: half-speed turret on the Driver Station, a backwards encoder cut off before the chain. The drive hold no longer rolls back 0.5-1 in after a stop.
+- Turret Autotuner: stops for a dead encoder, a jam, asks about half speed; FRONT has to fit, what differs from the code is marked twice, ticks/deg stay the gears'; STOP keeps the tune. Drivetrain Autotuner: a wall, a dead Pinpoint, reversed
+  things are faults; model at 12 V. Both name their run after the newest the code uses (`RunFolder`): a hub clock set right would have hidden every new tune. The pull refuses the runs that went wrong and says why.
+- Whole made matches, old against new (evolution T42): better, except past the travel ends at slow loops (55 ms). Two repairs from them: dead-encoder pushes in a hold are weighted (`TURRET_PULSE_DEAD_ENCODER_PUSHES` 8 -> 12), and the Drivetrain Autotuner stops 0.3 s after the pose freezes.
+- Turret Manual Tuner: turret degrees (+ = left), dpad left turns it left, Y re-arms.
+- **Round two (evening), Sim and old logs only:** the ends (`TURRET_END_LONG_LOOP_SECONDS`, `TURRET_END_BRAKE`), Y as one test push and dead after "counts backwards", the match load's swing fenced, the Turret Autotuner refuses loops over
+  50 ms: TURRET.md, LOAD.md, evolution T43. The Drivetrain Autotuner tunes with `DRIVE_COMMAND_DELAY_SECONDS`, names a dead Pinpoint also in a step and in the last hold (there it ended as done). "STOPPED (B)" says why, and B after DONE no
+  longer says "not used". The Flywheel and Turret Manual Tuner sleep only the rest of `LOOP_TIME`.
+- **Round two checked (12-31), Sim and old logs only:** the slow approach to an end hid a dead encoder from the cutoff (it pushed into the chain for good), the first Y could push the wrong way, a paused match load could be cut off as jammed.
+  Fixed in `TurretController` / `TurretSafety`, `turret_cutoff_test.go`, evolution T44.
+- MatchLoad: no wheel in the turret tuners (~8 A for 18 min), swings +-120 (was +-155, into the chain), begins only when the driver has begun, says at INIT what will move.
+- Recorder: `turret.used_error`, read and sent times, `amps.*`; `intake.state` 2 while shooting. HardwareMonitor: hub details every 10 s, no speed reads of motors without an encoder, the turret's encoder has its own name: about twice as many current samples of
+  each motor for the same reads. **First robot run: check the loop time and that the new channels fill.**
+
+**2026-12-30: flywheel, its tuners and the intake checked on the 06-29 logs** (Pranav: "the flywheel system and everything in the tuning should also work perfectly"). Not run on a robot.
+- **Look at the robot first: the left intake motor had no power on 06-29** (F50). It's the main reason balls came slowly, not the gate. A check says so now (`IntakePowerCheck`).
+- `FlywheelCounts`: a hung loop with shooter2's encoder cable off ran the wheel away (F51). `WheelTuneEngine`: one motor without power, slipping belts or a loose encoder after the steps could end in PASS
+  or in the wrong advice; now the current, the counts and each motor's push are checked to the end, and a belt that lets go at the end is no PASS. `ALLOW_ONE_ENCODER` works on the draggy wheel.
+- Shot Tuner: gives up a speed the wheel can't reach (it waited 30 s at full power), goes on from 36 / 39 in when nothing goes in at 33, fits hoods from 54 deg. `bb shot-table grid 54`; without a
+  number it keeps the range the file has.
+- SHT: saves what it kept, not what it tries next; `kp_far` and `observer_load_gain` are out (they did nothing); waiting counts per ball; starts over after a new autotune.
+- **Not changed, on purpose:** the gate's numbers (`UNSEEN_MARGIN` 8, `REOPEN` 0.20, `FIRST_GUARD` 0.05: 2-7% faster at the same misses, Sim only, picked before the battery in the Sim was corrected; try them on the
+  robot with the intake fixed). The ball's lift: with none, the refit table moves by 6 ticks/s at most, so nothing to win. Belts letting go: the speed is 50-90 off for a few loops
+  (`FlywheelObserver`), a fix halves it but doesn't change misses, and new belts end it.
+- **Known and open** (the video fit's cubic: fixed, next line):
+  the Intake Tuner and the Manual Tuner move the turret, dropdown and intake at START without saying so. The build doesn't pull the hood angle.
+- Found in the review after: the Autotuner put every failure of its last check on `shooter`'s power cable (it is off there on purpose); the Shot Tuner's top speed is static and could outlive the
+  session; the match load swung the turret +-170 with the travel ending at 165 to the left: now 155 (`TURRET_SPAN_DEGREES`). `TurretManualTuner` still clamps encoder degrees with the aim limits:
+  it asks for up to 200 on the 165 side (the controller stops at the travel's end).
+- Whole tuning sessions played in the Sim (`TuningSessionTest`, F55): the Shot Tuner took its distances from the table in the code, so one cut on worn belts would never have got its close shots back; now always
+  33-72 in (`ShotTuneEngine.wholeTable`). DONE says what the table lacks. What a session finds out about the wheel's top is the engine's own, not static: as a static it made every parallel test run one by one.
+- **The tools around the tuners** (Sim and old logs only):
+  - `bb shot-video fit` pulled a good table 17-19 ticks/s down to later balls that scored slow, everywhere, through a cubic the robot doesn't run. Now: the robot's own curve (`curve.go`), no move without 2 misses, 2 points to win and 90% sure, only within
+    7 in of a ball (the table then gets 27 points), no balls from before the table's Shot Tuner run, and not while a newer run waits for the build.
+  - `bb tune-loop`: SHT gains aren't written over a newer Flywheel / Turret Autotuner run (in the code or waiting), nor from before SHT format 5; a plan made on other code has to be analyzed again.
+  - Build pull: an older turret or drive run never goes over a newer one in the code whose log isn't on this computer; only folders named like a run count; a table saved again under the same name (Shot Cam) is pulled by checksum and goes in
+    (`APPLIED` in the run's folder says which one is in); distances 30-75 in only; another hood than the code's is said out loud.
+  - SHT: only `kp_close` is tried, format 5 (SHT.md: why, and what it's worth).
+  - `bb flywheel-fit` fitted the Autotuner's one-motor stage and the minutes the wheel stood still after it: 117 ticks/s off on 20280629-185134, now 25, and `compare` has something to judge. It still says "do not trust": worn belts.
+- Tests: `FixedBugTest` (`flywheel_fixes`, `hyper_fixes`, `shot_tune_fixes`), `WheelTuneFaultsTest`, `IntakePowerCheckTest`.
+
+**2026-12-30 (evening): Shot Tuner, power and range warnings** (Pranav: "do everything", first try on the robot counts). Sim and old logs only, nothing of it has run on a robot.
+- **DONE is right more often** (F56): the corner twice, asked for three times a session, one close burst at 38 in, positions unsure in the fit. Not done: a second fixed check (no better than one burst), more close bursts, cutting the table where the fit is unsure (loses 2 good tables for each bad one).
+- **Attacked afterwards** (F63, `FixedBugTest` in `tuning_attack_test.go`): 1000 made sessions with a power lead off at a random moment. "FLYWHEEL OFF: not turning" tries again every 5 s and after B twice (it latched for the whole match);
+  STOP before anyone touches the wheel, the line says so. Steps for the driver: `docs/TUNING_STEPS.md`.
+- `ShotTuneEngine.relocalizes` is off by default: only the tuner (and `TuningSessionTest`) can send the driver to the corner. The CAMERA page relocalizes once, as before.
+- A wheel slow for a moment gets its station back; a cut table no longer lowers what the next Autotuner tunes for (`ShotTuneEngine.wholeSpeeds`).
+- TeleOp: "SHOT" and "Flywheel motors" lines; a long rumble when the trigger is pressed where the shot can't go in.
+- `CellGeometry` works out its middles in the constructor (15 ms on the PC, maybe 150 ms at INIT on the hub). A typed-in count or an undo takes up to ~40 ms on the PC, so maybe 0.4 s on the hub, once, with the robot standing.
+
+**2026-12-30: Shot Cam, the robot's end** (design `vision/notes/DESIGN.md` 8, lines and rules `Utility/ShotLink/SHOTLINK.md`). **Nothing of it has run on a robot.**
+- `Flywheel Shot Tuner` got a CAMERA page. It opens by itself once a laptop has spoken; without one the three pages, the buttons and what feeds are as before. New in every run of
+  that tuner all the same: the thread and the packet hook below, a line at INIT, four `link.*` log channels.
+- **New thread** `ShotLink`: port 31666, NIO, one MIN_PRIORITY daemon, only from that tuner's INIT to its stop. Awake every 10 ms while a laptop is connected, else asleep. It makes the
+  text; the loop only copies numbers under a lock. Measure `link.publish_us` and the loop time with and without a laptop first.
+- **SDK internals, check after every SDK upgrade:** `PadWatch` uses `NetworkConnectionHandler.pushReceiveLoopCallback`, `RecvLoopRunnable.DegenerateCallback`, `RobocolDatagram.getNanoTimeReceived` and
+  `Gamepad.fromByteArray` (12.0.0). It leans on: a pad that isn't at rest is sent every 40 ms, heartbeats every 100 ms, id -2 = made up, -1 = nobody's.
+- **Why not `gamepad1`:** it keeps its last values for 2 s after the radio is gone, and when a pad drops the Driver Station sends made-up packets just when the dashboard may write `gamepad1`.
+- `CameraBurst` is the only thing that lets that page feed. The random test (`nothingShootsWithoutThePerson`) found four ways a wrong press could count, each now shut: a heartbeat between
+  the press and its packet; the same after a short radio gap (hence 0.08 s before the "last but one" sign of life); a late packet that lowered the newest stamp, so a second late one
+  passed; one stray packet alone (hence two that say held). Don't simplify `Pads` without that test at 20000 seeds.
+- The port is opened by the thread, which tries again every 0.2 s: the last OpMode's low-priority thread can still hold it (seen on a loaded PC, 0.3 s).
+- A WANT's age is judged by the STATE it had seen, on the robot's clock. By arrival time, lines stuck in a cable for 5 s would all have been fresh.
+- `Blocker`, `Intake`, `Flywheel`, `Shooter` untouched: the page gates `blockerSystem.update()` and `shootOnRightTrigger`. So the FIArm still goes to 0.6 when the right trigger is
+  pressed without a permit, and `blockerSystem.feedGate` is reset at each burst (it isn't updated in between).
+- `FlywheelVelocityModel`: over 20 points = PCHIP through every point, flat outside (SciPy's to 1e-12 ticks/s); up to 20 not a bit changed. No table in the code has over 20 yet.
+
+**2026-12-30: sims, tests, checks and tools are Go now, one program `bb`** ([go/README.md](./go/README.md))
+Pranav: evolving, reviewing, building and testing the code as fast as possible, nothing less accurate. The robot stays Java 8 in TeamCode.
+- **Older entries name the old ways.** `python -I tools/x.py` = `./bb x` with the same arguments; the ones with another name: context_check = `check`, test_guard = `guard`,
+  safety_lint = `lint`, pranavfmt = `fmt`, robot_log = `robotlog`, temporal_log = `temporal`, field_geometry = `field`, hood_fourbar = `hood`. `gradlew :Sim:run --args="..."` = `./bb sim ...` /
+  `./bb profile ...`, `:Sim:test` = `./bb test`, `:Sim:analyzeTuning` + `pullTuningData` = `bb tuning`, `copyTeamCodeSources` = `go/translate/robot-files.txt`, `Catalog.java` = `go/sim/catalog.go`.
+- **Why translate, not port:** a Go copy of a robot class would drift from the robot. The translator reads TeamCode's Java on every run, so a test still tests what goes on the robot. Math is fdlibm
+  (`StrictMath`), so numbers match the Java suite bit for bit; the JVM's own fast math doesn't (reference runs used `-XX:-UseLibmIntrinsic`). `GOAMD64` stays v1.
+- **Same verdicts:** 258 of 258, and 234 of 235 broken versions of the robot code (TEST_LEDGER "go/simtest"). `FeedGateTest.waitingForTheDipPutsMoreBallsIn` still fails, as before.
+- **Speed, processor time (the PC was never free, so no honest wall times):** compiling after a method-body edit 14.6 -> ~3.3 s, after one others see (a new constant) 80.5 -> ~11 s. All tests uncached
+  68 -> 48 s; once, with the PC quieter, a `bb cycle -n 4` with nothing cached or compiled took 9.4 s. Best body edit measured: 4.6 s from command to finished tests. The goal of 3 s isn't shown.
+- **Traps:** `go/sim` must not import `gen/robot` (every robot edit would compile all of it). `.gitignore`'s `build/` also hides `go/internal/cycle/build`; `go/.gitignore` lets it back in. The tuning
+  analyzer exists twice: the build runs `internal/tools/tuningpull`, `TurretTuningPullTest` / `FlywheelTuningPullTest` test `sim/simcode/tuning_analyzer.go`. Change both. `bb build`
+  has gradle compile the Kotlin (`Recorder.kt`) and resources whenever they change (CYCLE.md).
+- **What our tests don't notice** (mutants that stayed green, Java too), worst first: TurretSafety's hard limit inverted at the negative end; negative flywheel power let through; no fallback to hold volts with a
+  dead encoder; the backward-wheel cut at 0.9 s instead of 0.3; WheelTuneEngine's NEVER_ABOVE cut gone; re-arming with the jam timers still set; the turret target not clamped to the travel; PoseFilter letting an
+  axis of exactly 0 through; DriveController's leash on the wrong side; the auto-to-TeleOp turret offset with a reversed encoder. No tests written for them yet.
+- **Nine tests only pass with today's seeds** (names in the ledger entry). Not touched.
+- Not tried: a Mac or Linux (no SQLite in that build, so `bb sim`, `bb profile` and the tests that open the profile DB fail there; arm64 also needs `-gcflags=all=-d=fmahash=qn`), and a tuning pull through Gradle with a robot
+  on adb.
+
 **2026-12-29 (night): the flywheel is tuned** (Autotuner 185133 PASS, Shot Tuner 185540 stopped early)
 - Table, hood angle (59) and exit gain (0.50): docs/FLYWHEEL_TABLE.md. The tuner marked its run not valid (no check), so the table is in the code by hand, with
   the 33 in shots taken as in on Pranav's word.
@@ -255,6 +346,14 @@ contact correction; `sht-20280515` windows refreshed back to drag-free.
   no-stop chain (lane, turn, stage, shot). Then back to the stage (FIArm reach 13.47 in would hit it), FIArm down, in, shoot.
   Clearance >= 1.00 in; estimate tip 2 ~20.3 s, parked ~22.2 s; alliance FLOWER (~29.3 s) now mostly skipped by the 10.5 s check.
 
+## 2026-12-30 — Turret travel limit was on the wrong side; four small fixes
+- Travel −165..+200 -> **−200..+165** (aim degrees, + = left). The stops had been read off logs (encoder degrees) and put into aim degrees, which are the negative (`TURRET_AIM_DIRECTION` −1).
+  CAD chain worked out (REALITY.md), simulated (`TurretChainTest`), agrees with the logs: caught at 165-183 left, free at 201 right. Not yet run on the robot.
+  The Sim's match spin (`TurretScenario_matchSpin`) had the same mix-up, fixed. Watch: the CAD ends the chain at 164 left with 20 links and 5 of 18 logged cutoffs were at 150-164, so +165 has no room.
+- Flywheel Autotuner: each motor's last check begins under 1700 ticks/s, else a dead motor passed on a wheel with little drag. `PoseFilter`: after > 0.15 s without a good read, a read its speed
+  doesn't explain needs a second one that agrees. `TurretController.reset()` forgets the old speed. Hyper Tuner: auto clear on (its lines filled the 255 the SDK keeps); it and Temporal Log Red
+  read the turret at INIT. Tests: `FixedBugTest`.
+
 ## 2026-12-11 — Turret dragged in autos (FIArm at 0.6), cable-chain cutoffs, TeleOp aim gate, still-only relocalize
 - Logs 22:15-22:32 (evolution T23). The two autos ran the OLD 2 Tips build (start 112 / 134.47).
 - `FIArm.clearShot()` now only once feeding starts, `endShot()` puts it back up after every shot (autos sat at 0.6 the whole run).
@@ -418,7 +517,7 @@ contact correction; `sht-20280515` windows refreshed back to drag-free.
 - The pull first wrote 44.672 into `TURRET_TICKS_PER_DEGREE`: a by-eye measurement replacing an exact 4000 x 4 / 360. Now
   `TuningAnalyzer.turretCalibration` replaces ticks/deg only past 2% (like the tuner); aim/encoder signs always. Reinstalled.
 - 20280610-204931 was the old build (no CALIBRATE; stopped in step tuning): data only (evolution T10).
-- Calibration is set, so the match-load turret swing (+-170 deg) now runs in every tuner.
+- Calibration is set, so the match-load turret swing (+-155 deg since 12-30) now runs in every tuner.
 
 ## 2026-12-10 — Match load revamp: one Match Load Tuner, data-grounded duty
 - FlywheelLoadTuner and TurretLoadTuner deleted. `Tuners/Load/MatchLoadTuner` (group tuning) is the match TeleOp plus

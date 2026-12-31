@@ -1,0 +1,345 @@
+[
+ {
+  "args": [],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: the following arguments are required: cmd\n"
+ },
+ {
+  "args": [
+   "zap"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: argument cmd: invalid choice: 'zap' (choose from fit-angle, window, map)\n"
+ },
+ {
+  "args": [
+   "-h"
+  ],
+  "rc": 0,
+  "out": "usage: bb field [-h] {fit-angle,window,map} ...\n\nBIOBUZZ field geometry (Competition Manual TU09, section 9 figures; field CAD is the official version, +-1 in) and what the\nCELL's pentagon opening does to a shot. Numbers and where each one comes from: docs/FIELD.md.\n\n  bb field window X Y [--goal RED_SCORING] [--angle 72] [--exit-height 11.5]\n        the speeds (as a ratio of the speed that hits the opening's center) that go in from turret position X, Y\n  bb field map [--goal RED_SCORING] [-o map.png]\n        the same over the field: how much faster / slower than a center hit still scores, and the approach angle\n  bb field fit-angle\n        the launch angle that best explains the flywheel table, drag-free and with drag + backspin lift\n\nFrame: Pedro inches, (0,0) the audience-left corner, x toward blue, y away from the audience, z up from the tiles.\n\npositional arguments:\n  {fit-angle,window,map}\n    fit-angle           launch angle that best explains the flywheel table,\n                        drag-free and with physics\n\noptions:\n  -h, --help            show this help message and exit\n",
+  "err": ""
+ },
+ {
+  "args": [
+   "--he"
+  ],
+  "rc": 0,
+  "out": "usage: bb field [-h] {fit-angle,window,map} ...\n\nBIOBUZZ field geometry (Competition Manual TU09, section 9 figures; field CAD is the official version, +-1 in) and what the\nCELL's pentagon opening does to a shot. Numbers and where each one comes from: docs/FIELD.md.\n\n  bb field window X Y [--goal RED_SCORING] [--angle 72] [--exit-height 11.5]\n        the speeds (as a ratio of the speed that hits the opening's center) that go in from turret position X, Y\n  bb field map [--goal RED_SCORING] [-o map.png]\n        the same over the field: how much faster / slower than a center hit still scores, and the approach angle\n  bb field fit-angle\n        the launch angle that best explains the flywheel table, drag-free and with drag + backspin lift\n\nFrame: Pedro inches, (0,0) the audience-left corner, x toward blue, y away from the audience, z up from the tiles.\n\npositional arguments:\n  {fit-angle,window,map}\n    fit-angle           launch angle that best explains the flywheel table,\n                        drag-free and with physics\n\noptions:\n  -h, --help            show this help message and exit\n",
+  "err": ""
+ },
+ {
+  "args": [
+   "-hx"
+  ],
+  "rc": 0,
+  "out": "usage: bb field [-h] {fit-angle,window,map} ...\n\nBIOBUZZ field geometry (Competition Manual TU09, section 9 figures; field CAD is the official version, +-1 in) and what the\nCELL's pentagon opening does to a shot. Numbers and where each one comes from: docs/FIELD.md.\n\n  bb field window X Y [--goal RED_SCORING] [--angle 72] [--exit-height 11.5]\n        the speeds (as a ratio of the speed that hits the opening's center) that go in from turret position X, Y\n  bb field map [--goal RED_SCORING] [-o map.png]\n        the same over the field: how much faster / slower than a center hit still scores, and the approach angle\n  bb field fit-angle\n        the launch angle that best explains the flywheel table, drag-free and with drag + backspin lift\n\nFrame: Pedro inches, (0,0) the audience-left corner, x toward blue, y away from the audience, z up from the tiles.\n\npositional arguments:\n  {fit-angle,window,map}\n    fit-angle           launch angle that best explains the flywheel table,\n                        drag-free and with physics\n\noptions:\n  -h, --help            show this help message and exit\n",
+  "err": ""
+ },
+ {
+  "args": [
+   "-h=x"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: argument -h/--help: ignored explicit argument 'x'\n"
+ },
+ {
+  "args": [
+   "--help=x"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: argument -h/--help: ignored explicit argument 'x'\n"
+ },
+ {
+  "args": [
+   "--bogus",
+   "window",
+   "1",
+   "2"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: unrecognized arguments: --bogus\n"
+ },
+ {
+  "args": [
+   "window"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field window [-h] [--goal GOAL] [--angle ANGLE]\n                                [--exit-height EXIT_HEIGHT]\n                                x y\nbb field window: error: the following arguments are required: x, y\n"
+ },
+ {
+  "args": [
+   "window",
+   "1"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field window [-h] [--goal GOAL] [--angle ANGLE]\n                                [--exit-height EXIT_HEIGHT]\n                                x y\nbb field window: error: the following arguments are required: y\n"
+ },
+ {
+  "args": [
+   "window",
+   "1",
+   "2",
+   "3"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: unrecognized arguments: 3\n"
+ },
+ {
+  "args": [
+   "window",
+   "-h"
+  ],
+  "rc": 0,
+  "out": "usage: bb field window [-h] [--goal GOAL] [--angle ANGLE]\n                                [--exit-height EXIT_HEIGHT]\n                                x y\n\npositional arguments:\n  x\n  y\n\noptions:\n  -h, --help            show this help message and exit\n  --goal GOAL\n  --angle ANGLE\n  --exit-height EXIT_HEIGHT\n",
+  "err": ""
+ },
+ {
+  "args": [
+   "window",
+   "1",
+   "2",
+   "--bogus",
+   "3"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: unrecognized arguments: --bogus 3\n"
+ },
+ {
+  "args": [
+   "window",
+   "1",
+   "2",
+   "--angle",
+   "x"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field window [-h] [--goal GOAL] [--angle ANGLE]\n                                [--exit-height EXIT_HEIGHT]\n                                x y\nbb field window: error: argument --angle: invalid float value: 'x'\n"
+ },
+ {
+  "args": [
+   "window",
+   "1",
+   "2",
+   "--angle"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field window [-h] [--goal GOAL] [--angle ANGLE]\n                                [--exit-height EXIT_HEIGHT]\n                                x y\nbb field window: error: argument --angle: expected one argument\n"
+ },
+ {
+  "args": [
+   "window",
+   "1",
+   "2",
+   "--angle",
+   "--goal",
+   "A"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field window [-h] [--goal GOAL] [--angle ANGLE]\n                                [--exit-height EXIT_HEIGHT]\n                                x y\nbb field window: error: argument --angle: expected one argument\n"
+ },
+ {
+  "args": [
+   "window",
+   "-inf",
+   "2"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field window [-h] [--goal GOAL] [--angle ANGLE]\n                                [--exit-height EXIT_HEIGHT]\n                                x y\nbb field window: error: the following arguments are required: y\n"
+ },
+ {
+  "args": [
+   "window",
+   "1",
+   "2",
+   "-x",
+   "--goal=A B"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: unrecognized arguments: -x\n"
+ },
+ {
+  "args": [
+   "window",
+   "1",
+   "2",
+   "--=3"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field window [-h] [--goal GOAL] [--angle ANGLE]\n                                [--exit-height EXIT_HEIGHT]\n                                x y\nbb field window: error: ambiguous option: --=3 could match --help, --goal, --angle, --exit-height\n"
+ },
+ {
+  "args": [
+   "window",
+   "it's",
+   "2"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field window [-h] [--goal GOAL] [--angle ANGLE]\n                                [--exit-height EXIT_HEIGHT]\n                                x y\nbb field window: error: argument x: invalid float value: \"it's\"\n"
+ },
+ {
+  "args": [
+   "window",
+   "1",
+   "2",
+   "--",
+   "--goal"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: unrecognized arguments: --goal\n"
+ },
+ {
+  "args": [
+   "window",
+   "--goal",
+   "A",
+   "--",
+   "1",
+   "q"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field window [-h] [--goal GOAL] [--angle ANGLE]\n                                [--exit-height EXIT_HEIGHT]\n                                x y\nbb field window: error: argument y: invalid float value: 'q'\n"
+ },
+ {
+  "args": [
+   "window",
+   "-1",
+   "-.5",
+   "-5x",
+   "-x y"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: unrecognized arguments: -5x -x y\n"
+ },
+ {
+  "args": [
+   "window",
+   "",
+   "2"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field window [-h] [--goal GOAL] [--angle ANGLE]\n                                [--exit-height EXIT_HEIGHT]\n                                x y\nbb field window: error: argument x: invalid float value: ''\n"
+ },
+ {
+  "args": [
+   "map",
+   "-ofoo.png",
+   "-z"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: unrecognized arguments: -z\n"
+ },
+ {
+  "args": [
+   "map",
+   "-o"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field map [-h] [--goal GOAL] [-o O]\nbb field map: error: argument -o: expected one argument\n"
+ },
+ {
+  "args": [
+   "map",
+   "-ho"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field map [-h] [--goal GOAL] [-o O]\nbb field map: error: argument -o: expected one argument\n"
+ },
+ {
+  "args": [
+   "map",
+   "--g",
+   "A",
+   "x"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: unrecognized arguments: x\n"
+ },
+ {
+  "args": [
+   "map",
+   "-"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: unrecognized arguments: -\n"
+ },
+ {
+  "args": [
+   "fit-angle",
+   "--m",
+   "3"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field fit-angle [-h] [--min MIN] [--max MAX] [--step STEP]\n                                   [--wheel-radius WHEEL_RADIUS]\nbb field fit-angle: error: ambiguous option: --m could match --min, --max\n"
+ },
+ {
+  "args": [
+   "fit-angle",
+   "--mi=1_0",
+   "9"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: unrecognized arguments: 9\n"
+ },
+ {
+  "args": [
+   "fit-angle",
+   "--step=nan",
+   "--wheel-r",
+   "inf",
+   "9"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field [-h] {fit-angle,window,map} ...\nbb field: error: unrecognized arguments: 9\n"
+ },
+ {
+  "args": [
+   "--",
+   "window",
+   "1"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field window [-h] [--goal GOAL] [--angle ANGLE]\n                                [--exit-height EXIT_HEIGHT]\n                                x y\nbb field window: error: the following arguments are required: y\n"
+ },
+ {
+  "args": [
+   "window",
+   "--",
+   "1",
+   "--",
+   "2",
+   "3"
+  ],
+  "rc": 2,
+  "out": "",
+  "err": "usage: bb field window [-h] [--goal GOAL] [--angle ANGLE]\n                                [--exit-height EXIT_HEIGHT]\n                                x y\nbb field window: error: argument y: invalid float value: '--'\n"
+ }
+]

@@ -6,7 +6,7 @@ when_to_use: writing tests, sim tests, bench/field test plans, regressions
 
 # FTC testing and verification
 
-**In this repo:** TESTING.md (never weaken tests; TEST_LEDGER.md), Sim tests run TeamCode classes (`./gradlew :Sim:test`).
+**In this repo:** TESTING.md (never weaken tests; TEST_LEDGER.md), the tests (`go/simtest`, `./bb test`) run TeamCode's own classes, translated from the Java each time.
 
 ## Testing layers
 1. Compile/lint/static checks.

@@ -6,7 +6,7 @@ when_to_use: before a scrimmage/competition, code freeze, deploy checklist
 
 # FTC release readiness
 
-**In this repo:** AGENTOPS.md (build/deploy/verify), `python -I tools/context_check.py`, WIPTest, `tools/logs.py move`.
+**In this repo:** AGENTOPS.md (build/deploy/verify), `./bb check`, WIPTest, `bb logs move`.
 
 ## Release freeze
 Create a tagged/identified commit and record SDK, app, firmware, library versions, robot configuration, and calibration revision.

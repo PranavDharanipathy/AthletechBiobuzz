@@ -63,6 +63,8 @@ public class GeneralVeloMotorTuner extends OpMode {
         telemetry = new MultipleTelemetry(super.telemetry, FtcDashboard.getInstance().getTelemetry());
 
         telemetry.setMsTransmissionInterval(50);
+        telemetry.addLine(load.warning("START"));
+        telemetry.update();
     }
 
     @Override
@@ -73,6 +75,7 @@ public class GeneralVeloMotorTuner extends OpMode {
     @Override
     public void loop() {
 
+        long began = System.nanoTime();
         //flywheel: VELOCITY is wheel ticks/s, the directions come from FlywheelConstants
         double scale = partner == null ? 1 : FlywheelConstants.FLYWHEEL_MOTOR_TO_WHEEL;
         if (partner == null) motor.setDirection(DIRECTION);
@@ -95,7 +98,7 @@ public class GeneralVeloMotorTuner extends OpMode {
         telemetry.addData("match load", load.describe());
         telemetry.update();
 
-        sleep(LOOP_TIME);
+        sleep(Math.max(0, LOOP_TIME - (System.nanoTime() - began) / 1000000));
     }
 
     @Override

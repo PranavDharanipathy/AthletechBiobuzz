@@ -98,6 +98,8 @@ public class DrivetrainConstants {
     public static double DRIVE_MAX_INTEGRAL_POWER = 0.3;
     public static double DRIVE_LEASH_INCHES = 4, DRIVE_LEASH_DEGREES = 20;
     public static double DRIVE_ACCEL_FRACTION = 0.9;
+    //pose read to the wheels pushing: 0.04 in the logs (0.03-0.06), and 0.06 holds as well up to 0.09. 0.12 until 2026-12-30: that was until the pose moved
+    public static double DRIVE_COMMAND_DELAY_SECONDS = 0.06;
     public static double DRIVE_VOLTAGE_SAMPLE_PERIOD = 0.05, DRIVE_VOLTAGE_FILTER_TAU = 0.1;
 
     public static Follower createFollower(HardwareMap h) {

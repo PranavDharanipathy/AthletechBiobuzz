@@ -7,14 +7,15 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
+import org.firstinspires.ftc.teamcode.Constants.TunedConstants;
 import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
 import org.firstinspires.ftc.teamcode.Systems.Alliance.Alliance;
 import org.firstinspires.ftc.teamcode.Systems.Turret.TurretAbsolute;
 import org.firstinspires.ftc.teamcode.TeleOp.TeleOpBaseOpMode;
 import org.firstinspires.ftc.teamcode.Tuners.Load.MatchLoad;
 import org.firstinspires.ftc.teamcode.Utility.CsvLogger;
+import org.firstinspires.ftc.teamcode.Utility.RunFolder;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -22,8 +23,6 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.Charset;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -62,7 +61,8 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
         recorder.channel("autotune", "volts", "V", "", () -> engine != null ? engine.getVolts() : Double.NaN);
         recorder.watch("autotune", "stage", () -> engine != null ? engine.getStage() : null);
         record(null, null, null, null);
-        load = MatchLoad.tuning(MatchLoad.Part.TURRET).from(this).build(hardwareMap);
+        //no wheel: held at 1450 for 17 min it takes most of a battery (8 A, two-motor shooter), and the turret's servos are on the hubs' regulated 5 V (LOAD.md)
+        load = MatchLoad.tuning(MatchLoad.Part.TURRET, MatchLoad.Part.FLYWHEEL).from(this).build(hardwareMap);
         absoluteWired = hardwareMap.tryGet(AnalogInput.class, TurretConstants.TURRET_ABSOLUTE_DEVICE_NAME);
         recorder.channel("autotune", "absolute_mode", "0/1", "1 = absolute + quadrature, 0 = quadrature only, NaN = not picked", () -> useAbsolute == null ? Double.NaN : useAbsolute ? 1 : 0);
         load.record(recorder);
@@ -78,10 +78,10 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
         telemetry.addLine(modeLine());
         telemetry.addLine("Turret straight forward at INIT (that's 0). Robot still, hands and wires clear: it swings up to ~90 deg each way.");
         telemetry.addLine("First it twitches each way (encoder check), then CALIBRATE: DPAD left/right turns it, A marks: point it out the robot's LEFT side (A), RIGHT side (A), straight forward (A).");
-        telemetry.addLine("Measures friction and speed per volt, tunes the gains with step moves, then runs a match course (ramps, wobble, nudges, holds) to tune out shake. About " + (5 + 5 * ROUNDS) + " minutes.");
-        telemetry.addLine("B during the match course keeps what's tuned so far; B before it throws the run away.");
+        telemetry.addLine("Measures friction and speed per volt, tunes the gains with step moves, then runs a match course (ramps, wobble, nudges, holds) to tune out shake. About " + (8 + 5 * ROUNDS) + " minutes.");
+        telemetry.addLine("B or STOP during the match course keeps what's tuned so far; before it, it throws the run away.");
         telemetry.addData("Rounds (dashboard ROUNDS)", ROUNDS);
-        telemetry.addData("Match load from START", load.describe());
+        telemetry.addLine(load.warning("the encoder mode is picked"));
         telemetry.update();
     }
 
@@ -98,13 +98,9 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
         return "Encoder mode, gamepad 1: " + abs + " / Y: quadrature only (home = where it points at INIT). " + picked;
     }
 
-    @Override
-    public void start() {
-        load.start();
-    }
-
     private void begin() {
 
+        load.start();
         if (useAbsolute) absolute = absoluteWired;
         else {
             absolute = null;
@@ -117,8 +113,7 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
         engine.calibrate = CALIBRATE;
         engine.codeAimDirection = ShooterConstants.TURRET_AIM_DIRECTION;
         engine.codeEncoderSign = TurretConstants.TURRET_ENCODER_DIRECTION.getMultiplier();
-        String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date());
-        folder = new File(new File(AppUtil.ROBOT_DATA_DIR, "TurretAutotune"), stamp);
+        folder = RunFolder.next("TurretAutotune", TunedConstants.TURRET_AUTOTUNE, TunedConstants.TURRET_CALIBRATION);
         logger = new CsvLogger(new File(folder, "samples.csv"), COLUMNS);
         startTime = System.nanoTime() * 1e-9;
     }
@@ -146,17 +141,17 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
             right_front.setPower(0);
             left_back.setPower(0);
             right_back.setPower(0);
-            load.update();
             if (useAbsolute != null) begin();
             else {
                 telemetry.addLine("Pick the encoder mode first (nothing moves until then):");
                 telemetry.addLine(modeLine());
-                telemetry.addData("Match load", load.describe());
+                telemetry.addLine(load.warning("you pick"));
                 telemetry.update();
                 return;
             }
         }
-        if (controller1.bHasJustBeenPressed && engine != null && !engine.keepEarly()) stopped = true;
+        //a finished or faulted run keeps its own screen
+        if (controller1.bHasJustBeenPressed && !engine.isOver() && !engine.keepEarly() && !engine.isOver()) stopped = true;
         engine.input(controller1.curr_dpad_right ? 1 : controller1.curr_dpad_left ? -1 : 0, controller1.aHasJustBeenPressed);
 
         stepTurret();
@@ -181,17 +176,16 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
     @Override
     public void stop() {
 
-        stopped = true;
-        if (engine != null && !saved) save();
-        if (engine == null) {
-            turret.setVolts(0, 0);
-            load.stop();
-            super.stop();
-            return;
-        }
-        if (logger != null) logger.close();
+        //before the files: it kept pushing for as long as the SD card took
         turret.setVolts(0, 0);
         load.stop();
+        //STOP on the Driver Station keeps what B would
+        if (engine != null && !saved) {
+            engine.keepEarly();
+            save();
+        }
+        stopped = true;
+        if (logger != null) logger.close();
         super.stop();
     }
 
@@ -217,7 +211,8 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
 
         telemetry.addData("Encoder mode", useAbsolute ? "absolute + quadrature" : "quadrature only");
         telemetry.addData("Stage", engine.getStage());
-        telemetry.addLine(stopped ? "STOPPED (B): not used" : engine.getStatus());
+        telemetry.addLine(stopped ? "STOPPED (B), not used: " + engine.whyNotKept() : engine.getStatus());
+        telemetry.addData("Loop (ms)", "%.0f", 1000 * engine.loopSeconds());
         telemetry.addData("Absolute encoder", absolute == null ? (useAbsolute ? "not wired (" + TurretConstants.TURRET_ABSOLUTE_DEVICE_NAME + " analog input)" : "not used (quadrature only)") + ": home by eye" : String.format(Locale.US, "%.3f V, %.0f samples", absolute.getVoltage(), absoluteTrack.samples()));
         telemetry.addData("Turret (deg)", "%.1f -> %.1f", (turret.getPosition()) / engine.getTicksPerDegree(), engine.getTarget() / engine.getTicksPerDegree());
         List<String> history = engine.getHistory();
@@ -238,7 +233,7 @@ public class TurretAutotuner extends TeleOpBaseOpMode {
         saved = true;
         StringBuilder b = new StringBuilder("key,value\n");
         b.append("status,").append(engine.isDone() ? "done" : engine.isCalibrationStop() ? "calibrated" : engine.isFaulted() ? "fault" : "stopped").append('\n');
-        b.append("message,").append(engine.getStatus().replace(',', ';')).append('\n');
+        b.append("message,").append((stopped ? "stopped: " + engine.whyNotKept() : engine.getStatus()).replace(',', ';')).append('\n');
         b.append("ticks_per_degree,").append(engine.getTicksPerDegree()).append('\n');
         b.append("rounds,").append(engine.rounds).append('\n');
         b.append("encoder_mode,").append(useAbsolute ? "absolute+quadrature" : "quadrature").append('\n');

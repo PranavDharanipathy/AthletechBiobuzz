@@ -1,0 +1,1 @@
+- TODAY, tune loop L (SHT 20280601-100005, reviews rev): proposed FLYWHEEL_VELOCITIES: 1440, 1475; kp_close 0.08 -> 0.09; accel_per_volt 110 -> 123.457; TURRET_KP_CLOSE 6.6 -> 7.6; pods xPodOffset -3.5 -> -4.11, yPodOffset 1.25 -> 0.8

@@ -1,0 +1,31 @@
+usage: bb tune-loop [-h] {start,checkpoint,analyze,apply,status} ...
+
+The tune loop: one Shooter Hyper Tuner (SHT) session + a video of it -> reviewed changes in the code. Repeat as often as wanted.
+
+  bb tune-loop start NAME VIDEO [VIDEO ...] [--sht S] [--run R] [--temporal T] [--no-pull]
+      pulls the robot (robot logs, temporal logs, SHT sessions), pairs the newest SHT session with its robot-log run and
+      temporal log, makes one shot_video review per video (NAME, or NAME-a, NAME-b, ... for several POVs), syncs it
+      (audio), links the temporal log, lists the balls and draws an overview sheet
+  (mark every ball with bb shot-video shot / mark; add video pose checks with `checkpoint`)
+  bb tune-loop checkpoint NAME VIDEO_S X Y [--heading DEG] [--review R] [--conf C] [--note TEXT]
+      where the video shows the robot (tiles counted), against the log's pose at that moment
+  bb tune-loop analyze NAME
+      every link, into tuning-data/tune-loop/NAME/PLAN.md + plan.json:
+        table    flywheel table from the marked balls (shot_video fit, every review, older loops' too)
+        flywheel the SHT's kept flywheel gains, minus any keep the video shows was judged on spoiled bursts
+        turret   the same for the turret gains, plus left/right misses against turret error
+        physics  the flywheel model from the logs (flywheel_fit)
+        pods     Pinpoint pod offsets from every turn in place (logged velocity against heading)
+        pose     video checkpoints against the logged pose
+  bb tune-loop apply NAME [--only table,flywheel,turret] [--pods]
+      writes the ready items: ShooterConstants (table), FlywheelConstants, TunedConstants + tuning-data/tune-loop/accepted.csv
+      (turret; the build keeps them), and with --pods only, DrivetrainConstants' pod offsets. Logs tuning-data/tune-loop/CHANGES.md.
+  bb tune-loop status [NAME]
+
+Steps: docs/TUNE_LOOP.md.
+
+positional arguments:
+  {start,checkpoint,analyze,apply,status}
+
+options:
+  -h, --help            show this help message and exit

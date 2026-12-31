@@ -48,6 +48,14 @@ public class FlywheelEncoderCheck {
         backSince = Double.NaN;
     }
 
+    //forgets what it saw
+    public void again() {
+
+        dead = false;
+        pushedSince = Double.NaN;
+        backSince = Double.NaN;
+    }
+
     public boolean isDead() {
         return dead;
     }

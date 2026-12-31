@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shot tuner: robot</title>
+<style>
+body { margin: 0; padding: 24px; background: #111; color: #eee; font: 20px/1.4 system-ui, sans-serif; }
+#line { font-size: 44px; font-weight: 700; line-height: 1.15; min-height: 1.2em; }
+#sub { color: #aaa; margin: 8px 0 24px; }
+#fault { color: #ff8a7a; font-size: 28px; }
+table { border-collapse: collapse; }
+td { padding: 4px 24px 4px 0; }
+td:last-child { font-variant-numeric: tabular-nums; }
+</style>
+<div id="line">...</div>
+<div id="sub"></div>
+<div id="fault"></div>
+<table id="rows"></table>
+<p>This page only shows. Shot Cam on the laptop asks, a person holds the trigger.</p>
+<script>
+const rows = [
+  ['Step', s => s.step + (s.burst ? ', burst ' + s.burst : '')],
+  ['Distance', s => num(s.dist, 1) + ' in'],
+  ['Wheel', s => num(s.wheel, 0) + ' of ' + num(s.target, 0) + ' ticks/s'],
+  ['Turret', s => num(s.turret, 1) + ' deg, ' + (s.on ? 'on target' : 'aiming')],
+  ['Blocker', s => s.blocker ? 'open' : 'shut'],
+  ['Position', s => num(s.x, 1) + ', ' + num(s.y, 1) + ' in, ' + num(s.h, 0) + ' deg'],
+  ['Relocalized', s => s.pose_age === null ? 'not yet' : num(s.pose_age, 0) + ' s ago'],
+  ['Battery', s => num(s.battery, 1) + ' V'],
+  ['Loop', s => num(s.loop_ms, 0) + ' ms'],
+];
+const num = (v, d) => v === null || v === undefined ? '-' : v.toFixed(d);
+const at = id => document.getElementById(id);
+for (const [name] of rows) {
+  const r = at('rows').insertRow();
+  r.insertCell().textContent = name;
+  r.insertCell();
+}
+async function look() {
+  try {
+    const s = await (await fetch('/state', { signal: AbortSignal.timeout(2000) })).json();
+    if (s.step) {
+      at('line').textContent = s.line || s.step;
+      at('sub').textContent = s.alliance + (s.end ? ', last burst: ' + s.end : '');
+      at('fault').textContent = s.fault;
+      rows.forEach((r, k) => at('rows').rows[k].cells[1].textContent = r[1](s));
+    }
+  } catch (e) {
+    at('line').textContent = 'The Flywheel Shot Tuner is not running';
+    at('fault').textContent = '';
+  }
+  setTimeout(look, 300);
+}
+look();
+</script>
+</html>

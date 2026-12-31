@@ -4,13 +4,15 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
+import org.firstinspires.ftc.teamcode.Constants.DrivetrainConstants;
+import org.firstinspires.ftc.teamcode.Constants.TunedConstants;
 import org.firstinspires.ftc.teamcode.Systems.Alliance.Alliance;
 import org.firstinspires.ftc.teamcode.Systems.Drivetrain.DriveController;
 import org.firstinspires.ftc.teamcode.TeleOp.TeleOpBaseOpMode;
 import org.firstinspires.ftc.teamcode.Tuners.Load.MatchLoad;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
 import org.firstinspires.ftc.teamcode.Utility.Hardware.MonitoredVoltageSensor;
+import org.firstinspires.ftc.teamcode.Utility.RunFolder;
 import org.firstinspires.ftc.teamcode.Utility.VoltageCompensator;
 
 import java.io.File;
@@ -19,9 +21,6 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.Charset;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 import java.util.Map;
 
 @TeleOp(name = "Drivetrain Autotuner", group = "tuning")
@@ -42,6 +41,8 @@ public class DrivetrainAutotuner extends TeleOpBaseOpMode {
         applyComponentTraits();
         battery = new MonitoredVoltageSensor(flywheel.getVoltageSensor(), "driveAutotuneBattery", false);
         engine = new DriveAutotuneEngine();
+        //the hold will be driven with this one, and the stiffness it finds only fits that
+        engine.getController().commandDelay = DrivetrainConstants.DRIVE_COMMAND_DELAY_SECONDS;
         recorder.channel("autotune", "power_forward", "", "what the engine drives", () -> engine != null ? engine.getPower()[0] : Double.NaN);
         recorder.channel("autotune", "power_strafe", "", "", () -> engine != null ? engine.getPower()[1] : Double.NaN);
         recorder.channel("autotune", "power_turn", "", "", () -> engine != null ? engine.getPower()[2] : Double.NaN);
@@ -58,15 +59,16 @@ public class DrivetrainAutotuner extends TeleOpBaseOpMode {
         telemetry.addLine("The robot drives itself for about a minute: forward/back, strafes, spins, then shoves itself.");
         telemetry.addLine("Clear about 3 ft every way (it stops if it gets 6 ft from where it started).");
         telemetry.addLine("After START press A. Any stick or B stops it at once.");
-        telemetry.addData("Match load from START", load.describe());
+        double now = Clock.seconds();
+        if (voltage.shouldSample(now)) voltage.addSample(battery.getVoltage(), now);
+        telemetry.addData("Battery", "%.1f V%s", voltage.volts(), voltage.volts() < 12 ? "  LOW: charge it, full power is what's measured" : "");
+        telemetry.addLine(load.warning("A"));
         telemetry.update();
     }
 
     @Override
     public void start() {
-
-        load.start();
-        folder = new File(new File(AppUtil.ROBOT_DATA_DIR, "DriveAutotune"), new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()));
+        folder = RunFolder.next("DriveAutotune", TunedConstants.DRIVE_AUTOTUNE);
     }
 
     private void stepDrive() {
@@ -92,7 +94,10 @@ public class DrivetrainAutotuner extends TeleOpBaseOpMode {
         follower.update();
         double now = Clock.seconds();
         if (voltage.shouldSample(now)) voltage.addSample(battery.getVoltage(), now);
-        if (!started && controller1.aHasJustBeenPressed) started = true;
+        if (!started && controller1.aHasJustBeenPressed) {
+            started = true;
+            load.start();
+        }
         boolean sticks = Math.abs(controller1.left_stick_x()) > 0.3 || Math.abs(controller1.left_stick_y()) > 0.3 || Math.abs(controller1.right_stick_x()) > 0.3;
         if (started && !engine.isDone() && !engine.isFaulted() && (sticks || controller1.b())) engine.stop("stopped by the driver");
         stepDrive();
@@ -114,6 +119,11 @@ public class DrivetrainAutotuner extends TeleOpBaseOpMode {
     @Override
     public void stop() {
 
+        //before the files: STOP in the middle of a step drove on for as long as the SD card took
+        left_front.setPower(0);
+        right_front.setPower(0);
+        left_back.setPower(0);
+        right_back.setPower(0);
         load.stop();
         super.stop();
         if (engine != null && started && !saved) save();
@@ -125,6 +135,7 @@ public class DrivetrainAutotuner extends TeleOpBaseOpMode {
         StringBuilder b = new StringBuilder("key,value\n");
         b.append("status,").append(engine.isDone() ? "done" : engine.isFaulted() ? "fault" : "stopped").append('\n');
         b.append("detail,").append(engine.getStatus().replace(',', ' ')).append('\n');
+        b.append("command_delay_seconds,").append(engine.getController().commandDelay).append('\n');
         for (Map.Entry<String, String> e : engine.getResults().entrySet()) b.append(e.getKey()).append(',').append(e.getValue().replace(',', ' ')).append('\n');
         if (!folder.isDirectory() && !folder.mkdirs()) {
             telemetry.log().add("couldn't make " + folder);

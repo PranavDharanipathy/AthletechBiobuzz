@@ -1,0 +1,58 @@
+{
+  "warning": "Hypothetical uncertainty corners; no retention/interior collision model or measured success probability. Angle perturbations above estimated 54-degree hood range are hypothetical exit-direction errors, never servo commands.",
+  "assumptions": {
+    "angle_error_deg": 2,
+    "speed_error_fraction": 0.05,
+    "range_error_m": 0.05,
+    "release_height_error_m": 0.0127,
+    "lateral_error_m": 0.025,
+    "cd_bounds": [
+      0.3,
+      0.6
+    ],
+    "cl_bounds": [
+      0,
+      0.2
+    ],
+    "extra_ball_radius_m": 0.002,
+    "extra_rim_margin_m": 0.005
+  },
+  "results": [
+    {
+      "distance_ft": 6,
+      "nominal_angle_deg": 50,
+      "nominal_speed_mps": 6.628,
+      "illustrative_rpm_eta045": 3907,
+      "uncertainty_cases": 128,
+      "cases_without_local_rim_clearance": 66,
+      "worst_local_margin_in": -6.21
+    },
+    {
+      "distance_ft": 6,
+      "nominal_angle_deg": 54,
+      "nominal_speed_mps": 6.273,
+      "illustrative_rpm_eta045": 3698,
+      "uncertainty_cases": 128,
+      "cases_without_local_rim_clearance": 80,
+      "worst_local_margin_in": -6.15
+    },
+    {
+      "distance_ft": 8,
+      "nominal_angle_deg": 50,
+      "nominal_speed_mps": 6.747,
+      "illustrative_rpm_eta045": 3977,
+      "uncertainty_cases": 128,
+      "cases_without_local_rim_clearance": 90,
+      "worst_local_margin_in": -8.67
+    },
+    {
+      "distance_ft": 8,
+      "nominal_angle_deg": 54,
+      "nominal_speed_mps": 6.595,
+      "illustrative_rpm_eta045": 3888,
+      "uncertainty_cases": 128,
+      "cases_without_local_rim_clearance": 100,
+      "worst_local_margin_in": -9.04
+    }
+  ]
+}

@@ -8,6 +8,8 @@ public class OnlineTuner {
         public final double min, max, minStep;
         public double value, step;
         public int kept, atBound;
+        //logged and applied, never tried
+        public boolean fixed;
 
         public Knob(String name, double value, double min, double max, double step, double minStep) {
 
@@ -17,6 +19,12 @@ public class OnlineTuner {
             this.value = clamp(value, min, max);
             this.step = step;
             this.minStep = minStep;
+        }
+
+        public Knob fixed() {
+
+            fixed = true;
+            return this;
         }
     }
 
@@ -71,6 +79,11 @@ public class OnlineTuner {
         return paired && onOld && phase != 0 && k == knobs[index] ? saved : k.value;
     }
 
+    //what it settled on: a knob on trial still has its old value
+    public double kept(Knob k) {
+        return phase != 0 && k == knobs[index] ? saved : k.value;
+    }
+
     public String trying() {
         return phase == 0 ? "" : knobs[index].name + (paired ? (onOld ? " (old)" : " (new)") : "");
     }
@@ -78,6 +91,7 @@ public class OnlineTuner {
     public boolean submit(double cost) {
 
         if (Double.isNaN(cost) || Double.isInfinite(cost) || knobs.length == 0) return false;
+        if (knobs[index].fixed && !skipFixed()) return false;
         if (paired) return submitPaired(cost);
         sum += cost;
         sumSquares += cost * cost;
@@ -217,9 +231,23 @@ public class OnlineTuner {
 
     private void nextKnob() {
 
+        int before = index;
         index = (index + 1) % knobs.length;
-        if (index == 0 && !paired) phase = 0;
+        skipFixed();
+        if (index <= before && !paired) phase = 0;
         else startTrial(knobs[index], 1);
+    }
+
+    //false: every one is
+    private boolean skipFixed() {
+
+        for (int k = 0; k < knobs.length && knobs[index].fixed; k++) index = (index + 1) % knobs.length;
+        return !knobs[index].fixed;
+    }
+
+    //the smallest change of the cost, as a share of it, that a whole trial can tell from luck
+    public double smallest() {
+        return Math.max(margin, confidence * Math.sqrt((paired ? 2 : 1) * relativeVariance / Math.max(1, maxSamplesPerTrial)));
     }
 
     static double clamp(double x, double lo, double hi) {

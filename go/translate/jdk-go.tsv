@@ -1,0 +1,429 @@
+uses	java	go
+2	com.sun.management.ThreadMXBean getThreadAllocatedBytes(long) : long	recv.GetThreadAllocatedBytes
+1	com.sun.management.ThreadMXBean isThreadAllocatedMemorySupported() : boolean	recv.IsThreadAllocatedMemorySupported
+1	com.sun.management.ThreadMXBean setThreadAllocatedMemoryEnabled(boolean) : void	recv.SetThreadAllocatedMemoryEnabled
+3	java.io.BufferedReader BufferedReader(java.io.Reader) : void	jrt.NewBufferedReader
+6	java.io.BufferedReader readLine() : java.lang.String	recv.ReadLine
+5	java.io.ByteArrayOutputStream ByteArrayOutputStream() : void	jrt.NewByteArrayOutputStream
+1	java.io.ByteArrayOutputStream toByteArray() : byte[]	recv.ToByteArray
+2	java.io.ByteArrayOutputStream toString(java.lang.String) : java.lang.String	recv.ToString
+1	java.io.ByteArrayOutputStream write(byte[],int,int) : void	recv.Write
+69	java.io.File File(java.io.File,java.lang.String) : void	jrt.NewFile_File_String
+24	java.io.File File(java.lang.String) : void	jrt.NewFile_String
+1	java.io.File delete() : boolean	recv.Delete
+1	java.io.File getAbsoluteFile() : java.io.File	recv.GetAbsoluteFile
+2	java.io.File getAbsolutePath() : java.lang.String	recv.GetAbsolutePath
+27	java.io.File getName() : java.lang.String	recv.GetName
+6	java.io.File getParentFile() : java.io.File	recv.GetParentFile
+23	java.io.File getPath() : java.lang.String	recv.GetPath
+1	java.io.File isDirectory() : boolean	recv.IsDirectory
+19	java.io.File isFile() : boolean	recv.IsFile
+6	java.io.File listFiles() : java.io.File[]	recv.ListFiles
+1	java.io.File listFiles(java.io.FileFilter) : java.io.File[]	recv.ListFiles_FileFilter
+4	java.io.File mkdirs() : boolean	recv.Mkdirs
+39	java.io.File toPath() : java.nio.file.Path	recv.ToPath
+1	java.io.FileInputStream FileInputStream(java.io.File) : void	jrt.NewFileInputStream
+1	java.io.FileOutputStream FileOutputStream(java.io.File) : void	jrt.NewFileOutputStream
+1	java.io.FileReader FileReader(java.io.File) : void	jrt.NewFileReader
+11	java.io.IOException IOException(java.lang.String) : void	jrt.NewIOException
+2	java.io.InputStream read(byte[]) : int	recv.Read
+1	java.io.InputStreamReader InputStreamReader(java.io.InputStream,java.lang.String) : void	jrt.NewInputStreamReader_InputStream_String
+1	java.io.InputStreamReader InputStreamReader(java.io.InputStream,java.nio.charset.Charset) : void	jrt.NewInputStreamReader_InputStream_Charset
+1	java.io.OutputStreamWriter OutputStreamWriter(java.io.OutputStream,java.nio.charset.Charset) : void	jrt.NewOutputStreamWriter
+4	java.io.PrintStream PrintStream(java.io.OutputStream) : void	jrt.NewPrintStream_OutputStream
+1	java.io.PrintStream PrintStream(java.io.OutputStream,boolean,java.lang.String) : void	jrt.NewPrintStream_OutputStream_boolean_String
+1	java.io.PrintStream print(java.lang.Object) : void	recv.Print_Object
+5	java.io.PrintStream print(java.lang.String) : void	recv.Print_String
+24	java.io.PrintStream printf(java.lang.String,java.lang.Object...) : java.io.PrintStream	recv.Printf_String_Array
+49	java.io.PrintStream printf(java.util.Locale,java.lang.String,java.lang.Object...) : java.io.PrintStream	recv.Printf_Locale_String_Array
+7	java.io.PrintStream println() : void	recv.Println
+2	java.io.PrintStream println(java.lang.Object) : void	recv.Println_Object
+150	java.io.PrintStream println(java.lang.String) : void	recv.Println_String
+3	java.io.Writer write(int) : void	recv.Write_int
+3	java.io.Writer write(java.lang.String) : void	recv.Write_String
+8	java.lang.AbstractStringBuilder length() : int	recv.Length
+2	java.lang.AbstractStringBuilder setLength(int) : void	recv.SetLength
+2	java.lang.AbstractStringBuilder substring(int,int) : java.lang.String	recv.Substring
+1	java.lang.AssertionError AssertionError(java.lang.Object) : void	jrt.NewAssertionError
+1	java.lang.Boolean static FALSE : java.lang.Boolean	jrt.Boolean_FALSE
+1	java.lang.Boolean static TRUE : java.lang.Boolean	jrt.Boolean_TRUE
+5	java.lang.Boolean static parseBoolean(java.lang.String) : boolean	jrt.Boolean_parseBoolean
+3	java.lang.Boolean static toString(boolean) : java.lang.String	jrt.Boolean_toString
+1	java.lang.Character static isDigit(char) : boolean	jrt.Character_isDigit
+1	java.lang.Character static isWhitespace(char) : boolean	jrt.Character_isWhitespace
+1	java.lang.Class getDeclaredField(java.lang.String) : java.lang.reflect.Field	recv.GetDeclaredField
+1	java.lang.Class getFields() : java.lang.reflect.Field[]	recv.GetFields
+1	java.lang.Class getResource(java.lang.String) : java.net.URL	recv.GetResource
+1	java.lang.Class getResourceAsStream(java.lang.String) : java.io.InputStream	recv.GetResourceAsStream
+16	java.lang.Double doubleValue() : double	recv.DoubleValue
+1	java.lang.Double isInfinite() : boolean	recv.IsInfinite
+2	java.lang.Double isNaN() : boolean	recv.IsNaN
+4	java.lang.Double static MAX_VALUE : double	jrt.Double_MAX_VALUE
+3	java.lang.Double static MIN_VALUE : double	jrt.Double_MIN_VALUE
+38	java.lang.Double static NEGATIVE_INFINITY : double	jrt.Double_NEGATIVE_INFINITY
+629	java.lang.Double static NaN : double	jrt.Double_NaN
+55	java.lang.Double static POSITIVE_INFINITY : double	jrt.Double_POSITIVE_INFINITY
+117	java.lang.Double static compare(double,double) : int	jrt.Double_compare
+6	java.lang.Double static doubleToLongBits(double) : long	jrt.Double_doubleToLongBits
+94	java.lang.Double static isFinite(double) : boolean	jrt.Double_isFinite
+16	java.lang.Double static isInfinite(double) : boolean	jrt.Double_isInfinite
+170	java.lang.Double static isNaN(double) : boolean	jrt.Double_isNaN
+31	java.lang.Double static parseDouble(java.lang.String) : double	jrt.Double_parseDouble
+19	java.lang.Enum Enum(java.lang.String,int) : void	jrt.NewEnum
+5	java.lang.Enum name() : java.lang.String	recv.Name
+1	java.lang.Enum ordinal() : int	recv.Ordinal
+34	java.lang.IllegalArgumentException IllegalArgumentException(java.lang.String) : void	jrt.NewIllegalArgumentException
+3	java.lang.IllegalStateException IllegalStateException(java.lang.String) : void	jrt.NewIllegalStateException_String
+2	java.lang.IllegalStateException IllegalStateException(java.lang.String,java.lang.Throwable) : void	jrt.NewIllegalStateException_String_Throwable
+5	java.lang.IllegalStateException IllegalStateException(java.lang.Throwable) : void	jrt.NewIllegalStateException_Throwable
+3	java.lang.Integer static MIN_VALUE : int	jrt.Integer_MIN_VALUE
+1	java.lang.Integer static parseInt(java.lang.String) : int	jrt.Integer_parseInt_String
+1	java.lang.Integer static parseInt(java.lang.String,int) : int	jrt.Integer_parseInt_String_int
+1	java.lang.Integer static sum(int,int) : int	jrt.Integer_sum
+1	java.lang.Integer static toHexString(int) : java.lang.String	jrt.Integer_toHexString
+9	java.lang.Integer static toString(int) : java.lang.String	jrt.Integer_toString
+1	java.lang.Long static toString(long) : java.lang.String	jrt.Long_toString
+17	java.lang.Math static IEEEremainder(double,double) : double	jrt.Math_IEEEremainder
+91	java.lang.Math static PI : double	jrt.Math_PI
+463	java.lang.Math static abs(double) : double	jrt.Math_abs_double
+2	java.lang.Math static abs(int) : int	jrt.Math_abs_int
+1	java.lang.Math static asin(double) : double	jrt.Math_asin
+2	java.lang.Math static atan(double) : double	jrt.Math_atan
+17	java.lang.Math static atan2(double,double) : double	jrt.Math_atan2
+19	java.lang.Math static ceil(double) : double	jrt.Math_ceil
+6	java.lang.Math static copySign(double,double) : double	jrt.Math_copySign
+87	java.lang.Math static cos(double) : double	jrt.Math_cos
+53	java.lang.Math static exp(double) : double	jrt.Math_exp
+4	java.lang.Math static expm1(double) : double	jrt.Math_expm1
+34	java.lang.Math static floor(double) : double	jrt.Math_floor
+69	java.lang.Math static hypot(double,double) : double	jrt.Math_hypot
+36	java.lang.Math static log(double) : double	jrt.Math_log
+3	java.lang.Math static log10(double) : double	jrt.Math_log10
+4	java.lang.Math static log1p(double) : double	jrt.Math_log1p
+355	java.lang.Math static max(double,double) : double	jrt.Math_max_double_double
+1	java.lang.Math static max(float,float) : float	jrt.Math_max_float_float
+47	java.lang.Math static max(int,int) : int	jrt.Math_max_int_int
+2	java.lang.Math static max(long,long) : long	jrt.Math_max_long_long
+169	java.lang.Math static min(double,double) : double	jrt.Math_min_double_double
+1	java.lang.Math static min(float,float) : float	jrt.Math_min_float_float
+33	java.lang.Math static min(int,int) : int	jrt.Math_min_int_int
+1	java.lang.Math static min(long,long) : long	jrt.Math_min_long_long
+20	java.lang.Math static pow(double,double) : double	jrt.Math_pow
+3	java.lang.Math static random() : double	jrt.Math_random
+3	java.lang.Math static rint(double) : double	jrt.Math_rint
+49	java.lang.Math static round(double) : long	jrt.Math_round
+60	java.lang.Math static signum(double) : double	jrt.Math_signum
+89	java.lang.Math static sin(double) : double	jrt.Math_sin
+105	java.lang.Math static sqrt(double) : double	jrt.Math_sqrt
+1	java.lang.Math static tan(double) : double	jrt.Math_tan
+1	java.lang.Math static tanh(double) : double	jrt.Math_tanh
+24	java.lang.Math static toDegrees(double) : double	jrt.Math_toDegrees
+49	java.lang.Math static toRadians(double) : double	jrt.Math_toRadians
+2	java.lang.Number doubleValue() : double	recv.DoubleValue
+272	java.lang.Object Object() : void	jrt.NewObject
+1	java.lang.Object clone() : java.lang.Object	recv.Clone
+6	java.lang.Object toString() : java.lang.String	recv.ToString
+1	java.lang.Runnable run() : void	recv.Run
+1	java.lang.RuntimeException RuntimeException(java.lang.String) : void	jrt.NewRuntimeException
+9	java.lang.String String(byte[],java.nio.charset.Charset) : void	jrt.NewString
+16	java.lang.String charAt(int) : char	recv.CharAt
+3	java.lang.String compareTo(java.lang.String) : int	recv.CompareTo
+57	java.lang.String contains(java.lang.CharSequence) : boolean	recv.Contains
+3	java.lang.String endsWith(java.lang.String) : boolean	recv.EndsWith
+91	java.lang.String equals(java.lang.Object) : boolean	recv.Equals
+2	java.lang.String equalsIgnoreCase(java.lang.String) : boolean	recv.EqualsIgnoreCase
+16	java.lang.String getBytes(java.nio.charset.Charset) : byte[]	recv.GetBytes
+1	java.lang.String hashCode() : int	recv.HashCode
+7	java.lang.String indexOf(int) : int	recv.IndexOf
+21	java.lang.String isEmpty() : boolean	recv.IsEmpty
+12	java.lang.String length() : int	recv.Length
+2	java.lang.String matches(java.lang.String) : boolean	recv.Matches
+5	java.lang.String replace(char,char) : java.lang.String	recv.Replace_char_char
+19	java.lang.String replace(java.lang.CharSequence,java.lang.CharSequence) : java.lang.String	recv.Replace_CharSequence_CharSequence
+2	java.lang.String replaceAll(java.lang.String,java.lang.String) : java.lang.String	recv.ReplaceAll
+23	java.lang.String split(java.lang.String) : java.lang.String[]	recv.Split_String
+1	java.lang.String split(java.lang.String,int) : java.lang.String[]	recv.Split_String_int
+20	java.lang.String startsWith(java.lang.String) : boolean	recv.StartsWith_String
+1	java.lang.String startsWith(java.lang.String,int) : boolean	recv.StartsWith_String_int
+20	java.lang.String static format(java.lang.String,java.lang.Object...) : java.lang.String	jrt.String_format_String_Array
+158	java.lang.String static format(java.util.Locale,java.lang.String,java.lang.Object...) : java.lang.String	jrt.String_format_Locale_String_Array
+1	java.lang.String static join(java.lang.CharSequence,java.lang.CharSequence...) : java.lang.String	jrt.String_join_CharSequence_Array
+24	java.lang.String static join(java.lang.CharSequence,java.lang.Iterable<? extends java.lang.CharSequence>) : java.lang.String	jrt.String_join_CharSequence_Iterable
+4	java.lang.String static valueOf(boolean) : java.lang.String	jrt.String_valueOf_boolean
+2	java.lang.String static valueOf(java.lang.Object) : java.lang.String	jrt.String_valueOf_Object
+9	java.lang.String substring(int) : java.lang.String	recv.Substring_int
+10	java.lang.String substring(int,int) : java.lang.String	recv.Substring_int_int
+13	java.lang.String toLowerCase(java.util.Locale) : java.lang.String	recv.ToLowerCase
+9	java.lang.String toUpperCase() : java.lang.String	recv.ToUpperCase
+2	java.lang.String toUpperCase(java.util.Locale) : java.lang.String	recv.ToUpperCase_Locale
+29	java.lang.String trim() : java.lang.String	recv.Trim
+29	java.lang.StringBuilder StringBuilder() : void	jrt.NewStringBuilder
+11	java.lang.StringBuilder StringBuilder(java.lang.String) : void	jrt.NewStringBuilder_String
+45	java.lang.StringBuilder append(char) : java.lang.StringBuilder	recv.Append_char
+11	java.lang.StringBuilder append(double) : java.lang.StringBuilder	recv.Append_double
+10	java.lang.StringBuilder append(int) : java.lang.StringBuilder	recv.Append_int
+4	java.lang.StringBuilder append(java.lang.CharSequence) : java.lang.StringBuilder	recv.Append_CharSequence
+6	java.lang.StringBuilder append(java.lang.Object) : java.lang.StringBuilder	recv.Append_Object
+217	java.lang.StringBuilder append(java.lang.String) : java.lang.StringBuilder	recv.Append_String
+1	java.lang.StringBuilder append(long) : java.lang.StringBuilder	recv.Append_long
+31	java.lang.StringBuilder toString() : java.lang.String	recv.ToString
+3	java.lang.SuppressWarnings value() : java.lang.String[]	recv.Value
+15	java.lang.System static arraycopy(java.lang.Object,int,java.lang.Object,int,int) : void	jrt.System_arraycopy
+3	java.lang.System static exit(int) : void	jrt.System_exit
+1	java.lang.System static getenv() : java.util.Map<java.lang.String,java.lang.String>	jrt.System_getenv
+14	java.lang.System static getenv(java.lang.String) : java.lang.String	jrt.System_getenv_String
+1	java.lang.System static lineSeparator() : java.lang.String	jrt.System_lineSeparator
+4	java.lang.System static nanoTime() : long	jrt.System_nanoTime
+80	java.lang.System static out : java.io.PrintStream	jrt.System_out
+1	java.lang.Thread getId() : long	recv.GetId
+1	java.lang.Thread static currentThread() : java.lang.Thread	jrt.Thread_currentThread
+10	java.lang.Throwable getMessage() : java.lang.String	recv.GetMessage
+1	java.lang.Throwable printStackTrace(java.io.PrintStream) : void	recv.PrintStackTrace
+1	java.lang.annotation.Retention value() : java.lang.annotation.RetentionPolicy	recv.Value
+1	java.lang.annotation.RetentionPolicy static RUNTIME : java.lang.annotation.RetentionPolicy	jrt.RetentionPolicy_RUNTIME
+1	java.lang.management.ManagementFactory static getThreadMXBean() : java.lang.management.ThreadMXBean	jrt.ManagementFactory_getThreadMXBean
+1	java.lang.reflect.Field get(java.lang.Object) : java.lang.Object	recv.Get
+2	java.lang.reflect.Field getName() : java.lang.String	recv.GetName
+1	java.lang.reflect.Field setDouble(java.lang.Object,double) : void	recv.SetDouble
+2	java.math.BigDecimal BigDecimal(double) : void	jrt.NewBigDecimal_double
+1	java.math.BigDecimal BigDecimal(java.lang.String) : void	jrt.NewBigDecimal_String
+1	java.math.BigDecimal multiply(java.math.BigDecimal) : java.math.BigDecimal	recv.Multiply
+1	java.math.BigDecimal round(java.math.MathContext) : java.math.BigDecimal	recv.Round
+1	java.math.BigDecimal stripTrailingZeros() : java.math.BigDecimal	recv.StripTrailingZeros
+1	java.math.BigDecimal toPlainString() : java.lang.String	recv.ToPlainString
+1	java.math.MathContext MathContext(int) : void	jrt.NewMathContext
+12	java.nio.Buffer capacity() : int	recv.Capacity
+47	java.nio.ByteBuffer getDouble(int) : double	recv.GetDouble
+12	java.nio.ByteBuffer order(java.nio.ByteOrder) : java.nio.ByteBuffer	recv.Order
+12	java.nio.ByteBuffer static wrap(byte[]) : java.nio.ByteBuffer	jrt.ByteBuffer_wrap
+12	java.nio.ByteOrder static LITTLE_ENDIAN : java.nio.ByteOrder	jrt.ByteOrder_LITTLE_ENDIAN
+1	java.nio.charset.Charset static forName(java.lang.String) : java.nio.charset.Charset	jrt.Charset_forName
+45	java.nio.charset.StandardCharsets static UTF_8 : java.nio.charset.Charset	jrt.StandardCharsets_UTF_8
+2	java.nio.file.Files static copy(java.nio.file.Path,java.nio.file.Path,java.nio.file.CopyOption...) : java.nio.file.Path	jrt.Files_copy
+8	java.nio.file.Files static createDirectories(java.nio.file.Path,java.nio.file.attribute.FileAttribute<?>...) : java.nio.file.Path	jrt.Files_createDirectories
+7	java.nio.file.Files static createTempDirectory(java.lang.String,java.nio.file.attribute.FileAttribute<?>...) : java.nio.file.Path	jrt.Files_createTempDirectory
+1	java.nio.file.Files static createTempFile(java.lang.String,java.lang.String,java.nio.file.attribute.FileAttribute<?>...) : java.nio.file.Path	jrt.Files_createTempFile
+1	java.nio.file.Files static deleteIfExists(java.nio.file.Path) : boolean	jrt.Files_deleteIfExists
+2	java.nio.file.Files static isDirectory(java.nio.file.Path,java.nio.file.LinkOption...) : boolean	jrt.Files_isDirectory
+12	java.nio.file.Files static isRegularFile(java.nio.file.Path,java.nio.file.LinkOption...) : boolean	jrt.Files_isRegularFile
+1	java.nio.file.Files static list(java.nio.file.Path) : java.util.stream.Stream<java.nio.file.Path>	jrt.Files_list
+1	java.nio.file.Files static newBufferedReader(java.nio.file.Path,java.nio.charset.Charset) : java.io.BufferedReader	jrt.Files_newBufferedReader
+1	java.nio.file.Files static newBufferedWriter(java.nio.file.Path,java.nio.charset.Charset,java.nio.file.OpenOption...) : java.io.BufferedWriter	jrt.Files_newBufferedWriter
+2	java.nio.file.Files static newInputStream(java.nio.file.Path,java.nio.file.OpenOption...) : java.io.InputStream	jrt.Files_newInputStream
+11	java.nio.file.Files static readAllBytes(java.nio.file.Path) : byte[]	jrt.Files_readAllBytes
+17	java.nio.file.Files static readAllLines(java.nio.file.Path,java.nio.charset.Charset) : java.util.List<java.lang.String>	jrt.Files_readAllLines
+1	java.nio.file.Files static size(java.nio.file.Path) : long	jrt.Files_size
+1	java.nio.file.Files static walk(java.nio.file.Path,java.nio.file.FileVisitOption...) : java.util.stream.Stream<java.nio.file.Path>	jrt.Files_walk
+15	java.nio.file.Files static write(java.nio.file.Path,byte[],java.nio.file.OpenOption...) : java.nio.file.Path	jrt.Files_write
+1	java.nio.file.Path endsWith(java.nio.file.Path) : boolean	recv.EndsWith
+5	java.nio.file.Path getFileName() : java.nio.file.Path	recv.GetFileName
+4	java.nio.file.Path getParent() : java.nio.file.Path	recv.GetParent
+1	java.nio.file.Path normalize() : java.nio.file.Path	recv.Normalize
+60	java.nio.file.Path resolve(java.lang.String) : java.nio.file.Path	recv.Resolve_String
+1	java.nio.file.Path resolve(java.nio.file.Path) : java.nio.file.Path	recv.Resolve_Path
+1	java.nio.file.Path resolveSibling(java.lang.String) : java.nio.file.Path	recv.ResolveSibling
+22	java.nio.file.Path toAbsolutePath() : java.nio.file.Path	recv.ToAbsolutePath
+6	java.nio.file.Path toFile() : java.io.File	recv.ToFile
+8	java.nio.file.Path toString() : java.lang.String	recv.ToString
+17	java.nio.file.Paths static get(java.lang.String,java.lang.String...) : java.nio.file.Path	jrt.Paths_get
+2	java.nio.file.StandardCopyOption static REPLACE_EXISTING : java.nio.file.StandardCopyOption	jrt.StandardCopyOption_REPLACE_EXISTING
+1	java.security.MessageDigest digest(byte[]) : byte[]	recv.Digest
+1	java.security.MessageDigest static getInstance(java.lang.String) : java.security.MessageDigest	jrt.MessageDigest_getInstance
+1	java.sql.Connection close() : void	recv.Close
+1	java.sql.Connection commit() : void	recv.Commit
+9	java.sql.Connection createStatement() : java.sql.Statement	recv.CreateStatement
+1	java.sql.Connection getAutoCommit() : boolean	recv.GetAutoCommit
+26	java.sql.Connection prepareStatement(java.lang.String) : java.sql.PreparedStatement	recv.PrepareStatement_String
+1	java.sql.Connection prepareStatement(java.lang.String,int) : java.sql.PreparedStatement	recv.PrepareStatement_String_int
+1	java.sql.Connection rollback() : void	recv.Rollback
+2	java.sql.Connection setAutoCommit(boolean) : void	recv.SetAutoCommit
+2	java.sql.DriverManager static getConnection(java.lang.String) : java.sql.Connection	jrt.DriverManager_getConnection
+6	java.sql.PreparedStatement addBatch() : void	recv.AddBatch
+14	java.sql.PreparedStatement executeQuery() : java.sql.ResultSet	recv.ExecuteQuery
+7	java.sql.PreparedStatement executeUpdate() : int	recv.ExecuteUpdate
+12	java.sql.PreparedStatement setDouble(int,double) : void	recv.SetDouble
+4	java.sql.PreparedStatement setInt(int,int) : void	recv.SetInt
+10	java.sql.PreparedStatement setLong(int,long) : void	recv.SetLong
+5	java.sql.PreparedStatement setNull(int,int) : void	recv.SetNull
+52	java.sql.PreparedStatement setString(int,java.lang.String) : void	recv.SetString
+1	java.sql.ResultSet getDouble(int) : double	recv.GetDouble_int
+13	java.sql.ResultSet getDouble(java.lang.String) : double	recv.GetDouble_String
+2	java.sql.ResultSet getInt(int) : int	recv.GetInt_int
+9	java.sql.ResultSet getInt(java.lang.String) : int	recv.GetInt_String
+2	java.sql.ResultSet getLong(int) : long	recv.GetLong_int
+1	java.sql.ResultSet getLong(java.lang.String) : long	recv.GetLong_String
+4	java.sql.ResultSet getString(int) : java.lang.String	recv.GetString_int
+71	java.sql.ResultSet getString(java.lang.String) : java.lang.String	recv.GetString_String
+22	java.sql.ResultSet next() : boolean	recv.Next
+5	java.sql.ResultSet wasNull() : boolean	recv.WasNull
+2	java.sql.SQLException SQLException(java.lang.String) : void	jrt.NewSQLException_String
+1	java.sql.SQLException SQLException(java.lang.String,java.lang.Throwable) : void	jrt.NewSQLException_String_Throwable
+3	java.sql.Statement execute(java.lang.String) : boolean	recv.Execute
+6	java.sql.Statement executeBatch() : int[]	recv.ExecuteBatch
+7	java.sql.Statement executeQuery(java.lang.String) : java.sql.ResultSet	recv.ExecuteQuery
+1	java.sql.Statement getGeneratedKeys() : java.sql.ResultSet	recv.GetGeneratedKeys
+1	java.sql.Statement static RETURN_GENERATED_KEYS : int	jrt.Statement_RETURN_GENERATED_KEYS
+3	java.sql.Types static INTEGER : int	jrt.Types_INTEGER
+1	java.sql.Types static NULL : int	jrt.Types_NULL
+1	java.sql.Types static REAL : int	jrt.Types_REAL
+1	java.time.Instant static now() : java.time.Instant	jrt.Instant_now
+1	java.time.Instant toString() : java.lang.String	recv.ToString
+1	java.time.Instant truncatedTo(java.time.temporal.TemporalUnit) : java.time.Instant	recv.TruncatedTo
+1	java.time.temporal.ChronoUnit static SECONDS : java.time.temporal.ChronoUnit	jrt.ChronoUnit_SECONDS
+2	java.util.ArrayDeque ArrayDeque() : void	jrt.NewArrayDeque
+2	java.util.ArrayDeque add(E) : boolean	recv.Add
+2	java.util.ArrayDeque isEmpty() : boolean	recv.IsEmpty
+2	java.util.ArrayDeque peek() : E	recv.Peek
+2	java.util.ArrayDeque poll() : E	recv.Poll
+226	java.util.ArrayList ArrayList() : void	jrt.NewArrayList
+11	java.util.ArrayList ArrayList(java.util.Collection<? extends E>) : void	jrt.NewArrayList_Collection
+69	java.util.Arrays static asList(T...) : java.util.List<T>	jrt.Arrays_asList
+2	java.util.Arrays static sort(T[],java.util.Comparator<? super T>) : void	jrt.Arrays_sort_TArray_Comparator
+2	java.util.Arrays static stream(T[]) : java.util.stream.Stream<T>	jrt.Arrays_stream_TArray
+2	java.util.Arrays static binarySearch(double[],double) : int	jrt.Arrays_binarySearch
+2	java.util.Arrays static copyOf(double[],int) : double[]	jrt.Arrays_copyOf
+4	java.util.Arrays static copyOfRange(double[],int,int) : double[]	jrt.Arrays_copyOfRange
+1	java.util.Arrays static equals(byte[],byte[]) : boolean	jrt.Arrays_equals
+5	java.util.Arrays static fill(double[],double) : void	jrt.Arrays_fill_doubleArray_double
+2	java.util.Arrays static fill(float[],float) : void	jrt.Arrays_fill_floatArray_float
+1	java.util.Arrays static fill(int[],int) : void	jrt.Arrays_fill_intArray_int
+6	java.util.Arrays static sort(double[]) : void	jrt.Arrays_sort_doubleArray
+3	java.util.Arrays static sort(double[],int,int) : void	jrt.Arrays_sort_doubleArray_int_int
+8	java.util.Arrays static sort(java.lang.Object[]) : void	jrt.Arrays_sort_ObjectArray
+6	java.util.Arrays static stream(double[]) : java.util.stream.DoubleStream	jrt.Arrays_stream_doubleArray
+2	java.util.Collection iterator() : java.util.Iterator<E>	recv.Iterator
+46	java.util.Collection stream() : java.util.stream.Stream<E>	recv.Stream
+2	java.util.Collections static singletonMap(K,V) : java.util.Map<K,V>	jrt.Collections_singletonMap
+4	java.util.Collections static emptyList() : java.util.List<T>	jrt.Collections_emptyList
+1	java.util.Collections static max(java.util.Collection<? extends T>) : T	jrt.Collections_max
+1	java.util.Collections static singleton(T) : java.util.Set<T>	jrt.Collections_singleton
+5	java.util.Collections static singletonList(T) : java.util.List<T>	jrt.Collections_singletonList
+3	java.util.Collections static sort(java.util.List<T>) : void	jrt.Collections_sort_List
+2	java.util.Collections static sort(java.util.List<T>,java.util.Comparator<? super T>) : void	jrt.Collections_sort_List_Comparator
+6	java.util.Collections static unmodifiableList(java.util.List<? extends T>) : java.util.List<T>	jrt.Collections_unmodifiableList
+1	java.util.Collections static reverse(java.util.List<?>) : void	jrt.Collections_reverse
+1	java.util.Comparator static reverseOrder() : java.util.Comparator<T>	jrt.Comparator_reverseOrder
+1	java.util.EnumMap EnumMap(java.lang.Class<K>) : void	jrt.NewEnumMap
+5	java.util.HashMap HashMap() : void	jrt.NewHashMap
+1	java.util.HashSet HashSet() : void	jrt.NewHashSet
+2	java.util.HashSet HashSet(java.util.Collection<? extends E>) : void	jrt.NewHashSet_Collection
+3	java.util.Iterator next() : E	recv.Next
+32	java.util.LinkedHashMap LinkedHashMap() : void	jrt.NewLinkedHashMap
+1	java.util.LinkedHashSet LinkedHashSet() : void	jrt.NewLinkedHashSet
+3	java.util.List toArray(T[]) : T[]	jrt.List_toArray(recv, ...)  // own type parameter, so a function
+611	java.util.List add(E) : boolean	recv.Add
+3	java.util.List addAll(java.util.Collection<? extends E>) : boolean	recv.AddAll
+4	java.util.List clear() : void	recv.Clear
+7	java.util.List contains(java.lang.Object) : boolean	recv.Contains
+89	java.util.List get(int) : E	recv.Get
+53	java.util.List indexOf(java.lang.Object) : int	recv.IndexOf
+68	java.util.List isEmpty() : boolean	recv.IsEmpty
+1	java.util.List remove(int) : E	recv.Remove
+1	java.util.List set(int,E) : E	recv.Set
+168	java.util.List size() : int	recv.Size
+1	java.util.List sort(java.util.Comparator<? super E>) : void	recv.Sort
+2	java.util.List subList(int,int) : java.util.List<E>	recv.SubList
+109	java.util.Locale static ROOT : java.util.Locale	jrt.Locale_ROOT
+113	java.util.Locale static US : java.util.Locale	jrt.Locale_US
+3	java.util.Map computeIfAbsent(K,java.util.function.Function<? super K,? extends V>) : V	recv.ComputeIfAbsent
+17	java.util.Map containsKey(java.lang.Object) : boolean	recv.ContainsKey
+7	java.util.Map entrySet() : java.util.Set<java.util.Map.Entry<K,V>>	recv.EntrySet
+3	java.util.Map forEach(java.util.function.BiConsumer<? super K,? super V>) : void	recv.ForEach
+115	java.util.Map get(java.lang.Object) : V	recv.Get
+2	java.util.Map getOrDefault(java.lang.Object,V) : V	recv.GetOrDefault
+2	java.util.Map isEmpty() : boolean	recv.IsEmpty
+4	java.util.Map keySet() : java.util.Set<K>	recv.KeySet
+1	java.util.Map merge(K,V,java.util.function.BiFunction<? super V,? super V,? extends V>) : V	recv.Merge
+190	java.util.Map put(K,V) : V	recv.Put
+3	java.util.Map size() : int	recv.Size
+2	java.util.Map values() : java.util.Collection<V>	recv.Values
+18	java.util.Map.Entry getKey() : K	recv.GetKey
+17	java.util.Map.Entry getValue() : V	recv.GetValue
+175	java.util.Objects static equals(java.lang.Object,java.lang.Object) : boolean	jrt.Objects_equals
+41	java.util.Objects static hash(java.lang.Object...) : int	jrt.Objects_hash
+1	java.util.Optional get() : T	recv.Get
+2	java.util.Properties Properties() : void	jrt.NewProperties
+1	java.util.Properties getProperty(java.lang.String) : java.lang.String	recv.GetProperty_String
+2	java.util.Properties getProperty(java.lang.String,java.lang.String) : java.lang.String	recv.GetProperty_String_String
+1	java.util.Properties load(java.io.InputStream) : void	recv.Load_InputStream
+1	java.util.Properties load(java.io.Reader) : void	recv.Load_Reader
+1	java.util.Properties stringPropertyNames() : java.util.Set<java.lang.String>	recv.StringPropertyNames
+35	java.util.Random Random(long) : void	jrt.NewRandom
+3	java.util.Random nextBoolean() : boolean	recv.NextBoolean
+66	java.util.Random nextDouble() : double	recv.NextDouble
+54	java.util.Random nextGaussian() : double	recv.NextGaussian
+1	java.util.Random nextInt(int) : int	recv.NextInt
+1	java.util.Random setSeed(long) : void	recv.SetSeed
+8	java.util.Set add(E) : boolean	recv.Add
+1	java.util.Set addAll(java.util.Collection<? extends E>) : boolean	recv.AddAll
+3	java.util.Set contains(java.lang.Object) : boolean	recv.Contains
+11	java.util.Set isEmpty() : boolean	recv.IsEmpty
+1	java.util.Set iterator() : java.util.Iterator<E>	recv.Iterator
+1	java.util.Set size() : int	recv.Size
+1	java.util.SplittableRandom SplittableRandom(long) : void	jrt.NewSplittableRandom
+1	java.util.SplittableRandom nextLong() : long	recv.NextLong
+6	java.util.TreeMap TreeMap() : void	jrt.NewTreeMap
+6	java.util.TreeMap computeIfAbsent(K,java.util.function.Function<? super K,? extends V>) : V	recv.ComputeIfAbsent
+5	java.util.TreeMap entrySet() : java.util.Set<java.util.Map.Entry<K,V>>	recv.EntrySet
+1	java.util.TreeSet TreeSet() : void	jrt.NewTreeSet
+4	java.util.function.DoubleConsumer accept(double) : void	recv.Accept
+7	java.util.function.DoubleFunction apply(double) : R	recv.Apply
+1	java.util.function.DoublePredicate test(double) : boolean	recv.Test
+3	java.util.function.DoubleSupplier getAsDouble() : double	recv.GetAsDouble
+13	java.util.function.DoubleUnaryOperator applyAsDouble(double) : double	recv.ApplyAsDouble
+1	java.util.function.IntPredicate test(int) : boolean	recv.Test
+7	java.util.function.Supplier get() : T	recv.Get
+4	java.util.random.RandomGenerator nextDouble() : double	recv.NextDouble
+1	java.util.random.RandomGenerator nextInt(int) : int	recv.NextInt
+1	java.util.regex.Matcher end(int) : int	recv.End
+3	java.util.regex.Matcher find() : boolean	recv.Find
+1	java.util.regex.Matcher group(int) : java.lang.String	recv.Group
+1	java.util.regex.Matcher start(int) : int	recv.Start
+3	java.util.regex.Pattern matcher(java.lang.CharSequence) : java.util.regex.Matcher	recv.Matcher
+3	java.util.regex.Pattern static compile(java.lang.String) : java.util.regex.Pattern	jrt.Pattern_compile
+17	java.util.stream.Collectors static toList() : java.util.stream.Collector<T,?,java.util.List<T>>	jrt.Collectors_toList
+1	java.util.stream.DoubleStream anyMatch(java.util.function.DoublePredicate) : boolean	recv.AnyMatch
+1	java.util.stream.DoubleStream boxed() : java.util.stream.Stream<java.lang.Double>	recv.Boxed
+4	java.util.stream.DoubleStream filter(java.util.function.DoublePredicate) : java.util.stream.DoubleStream	recv.Filter
+1	java.util.stream.DoubleStream sum() : double	recv.Sum
+30	java.util.stream.DoubleStream toArray() : double[]	recv.ToArray
+1	java.util.stream.IntStream mapToObj(java.util.function.IntFunction<? extends U>) : java.util.stream.Stream<U>	jrt.IntStream_mapToObj(recv, ...)  // own type parameter, so a function
+9	java.util.stream.IntStream forEach(java.util.function.IntConsumer) : void	recv.ForEach
+10	java.util.stream.IntStream parallel() : java.util.stream.IntStream	recv.Parallel
+10	java.util.stream.IntStream static range(int,int) : java.util.stream.IntStream	jrt.IntStream_range
+17	java.util.stream.Stream collect(java.util.stream.Collector<? super T,A,R>) : R	jrt.Stream_collect(recv, ...)  // own type parameter, so a function
+7	java.util.stream.Stream map(java.util.function.Function<? super T,? extends R>) : java.util.stream.Stream<R>	jrt.Stream_map(recv, ...)  // own type parameter, so a function
+1	java.util.stream.Stream allMatch(java.util.function.Predicate<? super T>) : boolean	recv.AllMatch
+1	java.util.stream.Stream anyMatch(java.util.function.Predicate<? super T>) : boolean	recv.AnyMatch
+12	java.util.stream.Stream filter(java.util.function.Predicate<? super T>) : java.util.stream.Stream<T>	recv.Filter
+1	java.util.stream.Stream flatMapToDouble(java.util.function.Function<? super T,? extends java.util.stream.DoubleStream>) : java.util.stream.DoubleStream	recv.FlatMapToDouble
+2	java.util.stream.Stream forEach(java.util.function.Consumer<? super T>) : void	recv.ForEach
+27	java.util.stream.Stream mapToDouble(java.util.function.ToDoubleFunction<? super T>) : java.util.stream.DoubleStream	recv.MapToDouble
+1	java.util.stream.Stream max(java.util.Comparator<? super T>) : java.util.Optional<T>	recv.Max
+1	java.util.stream.Stream reduce(T,java.util.function.BinaryOperator<T>) : T	recv.Reduce
+1	java.util.stream.Stream sorted() : java.util.stream.Stream<T>	recv.Sorted
+1	java.util.stream.Stream sorted(java.util.Comparator<? super T>) : java.util.stream.Stream<T>	recv.Sorted_Comparator
+1	java.util.stream.Stream toArray() : java.lang.Object[]	jrt.Stream_toArray_(recv, ...)
+2	java.util.zip.GZIPInputStream GZIPInputStream(java.io.InputStream) : void	jrt.NewGZIPInputStream
+2	org.apache.commons.math3.util.FastMath static atan2(double,double) : double	jrt.FastMath_atan2
+2	org.apache.commons.math3.util.FastMath static sqrt(double) : double	jrt.FastMath_sqrt
+259	org.junit.Assert static assertEquals(double,double,double) : void	jrt.Assert_assertEquals_double_double_double
+1	org.junit.Assert static assertEquals(float,float,float) : void	jrt.Assert_assertEquals_float_float_float
+75	org.junit.Assert static assertEquals(java.lang.Object,java.lang.Object) : void	jrt.Assert_assertEquals_Object_Object
+57	org.junit.Assert static assertEquals(java.lang.String,double,double,double) : void	jrt.Assert_assertEquals_String_double_double_double
+7	org.junit.Assert static assertEquals(java.lang.String,java.lang.Object,java.lang.Object) : void	jrt.Assert_assertEquals_String_Object_Object
+4	org.junit.Assert static assertEquals(java.lang.String,long,long) : void	jrt.Assert_assertEquals_String_long_long
+39	org.junit.Assert static assertEquals(long,long) : void	jrt.Assert_assertEquals_long_long
+48	org.junit.Assert static assertFalse(boolean) : void	jrt.Assert_assertFalse_boolean
+11	org.junit.Assert static assertFalse(java.lang.String,boolean) : void	jrt.Assert_assertFalse_String_boolean
+7	org.junit.Assert static assertNotNull(java.lang.Object) : void	jrt.Assert_assertNotNull
+5	org.junit.Assert static assertNull(java.lang.Object) : void	jrt.Assert_assertNull_Object
+1	org.junit.Assert static assertNull(java.lang.String,java.lang.Object) : void	jrt.Assert_assertNull_String_Object
+142	org.junit.Assert static assertTrue(boolean) : void	jrt.Assert_assertTrue_boolean
+234	org.junit.Assert static assertTrue(java.lang.String,boolean) : void	jrt.Assert_assertTrue_String_boolean
+1	org.junit.Assert static fail() : void	jrt.Assert_fail
+9	org.junit.Assert static fail(java.lang.String) : void	jrt.Assert_fail_String
+3	org.junit.Assume static assumeTrue(boolean) : void	jrt.Assume_assumeTrue_boolean
+7	org.junit.Assume static assumeTrue(java.lang.String,boolean) : void	jrt.Assume_assumeTrue_String_boolean
+1	org.junit.rules.TemporaryFolder TemporaryFolder() : void	jrt.NewTemporaryFolder
+1	org.junit.rules.TemporaryFolder getRoot() : java.io.File	recv.GetRoot

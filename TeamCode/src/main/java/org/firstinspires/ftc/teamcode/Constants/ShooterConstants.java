@@ -14,10 +14,8 @@ public class ShooterConstants {
     //where turret 0 (its INIT position) points, degrees CCW from the robot's front. Straight forward since 2026-12-10 (was 180, back),
     //with the cable chain re-centered on it (Pranav)
     public static double TURRET_HOME_HEADING_DEGREES = 0;
-    //travel from home (straight forward), so +-200 is 20 deg past straight back each way
-    //stalls at the negative end (cable chain): -177..-187 deg under ~2 V across 4 runs (home by eye moves it); +204 reached freely.
-    //-175 left ~2 deg: 8 of 9 cutoffs in the 2028-06-11 TeleOps were it pushing into the chain at -176..-178. 365 deg still reaches every aim
-    public static double MIN_TURRET_POSITION_IN_DEGREES = -165, MAX_TURRET_POSITION_IN_DEGREES = 200;
+    //aim degrees from home, + = left. The drag chain runs out ~40 deg sooner to the left (CAD, TurretChainTest). Logs are in encoder degrees = minus these
+    public static double MIN_TURRET_POSITION_IN_DEGREES = -200, MAX_TURRET_POSITION_IN_DEGREES = 165;
     public static double TURRET_SWING_MARGIN_DEGREES = 5;
     public static boolean TURRET_WAIT_FOR_POSE = true;
     //relocalize waits up to RELOCALIZE_WAIT_SECONDS for the robot to be this still (pressed into the corner), else it's ignored (long rumble)
@@ -26,11 +24,11 @@ public class ShooterConstants {
     //from the Turret Autotuner's CALIBRATE (build pull); 44.44 = 4000 CPR x 4 encoder turns / 360 until it has run
     public static double TURRET_TICKS_PER_DEGREE = geared(TunedConstants.TURRET_TICKS_PER_DEGREE);
 
-    //the teeth are exact, the calibration is by eye: within 2% of the gears it is the gears (44.8 pointed 1.6 deg off at 200)
+    //the teeth are exact, the calibration is by eye: within 10% of the gears it is the gears (44.8 pointed 1.6 deg off at 200, 43.48 5)
     private static double geared(double calibrated) {
 
         double gears = 4000 * 4 / 360.0;
-        return Math.abs(calibrated / gears - 1) <= 0.02 ? gears : calibrated;
+        return Math.abs(calibrated / gears - 1) <= 0.1 ? gears : calibrated;
     }
 
     public static double GOAL_NUDGE_INCHES = 1;

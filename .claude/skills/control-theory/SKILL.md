@@ -12,7 +12,7 @@ when_to_use: "PID", "feedforward", "oscillates", "rings", "overshoot", "sluggish
 2. **Delay sets the ceiling.** Dead time L costs 360*f*L degrees at frequency f. Here L = actuator delay (turret ~0.12 s,
    drive ~0.17 s) + measurement lag (hub velocity ~35 ms late) + dt/2 (sample-and-hold) + up to one more dt if the command is
    written late in the loop. Crossover must stay well below 1/(4L) Hz. More kp past that only rings (turret rang +-10 deg at ~3 Hz
-   -> `TURRET_KP_SCALE` 0.6).
+   -> `TURRET_KP_SCALE` 0.7).
 3. **Check margins before the robot**: `scripts/loop_margin.py` (below). PM >= 45 deg ok, 30-45 thin, < 30 rings.
 4. **Discrete on real dt:** integrate/differentiate with measured dt, clamp dt (`loop-timing-dt`).
 5. **Derivative on measurement, filtered** (EMA, tau ~ 2-5 dt). Raw D on a 33 Hz encoder is noise -> volt flips (shake).

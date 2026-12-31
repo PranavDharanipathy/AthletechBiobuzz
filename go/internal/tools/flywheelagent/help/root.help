@@ -1,0 +1,17 @@
+usage: bb flywheel-agent [-h] {list,show,apply} ...
+
+Flywheel Autotuner (kind=wheel) and Shot Tuner (kind=shots) results -> the code.
+
+  bb flywheel-agent list
+  bb flywheel-agent show [SESSION]            result, decisions, what the next build does on its own
+  bb flywheel-agent apply [SESSION] [--apply] write it (dry run without --apply):
+                                                             wheel -> TunedConstants FLYWHEEL_*, shots -> the ShooterConstants table
+
+SESSION is part of a folder name; default: the newest. Sessions come off the robot into logs/FlywheelAgent/<kind>/<time>/.
+Refused: the old shooter, valid=false, numbers that can't be, already applied.
+
+positional arguments:
+  {list,show,apply}
+
+options:
+  -h, --help         show this help message and exit

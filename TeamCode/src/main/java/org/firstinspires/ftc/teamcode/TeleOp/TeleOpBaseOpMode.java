@@ -93,13 +93,16 @@ public abstract class TeleOpBaseOpMode extends OpMode {
             return String.format(Locale.US, "x %.1f  y %.1f  heading %.0f deg", pose.x(), pose.y(), Math.toDegrees(pose.heading()));
         });
         telemetry.addData("Position", () -> SoftPoseLocalizer.problem() != null ? SoftPoseLocalizer.problem() : shooter.isPoseKnown() ? "ok (gamepad 1 A flat against a wall fixes it)" : "UNKNOWN: relocalize before shooting");
+        telemetry.addData("SHOT", () -> !shooter.isPoseKnown() ? "position unknown" : shooter.shotProblem().isEmpty() ? String.format(Locale.US, "ok, %.0f in", shooter.shotDistance) : shooter.shotProblem());
         telemetry.addData("Auto aim", () -> shooter.isAutoAimOn() ? "on" : "OFF (gamepad 2 right bumper turns it on)");
         telemetry.addData("Start", () -> AutoHandoff.lastResult);
         telemetry.addData("Log", () -> recorder != null ? recorder.status() : "off");
-        telemetry.addData("Turret", () -> !TurretConstants.TURRET_ENABLED ? "DISABLED (TurretConstants.TURRET_ENABLED)" : turret.isEncoderFrozen() ? "STOPPED: pushed but not moving (jammed, or encoder cable). Free it, then gamepad 1 Y re-arms" : shooter.isTurretLocked() ? "LOCKED at 0 (gamepad 1 Y to aim again)" : !shooter.isPoseKnown() ? "HOLDING HOME: pose unknown (no auto). Relocalize (gamepad 1 PS) to aim" : "aiming (gamepad 1 Y locks it at 0)");
+        telemetry.addData("Turret", () -> !TurretConstants.TURRET_ENABLED ? "DISABLED (TurretConstants.TURRET_ENABLED)" : turret.isEncoderFrozen() ? turret.driverLine() : shooter.isTurretLocked() ? "LOCKED at 0 (gamepad 1 Y to aim again)" : !shooter.isPoseKnown() ? "HOLDING HOME: pose unknown (no auto). Relocalize (gamepad 1 PS) to aim" : "aiming (gamepad 1 Y locks it at 0)");
         telemetry.addData("Turret encoder", turret::encoderStatus);
+        telemetry.addData("Turret servos", () -> turret.driverLine().isEmpty() ? "ok" : turret.driverLine());
         telemetry.addData("Flywheel encoder", () -> flywheel != null && !flywheel.getWheelFault().isEmpty() ? flywheel.getWheelFault() : flywheel != null && flywheel.isOverspeed() ? "OVERSPEED, power cut" : flywheel != null && flywheel.isEncoderDead() ? "NO READING (cable / battery): running feedforward only, speed not checked" : flywheel != null && !flywheel.getSpeedReader().driverLine().isEmpty() ? flywheel.getSpeedReader().driverLine() : "ok");
-        telemetry.addData("Intake encoder", () -> intake != null && intake.isEncoderDead() ? "NO COUNTS (leftintake cable): running feedforward only" : "ok");
+        telemetry.addData("Flywheel motors", () -> flywheel == null || flywheel.getPowerLine().isEmpty() ? "ok" : flywheel.getPowerLine());
+        telemetry.addData("Intake encoder", () -> intake != null && intake.isEncoderDead() ? "NO COUNTS (leftintake cable): running feedforward only" : intake != null && !intake.driverLine().isEmpty() ? intake.driverLine() : "ok");
         telemetry.addData("Relocalize (gamepad 1 PS/guide)", () -> (controller1.curr_main_button ? "button DOWN" : "button up") + ", done " + shooter.getRelocalizations() + "x, to the " + Garden.forAlliance(alliance.getAlliance()) + " GARDEN corner");
     }
 

@@ -23,7 +23,8 @@ public class TurretAutotuneEngine {
     public static final int MATCH_ROUNDS = 1;
 
     static final double[] TARGETS = {10, -10, 40, -40, 3, -3, 80, 0};
-    static final double SEGMENT = 1.4, SCORE_WINDOW = 0.4, SAFE_DEGREES = 110;
+    static final double SEGMENT = 1.4, SCORE_WINDOW = 0.4, SAFE_DEGREES = 110, FARTHEST_DEGREES = 140;
+    private double farSince = Double.NaN;
     static final double RAMP_RATE = 2, RAMP_MAX = 7, MOVED_DEGREES = 0.4, RAMP_LAG = 0.12;
     static final double[] SPEED_OFFSETS = {0.2, 0.5, 0.9};
     static final double PREP_DEGREES = 60;
@@ -31,6 +32,8 @@ public class TurretAutotuneEngine {
     static final double KICK_VOLTS = 4, KICK_LOOK = 0.4;
     static final double[] KICK_SECONDS = {0.15, 0.22, 0.3};
     public static final int ROUNDS = 2;
+    //mean loop: what it finds at 50 ms plays no better in matches with such loops, from 55 ms on it plays worse (TURRET.md)
+    static final double LOOP_WARN_SECONDS = 0.045, LOOP_MOST_SECONDS = 0.050, LOOP_LONG_SECONDS = 0.15;
 
     public int rounds = ROUNDS;
     static final double KEEP_MARGIN = 0.95;
@@ -38,8 +41,18 @@ public class TurretAutotuneEngine {
     static final double STILL_TICKS = 2;
 
     enum Stage {
-        REST, KICK, CALIBRATE, RAMP, SETTLE, SPEED, TUNE, MATCH, DONE, CALIBRATED, FAULT
+        REST, KICK, CALIBRATE, RAMP, SETTLE, SPEED, ASK, TUNE, MATCH, DONE, CALIBRATED, FAULT
     }
+
+    //the OpMode sends these volts straight to the servos, so what TurretSafety does in a match is here: over the breakaway it just measured and no count
+    static final double SPEED_STUCK_SECONDS = 0.8;
+    static final double STUCK_OVER = 0.5, STUCK_SECONDS = 0.4, STUCK_FAST_OVER = 1, STUCK_FAST_SECONDS = 0.25, STUCK_DEGREES = 0.3;
+    //the steps end at 1.5-8 (15 from hopeless gains in the Sim); with a servo gone on the way 31
+    static final double WORST_SCORE = 20;
+    //good runs 5585 and 6768 ticks/s per V (83%), one servo out 3465 (51%)
+    static final double SLOW_SHARE = 0.65;
+    private double stuckFrom, stuckSince = Double.NaN, stuckFastSince = Double.NaN;
+    private final double codeGain;
 
     private double tapLength = JOG_TAP;
     private double tpd;
@@ -79,11 +92,18 @@ public class TurretAutotuneEngine {
     public int codeEncoderSign = 1;
     //a tap = one short push (fine, ~1 deg; stronger if it didn't move, weaker if it jumped), held = continuous
     //taps and holds adapt apart: a shared voltage that taps had pushed up made the next hold run away (Sim on sudoxE's 0.89 V turret)
-    static final double JOG_VOLTS = 1.5, JOG_MIN = 0.5, JOG_MAX = 4.5, JOG_STEP = 0.1, JOG_TAP = 0.06, JOG_TAP_MIN = 0.03, JOG_TAP_MAX = 0.25, JOG_HOLD = 0.25, JOG_BACK = 3, CAL_TOLERANCE = 0.02, CAL_USE_SCALE = 0.10;
+    static final double JOG_VOLTS = 1.5, JOG_MIN = 0.5, JOG_MAX = 4.5, JOG_STEP = 0.1, JOG_TAP = 0.06, JOG_TAP_MIN = 0.03, JOG_TAP_MAX = 0.25, JOG_HOLD = 0.25, JOG_BACK = 3, CAL_USE_SCALE = 0.10;
+    //the FRONT mark against the middle of the other two, the second set of marks against the first; how far a held pad turns it from INIT; how long it pushes with no count
+    static final double FRONT_OFF = 15, CAL_AGREE = 0.05, JOG_FARTHEST = 140, JOG_STUCK_SECONDS = 0.6;
+    //teeth and encoder: exact, marks by eye were up to 2.2% off (43.48, 44.67, 44.80, 44.88 for 44.444). A tuning run on 43.48 pointed 5 deg off at 165
+    public double gearTicks = TurretConstants.TURRET_ENCODER_TICKS_PER_REV * 72 / 18 / 360;
+    private boolean jogBlocked;
+    private String calNote = "";
+    private double firstMeasured = Double.NaN, firstAim;
     private int encoderSign = 1, calStep, jog;
     private boolean markPressed;
     private final double[] marks = new double[3];
-    private double jogSince = Double.NaN, jogFrom, jogVolts = JOG_VOLTS, holdVolts = JOG_VOLTS, kickFirstMove, tapUntil = Double.NaN, tapFrom, tapSign, heldAdapt, tapEnd = Double.NEGATIVE_INFINITY;
+    private double jogSince = Double.NaN, jogFrom, jogVolts = JOG_VOLTS, holdVolts = JOG_VOLTS, kickFirstMove, tapUntil = Double.NaN, tapFrom, tapSign, jogMovedAt, tapEnd = Double.NEGATIVE_INFINITY;
     private boolean tapBack;
     private final double[] delays = new double[KICK_SECONDS.length + 2];
     private int delayCount;
@@ -104,7 +124,7 @@ public class TurretAutotuneEngine {
         tpd = ticksPerDegree;
         this.startKnobs = withDefaults(startKnobs);
         knobs = this.startKnobs.clone();
-        gain = gainGuess;
+        gain = codeGain = gainGuess;
         kinetic = kineticGuess;
         breakaway = breakawayGuess;
     }
@@ -127,11 +147,20 @@ public class TurretAutotuneEngine {
             stillSince = now;
         }
         double dt = now - lastTime;
+        if (dt > 0 && stage != Stage.CALIBRATE && stage != Stage.ASK) {
+            loopSum += Math.min(dt, LOOP_LONG_SECONDS);
+            loops++;
+        }
         boolean moved = Math.abs(position - lastPosition) > STILL_TICKS;
         if (moved) stillSince = now;
-        if (stage != Stage.DONE && stage != Stage.FAULT && stage != Stage.CALIBRATE && stage != Stage.CALIBRATED && Math.abs(position) > SAFE_DEGREES * tpd) {
+        //one long loop (0.12-0.34 s, 1 in 5000) in the middle of an 80 deg move flew it to 119 and threw the whole run away: it is braking and comes back by itself
+        boolean moving = stage == Stage.TUNE || stage == Stage.MATCH;
+        if (Math.abs(position) <= SAFE_DEGREES * tpd) farSince = now;
+        boolean tooFar = Math.abs(position) > (moving ? FARTHEST_DEGREES : SAFE_DEGREES) * tpd || now - farSince > 0.5;
+        if (stage != Stage.DONE && stage != Stage.FAULT && stage != Stage.CALIBRATE && stage != Stage.CALIBRATED && tooFar) {
             fault(String.format(Locale.US, "turret at %.0f deg, past %.0f: check the encoder (plugged in, coupled) and TURRET_BASE_DIRECTIONS / TURRET_ENCODER_DIRECTION", position / tpd, SAFE_DEGREES));
         }
+        if (stuck(now, position)) fault(String.format(Locale.US, "pushed %.1f V and nothing counted: encoder unplugged (did the turret still MOVE?) or the turret is jammed", Math.abs(volts)));
         Stage was = stage;
         switch (stage) {
             case REST:
@@ -155,6 +184,17 @@ public class TurretAutotuneEngine {
             case SPEED:
                 speed(now, position);
                 break;
+            case ASK:
+                volts = 0;
+                status = String.format(Locale.US, "THE TURRET IS SLOW: %.0f%% of its speed per volt. One of its two servos may not be pulling. STOP, check both plugs, run again. Or A = tune it like this", 100 * gain / codeGain);
+                if (fresh) markPressed = false;
+                if (markPressed) {
+                    results.put("slow_accepted", 1.0);
+                    startTuning();
+                    after = Stage.TUNE;
+                    next(Stage.SETTLE, now);
+                }
+                break;
             case TUNE:
                 tune(now, dt, position);
                 break;
@@ -165,9 +205,40 @@ public class TurretAutotuneEngine {
                 volts = 0;
                 break;
         }
+        if ((stage == Stage.TUNE || stage == Stage.MATCH) && loopSeconds() > LOOP_WARN_SECONDS) status = String.format(Locale.US, "SLOW LOOPS (%.0f ms, a match has ~33; over %.0f nothing is used). %s", 1000 * loopSeconds(), 1000 * LOOP_MOST_SECONDS, status);
         if (stage == was) fresh = false;
         lastTime = now;
         lastPosition = position;
+    }
+
+    private double loopSum;
+    private int loops;
+
+    public double loopSeconds() {
+        return loops > 0 ? loopSum / loops : 0;
+    }
+
+    private boolean loopsTooSlow() {
+
+        if (loopSeconds() <= LOOP_MOST_SECONDS) return false;
+        fault(String.format(Locale.US, "THE LOOPS ARE TOO SLOW: %.0f ms, a match has ~33. Over %.0f ms the gains it finds make a match with such loops worse, so nothing is used. Turn the match load off (MatchLoadConstants.ENABLED), close the dashboard's graphs, restart the robot, run again", 1000 * loopSeconds(), 1000 * LOOP_MOST_SECONDS));
+        return true;
+    }
+
+    private boolean stuck(double now, double position) {
+
+        boolean on = stage == Stage.SPEED || stage == Stage.TUNE || stage == Stage.MATCH;
+        double over = Math.abs(volts) - breakaway;
+        if (!on || Math.abs(position - stuckFrom) > STUCK_DEGREES * tpd) {
+            stuckFrom = position;
+            stuckSince = stuckFastSince = now;
+        }
+        //the speed holds are only 0.2-0.9 V over: anything over breakaway has to turn it there. Not on the way to their start: that push fades to
+        //nothing and a healthy turret stood still 7 deg short of it for 3 s in 2 of the 3 real runs (20280610-204931, 205838)
+        boolean holding = stage == Stage.SPEED && !prepping;
+        if (!(over >= (holding ? 0.05 : STUCK_OVER))) stuckSince = now;
+        if (!(over >= STUCK_FAST_OVER)) stuckFastSince = now;
+        return on && (now - stuckSince >= (holding ? SPEED_STUCK_SECONDS : STUCK_SECONDS) || now - stuckFastSince >= STUCK_FAST_SECONDS);
     }
 
     private void next(Stage s, double now) {
@@ -245,7 +316,7 @@ public class TurretAutotuneEngine {
         if (fresh) markPressed = false;
         double h = ShooterConstants.TURRET_HOME_HEADING_DEGREES;
         String[] where = {"straight out the robot's LEFT side", "straight out the robot's RIGHT side", "straight out the robot's FRONT"};
-        status = String.format(Locale.US, "CALIBRATE %d/3: DPAD left/right to turn it until it points %s, then A. (%.1f deg by the code)", calStep + 1, where[calStep], position / tpd);
+        status = String.format(Locale.US, "%sCALIBRATE %d/3: DPAD left/right to turn it until it points %s, then A. (%.1f deg by the code)", calNote, calStep + 1, where[calStep], position / tpd);
         if (tapUntil == tapUntil && now > tapUntil + 0.3) {
             double moved = Math.abs(position - tapFrom) / tpd;
             //a tap should move ~0.7 deg: volts only get it moving, the length sets how far. Volts alone jumped from no move to > 1.5 deg on
@@ -264,7 +335,8 @@ public class TurretAutotuneEngine {
         }
         if (jog != 0 && jogSince != jogSince) {
             jogSince = now;
-            jogFrom = heldAdapt = position;
+            jogFrom = position;
+            jogMovedAt = now;
             //tapping back = the last tap went past the mark: shorter ones from here (11 ticks/deg went back and forth over it forever)
             if (tapSign * jog < 0 && now - tapEnd < JOG_BACK) {
                 tapLength = Math.max(JOG_TAP_MIN, tapLength * 0.7);
@@ -275,16 +347,28 @@ public class TurretAutotuneEngine {
             tapFrom = position;
             tapUntil = now + tapLength;
         }
-        if (jog == 0) jogSince = Double.NaN;
-        boolean held = jog != 0 && now - jogSince > JOG_HOLD;
-        if (held && now - jogSince > JOG_HOLD + 0.3 && Math.abs(position - heldAdapt) <= STILL_TICKS) {
+        if (jog == 0) {
+            jogSince = Double.NaN;
+            jogBlocked = false;
+        }
+        boolean held = jog != 0 && !jogBlocked && now - jogSince > JOG_HOLD;
+        if (Math.abs(position - jogFrom) > STILL_TICKS) {
+            jogFrom = position;
+            jogMovedAt = now;
+            if (held) calNote = "";
+        }
+        if (held && jog * position > JOG_FARTHEST * tpd) {
+            jogBlocked = true;
+            calNote = String.format(Locale.US, "FAR ENOUGH (%.0f deg from INIT), go back. ", JOG_FARTHEST);
+        }
+        //harder only on the next press: pushing on while nothing counted drove it 186 deg with the encoder unplugged
+        else if (held && now - Math.max(jogMovedAt, jogSince + JOG_HOLD) > JOG_STUCK_SECONDS) {
+            jogBlocked = true;
+            calNote = String.format(Locale.US, "NO COUNT at %.1f V. If the turret MOVED, its encoder is unplugged: B, fix it. If not, press again (harder). ", holdVolts);
             holdVolts = Math.min(JOG_MAX, holdVolts + 5 * JOG_STEP);
-            jogSince = now - JOG_HOLD;
         }
-        if (held) {
-            heldAdapt = position;
-            tapBack = false;
-        }
+        held = held && !jogBlocked;
+        if (held) tapBack = false;
         volts = held ? jog * holdVolts : tapUntil == tapUntil && now < tapUntil ? tapSign * jogVolts : 0;
         if (!markPressed) return;
         markPressed = false;
@@ -297,12 +381,31 @@ public class TurretAutotuneEngine {
             fault(String.format(Locale.US, "left and right marks only %.0f ticks apart: mark them again (left side, then right side)", Math.abs(span)));
             return;
         }
+        //the front is halfway between the sides, or straight opposite: an A pressed too early shows here (it was written as 23.7 ticks/deg)
+        double offFront = Math.abs(Math.IEEEremainder((marks[2] - 0.5 * (marks[0] + marks[1])) / measured, 180));
+        if (offFront > FRONT_OFF) {
+            again(String.format(Locale.US, "THOSE MARKS DON'T FIT: front is %.0f deg from halfway between left and right. All three again. ", offFront));
+            return;
+        }
         boolean viaFront = (marks[2] - marks[0]) * (marks[2] - marks[1]) < 0;
         double aim = viaFront ? -Math.signum(span) : Math.signum(span);
         double initHeading = Math.IEEEremainder(-marks[2] / (aim * measured), 360);
         double home = Math.IEEEremainder(initHeading - h, 360), back = marks[2] / measured;
         results.put("calibrated_home_heading", initHeading);
         int encoder = codeEncoderSign * encoderSign;
+        boolean gears = Math.abs(measured / gearTicks - 1) <= CAL_USE_SCALE;
+        boolean differs = !gears || aim != codeAimDirection || encoder != codeEncoderSign; //exact ok: +-1 signs
+        //what the build writes over the code has to be marked twice: LEFT and RIGHT swapped once turned the aim round
+        if (differs && Math.abs(home) <= 45) {
+            if (!(Math.abs(measured / firstMeasured - 1) <= CAL_AGREE) || aim != firstAim) { //exact ok: +-1 signs
+                boolean second = firstMeasured == firstMeasured; //exact ok: NaN test
+                firstMeasured = measured;
+                firstAim = aim;
+                again(String.format(Locale.US, "%s (%.2f ticks/deg, aim %+.0f, encoder %+d). Mark all three once more to be sure. ", second ? "THIS TIME IT'S DIFFERENT AGAIN" : "THIS ISN'T WHAT THE CODE HAS", measured, aim, encoder));
+                return;
+            }
+            results.put("calibration_marked_twice", 1.0);
+        }
         results.put("calibrated_ticks_per_degree", measured);
         results.put("calibrated_aim_direction", aim);
         results.put("calibrated_encoder_sign", (double) encoder);
@@ -313,20 +416,16 @@ public class TurretAutotuneEngine {
         for (double c : new double[] {mid - half, mid + half}) if (Math.abs(c - marks[2]) < Math.abs(front - marks[2])) front = c;
         results.put("calibrated_front_ticks", front);
         history.add(String.format(Locale.US, "calibrated: %.3f ticks/deg (code %.3f), aim direction %+.0f (code %+.0f), encoder sign %+d (code %+d); left/right middle %.1f deg from INIT, home mark %.1f deg", measured, tpd, aim, codeAimDirection, encoder, codeEncoderSign, home, back));
-        boolean differs = Math.abs(measured / tpd - 1) > CAL_TOLERANCE || aim != codeAimDirection || encoder != codeEncoderSign; //exact ok: +-1 signs
+
         if (Math.abs(home) > 45) {
             stage = Stage.CALIBRATED;
             status = String.format(Locale.US, "STOP: at INIT the turret pointed %.0f deg from the robot's front, but the code's home is %.0f. Put it at home before INIT (or fix TURRET_HOME_HEADING_DEGREES), then run again", initHeading, h);
             history.add(status);
             return;
         }
-        //only the scale off (a few %, signs right): tune on the measured scale this run; the build pull still writes it (Pranav 12-12:
-        //stopping for a rebuild over 2% read as "the code is wrong, bs")
-        boolean scaleOnly = differs && aim == codeAimDirection && encoder == codeEncoderSign && Math.abs(measured / tpd - 1) <= CAL_USE_SCALE; //exact ok: +-1 signs
-        if (scaleOnly) {
-            history.add(String.format(Locale.US, "ticks/deg %.3f vs the code's %.3f: tuning on %.3f now (the build pull writes it into TunedConstants)", measured, tpd, measured));
-            tpd = measured;
-            differs = false;
+        if (gears) {
+            history.add(String.format(Locale.US, "ticks/deg: the gears' %.3f, your marks were %.1f deg off over the half turn", gearTicks, 180 * Math.abs(measured / gearTicks - 1)));
+            tpd = gearTicks;
         }
         if (differs) {
             stage = Stage.CALIBRATED;
@@ -338,6 +437,13 @@ public class TurretAutotuneEngine {
         history.add("calibration matches the code: tuning");
         after = Stage.RAMP;
         next(Stage.SETTLE, now);
+    }
+
+    private void again(String why) {
+
+        calStep = 0;
+        calNote = why;
+        history.add(why.trim());
     }
 
     private void ramp(double now, double position) {
@@ -372,7 +478,7 @@ public class TurretAutotuneEngine {
     }
 
     private boolean prepping;
-    private double holdT0, prepStill;
+    private double holdT0, prepStill, prepFrom, prepMovedAt;
 
     private void speed(double now, double position) {
 
@@ -380,6 +486,8 @@ public class TurretAutotuneEngine {
             holdDir = speedIndex % 2 == 0 ? 1 : -1;
             prepping = true;
             prepStill = Double.NaN;
+            prepFrom = position;
+            prepMovedAt = now;
             holdSpeed = 0;
             holdLast = position;
             holdLastT = now;
@@ -398,7 +506,13 @@ public class TurretAutotuneEngine {
                 if (Double.isNaN(prepStill)) prepStill = now;
             }
             else prepStill = Double.NaN;
-            if ((!Double.isNaN(prepStill) && now - prepStill > 0.25) || now - stageStart > 4) {
+            if (there || Math.abs(position - prepFrom) > STUCK_DEGREES * tpd) {
+                prepFrom = position;
+                prepMovedAt = now;
+            }
+            //stuck short of it: hold from here. With a dead encoder the hold finds out
+            boolean shortOfIt = now - prepMovedAt > STUCK_SECONDS;
+            if ((!Double.isNaN(prepStill) && now - prepStill > 0.25) || shortOfIt || now - stageStart > 4) {
                 prepping = false;
                 holdT0 = now;
                 holdStart = position;
@@ -432,7 +546,13 @@ public class TurretAutotuneEngine {
             }
             else {
                 fitSpeed();
-                if (stage == Stage.FAULT) return;
+                if (stage == Stage.FAULT || loopsTooSlow()) return;
+                if (gain < SLOW_SHARE * codeGain) {
+                    history.add(String.format(Locale.US, "slow: %.0f%% of the code's speed per volt", 100 * gain / codeGain));
+                    after = Stage.ASK;
+                    next(Stage.SETTLE, now);
+                    return;
+                }
                 startTuning();
                 after = Stage.TUNE;
                 next(Stage.SETTLE, now);
@@ -749,10 +869,18 @@ public class TurretAutotuneEngine {
 
     private void finish() {
 
+        if (loopsTooSlow()) return;
+        double steps = matching ? tuneCost : baseline;
+        if (!(steps <= WORST_SCORE)) {
+            fault(String.format(Locale.US, "it ends at %.1f on the steps, a turret that works gets 2-8: a servo, a plug or the encoder went during the run. Nothing is used", steps));
+            return;
+        }
         stage = Stage.DONE;
         volts = 0;
-        double matchCost = matching ? baseline : Double.NaN;
-        status = String.format(Locale.US, "done: steps %.3f -> %.3f, match course %.3f -> %.3f over %d trials", firstCost, matching ? tuneCost : baseline, firstMatchCost, matchCost, trials);
+        //stopped before the course had a baseline: there is no course score
+        boolean course = matching && firstMatchCost == firstMatchCost; //exact ok: NaN test
+        double matchCost = course ? baseline : Double.NaN;
+        status = String.format(Locale.US, "done: steps %.3f -> %.3f%s over %d trials", firstCost, steps, course ? String.format(Locale.US, ", match course %.3f -> %.3f", firstMatchCost, matchCost) : ", match course not run", trials);
         history.add(status);
         double kc = Math.max(0, kinetic + knobs[15]);
         results.put("gain", gain);
@@ -765,17 +893,31 @@ public class TurretAutotuneEngine {
         }
         //the kp above already carry TURRET_KP_SCALE (seeded from TurretConstants): the pull divides it out, or it compounds
         results.put("kp_scale", TurretConstants.TURRET_KP_SCALE);
+        results.put("loop_ms", 1000 * loopSeconds());
         results.put("score_before", firstCost);
-        results.put("score_after", matching ? tuneCost : baseline);
+        results.put("score_after", steps);
+        if (!course) return;
         results.put("match_score_before", firstMatchCost);
         results.put("match_score_after", matchCost);
     }
 
     public boolean keepEarly() {
 
-        if (!matching || stage == Stage.DONE || stage == Stage.FAULT) return false;
+        if (!matching || isOver()) return false;
         finish();
-        return true;
+        return stage == Stage.DONE;
+    }
+
+    public boolean isOver() {
+        return stage == Stage.DONE || stage == Stage.FAULT || stage == Stage.CALIBRATED;
+    }
+
+    //for the screen after B
+    public String whyNotKept() {
+
+        String kept = results.containsKey("calibrated_ticks_per_degree") ? " Your calibration is saved." : "";
+        String at = stage == Stage.TUNE || after == Stage.TUNE && stage == Stage.SETTLE ? String.format(Locale.US, "the step moves weren't finished (round %d of %d)", round + 1, rounds) : "it hadn't started on the gains yet";
+        return at + ", so there is no finished set of gains. B keeps the tune from the match course on." + kept;
     }
 
     static double median(double[] a, int n) {

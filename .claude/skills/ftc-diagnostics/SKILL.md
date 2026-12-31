@@ -6,7 +6,7 @@ when_to_use: robot misbehaved, fault, 'why did it', disconnects, strange telemet
 
 # FTC diagnostics
 
-**In this repo:** Power first (MISTAKES M8): `log-power-analysis`; logs: LOGS.md, `tools/robot_log.py`, MATCH_REVIEW.md.
+**In this repo:** Power first (MISTAKES M8): `log-power-analysis`; logs: LOGS.md, `bb robotlog`, MATCH_REVIEW.md.
 
 ## Triage
 Classify the fault: power, wiring, configuration, firmware/SDK, software lifecycle, control, sensor, mechanical, thermal, communication, or field interaction.

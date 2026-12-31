@@ -3,16 +3,16 @@
 You send a phone video of a match (any position, just hold the phone up) and the robot's logs from it. An agent watches
 every ball in the video, lines each one up with the log, and makes small, evidence-backed changes to
 `ShooterConstants.FLYWHEEL_VELOCITIES` and, when the evidence points there, to the flywheel's tuning. Tool:
-`tools/shot_video.py` (needs ffmpeg/ffprobe on PATH, numpy, Pillow).
+`bb shot-video` (needs ffmpeg/ffprobe on PATH).
 
 ## What to send
 
 - **The video file.** Put it in `tuning-data/videos/` (git-ignored) or give its path. Keep the shooter in view, and the goal
   if you can. Sound helps: the thump of each ball hitting the flywheel is how it syncs on its own.
 - **The logs.** Every OpMode records `/sdcard/FIRST/data/RobotLog/<time>-<OpMode>/`, the Temporal Log TeleOp too. Pull them
-  with `python tools/robot_log.py pull`, or any Gradle build with the robot on adb. A match is two runs: the auto and the
+  with `./bb robotlog pull`, or any Gradle build with the robot on adb. A match is two runs: the auto and the
   TeleOp.
-- **The temporal log,** from the Shooter Hyper Tuner or Temporal Log Red: `python tools/temporal_log.py pull` puts
+- **The temporal log,** from the Shooter Hyper Tuner or Temporal Log Red: `./bb temporal pull` puts
   `/sdcard/FIRST/data/TemporalLog/<time>/` into `logs/TemporalLog/`. The same session also leaves a robot-log run (and the SHT
   tuner its `ShooterHyperTuning/<time>/` folder); send the run too.
 - **The match time and alliance,** if there were several matches.
@@ -113,18 +113,18 @@ whether recovery is still the problem.
 ## Steps for the agent
 
 ```
-python -I tools/shot_video.py new  M3 tuning-data/videos/m3.mp4 <auto run> <teleop run>
-python -I tools/shot_video.py sheet M3 --from 0 --to 200 --fps 0.5 --cols 6     # where's the robot, the goal, how clear is it
-python -I tools/shot_video.py audio M3                                            # audio.png: sound onsets over time
-python -I tools/shot_video.py sync  M3 --run TeleOp --audio                        # or --events / --anchor
-python -I tools/shot_video.py balls M3                                             # every ball, its video time, distance, speeds
-python -I tools/shot_video.py link  M3 --run TeleOp <temporal session>            # if there's a temporal log
-python -I tools/shot_video.py shot  M3 R2B07 --roi 0.55,0.05,0.95,0.5 --after 1.8  # every frame of that shot, zoomed on the goal
-python -I tools/shot_video.py temporal M3 R2B07                                    # everything the shooter did around it
-python -I tools/shot_video.py at    M3 84.5 --window 0.3                           # any moment that looks odd in the video
-python -I tools/shot_video.py mark  M3 R2B07 short --conf 0.7 --note "hit the front lip"
-python -I tools/shot_video.py fit                                                  # every review's marked balls
-python -I tools/shot_video.py report M3
+./bb shot-video new  M3 tuning-data/videos/m3.mp4 <auto run> <teleop run>
+./bb shot-video sheet M3 --from 0 --to 200 --fps 0.5 --cols 6     # where's the robot, the goal, how clear is it
+./bb shot-video audio M3                                            # audio.png: sound onsets over time
+./bb shot-video sync  M3 --run TeleOp --audio                        # or --events / --anchor
+./bb shot-video balls M3                                             # every ball, its video time, distance, speeds
+./bb shot-video link  M3 --run TeleOp <temporal session>            # if there's a temporal log
+./bb shot-video shot  M3 R2B07 --roi 0.55,0.05,0.95,0.5 --after 1.8  # every frame of that shot, zoomed on the goal
+./bb shot-video temporal M3 R2B07                                    # everything the shooter did around it
+./bb shot-video at    M3 84.5 --window 0.3                           # any moment that looks odd in the video
+./bb shot-video mark  M3 R2B07 short --conf 0.7 --note "hit the front lip"
+./bb shot-video fit                                                  # every review's marked balls
+./bb shot-video report M3
 ```
 
 - **Open each picture with Read** and look at it. For every ball, view a wide strip (where it went) and a zoomed strip on
@@ -172,7 +172,7 @@ python -I tools/shot_video.py report M3
   the fall starts on dip-found balls). The contact-acceleration correction is on branch `v2shooter`.
 - **The CELL's shape counts.** The opening is a pentagon leaning back 30°, so how much too fast or too slow still goes in
   depends on the angle the ball comes from, not just the distance. From the side, the fast side shrinks (the roof is
-  lower off-center) and the slow side grows. Each ball's window comes from `tools/field_geometry.py`, and the numbers are
+  lower off-center) and the slow side grows. Each ball's window comes from `bb field`, and the numbers are
   in [FIELD.md](./FIELD.md). The table it fits is the speed that hits the **aim point** (the top middle of the rectangle).
 - **The model:**
   - The speed that hits the aim point is the table's line plus an offset and a slope change.
@@ -187,9 +187,9 @@ python -I tools/shot_video.py report M3
   across every gain and middle the balls allow, with `--spread` ball-to-ball spread (12: the 2028-05-15 first balls missed
   as if balls varied ~14 on their own).
   - **Trust:** it never puts the table more than `--trust` (10) ticks/s outside the speeds seen to score within 3 in of each
-    scored ball. Nothing says what's past them. A table already outside that moves back in.
-  - The change is added to every table point. The robot fits a curve (`FLYWHEEL_FIT_DEGREE` 6) through them, so this moves
-    that curve exactly. It prints what the curve runs at: read that, not the points.
+    scored ball. Nothing says what's past them. A table that's already past them isn't pulled to them: they went in too.
+  - The change is full within 3 in of a ball and gone 7 in from the nearest one. The robot's curve (degree 6) can't move in one place, so the
+    table then gets 27 points, which the robot goes through one by one. It prints what the robot runs at: read that, not the points.
 - **Self-test:** synthetic balls from the real 2028-05-13 TeleOp positions, judged with pentagon windows, true center speed
   table +20: found +28 (80% +19..+37). The old fixed ±12 window on the same balls said +2.
 - **What it says about the old SHT video** (sht-20280515, 48 balls): the aim-point speed at 47.5 in is 1443 at gain 1 and
@@ -200,11 +200,12 @@ python -I tools/shot_video.py report M3
   41, half low-confidence rims) with ~14 ticks/s of ball-to-ball spread the wheel can't see. With that spread the new
   system still misses ~4-5% (gain 0.6-1) to 14% (gain 0.4). The SHT video says which.
 - **Old reviews are the old shooter's.** The new two-motor shooter (2026-12-29) starts over: don't fit its table with balls from
-  before it. After that, start over only if the hardware changes (hood, wheel, compression).
+  before it. The fit leaves out balls from before the Shot Tuner run in the code by itself; name a review to use them anyway.
 - **When it changes the table:**
   - Each point moves by at most 25 ticks/s (`--max-step`).
-  - It doesn't move when under 8 balls are marked, when the change is under 3 (`--min-change`), or when it scores less
-    than 0.2% more often.
+  - It doesn't move, and says why, when under 8 balls are marked, under 2 were short or long, it would score under 2 points more,
+    it's under 90% sure of that, or the change is under 3 (`--min-change`).
+  - `--apply` stops while a newer Shot Tuner run waits for the next build.
 - **`--apply`:** writes `ShooterConstants.java` and adds a line to `tuning-data/video-reviews/CHANGES.md`. Tell the user what
   changed and why, and that it needs testing on the robot.
 
@@ -225,13 +226,13 @@ will miss on purpose: that's the measurement.
 
 The video says which balls missed; the logs' flywheel speed, power and supply say why. After marking:
 
-1. `python -I tools/flywheel_fit.py fit <runs>`:
+1. `./bb flywheel-fit fit <runs>`:
    - **What it does:** fits the wheel model (`FlywheelModel`: accel per volt, kv, ks, friction, softness) on encoder COUNTS
      and says whether the fit can be trusted. `compare` flies the code's constants against it; `balls` shows each ball's drop and gap.
    - **Where it goes:** `tuning-data/flywheel-fit/<run>.properties`. `plant.properties` there is the old robot's and is never touched.
    - **On the robot:** the wheel tuner measures these constants and the build pulls them; don't copy a log fit in by hand.
      Gains follow from accel per volt A: kp_close 10.5/A, kp_far 15.8/A, kd 0.041/A.
-2. `FLYWHEEL_TUNE=1 ./gradlew :Sim:test --tests "*FlywheelTuning*"` still steps gains in the **old robot's** world
+2. `FLYWHEEL_TUNE=1 ./bb test FlywheelTuning` still steps gains in the **old robot's** world
    (`plant.properties`), so it says nothing about the new shooter.
 3. The FlywheelBurstTest report and `oldSystemMissesLikeTheVideo` must still pass.
 

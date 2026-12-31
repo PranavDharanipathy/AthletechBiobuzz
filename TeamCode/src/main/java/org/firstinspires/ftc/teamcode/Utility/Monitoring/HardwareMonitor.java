@@ -48,7 +48,8 @@ public final class HardwareMonitor {
         public volatile int maxSampleReadsPerUpdate = 1;
         public volatile long batterySamplePeriodMs = 100;
         public volatile long hubCurrentSamplePeriodMs = 200;
-        public volatile long hubDetailSamplePeriodMs = 1000;
+        //once a second these ten took a fifth of the reads, and every motor's current came only 1.4 times a second (111243)
+        public volatile long hubDetailSamplePeriodMs = 10000;
         public volatile long motorSamplePeriodMs = 200;
         public volatile long timeSeriesPeriodMs = 50;
         public volatile long summaryPeriodMs = 5000;
@@ -202,6 +203,29 @@ public final class HardwareMonitor {
 
         Session s = session;
         return s == null ? Double.NaN : s.batteryLatest;
+    }
+
+    //last sampled, no read. NaN = no such motor or not sampled yet
+    public double getMotorAmps(String name) {
+
+        MotorState m = motorState(name);
+        return m == null ? Double.NaN : m.latestCurrent;
+    }
+
+    //s since that sample
+    public double getMotorAmpsAge(String name) {
+
+        MotorState m = motorState(name);
+        long at = m == null ? -1 : m.motor.getObservedCurrentNs();
+        return at < 0 ? Double.NaN : (System.nanoTime() - at) / 1e9;
+    }
+
+    private MotorState motorState(String name) {
+
+        Session s = session;
+        if (s == null) return null;
+        for (int i = 0; i < s.motors.size(); i++) if (s.motors.get(i).motor.getName().equals(name)) return s.motors.get(i);
+        return null;
     }
 
     public double getTotalCurrentAmps() {
@@ -462,13 +486,33 @@ public final class HardwareMonitor {
 
     private static void addMotor(Session s, MonitoredDcMotor motor) {
 
-        for (MotorState m : s.motors) if (m.motor == motor) return;
+        MotorState shared = null;
+        for (MotorState m : s.motors) {
+            if (m.motor == motor) return;
+            if (samePort(m.motor, motor)) shared = m;
+        }
         MotorState state = new MotorState(motor);
         s.motors.add(state);
         if (motor.supportsElectricalSampling()) {
             long period = CONFIG.motorSamplePeriodMs;
-            s.tasks.add(new MotorTask(motor.getName() + ".current", period, state, MotorTask.CURRENT));
+            //two names on one port: the turret's encoder is plugged into a wheel's. The amps are the wheel's, the speed the encoder's
+            if (shared == null) s.tasks.add(new MotorTask(motor.getName() + ".current", period, state, MotorTask.CURRENT));
+            else {
+                for (int i = s.tasks.size() - 1; i >= 0; i--) {
+                    SampleTask t = s.tasks.get(i);
+                    if (t instanceof MotorTask && ((MotorTask) t).state == shared && ((MotorTask) t).kind == MotorTask.VELOCITY) s.tasks.remove(i);
+                }
+            }
             s.tasks.add(new MotorTask(motor.getName() + ".velocity", period, state, MotorTask.VELOCITY));
+        }
+    }
+
+    private static boolean samePort(MonitoredDcMotor a, MonitoredDcMotor b) {
+
+        try {
+            return a.getPortNumber() == b.getPortNumber() && a.getController() == b.getController();
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 
@@ -1188,7 +1232,7 @@ public final class HardwareMonitor {
         static final int SKIPPED = 2;
 
         final String name;
-        final long periodNs;
+        long periodNs;
         long lastNs;
         long visited = -1;
         long runs;
@@ -1299,6 +1343,7 @@ public final class HardwareMonitor {
 
         final MotorState state;
         final int kind;
+        private int zeros;
 
         MotorTask(String name, long periodMs, MotorState state, int kind) {
 
@@ -1334,6 +1379,11 @@ public final class HardwareMonitor {
             else {
                 state.latestVelocity = value;
                 state.velocity.add(value);
+                //pushed hard and never a count: no encoder on it (wheels, right intake). Once a minute is enough
+                if (zeros >= 0 && result == DID_IO && Math.abs(m.getCommandedPower()) > 0.3) {
+                    zeros = value != 0 ? -1 : zeros + 1;
+                    if (zeros > 20) periodNs = 60_000_000_000L;
+                }
             }
             s.onMotorSample(state, now);
             return result;

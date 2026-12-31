@@ -55,6 +55,8 @@ public final class FlywheelCounts {
             return mean;
         }
         if (used == 1) return in[0] ? miss[0] : miss[1];
+        //one that left a moment ago can't say anything yet, and alone the other one (dead: speed 0) would decide
+        for (int k = 0; k < 2; k++) if (anchorCount[k] == anchorCount[k] && time - anchorTime[k] < AGREE_SECONDS) return Double.NaN; //exact ok: NaN test
         double a = insists(0, time, first), b = insists(1, time, second);
         if (a == a || b == b) insisted = !(b == b) || a > b ? a : b;
         return Double.NaN;

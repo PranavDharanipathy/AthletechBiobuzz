@@ -5,6 +5,8 @@ import java.util.List;
 public class FlywheelVelocityModel {
 
     public static final int MAX_DEGREE = 6;
+    //over 20 points the table itself is the curve: PCHIP (Fritsch-Butland, as SciPy's) through every point, flat outside
+    public static final int CURVE_POINTS = 21;
     private static final int SEGMENT_SAMPLES = 100;
     //2% of wheel speed ~ half the CELL's slow side (4-5% of launch speed at exit gain 0.8)
     private static final double DIP_TOLERANCE = 0.02;
@@ -13,7 +15,8 @@ public class FlywheelVelocityModel {
     private int requested = -1, degree;
     private final double[] coeffs = new double[MAX_DEGREE + 1];
     private double mean, scale = 1, minX, maxX, rms = Double.NaN;
-    private boolean valid;
+    private boolean valid, curve;
+    private double[] slopes = new double[0];
     public int fits;
 
     public double velocity(List<Double> distances, List<Double> velocities, int degree, double extrapolate, double distance) {
@@ -25,6 +28,7 @@ public class FlywheelVelocityModel {
 
     public double evaluate(double x) {
 
+        if (curve) return along(x);
         double u = (x - mean) / scale, y = 0;
         for (int k = degree; k >= 0; k--) y = y * u + coeffs[k];
         return y;
@@ -62,6 +66,14 @@ public class FlywheelVelocityModel {
             maxX = Math.max(maxX, xs[i]);
         }
         valid = false;
+        curve = used == n && n >= CURVE_POINTS && rises(xs);
+        if (curve) {
+            slopes = slopes(xs, ys);
+            this.degree = 3;
+            rms = 0;
+            valid = true;
+            return;
+        }
         if (used == 0) return;
         this.degree = Math.max(0, Math.min(Math.min(degree, MAX_DEGREE), used - 1));
         mean = sum / used;
@@ -89,6 +101,47 @@ public class FlywheelVelocityModel {
         }
         rms = Math.sqrt(e2 / used);
         valid = true;
+    }
+
+    private static boolean rises(double[] x) {
+
+        for (int i = 1; i < x.length; i++) if (!(x[i] > x[i - 1])) return false;
+        return true;
+    }
+
+    private static double[] slopes(double[] x, double[] y) {
+
+        int n = x.length;
+        double[] m = new double[n];
+        for (int i = 1; i < n - 1; i++) {
+            double h0 = x[i] - x[i - 1], h1 = x[i + 1] - x[i], d0 = (y[i] - y[i - 1]) / h0, d1 = (y[i + 1] - y[i]) / h1;
+            double w1 = 2 * h1 + h0, w2 = h1 + 2 * h0;
+            m[i] = d0 * d1 > 0 ? (w1 + w2) / (w1 / d0 + w2 / d1) : 0;
+        }
+        m[0] = endSlope(x[1] - x[0], x[2] - x[1], (y[1] - y[0]) / (x[1] - x[0]), (y[2] - y[1]) / (x[2] - x[1]));
+        m[n - 1] = endSlope(x[n - 1] - x[n - 2], x[n - 2] - x[n - 3], (y[n - 1] - y[n - 2]) / (x[n - 1] - x[n - 2]), (y[n - 2] - y[n - 3]) / (x[n - 2] - x[n - 3]));
+        return m;
+    }
+
+    private static double endSlope(double h0, double h1, double d0, double d1) {
+
+        double m = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1);
+        if (Math.signum(m) * Math.signum(d0) <= 0) return 0;
+        return Math.signum(d0) * Math.signum(d1) <= 0 && Math.abs(m) > 3 * Math.abs(d0) ? 3 * d0 : m;
+    }
+
+    private double along(double x) {
+
+        int lo = 0, hi = xs.length - 1;
+        if (!(x > xs[lo])) return x != x ? x : ys[lo];
+        if (x >= xs[hi]) return ys[hi];
+        while (hi - lo > 1) {
+            int mid = (lo + hi) / 2;
+            if (xs[mid] <= x) lo = mid;
+            else hi = mid;
+        }
+        double h = xs[hi] - xs[lo], s = x - xs[lo], d = (ys[hi] - ys[lo]) / h, t = (slopes[lo] + slopes[hi] - 2 * d) / h;
+        return ys[lo] + s * (slopes[lo] + s * ((d - slopes[lo]) / h - t + s * (t / h)));
     }
 
     private static boolean solve(double[][] a, int m) {
@@ -119,6 +172,7 @@ public class FlywheelVelocityModel {
     public double distanceFor(double velocity, double extrapolate) {
 
         if (!valid || velocity != velocity) return Double.NaN;
+        if (curve) extrapolate = 0;
         double lo = minX - extrapolate, hi = maxX + extrapolate, flo = evaluate(lo), fhi = evaluate(hi);
         boolean up = fhi >= flo;
         double low = Math.min(flo, fhi), high = Math.max(flo, fhi);
@@ -136,6 +190,7 @@ public class FlywheelVelocityModel {
 
         if (!valid || velocity != velocity) return Double.NaN;
         if (near != near) return distanceFor(velocity, extrapolate);
+        if (curve) extrapolate = 0;
         double lo = minX - extrapolate, hi = maxX + extrapolate;
         near = Math.max(lo, Math.min(hi, near));
         double a = lo, b = hi, step = (hi - lo) / SEGMENT_SAMPLES;
@@ -192,6 +247,7 @@ public class FlywheelVelocityModel {
     public String describe() {
 
         if (!valid) return "no fit (need distance/velocity points)";
+        if (curve) return String.format(java.util.Locale.US, "curve through all %d points, %.1f-%.1f in", xs.length, minX, maxX);
         StringBuilder sb = new StringBuilder();
         for (int k = 0; k <= degree; k++) {
             if (k > 0) sb.append(coeffs[k] < 0 ? " - " : " + ");

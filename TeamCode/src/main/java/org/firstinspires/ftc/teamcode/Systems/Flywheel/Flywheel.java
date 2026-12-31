@@ -402,7 +402,9 @@ public final class Flywheel {
             //never negative by accident
             power = voltageCompensator.toPower(Math.max(0, total));
             if (braking) power = -FlywheelConstants.FLYWHEEL_BRAKE_POWER;
-            if (overspeed || targetVelocity == 0 || !wheelFault.isEmpty()) power = 0;
+            if (overspeed || targetVelocity == 0 || wheelOff) power = 0;
+            //before this loop's power goes out: the samples are from the last one's
+            powerCheck.update(now, actuator.getPower(), actuator.getEncoderMotor(), actuator.getSecondMotor());
             actuator.setPower(power);
         }
         else if (overspeed) {
@@ -415,23 +417,57 @@ public final class Flywheel {
         prevError = error;
     }
 
+    private final FlywheelPowerCheck powerCheck = new FlywheelPowerCheck();
+
+    //"" when both motors pull
+    public String getPowerLine() {
+        return powerCheck.line();
+    }
+
     private String wheelFault = "";
     private boolean everTurned = false;
     private double backwardSince = Double.NaN;
+    //cut now. Not turning is tried again: a cable plugged back in or a ball that let go would leave it off for the whole match
+    private boolean wheelOff = false;
+    private double stoppedAt = Double.NaN;
+    private static final double TRY_AGAIN_SECONDS = 5;
 
     //closed loop only: two motors pushing against each other (or a jam) and a wheel that counts backward are cut, not pushed for ever
     private void checkWheel(double now, boolean blind) {
 
         if (targetVelocity == 0 || !isPIDEnabled) {
+            if (stoppedAt == stoppedAt) encoderCheck.again();
             wheelFault = "";
-            backwardSince = Double.NaN;
+            wheelOff = false;
+            backwardSince = stoppedAt = Double.NaN;
             return;
         }
-        if (rawVelocity > 300) everTurned = true;
-        if (blind && !everTurned) wheelFault = "FLYWHEEL OFF: not turning. Jammed, or the two motors push against each other: run FlywheelTest";
+        if (rawVelocity > 300) {
+            everTurned = true;
+            if (stoppedAt == stoppedAt) {
+                wheelFault = "";
+                wheelOff = false;
+            }
+            stoppedAt = Double.NaN;
+        }
+        if (wheelOff && now - stoppedAt >= TRY_AGAIN_SECONDS) {
+            wheelOff = false;
+            encoderCheck.again();
+            return;
+        }
+        //too soon for powerCheck: worn belts need both motors to get going
+        if (blind && !everTurned && !wheelOff) {
+            wheelFault = "FLYWHEEL OFF: not turning. A motor's power cable off, jammed, or the two motors push against each other: run FlywheelTest. TRIES AGAIN every 5 s: STOP before you touch it";
+            wheelOff = true;
+            stoppedAt = now;
+        }
         if (!(rawVelocity < -300 && power > 0)) backwardSince = Double.NaN;
         else if (Double.isNaN(backwardSince)) backwardSince = now;
-        else if (now - backwardSince >= 0.3) wheelFault = "FLYWHEEL OFF: counts backward while pushed forward: run FlywheelTest";
+        else if (now - backwardSince >= 0.3) {
+            wheelFault = "FLYWHEEL OFF: counts backward while pushed forward: run FlywheelTest";
+            wheelOff = true;
+            stoppedAt = Double.NaN;
+        }
     }
 
     //"" when fine

@@ -166,6 +166,18 @@ public final class MatchLoad {
         return b.toString();
     }
 
+    //what starts moving by itself, for the INIT screen: "nothing moves until ..." stood there with the wheel and the intake at full speed (2028-06-12 04:34)
+    public String warning(String when) {
+
+        if (!MatchLoadConstants.ENABLED) return "Match load off (MatchLoadConstants.ENABLED)";
+        StringBuilder b = new StringBuilder();
+        for (Part p : Part.values()) {
+            if (!loads(p) || p == Part.BLOCKER || p == Part.FIARM) continue;
+            b.append(b.length() > 0 ? ", " : "").append(p == Part.TURRET ? "TURRET (swings " + Math.round(MatchLoadConstants.TURRET_SPAN_DEGREES) + " deg each way)" : p.name());
+        }
+        return b.length() == 0 ? "The match load moves nothing" : "HANDS OFF from " + when + ": these run by themselves (match load): " + b;
+    }
+
     private static Flywheel newFlywheel(HardwareMap hardwareMap) {
 
         Flywheel f = new Flywheel(new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotorDeviceName, false), new MonitoredDcMotorEx(hardwareMap, DeviceConstants.flywheelMotor2DeviceName, false));
@@ -223,12 +235,18 @@ public final class MatchLoad {
         }
 
         public void start() {
+
             aim.reset(Clock.seconds(), MatchLoadConstants.TURRET_HOLD_DEGREES);
+            t.overrides = c -> AimProfile.fence(c, MatchLoadConstants.TURRET_HOLD_DEGREES, span(), ShooterConstants.TURRET_TICKS_PER_DEGREE);
+        }
+
+        private static double span() {
+            return MatchLoadConstants.TURRET_MOVES && calibrated() ? MatchLoadConstants.TURRET_SPAN_DEGREES : 0;
         }
 
         public void update() {
 
-            double span = MatchLoadConstants.TURRET_MOVES && calibrated() ? MatchLoadConstants.TURRET_SPAN_DEGREES : 0;
+            double span = span();
             aim.update(Clock.seconds(), MatchLoadConstants.TURRET_HOLD_DEGREES, span, MatchLoadConstants.TURRET_MOVE_SECONDS, MatchLoadConstants.TURRET_STILL_SECONDS, MatchLoadConstants.TURRET_RATE_MEDIAN, MatchLoadConstants.TURRET_RATE_SIGMA, MatchLoadConstants.TURRET_MAX_RATE);
             t.setPosition(aim.angle() * ShooterConstants.TURRET_TICKS_PER_DEGREE);
             t.setTargetVelocity(aim.rate() * ShooterConstants.TURRET_TICKS_PER_DEGREE);
@@ -236,16 +254,21 @@ public final class MatchLoad {
         }
 
         public void stop() {
+
+            t.overrides = null;
             t.setVolts(0, 0);
         }
 
-        //a +-170 deg swing on an uncalibrated ticks/deg (4x off if the encoder CPR is per cycle) would wind the cable: hold until
+        //a +-120 deg swing on an uncalibrated ticks/deg (4x off if the encoder CPR is per cycle) would wind the cable: hold until
         //the Turret Autotuner's CALIBRATE has been pulled
         static boolean calibrated() {
             return !TunedConstants.TURRET_CALIBRATION.isEmpty();
         }
 
         public String status() {
+
+            //10 June 22:01 it stood still for 2 min and nobody was told
+            if (!t.driverLine().isEmpty()) return "TURRET " + t.driverLine();
             return String.format(Locale.US, "turret %.0f -> %.0f deg%s", t.getPosition() / ShooterConstants.TURRET_TICKS_PER_DEGREE, aim.angle(), MatchLoadConstants.TURRET_MOVES && !calibrated() ? " (held: run the Turret Autotuner's CALIBRATE first)" : "");
         }
 
@@ -254,6 +277,8 @@ public final class MatchLoad {
             r.channel("load", "turret_deg", "deg", "loaded turret", () -> t.getPosition() / ShooterConstants.TURRET_TICKS_PER_DEGREE);
             r.channel("load", "turret_aim_deg", "deg", "match-like aim the load drives the turret to", aim::angle);
             r.channel("load", "turret_aim_rate", "deg/s", "its rate (fed forward)", aim::rate);
+            r.channel("load", "turret_volts", "V", "sent", t::getVolts);
+            r.flag("load", "turret_frozen", "cut off: jammed, or no counts", t::isEncoderFrozen);
         }
     }
 

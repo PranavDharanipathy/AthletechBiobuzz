@@ -173,12 +173,14 @@ public class WIPTest extends OpMode {
 
         telemetry.addData("Flywheel", "%.0f / %.0f ticks/s, power %.2f", flywheel.getCurrentVelocity(), flywheel.getTargetVelocity(), flywheel.getPower());
         if (!flywheel.getWheelFault().isEmpty()) telemetry.addData("Flywheel fault", flywheel.getWheelFault());
+        if (!flywheel.getPowerLine().isEmpty()) telemetry.addLine("!! " + flywheel.getPowerLine());
         if (flywheel.isEncoderDead()) telemetry.addData("Flywheel", "NO ENCODER READING (cable / battery): feedforward only");
         telemetry.addData("Aim trim", "%+.1f deg, %d marks (gamepad 2 X left / B right, A = on target)", shooter.aimTrimDegrees, aimMarks);
-        telemetry.addData("Turret", turret.isEncoderFrozen() ? "STOPPED: pushed but not moving (jam or encoder). Free it, then Y re-arms" : shooter.isTurretLocked() ? "LOCKED home (Y)" : !shooter.isPoseKnown() ? "HOLDING HOME: relocalize (gamepad 1 main button)" : "aiming");
+        telemetry.addData("Turret", !turret.driverLine().isEmpty() ? turret.driverLine() : shooter.isTurretLocked() ? "LOCKED home (Y)" : !shooter.isPoseKnown() ? "HOLDING HOME: relocalize (gamepad 1 main button)" : "aiming");
         telemetry.addData("Turret deg", "%.1f -> %.1f", turret.getPosition() / ShooterConstants.TURRET_TICKS_PER_DEGREE, turret.getTargetPosition() / ShooterConstants.TURRET_TICKS_PER_DEGREE);
         telemetry.addData("Pose", "%.1f, %.1f, %.0f deg (relocalized %dx)", follower.pose().x(), follower.pose().y(), Math.toDegrees(follower.pose().heading()), shooter.getRelocalizations());
         telemetry.addData("Intake", in ? "IN" : out ? "OUT" : "OFF");
+        if (!intake.driverLine().isEmpty()) telemetry.addLine("!! " + intake.driverLine());
         telemetry.addData("Blocker", shooting ? "CLEAR" : "BLOCK");
         telemetry.addData("FIArm / dropdown", "%s / %s", armState, dropdown.getState());
         telemetry.update();

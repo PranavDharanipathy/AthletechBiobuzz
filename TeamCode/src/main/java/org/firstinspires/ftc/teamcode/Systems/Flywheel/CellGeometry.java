@@ -1,6 +1,9 @@
 package org.firstinspires.ftc.teamcode.Systems.Flywheel;
 
+import org.firstinspires.ftc.teamcode.Constants.FlywheelConstants;
 import org.firstinspires.ftc.teamcode.Utility.Clock;
+
+import java.util.Arrays;
 
 public final class CellGeometry {
 
@@ -15,19 +18,34 @@ public final class CellGeometry {
     //the aim-speed shot's vertical angle at the goal (+ = rising), steepRise = past what's trusted
     public double entryDegrees = Double.NaN;
     public boolean steepRise;
+    //how much slower / faster than the table's speed still goes in from here, as a share of it (- = the table's speed itself misses from
+    //this side). The table is for straight on and in the middle of what goes in there. open: some speed goes in
+    public double below = Double.NaN, above = Double.NaN;
+    public boolean open;
 
     public CellGeometry() {
         this(new BallFlight());
     }
 
+    //the middles at INIT: ~10 of the loop's own solves, too many for one loop
     public CellGeometry(BallFlight flight) {
+
         this.flight = flight;
+        for (int d = READY_FROM; d < READY_TO; d++) straightMiddle(d);
+        aimSpeed = Double.NaN;
     }
 
     private double tx, ty, gx, psi, by, bz, ny, nz, hy, hz;
     private double lastGoalX = Double.NaN, lastGoalY, lastTx, lastTy, lastExit, lastAngle, lastSolve = Double.NEGATIVE_INFINITY;
     private boolean lastSide, lastResult;
     private int lastBuild = -1;
+    //middle of what goes in straight on, launch speed, by whole inches, worked out when first needed
+    private static final int MIDDLE_FROM = 24, MIDDLES = 60, READY_FROM = 30, READY_TO = 74;
+    private final double[] middle = new double[MIDDLES];
+    private int middleBuild = -1;
+    private double slowest, fastest;
+    private static final double LOOK_STEP = 0.01;
+    private static final int LOOK_FASTER = 10, LOOK_SLOWER = 5;
 
     public static double aimZ() {
         return OPENING_BOTTOM_Z + AIM_H * Math.cos(Math.toRadians(TILT_DEGREES));
@@ -55,9 +73,76 @@ public final class CellGeometry {
 
     private boolean solve(double goalX, double goalY, boolean scoringSide, double turretX, double turretY) {
 
-        slow = fast = aimSpeed = entryDegrees = Double.NaN;
-        steepRise = false;
-        double t = Math.toRadians(TILT_DEGREES), out = scoringSide ? 1 : -1;
+        slow = fast = aimSpeed = entryDegrees = below = above = Double.NaN;
+        steepRise = open = false;
+        double reach = Math.hypot(goalX - turretX, goalY - turretY);
+        double center = reach > 1e-6 ? straightMiddle(reach) : Double.NaN;
+        place(goalX, goalY, scoringSide ? 1 : -1, turretX, turretY);
+        approachDegrees = Math.toDegrees(Math.atan2(Math.abs(goalX - turretX), Math.abs(goalY - turretY)));
+        if (!(reach > 1e-6)) return false;
+        aimSpeed = flight.stillSpeed(reach);
+        entryDegrees = flight.stillEntry(reach);
+        steepRise = entryDegrees > STEEP_RISE_DEGREES;
+        if (!(aimSpeed == aimSpeed)) return false;
+        boolean straight = goesIn(1);
+        open = findEdges(straight);
+        if (open && center == center) {
+            below = 1 - aimSpeed * slowest / center;
+            above = aimSpeed * fastest / center - 1;
+        }
+        if (!straight) return false;
+        slow = 1 - slowest;
+        fast = fastest - 1;
+        return true;
+    }
+
+    //feed gate bands in wheel ticks/s
+    public double bandBelow(double target) {
+        return open && below == below ? band(target * below) : FlywheelConstants.FEED_GATE_DEFAULT_BELOW;
+    }
+
+    public double bandAbove(double target) {
+        return open && above == above ? band(target * above) : FlywheelConstants.FEED_GATE_DEFAULT_ABOVE;
+    }
+
+    private static double band(double all) {
+        return Math.max(FlywheelConstants.FEED_GATE_MIN_BAND, Math.min(FlywheelConstants.FEED_GATE_MAX_BAND, FlywheelConstants.FEED_GATE_WINDOW_SCALE * all));
+    }
+
+    private double straightMiddle(double reach) {
+
+        double x = reach - MIDDLE_FROM;
+        int i = (int) x;
+        if (!(x >= 0) || i + 1 >= MIDDLES) return Double.NaN;
+        if (middleBuild != flight.builds) {
+            Arrays.fill(middle, 0);
+            middleBuild = flight.builds;
+        }
+        for (int k = i; k <= i + 1; k++) {
+            if (middle[k] != 0) continue; //exact ok: 0 = not worked out yet
+            double d = MIDDLE_FROM + k;
+            place(0, 0, 1, 0, d);
+            aimSpeed = flight.stillSpeed(d);
+            middle[k] = aimSpeed == aimSpeed && findEdges(goesIn(1)) ? 0.5 * aimSpeed * (slowest + fastest) : Double.NaN;
+        }
+        return middle[i] + (x - i) * (middle[i + 1] - middle[i]);
+    }
+
+    //the slowest and fastest that go in, as a share of aimSpeed. Up close a ball at the aim point's height still hits the lip: look around
+    private boolean findEdges(boolean aimGoesIn) {
+
+        double in = aimGoesIn ? 1 : Double.NaN;
+        for (int k = 1; k <= LOOK_FASTER && in != in; k++) if (goesIn(1 + k * LOOK_STEP)) in = 1 + k * LOOK_STEP;
+        for (int k = 1; k <= LOOK_SLOWER && in != in; k++) if (goesIn(1 - k * LOOK_STEP)) in = 1 - k * LOOK_STEP;
+        if (in != in) return false;
+        slowest = edge(in, -1);
+        fastest = edge(in, 1);
+        return true;
+    }
+
+    private void place(double goalX, double goalY, double out, double turretX, double turretY) {
+
+        double t = Math.toRadians(TILT_DEGREES);
         ny = out * Math.cos(t);
         nz = Math.sin(t);
         hy = -out * Math.sin(t);
@@ -67,22 +152,12 @@ public final class CellGeometry {
         tx = turretX;
         ty = turretY;
         gx = goalX;
-        double dx = goalX - turretX, dy = goalY - turretY, reach = Math.hypot(dx, dy);
-        approachDegrees = Math.toDegrees(Math.atan2(Math.abs(dx), Math.abs(dy)));
-        if (!(reach > 1e-6)) return false;
-        psi = Math.atan2(dy, dx);
-        aimSpeed = flight.stillSpeed(reach);
-        entryDegrees = flight.stillEntry(reach);
-        steepRise = entryDegrees > STEEP_RISE_DEGREES;
-        if (!(aimSpeed == aimSpeed) || !goesIn(1)) return false;
-        slow = 1 - edge(-1);
-        fast = edge(1) - 1;
-        return true;
+        psi = Math.atan2(goalY - turretY, goalX - turretX);
     }
 
-    private double edge(int direction) {
+    private double edge(double from, int direction) {
 
-        double in = 1, outside = 1 + 0.3 * direction;
+        double in = from, outside = from + 0.3 * direction;
         for (int k = 0; k < STEPS; k++) {
             double mid = 0.5 * (in + outside);
             if (goesIn(mid)) in = mid;

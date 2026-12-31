@@ -40,11 +40,13 @@ public class TurretManualTuner extends OpMode {
 
         telemetry = new MultipleTelemetry(super.telemetry, FtcDashboard.getInstance().getTelemetry());
         turret = new TurretBase(hardwareMap);
-        load = MatchLoad.tuning(MatchLoad.Part.TURRET).with(turret).build(hardwareMap);
+        load = MatchLoad.tuning(MatchLoad.Part.TURRET, MatchLoad.Part.FLYWHEEL).with(turret).build(hardwareMap);
         controller1 = new BetterGamepad(gamepad1);
         TARGET_DEGREES = 0;
-        telemetry.addLine("Turret must point straight forward when you INIT. dpad left/right = step, dpad down = center, A = sine on/off, B = match load (flywheel, intake, servos) on/off, on from START.");
-        telemetry.addLine("Edit TurretConstants on the dashboard, it applies live.");
+        SINE = false;
+        telemetry.addLine("Turret must point straight forward when you INIT. dpad left/right = turn it left/right by a step, dpad down = center, A = sine on/off, B = match load on/off, Y = re-arm after a cutoff.");
+        telemetry.addLine("Degrees are the turret's own, + = left (-200..165). Edit TurretConstants on the dashboard: it applies live, except TURRET_KP_SCALE (change KP_FAR and KP_CLOSE). Nothing is saved: type what's good into TurretConstants.");
+        telemetry.addLine(load.warning("START"));
         telemetry.addData("match loop time (ms)", TunedConstants.LOOP_TIME_MS);
         telemetry.update();
     }
@@ -59,17 +61,19 @@ public class TurretManualTuner extends OpMode {
     @Override
     public void loop() {
 
+        long began = System.nanoTime();
         HardwareMonitor.get().update();
         step();
-        if (LOOP_TIME > 0) sleep(LOOP_TIME);
+        sleep(Math.max(0, LOOP_TIME - (System.nanoTime() - began) / 1000000));
     }
 
     private void step() {
 
         controller1.getInformation();
 
-        if (controller1.dpad_rightHasJustBeenPressed) TARGET_DEGREES += STEP_DEGREES;
-        if (controller1.dpad_leftHasJustBeenPressed) TARGET_DEGREES -= STEP_DEGREES;
+        if (controller1.dpad_leftHasJustBeenPressed) TARGET_DEGREES += STEP_DEGREES;
+        if (controller1.dpad_rightHasJustBeenPressed) TARGET_DEGREES -= STEP_DEGREES;
+        if (controller1.yHasJustBeenPressed && turret.isEncoderFrozen()) turret.rearm();
         if (controller1.dpad_downHasJustBeenPressed) TARGET_DEGREES = 0;
         if (controller1.bHasJustBeenPressed) load.toggle();
         load.update();
@@ -79,7 +83,8 @@ public class TurretManualTuner extends OpMode {
         }
         TARGET_DEGREES = Math.max(ShooterConstants.MIN_TURRET_POSITION_IN_DEGREES, Math.min(ShooterConstants.MAX_TURRET_POSITION_IN_DEGREES, TARGET_DEGREES));
 
-        double tpd = ShooterConstants.TURRET_TICKS_PER_DEGREE;
+        //the turret's degrees, not the encoder's: those run the other way, so -200 could never be reached and stopped 35 deg short (MISTAKES M20)
+        double tpd = ShooterConstants.TURRET_AIM_DIRECTION * ShooterConstants.TURRET_TICKS_PER_DEGREE;
         double degrees = TARGET_DEGREES, degreesPerSecond = 0;
         if (SINE) {
             double w = 2 * Math.PI * SINE_HZ, s = time - sineStart;
@@ -105,7 +110,7 @@ public class TurretManualTuner extends OpMode {
         telemetry.addData("power", "%.3f", turret.getPower());
         telemetry.addData("match load (B)", load.describe());
         telemetry.addData("on target (aim gate)", turret.isOnTarget());
-        if (turret.isEncoderFrozen()) telemetry.addLine("STOPPED: encoder not changing under a push (check its cable). Restart the OpMode");
+        if (!turret.driverLine().isEmpty()) telemetry.addLine(turret.driverLine());
         telemetry.addData("dividing by (V)", "%.2f", turret.getCompensationVolts());
         telemetry.addData("loop (ms)", "%.1f", 1000 * turret.getLoopDt());
         telemetry.update();

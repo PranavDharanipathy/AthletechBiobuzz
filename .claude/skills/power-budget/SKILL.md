@@ -18,7 +18,7 @@ latched cutoffs. Only then blame control values. Judge control only on data abov
 - Servos on hub servo ports run from a regulated 5-6 V rail, not the battery: never divide their command by battery volts
   (turret compensation was removed for this; DEV_NOTES).
 - Profile: `battery.open_circuit_v`, `battery.internal_resistance_ohm`, `electrical.*`, `disconnect.*.brownout_v` in
-  `Sim/data/robot_profile.db` (mostly unfilled: fill with `profile import-monitor`).
+  `Sim/data/robot_profile.db` (mostly unfilled: fill with `bb profile import-monitor`).
 
 ## Tools
 `python -I .claude/skills/power-budget/scripts/power_calc.py`:
@@ -26,7 +26,7 @@ latched cutoffs. Only then blame control values. Judge control only on data abov
   -> bus volts, currents, brownout margin, duty scale that keeps a floor. Example: 4 drive motors stalled at full with 0.27 ohm
   -> 6.7 V (= the brownouts seen).
 - `pushed --duty 1 --speed -0.4` -> current when shoved against the command (above stall!) or overrun (regen).
-- `fit run.csv` (from `tools/robot_log.py csv RUN -c time.t,power.battery_v,power.current_a`) -> Voc and total resistance.
+- `fit run.csv` (from `bb robotlog csv RUN -c time.t,power.battery_v,power.current_a`) -> Voc and total resistance.
 
 ## Design rules
 1. **Budget by worst case, not average.** Peak = drive accel or pushing match + flywheel spin-up + intake stall + turret.

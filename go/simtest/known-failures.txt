@@ -1,0 +1,7 @@
+# Tests that fail and stay failing until the robot is better, never until the test is easier (TESTING.md). While each one still says exactly this and nothing else is
+# wrong, `bb cycle` and `bb test` end with "RED, only the known failure" and exit 3; anything else that is red is exit 1. One that passes or says something else is
+# news: fix this file. A new or changed entry needs a TEST_LEDGER.md entry (`bb guard` prints its key).
+
+test: FeedGateTest.waitingForTheDipPutsMoreBallsIn
+  says: AssertionError: reopens 0.30 s miss 59.9% free, 18.8% old, 18.3% now | in of asked 40.1 / 79.8 / 79.1% | s a ball 0.16 / 0.37 / 0.52 10 V miss 84.1% free, 63.9% old, 61.6% now | in of asked 15.9 / 30.1 / 29.5% | s a ball 0.16 / 0.74 / 0.85
+  why: with the measured battery the waiting gate passes as measured and in 8 of the 10 other worlds; when balls come 0.30 s after it reopens, or at 10 V, it misses less but gets 0.6-0.7 points fewer in than the old gate (TEST_LEDGER, this file, 2026-12-30)
